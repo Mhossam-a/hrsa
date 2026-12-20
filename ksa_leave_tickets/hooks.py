@@ -11,12 +11,18 @@ after_install = "ksa_leave_tickets.setup.install.after_install"
 after_migrate = "ksa_leave_tickets.setup.install.after_migrate"
 before_uninstall = "ksa_leave_tickets.setup.install.before_uninstall"
 
+doctype_js = {
+	"Leave Application": "public/js/leave_application.js",
+}
+
 scheduler_events = {
 	"daily_long": [
 		"ksa_leave_tickets.accrual.engine.scheduled_run",
 		"ksa_leave_tickets.tickets.entitlements.scheduled_generate",
 	],
 }
+
+_ADVANCE = "ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_leave_salary_advance"
 
 doc_events = {
 	"Leave Allocation": {
@@ -33,22 +39,36 @@ doc_events = {
 	"Employee": {
 		"on_update": "ksa_leave_tickets.accrual.events.on_employee_update",
 	},
+	"Payroll Entry": {
+		"validate": f"{_ADVANCE}.remove_advanced_employees",
+		"on_cancel": f"{_ADVANCE}.allow_payroll_cancel",
+		"on_trash": f"{_ADVANCE}.on_payroll_entry_trash",
+	},
+	"Salary Slip": {
+		"after_insert": f"{_ADVANCE}.sync_salary_slip",
+		"on_submit": f"{_ADVANCE}.sync_salary_slip",
+		"on_cancel": f"{_ADVANCE}.sync_salary_slip",
+		"on_trash": f"{_ADVANCE}.sync_salary_slip",
+	},
 }
 
 permission_query_conditions = {
 	"KSA Leave Accrual Log": "ksa_leave_tickets.permissions.accrual_log_query",
 	"KSA Ticket Entitlement": "ksa_leave_tickets.permissions.entitlement_query",
 	"KSA Ticket Request": "ksa_leave_tickets.permissions.ticket_request_query",
+	"KSA Leave Salary Advance": "ksa_leave_tickets.permissions.salary_advance_query",
 }
 
 has_permission = {
 	"KSA Leave Accrual Log": "ksa_leave_tickets.permissions.employee_has_permission",
 	"KSA Ticket Entitlement": "ksa_leave_tickets.permissions.employee_has_permission",
 	"KSA Ticket Request": "ksa_leave_tickets.permissions.own_request_permission",
+	"KSA Leave Salary Advance": "ksa_leave_tickets.permissions.employee_has_permission",
 }
 
-# the log keeps its history after an allocation is cancelled and deleted
-ignore_links_on_delete = ["KSA Leave Accrual Log"]
+# the log keeps its history after an allocation is cancelled and deleted; an advance survives the
+# deletion of its draft Payroll Entry (it is marked Payroll Cancelled)
+ignore_links_on_delete = ["KSA Leave Accrual Log", "KSA Leave Salary Advance"]
 
 # shown in the ESS Hub mobile app when it is installed (ignored otherwise)
 ess_hub_doctypes = [

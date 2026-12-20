@@ -1,0 +1,53 @@
+"""Every salary paid in advance, with its payroll state and a double-payment check."""
+
+import frappe
+from frappe import _
+
+
+def execute(filters=None):
+	filters = frappe._dict(filters or {})
+	columns = [
+		{"fieldname": "name", "label": _("Advance"), "fieldtype": "Link", "options": "KSA Leave Salary Advance", "width": 140},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 160},
+		{"fieldname": "month", "label": _("Salary Month"), "fieldtype": "Data", "width": 100},
+		{"fieldname": "leave_application", "label": _("Leave"), "fieldtype": "Link", "options": "Leave Application", "width": 140},
+		{"fieldname": "leave_from", "label": _("Leave From"), "fieldtype": "Date", "width": 95},
+		{"fieldname": "leave_to", "label": _("Leave To"), "fieldtype": "Date", "width": 95},
+		{"fieldname": "status", "label": _("Status"), "fieldtype": "Data", "width": 150},
+		{"fieldname": "payroll_entry", "label": _("Payroll Entry"), "fieldtype": "Link", "options": "Payroll Entry", "width": 150},
+		{"fieldname": "salary_slip", "label": _("Salary Slip"), "fieldtype": "Link", "options": "Salary Slip", "width": 170},
+		{"fieldname": "net_pay", "label": _("Net Pay"), "fieldtype": "Currency", "options": "currency", "width": 110},
+		{"fieldname": "slips_for_month", "label": _("Slips for Month"), "fieldtype": "Int", "width": 110},
+		{"fieldname": "check", "label": _("Check"), "fieldtype": "Data", "width": 260},
+		{"fieldname": "currency", "label": _("Currency"), "fieldtype": "Link", "options": "Currency", "hidden": 1},
+	]
+	conditions = {"docstatus": 1}
+	for key in ("company", "employee", "status"):
+		if filters.get(key):
+			conditions[key] = filters[key]
+	if filters.from_date and filters.to_date:
+		conditions["start_date"] = ("between", [filters.from_date, filters.to_date])
+	rows = frappe.get_list(
+		"KSA Leave Salary Advance",
+		filters=conditions,
+		fields=[
+			"name", "employee", "employee_name", "start_date", "end_date", "leave_application", "leave_from", "leave_to",
+			"status", "payroll_entry", "salary_slip", "net_pay", "currency",
+		],
+		order_by="start_date desc",
+		limit_page_length=0,
+	)
+	for r in rows:
+		r.month = r.start_date.strftime("%Y-%m")
+		r.slips_for_month = frappe.db.count(
+			"Salary Slip",
+			{"employee": r.employee, "docstatus": ("!=", 2), "start_date": ("<=", r.end_date), "end_date": (">=", r.start_date)},
+		)
+		if r.slips_for_month > 1:
+			r.check = _("More than one salary slip for this month")
+		elif r.status == "Payroll Cancelled":
+			r.check = _("Payroll cancelled: cancel this advance or make a new one")
+		else:
+			r.check = ""
+	return columns, rows

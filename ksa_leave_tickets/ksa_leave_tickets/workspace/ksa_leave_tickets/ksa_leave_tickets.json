@@ -1,0 +1,299 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"e158e670c5\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>KSA Leave &amp; Tickets</b></span>\", \"col\": 12}}, {\"id\": \"67571478b4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Leave Settings\", \"col\": 3}}, {\"id\": \"89044b782b\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Ticket Request\", \"col\": 3}}, {\"id\": \"32f8fea57b\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Leave Salary Advance\", \"col\": 3}}, {\"id\": \"d06c8197d8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Leave Balance Reconciliation\", \"col\": 3}}, {\"id\": \"f242601241\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"eb749f7a2c\", \"type\": \"card\", \"data\": {\"card_name\": \"Annual Leave Accrual\", \"col\": 4}}, {\"id\": \"f85fbc46a6\", \"type\": \"card\", \"data\": {\"card_name\": \"Travel Tickets\", \"col\": 4}}, {\"id\": \"5ebd2756f5\", \"type\": \"card\", \"data\": {\"card_name\": \"Salary in Advance\", \"col\": 4}}, {\"id\": \"7f83f28aae\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}]",
+ "creation": "2026-12-20 10:00:00",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "calendar",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "KSA Leave Tickets",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Annual Leave Accrual",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Leave Settings",
+   "link_count": 0,
+   "link_to": "KSA Leave Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Leave Accrual Log",
+   "link_count": 0,
+   "link_to": "KSA Leave Accrual Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Leave Allocation",
+   "link_count": 0,
+   "link_to": "Leave Allocation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Leave Application",
+   "link_count": 0,
+   "link_to": "Leave Application",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Travel Tickets",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Ticket Policy",
+   "link_count": 0,
+   "link_to": "KSA Ticket Policy",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Ticket Destination",
+   "link_count": 0,
+   "link_to": "KSA Ticket Destination",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Ticket Entitlement",
+   "link_count": 0,
+   "link_to": "KSA Ticket Entitlement",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Ticket Request",
+   "link_count": 0,
+   "link_to": "KSA Ticket Request",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Salary in Advance",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Leave Salary Advance",
+   "link_count": 0,
+   "link_to": "KSA Leave Salary Advance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Payroll Entry",
+   "link_count": 0,
+   "link_to": "Payroll Entry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 8,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "KSA Leave Accrual Statement",
+   "link_count": 0,
+   "link_to": "KSA Leave Accrual Statement",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "KSA Leave Balance Reconciliation",
+   "link_count": 0,
+   "link_to": "KSA Leave Balance Reconciliation",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "KSA Unpaid Leave Impact",
+   "link_count": 0,
+   "link_to": "KSA Unpaid Leave Impact",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "KSA Leave Liability",
+   "link_count": 0,
+   "link_to": "KSA Leave Liability",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "KSA Service Milestones",
+   "link_count": 0,
+   "link_to": "KSA Service Milestones",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "KSA Ticket Entitlements",
+   "link_count": 0,
+   "link_to": "KSA Ticket Entitlements",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "KSA Ticket Cost Forecast",
+   "link_count": 0,
+   "link_to": "KSA Ticket Cost Forecast",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "KSA Leave Salary Advance Register",
+   "link_count": 0,
+   "link_to": "KSA Leave Salary Advance Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-20 10:00:00",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Leave Tickets",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 30.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "KSA Leave Settings",
+   "link_to": "KSA Leave Settings",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "",
+   "label": "KSA Ticket Request",
+   "link_to": "KSA Ticket Request",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "",
+   "label": "KSA Leave Salary Advance",
+   "link_to": "KSA Leave Salary Advance",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "doc_view": "",
+   "label": "KSA Leave Balance Reconciliation",
+   "link_to": "KSA Leave Balance Reconciliation",
+   "type": "Report"
+  }
+ ],
+ "title": "KSA Leave Tickets"
+}

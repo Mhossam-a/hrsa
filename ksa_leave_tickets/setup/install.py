@@ -56,6 +56,15 @@ def get_custom_fields():
 				"description": "Family members covered by the ticket policy (as per the contract).",
 			},
 		],
+		"Leave Application": [
+			{
+				"fieldname": "ksa_pay_salary_in_advance",
+				"fieldtype": "Check",
+				"label": "Pay My Salary in Advance",
+				"insert_after": "description",
+				"description": "Ask HR to pay this month's salary before the leave starts.",
+			},
+		],
 		"Leave Allocation": [
 			{
 				"fieldname": "ksa_accrual_managed",

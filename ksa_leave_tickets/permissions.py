@@ -44,6 +44,10 @@ def entitlement_query(user=None, **kwargs):
 	return employee_query("KSA Ticket Entitlement", user)
 
 
+def salary_advance_query(user=None, **kwargs):
+	return employee_query("KSA Leave Salary Advance", user)
+
+
 def ticket_request_query(user=None, **kwargs):
 	return employee_query("KSA Ticket Request", user)
 
