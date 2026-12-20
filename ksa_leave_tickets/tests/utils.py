@@ -96,7 +96,6 @@ def make_employee(joining="2024-01-01", **values):
 
 
 def configure(**values):
-	settings = frappe.get_doc("KSA Leave Settings")
 	data = {
 		"enabled": 1,
 		"mode": "Live",
@@ -115,6 +114,12 @@ def configure(**values):
 		"recheck_months": 3,
 	}
 	data.update(values)
+	# The settings are one shared document. On a site that already posts accrual to another
+	# leave type, the "don't switch leave type after posting" guard would refuse the test
+	# setup, so switch it directly first. The test transaction is rolled back afterwards.
+	frappe.db.set_single_value("KSA Leave Settings", "annual_leave_type", data["annual_leave_type"])
+	frappe.clear_document_cache("KSA Leave Settings", "KSA Leave Settings")
+	settings = frappe.get_doc("KSA Leave Settings")
 	settings.update(data)
 	settings.flags.ignore_permissions = True
 	settings.save()

@@ -338,3 +338,48 @@ class TestAccrualEngine(BaseTestCase):
 		self.assertEqual(set(visible), {mine.name})
 		other_row = frappe.get_all(engine.LOG, filters={"employee": other.name}, pluck="name")[0]
 		self.assertFalse(frappe.has_permission(engine.LOG, "read", other_row))
+
+	# ------------------------------------------------------------------ settings helpers
+
+	def test_leave_period_allocation(self):
+		frappe.get_doc(
+			{
+				"doctype": "Leave Period",
+				"from_date": "2026-04-01",
+				"to_date": "2027-03-31",
+				"company": COMPANY,
+				"is_active": 1,
+			}
+		).insert()
+		emp = make_employee("2024-01-01")
+		configure(start_month="2026-04-01", allocation_period="Leave Period")
+		run("2026-06-05", [emp.name])
+		alloc = allocations(emp.name)[0]
+		self.assertEqual((str(alloc.from_date), str(alloc.to_date)), ("2026-04-01", "2027-03-31"))
+		self.assertEqual(flt(alloc.total_leaves_allocated), 3.5)
+
+	def test_preflight_lists_what_needs_attention(self):
+		emp = make_employee("2024-01-01")
+		frappe.get_doc(
+			{
+				"doctype": "Leave Allocation",
+				"employee": emp.name,
+				"leave_type": ANNUAL,
+				"from_date": "2026-01-01",
+				"to_date": "2026-12-31",
+				"new_leaves_allocated": 5,
+			}
+		).insert().submit()
+		configure()
+		out = engine.preflight()
+		self.assertEqual(out["errors"], [])
+		self.assertTrue(any("manual allocation" in w for w in out["warnings"]))
+		self.assertIn(emp.name, [a["employee"] for a in out["allocations"] if a["kind"] == "manual"])
+
+	def test_explain_one_month(self):
+		emp = make_employee("2015-01-01")
+		make_leave(emp.name, "2026-06-01", "2026-06-10")
+		configure(start_month="2026-06-01")
+		out = engine.explain(emp.name, "2026-06-20")
+		self.assertEqual((out["month"], out["accrued"], out["posted"], out["unpaid_days"]), ("2026-06-01", 1.667, 0, 10))
+		self.assertIn("unpaid", out["breakdown"])

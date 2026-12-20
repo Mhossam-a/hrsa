@@ -18,7 +18,7 @@ def execute(filters=None):
 		{"fieldname": "payroll_entry", "label": _("Payroll Entry"), "fieldtype": "Link", "options": "Payroll Entry", "width": 150},
 		{"fieldname": "salary_slip", "label": _("Salary Slip"), "fieldtype": "Link", "options": "Salary Slip", "width": 170},
 		{"fieldname": "net_pay", "label": _("Net Pay"), "fieldtype": "Currency", "options": "currency", "width": 110},
-		{"fieldname": "slips_for_month", "label": _("Slips for Month"), "fieldtype": "Int", "width": 110},
+		{"fieldname": "slips_for_month", "label": _("Slips for Month"), "fieldtype": "Int", "width": 110, "disable_total": 1},
 		{"fieldname": "check", "label": _("Check"), "fieldtype": "Data", "width": 260},
 		{"fieldname": "currency", "label": _("Currency"), "fieldtype": "Link", "options": "Currency", "hidden": 1},
 	]

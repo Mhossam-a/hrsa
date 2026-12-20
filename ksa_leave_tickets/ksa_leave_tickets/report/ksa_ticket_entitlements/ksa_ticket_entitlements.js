@@ -8,6 +8,7 @@ frappe.query_reports["KSA Ticket Entitlements"] = {
 		{ fieldname: "to_date", label: __("Due To"), fieldtype: "Date" },
 	],
 	formatter(value, row, column, data, default_formatter) {
+		if (!data && column.disable_total) return ""; // total row: this column is not a sum
 		value = default_formatter(value, row, column, data);
 		if (data && column.fieldname === "days_left" && data.days_left !== null && data.days_left <= 30) {
 			return `<span style="color:var(--red-600);font-weight:600">${value}</span>`;

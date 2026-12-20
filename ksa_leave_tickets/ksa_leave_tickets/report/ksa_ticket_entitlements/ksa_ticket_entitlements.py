@@ -14,7 +14,7 @@ def execute(filters=None):
 		{"fieldname": "ticket_policy", "label": _("Policy"), "fieldtype": "Link", "options": "KSA Ticket Policy", "width": 130},
 		{"fieldname": "due_date", "label": _("Due"), "fieldtype": "Date", "width": 95},
 		{"fieldname": "expiry_date", "label": _("Expires"), "fieldtype": "Date", "width": 95},
-		{"fieldname": "days_left", "label": _("Days Left"), "fieldtype": "Int", "width": 80},
+		{"fieldname": "days_left", "label": _("Days Left"), "fieldtype": "Int", "width": 80, "disable_total": 1},
 		{"fieldname": "status", "label": _("Status"), "fieldtype": "Data", "width": 90},
 		{"fieldname": "destination", "label": _("Destination"), "fieldtype": "Link", "options": "KSA Ticket Destination", "width": 120},
 		{"fieldname": "travellers_summary", "label": _("Travellers"), "fieldtype": "Data", "width": 190},

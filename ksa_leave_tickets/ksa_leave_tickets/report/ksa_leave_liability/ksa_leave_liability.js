@@ -8,4 +8,8 @@ frappe.query_reports["KSA Leave Liability"] = {
 		{ fieldname: "divisor", label: __("Days in a Month"), fieldtype: "Int", default: 30 },
 		{ fieldname: "include_zero", label: __("Include Zero Balances"), fieldtype: "Check" },
 	],
+	formatter(value, row, column, data, default_formatter) {
+		if (!data && column.disable_total) return ""; // total row: this column is not a sum
+		return default_formatter(value, row, column, data);
+	},
 };

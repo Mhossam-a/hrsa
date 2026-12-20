@@ -7,6 +7,7 @@ frappe.query_reports["KSA Leave Accrual Statement"] = {
 		{ fieldname: "show", label: __("Show"), fieldtype: "Select", options: "Posted\nIncluding Preview", default: "Posted" },
 	],
 	formatter(value, row, column, data, default_formatter) {
+		if (!data && column.disable_total) return ""; // total row: this column is not a sum
 		value = default_formatter(value, row, column, data);
 		if (!data) return value;
 		if (column.fieldname === "difference" && Math.abs(data.difference || 0) >= 0.001) return `<span style="color:var(--red-600)">${value}</span>`;

@@ -25,7 +25,7 @@ def execute(filters=None):
 		{"fieldname": "department", "label": _("Department"), "fieldtype": "Link", "options": "Department", "width": 140},
 		{"fieldname": "balance", "label": _("Leave Balance (Days)"), "fieldtype": "Float", "precision": 3, "width": 140},
 		{"fieldname": "monthly_wage", "label": _("Monthly Wage"), "fieldtype": "Currency", "options": "currency", "width": 120},
-		{"fieldname": "daily_wage", "label": _("Daily Wage"), "fieldtype": "Currency", "options": "currency", "width": 110},
+		{"fieldname": "daily_wage", "label": _("Daily Wage"), "fieldtype": "Currency", "options": "currency", "width": 110, "disable_total": 1},
 		{"fieldname": "liability", "label": _("Liability"), "fieldtype": "Currency", "options": "currency", "width": 130},
 		{"fieldname": "wage_source", "label": _("Wage Source"), "fieldtype": "Data", "width": 220},
 		{"fieldname": "currency", "label": _("Currency"), "fieldtype": "Link", "options": "Currency", "hidden": 1},
