@@ -1,0 +1,2263 @@
+# Arabic translations for KSA Leave & Tickets.
+# Copyright (C) 2026 Mhossam-a
+# This file is distributed under the same license as the KSA Leave & Tickets project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: KSA Leave & Tickets VERSION\n"
+"Report-Msgid-Bugs-To: noreply@example.com\n"
+"POT-Creation-Date: 2026-12-20 21:04+0000\n"
+"PO-Revision-Date: 2026-12-20 21:04+0000\n"
+"Last-Translator: noreply@example.com\n"
+"Language: ar\n"
+"Language-Team: noreply@example.com\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#. Header text in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:3
+msgid "<span class=\"h4\"><b>KSA Leave &amp; Tickets</b></span>"
+msgstr "<span class=\"h4\"><b>الإجازات والتذاكر</b></span>"
+
+#. Description of the 'Child Age Limit' (Int) field in DocType 'KSA Ticket
+#. Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:135
+msgid "A child is covered until this age (on the travel date)."
+msgstr "يُغطّى الطفل حتى هذا العمر (في تاريخ السفر)."
+
+#. Description of the 'Annual Leave Type' (Link) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:59
+msgid "A normal Leave Type (not Earned Leave, not Leave Without Pay)."
+msgstr "نوع إجازة عادي (ليس إجازة مكتسبة وليس إجازة بدون راتب)."
+
+#. Description of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:5
+msgid "A place tickets are issued to (usually the employee's home city)."
+msgstr "مكان تُصدر إليه التذاكر (عادةً مدينة الموظف الأصلية)."
+
+#. Description of the 'Every N Years' (Int) field in DocType 'KSA Ticket
+#. Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:64
+msgid "A ticket falls due every N years, counted from the date of joining."
+msgstr "تستحق تذكرة كل N سنة، محسوبة من تاريخ التعيين."
+
+#. Option for the 'Entry Type' (Select) field in DocType 'KSA Leave Accrual
+#. Log'
+#. Label of a Section Break field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:98
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:10
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:11
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:13
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:40
+msgid "Accrual"
+msgstr "الاستحقاق"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:14
+msgid "Accrual Log"
+msgstr "سجل الاستحقاق"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:33
+msgid "Accrual Posted"
+msgstr "الاستحقاق المُرحّل"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:15
+msgid "Accrual Statement"
+msgstr "كشف الاستحقاق"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:106
+msgid "Accrual posted on top of a Leave Policy allocation"
+msgstr "استحقاق مُرحّل فوق تخصيص من سياسة إجازة"
+
+#: ksa_leave_tickets/accrual/engine.py:141
+#, python-brace-format
+msgid "Accrual starts in {0}"
+msgstr "يبدأ الاستحقاق في {0}"
+
+#. Label of a Date field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:81
+msgid "Accrue From Month"
+msgstr "الاستحقاق ابتداءً من شهر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:19
+msgid "Accrued"
+msgstr "المستحق"
+
+#. Label of a Currency field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:220
+msgid "Actual Cost"
+msgstr ""
+
+#. Label of a Check field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:97
+msgid "Add accrual to existing manual allocations"
+msgstr "إضافة الاستحقاق إلى التخصيصات اليدوية الموجودة"
+
+#. Label of a Link field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.js:30
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:232
+msgid "Additional Salary"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:10
+msgid "Advance"
+msgstr ""
+
+#. Label of a Data field in DocType 'KSA Ticket Destination'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:34
+msgid "Airport Code"
+msgstr "رمز المطار"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:115
+msgid "Allocation"
+msgstr ""
+
+#. Label of a Select field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:89
+msgid "Allocation Period"
+msgstr "فترة التخصيص"
+
+#: ksa_leave_tickets/accrual/engine.py:803
+msgid "Allocation Period is Leave Period but there is no active Leave Period."
+msgstr "فترة التخصيص هي فترة الإجازة، لكن لا توجد فترة إجازة نشطة."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:35
+msgid "Allocation Total"
+msgstr "إجمالي التخصيص"
+
+#: ksa_leave_tickets/accrual/engine.py:555
+#, python-brace-format
+msgid "Allocation {0} comes from Leave Policy Assignment {1}, which already grants the yearly days. Not adding accrual on top (double count)."
+msgstr "التخصيص {0} صادر من تعيين سياسة الإجازة {1} الذي يمنح الأيام السنوية بالفعل. لن يُضاف الاستحقاق فوقه (احتساب مزدوج)."
+
+#: ksa_leave_tickets/accrual/engine.py:571
+#, python-brace-format
+msgid "Allocation {0} is already expired; the period is closed"
+msgstr "التخصيص {0} منتهٍ بالفعل؛ الفترة مُغلقة"
+
+#: ksa_leave_tickets/accrual/engine.py:561
+#, python-brace-format
+msgid "Allocation {0} was made by hand. Check it, then tick 'Add accrual to existing manual allocations' in KSA Leave Settings."
+msgstr "التخصيص {0} أُنشئ يدوياً. راجعه، ثم فعّل 'إضافة الاستحقاق إلى التخصيصات اليدوية الموجودة' في إعدادات الإجازة السعودية."
+
+#. Label of a Check field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:150
+msgid "Allow Cash in Lieu"
+msgstr "السماح بالبدل النقدي"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:86
+msgid "Already posted"
+msgstr "المُرحّل سابقاً"
+
+#: ksa_leave_tickets/accrual/engine.py:420
+#, python-brace-format
+msgid "Already posted {0}"
+msgstr "مُرحّل سابقاً {0}"
+
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#. Label of a Link field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:209
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:250
+msgid "Amended From"
+msgstr ""
+
+#. Description of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:5
+msgid "An employee's request to use a ticket entitlement."
+msgstr "طلب موظف لاستخدام استحقاق تذكرة."
+
+#. Description of the 'Valid For (Months)' (Int) field in DocType 'KSA Ticket
+#. Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:72
+msgid "An unused entitlement expires this many months after it falls due."
+msgstr "ينتهي الاستحقاق غير المستخدم بعد هذا العدد من الأشهر من تاريخ استحقاقه."
+
+#. Label of a Card Break in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:19
+msgid "Annual Leave Accrual"
+msgstr "استحقاق الإجازة السنوية"
+
+#. Label of a Link field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:62
+msgid "Annual Leave Type"
+msgstr "نوع الإجازة السنوية"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:75
+msgid "Any Day of the Month"
+msgstr "أي يوم من الشهر"
+
+#. Description of the 'Salary Month' (Date) field in DocType 'KSA Leave Salary
+#. Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:121
+msgid "Any day of the month to pay. The whole month is paid (saved as its first day)."
+msgstr "أي يوم من الشهر المراد صرفه. يُصرف الشهر كاملاً (يُحفظ كأول يوم فيه)."
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:89
+msgid "Approved"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:23
+msgid "Approved Fare"
+msgstr "السعر المعتمد"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:4
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:4
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.js:4
+msgid "As On"
+msgstr "كما في"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:93
+#, python-brace-format
+msgid "Assignment {0}"
+msgstr "التعيين {0}"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:75
+msgid "Available"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:37
+msgid "Balance On Date"
+msgstr "الرصيد في التاريخ"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:26
+msgid "Before Unpaid"
+msgstr "قبل الأيام بدون راتب"
+
+#. Label of a Float field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:136
+msgid "Before Unpaid Days"
+msgstr "قبل خصم الأيام بدون راتب"
+
+#. Label of a Small Text field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:192
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:88
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:33
+msgid "Breakdown"
+msgstr "التفصيل"
+
+#. Option for the 'Class' (Select) field in DocType 'KSA Ticket Fare'
+#. Option for the 'Class' (Select) field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:39
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:94
+msgid "Business"
+msgstr "رجال الأعمال"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:78
+msgid "Calculate"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:35
+msgid "Calculate the preview now?"
+msgstr "حساب المعاينة الآن؟"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:85
+msgid "Calculated"
+msgstr "المحسوب"
+
+#. Label of a Section Break field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:114
+msgid "Calculation"
+msgstr "الحساب"
+
+#. Option for the 'Allocation Period' (Select) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:90
+msgid "Calendar Year"
+msgstr "سنة ميلادية"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:77
+msgid "Can't switch to Live"
+msgstr "لا يمكن التحويل إلى الوضع الفعلي"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:165
+#, python-brace-format
+msgid "Cancel Payroll Entry {0} first; it has already created salary slips."
+msgstr "ألغِ مسير الرواتب {0} أولاً؛ فقد أنشأ قسائم رواتب بالفعل."
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Entitlement'
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:75
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:89
+msgid "Cancelled"
+msgstr ""
+
+#. Label of a Check field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:150
+msgid "Cancelled by HR"
+msgstr "ألغته الموارد البشرية"
+
+#: ksa_leave_tickets/accrual/engine.py:623
+#, python-brace-format
+msgid "Capped by Maximum Leave Allocation Allowed ({0}) on Leave Type {1}"
+msgstr "مقيّد بالحد الأقصى المسموح للتخصيص ({0}) في نوع الإجازة {1}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:32
+msgid "Carried Forward"
+msgstr "مُرحّل"
+
+#. Label of a Section Break field in DocType 'KSA Ticket Policy'
+#. Option for the 'Settlement' (Select) field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:143
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:125
+msgid "Cash in Lieu"
+msgstr "بدل نقدي"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:75
+msgid "Cashed"
+msgstr "صُرف نقداً"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:126
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:22
+msgid "Check"
+msgstr ""
+
+#. Option for the 'Relation' (Select) field in DocType 'KSA Employee Dependent'
+#. Option for the 'Traveller' (Select) field in DocType 'KSA Ticket Fare'
+#. Option for the 'Traveller' (Select) field in DocType 'KSA Ticket Request
+#. Traveller'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:29
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:29
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:22
+msgid "Child"
+msgstr "طفل"
+
+#. Label of a Int field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:138
+msgid "Child Age Limit"
+msgstr "الحد الأقصى لعمر الطفل"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:99
+msgid "Choose the annual leave type to see the checks."
+msgstr "اختر نوع الإجازة السنوية لعرض الفحوصات."
+
+#. Label of a Select field in DocType 'KSA Ticket Fare'
+#. Label of a Select field in DocType 'KSA Ticket Policy'
+#. Label of a Data field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:38
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:93
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:140
+msgid "Class"
+msgstr "الدرجة"
+
+#. Label of a Link field in DocType 'KSA Leave Accrual Log'
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#. Label of a Link field in DocType 'KSA Leave Settings'
+#. Label of a Link field in DocType 'KSA Ticket Entitlement'
+#. Label of a Link field in DocType 'KSA Ticket Policy'
+#. Label of a Link field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:62
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:58
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:70
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:53
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:44
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:64
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.js:3
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:3
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:3
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.js:3
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.js:3
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.js:3
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.js:3
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.js:3
+msgid "Company"
+msgstr ""
+
+#. Option for the 'Settlement' (Select) field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:125
+msgid "Company Booking"
+msgstr "حجز الشركة"
+
+#. Description of the 'Settlement' (Select) field in DocType 'KSA Ticket
+#. Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:121
+msgid "Company Booking: HR books the tickets. Cash in Lieu: the fare is paid with the salary."
+msgstr "حجز الشركة: تحجز الموارد البشرية التذاكر. بدل نقدي: يُصرف سعر التذكرة مع الراتب."
+
+#. Label of a Int field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:173
+msgid "Completed Years (Month End)"
+msgstr "السنوات المكتملة (نهاية الشهر)"
+
+#. Option for the 'Entry Type' (Select) field in DocType 'KSA Leave Accrual
+#. Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:98
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log_list.js:5
+msgid "Correction"
+msgstr "تصحيح"
+
+#. Label of a Check field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:167
+msgid "Count Absent Attendance as Unpaid"
+msgstr "احتساب الغياب كيوم بدون راتب"
+
+#. Label of a Check field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:160
+msgid "Count Partially Paid Leave"
+msgstr "احتساب الإجازة مدفوعة جزئياً"
+
+#. Label of a Link field in DocType 'KSA Ticket Destination'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:28
+msgid "Country"
+msgstr ""
+
+#. Label of a Check field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:123
+msgid "Covers Children"
+msgstr "تشمل الأطفال"
+
+#. Label of a Check field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:106
+msgid "Covers Spouse"
+msgstr "تشمل الزوج/الزوجة"
+
+#: ksa_leave_tickets/public/js/leave_application.js:57
+msgid "Create Payroll Entry"
+msgstr "إنشاء مسير رواتب"
+
+#: ksa_leave_tickets/accrual/engine.py:711
+#, python-brace-format
+msgid "Created by KSA accrual for {0}: {1}"
+msgstr "أنشأه الاستحقاق السعودي لـ {0}: {1}"
+
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#. Label of a Link field in DocType 'KSA Ticket Entitlement'
+#. Label of a Link field in DocType 'KSA Ticket Request'
+#. Label of a Link field in DocType 'KSA Ticket Request Traveller'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:198
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:130
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:191
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:59
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:31
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:23
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:27
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:25
+msgid "Currency"
+msgstr ""
+
+#. Label of a Int field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:81
+msgid "Cycle"
+msgstr "الدورة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:28
+msgid "Daily Wage"
+msgstr "الأجر اليومي"
+
+#. Label of a Date field in DocType 'KSA Employee Dependent'
+#. Label of a Date field in DocType 'KSA Ticket Request Traveller'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:37
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:38
+msgid "Date of Birth"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:29
+msgid "Days / Year After"
+msgstr "أيام/سنة بعد"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:28
+msgid "Days / Year Now"
+msgstr "أيام/سنة حالياً"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:17
+msgid "Days Left"
+msgstr "الأيام المتبقية"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:20
+msgid "Days Not Accrued"
+msgstr "أيام لم تُستحق"
+
+#. Label of a Float field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:129
+msgid "Days Posted by This Entry"
+msgstr "الأيام المُرحّلة بهذا القيد"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:27
+msgid "Days To Go"
+msgstr "الأيام المتبقية"
+
+#. Label of a Int field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:154
+msgid "Days in Month"
+msgstr "أيام الشهر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:8
+msgid "Days in a Month"
+msgstr "عدد أيام الشهر"
+
+#. Label of a Float field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:115
+msgid "Days per Year After Threshold"
+msgstr "أيام السنة بعد الحد"
+
+#. Label of a Float field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:108
+msgid "Days per Year Before Threshold"
+msgstr "أيام السنة قبل الحد"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:20
+msgid "Days per year can't be more than 366"
+msgstr "لا يمكن أن تزيد أيام السنة عن 366"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:18
+msgid "Days per year must be more than zero"
+msgstr "يجب أن تكون أيام السنة أكبر من صفر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:62
+#, python-brace-format
+msgid "Days were already posted to {0}. Changing the leave type now would split the balance in two. Cancel those allocations first, or keep the leave type."
+msgstr "رُحّلت أيام بالفعل إلى {0}. تغيير نوع الإجازة الآن سيقسم الرصيد إلى قسمين. ألغِ تلك التخصيصات أولاً، أو أبقِ نوع الإجازة."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:6
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:6
+msgid "Default: the annual leave type in KSA Leave Settings"
+msgstr "الافتراضي: نوع الإجازة السنوية في إعدادات الإجازة السعودية"
+
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#. Label of a Link field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:66
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:72
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:5
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:25
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:24
+msgid "Department"
+msgstr ""
+
+#. Label of a Date field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:151
+msgid "Departure Date"
+msgstr "تاريخ المغادرة"
+
+#. Label of a Data field in DocType 'KSA Ticket Destination'
+#. Label of a Link field in DocType 'KSA Ticket Entitlement'
+#. Label of a Link field in DocType 'KSA Ticket Fare'
+#. Label of a Link field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:106
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:134
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:23
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:19
+msgid "Destination"
+msgstr "الوجهة"
+
+#. Label of a Section Break field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:101
+msgid "Details"
+msgstr ""
+
+#. Label of a Check field in DocType 'KSA Ticket Destination'
+#. Label of a Check field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:18
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:41
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:55
+msgid "Disabled"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:89
+msgid "Draft"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:20
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:15
+msgid "Due"
+msgstr "مستحق"
+
+#. Label of a Date field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:89
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.js:7
+msgid "Due From"
+msgstr "مستحق من"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.js:8
+msgid "Due To"
+msgstr "مستحق حتى"
+
+#. Option for the 'Class' (Select) field in DocType 'KSA Ticket Fare'
+#. Option for the 'Class' (Select) field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:39
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:94
+msgid "Economy"
+msgstr "السياحية"
+
+#. Label of a Float field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:160
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:24
+msgid "Employed Days"
+msgstr "أيام العمل"
+
+#. Label of a Link field in DocType 'KSA Leave Accrual Log'
+#. Name of a role
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#. Label of a Link field in DocType 'KSA Ticket Entitlement'
+#. Option for the 'Traveller' (Select) field in DocType 'KSA Ticket Fare'
+#. Label of a Link field in DocType 'KSA Ticket Request'
+#. Option for the 'Traveller' (Select) field in DocType 'KSA Ticket Request
+#. Traveller'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:44
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:272
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:41
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:268
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:74
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:115
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:90
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:35
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:204
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:29
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:47
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:314
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:22
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.js:4
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:19
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:5
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:26
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:23
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.js:4
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:11
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:22
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:18
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.js:4
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:12
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.js:4
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:14
+#: ksa_leave_tickets/tickets/entitlements.py:73
+msgid "Employee"
+msgstr ""
+
+#. Label of a Data field in DocType 'KSA Leave Accrual Log'
+#. Label of a Data field in DocType 'KSA Leave Salary Advance'
+#. Label of a Data field in DocType 'KSA Ticket Entitlement'
+#. Label of a Data field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:54
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:51
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:45
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:57
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:20
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:27
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:24
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:12
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:23
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:19
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:13
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:15
+msgid "Employee Name"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.py:16
+#, python-brace-format
+msgid "Employee {0} already has an entitlement due on {1}"
+msgstr "للموظف {0} استحقاق بالفعل بتاريخ {1}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:57
+#, python-brace-format
+msgid "Employee {0} is not active"
+msgstr "الموظف {0} غير نشط"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:59
+#, python-brace-format
+msgid "Employee {0} leaves before this month"
+msgstr "يترك الموظف {0} العمل قبل هذا الشهر"
+
+#: ksa_leave_tickets/accrual/engine.py:852
+msgid "Enable the accrual first"
+msgstr "فعّل الاستحقاق أولاً"
+
+#. Label of a Check field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:47
+msgid "Enabled"
+msgstr ""
+
+#. Label of a Date field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:137
+msgid "End Date"
+msgstr ""
+
+#. Label of a Section Break field in DocType 'KSA Ticket Policy'
+#. Label of a Link field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:60
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:96
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:28
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:11
+msgid "Entitlement"
+msgstr "الاستحقاق"
+
+#. Label of a Section Break field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:102
+msgid "Entitlement (Labor Law Article 109)"
+msgstr "الاستحقاق (المادة 109 من نظام العمل)"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:63
+#, python-brace-format
+msgid "Entitlement {0} belongs to another employee"
+msgstr "الاستحقاق {0} يخص موظفاً آخر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:81
+#, python-brace-format
+msgid "Entitlement {0} expired on {1}"
+msgstr "انتهى الاستحقاق {0} في {1}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:79
+#, python-brace-format
+msgid "Entitlement {0} is already used by request {1}"
+msgstr "الاستحقاق {0} مستخدم بالفعل في الطلب {1}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:67
+#, python-brace-format
+msgid "Entitlement {0} was cancelled by HR"
+msgstr "ألغت الموارد البشرية الاستحقاق {0}"
+
+#. Description of the 'Generate From' (Date) field in DocType 'KSA Ticket
+#. Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:83
+msgid "Entitlements that fell due before this date are not created (start of using this app)."
+msgstr "لا تُنشأ الاستحقاقات التي حلّت قبل هذا التاريخ (بداية استخدام التطبيق)."
+
+#. Label of a Select field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:97
+msgid "Entry Type"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:21
+msgid "Estimated"
+msgstr "التقديري"
+
+#. Label of a Currency field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:122
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:25
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:116
+msgid "Estimated Cost"
+msgstr ""
+
+#. Label of a Int field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:67
+msgid "Every N Years"
+msgstr "كل N سنة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.py:10
+msgid "Every N Years must be at least 1"
+msgstr "يجب ألا تقل قيمة كل N سنة عن 1"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:55
+msgid "Every completed month from this one is recalculated. Differences are posted as corrections."
+msgstr "يُعاد حساب كل شهر مكتمل من هذا الشهر. تُرحّل الفروق كتصحيحات."
+
+#: ksa_leave_tickets/public/js/leave_application.js:41
+msgid "Every month of this leave already has a salary advance."
+msgstr "كل أشهر هذه الإجازة لها راتب مقدم بالفعل."
+
+#. Description of the 'Recheck Last N Months' (Int) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:176
+msgid "Every night the last N completed months are recalculated and any difference is posted as a correction."
+msgstr "كل ليلة يُعاد حساب آخر N شهر مكتمل ويُرحّل أي فرق كتصحيح."
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:75
+msgid "Expired"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:16
+msgid "Expires"
+msgstr ""
+
+#. Label of a Date field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:95
+msgid "Expires On"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.py:12
+msgid "Expires On can't be before the Due Date"
+msgstr "لا يمكن أن يكون تاريخ الانتهاء قبل تاريخ الاستحقاق"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:54
+#, python-brace-format
+msgid "Expires {0}"
+msgstr "ينتهي {0}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:13
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:72
+msgid "Explain One Employee"
+msgstr "شرح حساب موظف"
+
+#. Label of a Section Break field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:100
+msgid "Family"
+msgstr "العائلة"
+
+#. Label of a Currency field in DocType 'KSA Ticket Request Traveller'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:51
+msgid "Fare"
+msgstr "السعر"
+
+#. Label of a Section Break field in DocType 'KSA Ticket Policy'
+#. Label of a Table field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:163
+msgid "Fares"
+msgstr "الأسعار"
+
+#. Option for the 'Class' (Select) field in DocType 'KSA Ticket Fare'
+#. Option for the 'Class' (Select) field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:39
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:94
+msgid "First"
+msgstr ""
+
+#. Description of the 'Accrue From Month' (Date) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:78
+msgid "First month to accrue. Saved as the first day of that month. Balances before it come from your opening allocations."
+msgstr "أول شهر يُحتسب. يُحفظ كأول يوم في الشهر. الأرصدة قبله تأتي من التخصيصات الافتتاحية."
+
+#. Description of the 'Fares' (Table) field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:166
+msgid "Fixed round-trip fare per destination, traveller and class."
+msgstr "سعر ثابت ذهاباً وعودة لكل وجهة ومسافر ودرجة."
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:115
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:30
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.js:4
+msgid "From"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:52
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.js:5
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.js:6
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.js:5
+msgid "From Month"
+msgstr "من شهر"
+
+#. Label of a Date field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:86
+msgid "Generate From"
+msgstr "الإنشاء ابتداءً من"
+
+#. Name of a role
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:257
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:251
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:238
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:73
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:187
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:202
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:292
+msgid "HR Manager"
+msgstr ""
+
+#. Name of a role
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:266
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:262
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:248
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:84
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:197
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:212
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:305
+msgid "HR User"
+msgstr ""
+
+#: ksa_leave_tickets/accrual/engine.py:703
+#, python-brace-format
+msgid "HRMS refused the new allocation: {0}"
+msgstr "رفض نظام الموارد البشرية التخصيص الجديد: {0}"
+
+#. Label of a Date field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:186
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:26
+msgid "Higher Rate From"
+msgstr "المعدل الأعلى من"
+
+#. Label of a Data field in DocType 'KSA Employee Dependent'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:44
+msgid "ID / Iqama / Passport"
+msgstr "الهوية / الإقامة / الجواز"
+
+#. Label of a Data field in DocType 'KSA Ticket Request Traveller'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:44
+msgid "ID / Passport"
+msgstr "الهوية / الجواز"
+
+#. Label of a Float field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:149
+msgid "Ignore First N Unpaid Days per Month"
+msgstr "تجاهل أول N يوم بدون راتب في الشهر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:9
+msgid "Include Zero Balances"
+msgstr "تضمين الأرصدة الصفرية"
+
+#. Label of a Section Break field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:198
+msgid "Issue"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:89
+msgid "Issued"
+msgstr ""
+
+#. Label of a Date field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:210
+msgid "Issued On"
+msgstr "تاريخ الإصدار"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:40
+msgid "Issues"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:110
+msgid "KSA Accrual"
+msgstr "الاستحقاق السعودي"
+
+#. Name of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:61
+msgid "KSA Employee Dependent"
+msgstr "مرافق الموظف"
+
+#. Name of a DocType
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:237
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:39
+msgid "KSA Leave Accrual Log"
+msgstr "سجل استحقاق الإجازة"
+
+#. Name of a report
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:162
+msgid "KSA Leave Accrual Statement"
+msgstr "كشف استحقاق الإجازة"
+
+#. Name of a report
+#. Label of a Link in the KSA Leave Tickets Workspace
+#. Label of a shortcut in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:173
+msgid "KSA Leave Balance Reconciliation"
+msgstr "مطابقة أرصدة الإجازات"
+
+#. Name of a report
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:195
+msgid "KSA Leave Liability"
+msgstr "التزام الإجازات"
+
+#. Name of a DocType
+#. Label of a Link in the KSA Leave Tickets Workspace
+#. Label of a shortcut in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:222
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:132
+msgid "KSA Leave Salary Advance"
+msgstr "صرف الراتب مقدماً مع الإجازة"
+
+#. Name of a report
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:239
+msgid "KSA Leave Salary Advance Register"
+msgstr "سجل صرف الرواتب مقدماً"
+
+#. Name of a DocType
+#. Label of a Link in the KSA Leave Tickets Workspace
+#. Label of a shortcut in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:217
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:28
+msgid "KSA Leave Settings"
+msgstr "إعدادات الإجازة السعودية"
+
+#. Name of a Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:14
+msgid "KSA Leave Tickets"
+msgstr "الإجازات والتذاكر"
+
+#. Name of a report
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:206
+msgid "KSA Service Milestones"
+msgstr "مواعيد إتمام سنوات الخدمة"
+
+#. Name of a report
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:228
+msgid "KSA Ticket Cost Forecast"
+msgstr "توقع تكلفة التذاكر"
+
+#. Name of a DocType
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:49
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:91
+msgid "KSA Ticket Destination"
+msgstr "وجهة التذاكر"
+
+#. Name of a DocType
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:163
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:102
+msgid "KSA Ticket Entitlement"
+msgstr "استحقاق تذكرة السفر"
+
+#. Name of a report
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:217
+msgid "KSA Ticket Entitlements"
+msgstr "استحقاقات تذاكر السفر"
+
+#. Name of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:57
+msgid "KSA Ticket Fare"
+msgstr "سعر التذكرة"
+
+#. Name of a DocType
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:178
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:80
+msgid "KSA Ticket Policy"
+msgstr "سياسة تذاكر السفر"
+
+#. Name of a DocType
+#. Label of a Link in the KSA Leave Tickets Workspace
+#. Label of a shortcut in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:263
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:113
+msgid "KSA Ticket Request"
+msgstr "طلب تذكرة سفر"
+
+#. Name of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:69
+msgid "KSA Ticket Request Traveller"
+msgstr "مسافر في طلب التذكرة"
+
+#. Name of a report
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.json:19
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:184
+msgid "KSA Unpaid Leave Impact"
+msgstr "أثر الإجازة بدون راتب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:113
+msgid "KSA accrual"
+msgstr "الاستحقاق السعودي"
+
+#: ksa_leave_tickets/accrual/engine.py:689
+msgid "KSA accrual (created by KSA Leave Tickets)"
+msgstr "الاستحقاق السعودي (أنشأه تطبيق الإجازات والتذاكر)"
+
+#: ksa_leave_tickets/accrual/engine.py:663
+#, python-brace-format
+msgid "KSA accrual {0} for {1}: {2}"
+msgstr "الاستحقاق السعودي {0} لـ {1}: {2}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:115
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:29
+msgid "Kind"
+msgstr "النوع"
+
+#. Label of a Datetime field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:189
+msgid "Last Run On"
+msgstr "آخر تشغيل في"
+
+#. Label of a Small Text field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:196
+msgid "Last Run Summary"
+msgstr "ملخص آخر تشغيل"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:14
+msgid "Leave"
+msgstr ""
+
+#. Label of a Link field in DocType 'KSA Leave Accrual Log'
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:203
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:28
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:50
+msgid "Leave Allocation"
+msgstr ""
+
+#: ksa_leave_tickets/accrual/events.py:46
+#, python-brace-format
+msgid "Leave Allocation {0} was cancelled"
+msgstr "أُلغي تخصيص الإجازة {0}"
+
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:89
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:61
+msgid "Leave Application"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:40
+#, python-brace-format
+msgid "Leave Application {0} belongs to another employee"
+msgstr "طلب الإجازة {0} يخص موظفاً آخر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:42
+#, python-brace-format
+msgid "Leave Application {0} must be approved and submitted first"
+msgstr "يجب اعتماد طلب الإجازة {0} وتأكيده أولاً"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:26
+msgid "Leave Balance (Days)"
+msgstr "رصيد الإجازة (أيام)"
+
+#. Label of a Date field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:105
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:15
+msgid "Leave From"
+msgstr "الإجازة من"
+
+#. Label of a Link field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:210
+msgid "Leave Ledger Entry"
+msgstr ""
+
+#. Option for the 'Allocation Period' (Select) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:90
+msgid "Leave Period"
+msgstr "فترة الإجازة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:110
+msgid "Leave Policy"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:113
+msgid "Leave Policy (skipped)"
+msgstr "سياسة إجازة (تم تخطيها)"
+
+#. Label of a Date field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:112
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:16
+msgid "Leave To"
+msgstr "الإجازة إلى"
+
+#. Label of a Link field in DocType 'KSA Leave Accrual Log'
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:69
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:97
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:6
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:6
+msgid "Leave Type"
+msgstr ""
+
+#: ksa_leave_tickets/accrual/engine.py:267
+#, python-brace-format
+msgid "Leave Type {0} is Compensatory"
+msgstr "نوع الإجازة {0} تعويضي"
+
+#: ksa_leave_tickets/accrual/engine.py:265
+#, python-brace-format
+msgid "Leave Type {0} is Leave Without Pay"
+msgstr "نوع الإجازة {0} إجازة بدون راتب"
+
+#: ksa_leave_tickets/accrual/engine.py:261
+#, python-brace-format
+msgid "Leave Type {0} is an Earned Leave: HRMS would accrue it too (double accrual). Untick Is Earned Leave."
+msgstr "نوع الإجازة {0} إجازة مكتسبة: سيحتسبها نظام الموارد البشرية أيضاً (استحقاق مزدوج). ألغِ خيار إجازة مكتسبة."
+
+#: ksa_leave_tickets/accrual/engine.py:256
+#, python-brace-format
+msgid "Leave Type {0} not found"
+msgstr "نوع الإجازة {0} غير موجود"
+
+#. Description of the 'Company' (Link) field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:41
+msgid "Leave empty for all companies."
+msgstr "اتركه فارغاً لكل الشركات."
+
+#. Description of the 'Travellers' (Table) field in DocType 'KSA Ticket
+#. Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:173
+msgid "Leave empty to fill with the employee and the eligible dependents."
+msgstr "اتركه فارغاً ليُملأ بالموظف والمرافقين المستحقين."
+
+#. Description of the 'Company' (Link) field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:67
+msgid "Leave empty to include every company."
+msgstr "اتركه فارغاً لتشمل كل الشركات."
+
+#. Description of the 'Destination' (Link) field in DocType 'KSA Ticket
+#. Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:129
+msgid "Leave empty to use the entitlement's destination."
+msgstr "اتركه فارغاً لاستخدام وجهة الاستحقاق."
+
+#. Description of the 'Entitlement' (Link) field in DocType 'KSA Ticket
+#. Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:93
+msgid "Leave empty to use the oldest available entitlement."
+msgstr "اتركه فارغاً لاستخدام أقدم استحقاق متاح."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:36
+msgid "Ledger Total"
+msgstr "إجمالي الدفتر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:29
+msgid "Liability"
+msgstr ""
+
+#. Option for the 'Mode' (Select) field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:55
+msgid "Live"
+msgstr "فعلي"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:80
+msgid "Live mode: the next run posts days to Leave Allocations. Review the pre-flight list below first, then use 'Run Now' or wait for the nightly run."
+msgstr "الوضع الفعلي: التشغيل القادم يُرحّل الأيام إلى تخصيصات الإجازة. راجع قائمة الفحص المبدئي أدناه أولاً، ثم استخدم 'تشغيل الآن' أو انتظر التشغيل الليلي."
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:113
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:110
+msgid "Manual"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:34
+msgid "Manual / Opening"
+msgstr "يدوي / افتتاحي"
+
+#. Label of a Int field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:130
+msgid "Max Children"
+msgstr "الحد الأقصى للأطفال"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.py:16
+msgid "Max Children must be at least 1 when children are covered"
+msgstr "يجب ألا يقل الحد الأقصى للأطفال عن 1 عند تغطية الأطفال"
+
+#. Label of a Int field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:113
+msgid "Max Spouses"
+msgstr "الحد الأقصى للأزواج"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.py:14
+msgid "Max Spouses must be at least 1 when spouses are covered"
+msgstr "يجب ألا يقل الحد الأقصى للأزواج عن 1 عند تغطيتهم"
+
+#: ksa_leave_tickets/accrual/engine.py:793
+#, python-brace-format
+msgid "Maximum Leave Allocation Allowed on {0} is {1}, below {2}: accrual will stop at the cap. Set it to 0 unless that is intended."
+msgstr "الحد الأقصى المسموح للتخصيص في {0} هو {1}، أقل من {2}: سيتوقف الاستحقاق عند الحد. اجعله 0 ما لم يكن ذلك مقصوداً."
+
+#. Label of a Select field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:21
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:54
+msgid "Mode"
+msgstr "الوضع"
+
+#. Label of a Date field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:82
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:84
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:21
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:21
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:16
+msgid "Month"
+msgstr ""
+
+#. Label of a Float field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:120
+msgid "Month Entitlement (Calculated)"
+msgstr "استحقاق الشهر (محسوب)"
+
+#. Label of a Float field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:179
+msgid "Monthly Rate (Month End)"
+msgstr "المعدل الشهري (نهاية الشهر)"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:27
+msgid "Monthly Wage"
+msgstr "الأجر الشهري"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.js:5
+msgid "Months Ahead"
+msgstr "أشهر قادمة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.js:6
+msgid "Months Back"
+msgstr "أشهر سابقة"
+
+#. Label of a Section Break field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:240
+msgid "More"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:48
+msgid "More than one salary slip for this month"
+msgstr "أكثر من قسيمة راتب لهذا الشهر"
+
+#. Label of a Data field in DocType 'KSA Employee Dependent'
+#. Label of a Data field in DocType 'KSA Ticket Request Traveller'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:20
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:30
+msgid "Name"
+msgstr ""
+
+#. Label of a Currency field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:189
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:20
+msgid "Net Pay"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:102
+#, python-brace-format
+msgid "New Leaves Allocated ({0}) differs from its ledger ({1})"
+msgstr "الإجازات المخصصة الجديدة ({0}) تختلف عن الدفتر ({1})"
+
+#: ksa_leave_tickets/accrual/engine.py:583
+#, python-brace-format
+msgid "New allocation {0}"
+msgstr "تخصيص جديد {0}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.js:15
+msgid "Next: open the Payroll Entry, submit it to create the salary slip, then submit the slip and make the bank entry."
+msgstr "التالي: افتح مسير الرواتب وأكّده لإنشاء قسيمة الراتب، ثم أكّد القسيمة وأنشئ القيد البنكي."
+
+#: ksa_leave_tickets/accrual/engine.py:801
+msgid "No Leave Type is marked Is Leave Without Pay, so unpaid leave can't be detected."
+msgstr "لا يوجد نوع إجازة مُعلّم كإجازة بدون راتب، لذلك لا يمكن اكتشاف الإجازات بدون راتب."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:94
+msgid "No Salary Structure Assignment"
+msgstr "لا يوجد تعيين هيكل رواتب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:98
+#, python-brace-format
+msgid "No Salary Structure Assignment for {0} on {1}"
+msgstr "لا يوجد تعيين هيكل رواتب لـ {0} في {1}"
+
+#: ksa_leave_tickets/accrual/engine.py:677
+#, python-brace-format
+msgid "No active Leave Period covers {0} for company {1}"
+msgstr "لا توجد فترة إجازة نشطة تغطي {0} للشركة {1}"
+
+#: ksa_leave_tickets/accrual/engine.py:579
+msgid "No allocation to correct"
+msgstr "لا يوجد تخصيص لتصحيحه"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.js:15
+msgid "No available ticket entitlement for this employee"
+msgstr "لا يوجد استحقاق تذكرة متاح لهذا الموظف"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:88
+msgid "No destination on the employee"
+msgstr "لا توجد وجهة في ملف الموظف"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:90
+#, python-brace-format
+msgid "No fare for: {0}"
+msgstr "لا يوجد سعر لـ: {0}"
+
+#: ksa_leave_tickets/tickets/entitlements.py:190
+#, python-brace-format
+msgid "No fare in policy {0} for: {1}"
+msgstr "لا يوجد سعر في السياسة {0} لـ: {1}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.py:31
+#, python-brace-format
+msgid "No fare is entered for class {0} yet; entitlements will show no cost."
+msgstr "لم يُدخل سعر للدرجة {0} بعد؛ ستظهر الاستحقاقات بدون تكلفة."
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:111
+msgid "No problems found"
+msgstr "لا توجد مشاكل"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:84
+msgid "No submitted Salary Slip"
+msgstr "لا توجد قسيمة راتب مؤكدة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:31
+msgid "Not Posted"
+msgstr "غير مُرحّل"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:214
+#, python-brace-format
+msgid "Not included, their salary for this month was paid in advance: {0}"
+msgstr "غير مشمولين، صُرف راتبهم لهذا الشهر مقدماً: {0}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:26
+msgid "Note"
+msgstr ""
+
+#. Label of a Section Break field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:143
+msgid "Notes"
+msgstr ""
+
+#: ksa_leave_tickets/accrual/engine.py:175
+msgid "Nothing to calculate"
+msgstr "لا يوجد ما يُحسب"
+
+#: ksa_leave_tickets/accrual/engine.py:429
+msgid "Nothing to post"
+msgstr "لا يوجد ما يُرحّل"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:12
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:126
+msgid "OK"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:30
+msgid "Of Which Corrections"
+msgstr "منها تصحيحات"
+
+#. Description of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:5
+msgid "One row per employee and month: calculated entitlement and what was posted."
+msgstr "صف لكل موظف وشهر: الاستحقاق المحسوب وما تم ترحيله."
+
+#. Description of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:5
+msgid "One ticket that has fallen due for an employee."
+msgstr "تذكرة واحدة استحقها موظف."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:7
+msgid "Only Issues"
+msgstr "المشاكل فقط"
+
+#. Description of the 'Payment Account' (Link) field in DocType 'KSA Leave
+#. Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:152
+msgid "Optional: bank or cash account used later for the bank entry."
+msgstr "اختياري: حساب البنك أو النقدية المستخدم لاحقاً في القيد البنكي."
+
+#. Description of the 'Count Partially Paid Leave' (Check) field in DocType
+#. 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json
+msgid "Partially paid leave types reduce accrual by their unpaid share (1 − fraction of daily salary)."
+msgstr "أنواع الإجازة المدفوعة جزئياً تخفض الاستحقاق بنسبة الجزء غير المدفوع (1 − نسبة الأجر اليومي)."
+
+#: ksa_leave_tickets/public/js/leave_application.js:19
+#: ksa_leave_tickets/public/js/leave_application.js:45
+msgid "Pay Salary in Advance"
+msgstr "صرف الراتب مقدماً"
+
+#. Label of a Date field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:164
+msgid "Pay With Salary Of"
+msgstr "الصرف مع راتب"
+
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:155
+msgid "Payment Account"
+msgstr ""
+
+#. Label of a Section Break field in DocType 'KSA Leave Salary Advance'
+#. Label of a Section Break field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:161
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:227
+msgid "Payroll"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+msgid "Payroll Cancelled"
+msgstr "أُلغي المسير"
+
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#. Label of a Link in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.js:9
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:167
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:18
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:143
+msgid "Payroll Entry"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+msgid "Payroll Entry Created"
+msgstr "أُنشئ مسير الرواتب"
+
+#: ksa_leave_tickets/public/js/leave_application.js:65
+#, python-brace-format
+msgid "Payroll Entry {0} created. Continue there: Create Salary Slips, then Submit."
+msgstr "أُنشئ مسير الرواتب {0}. أكمل من هناك: إنشاء قسائم الرواتب ثم التأكيد."
+
+#. Label of a Date field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:148
+msgid "Payroll Posting Date"
+msgstr "تاريخ ترحيل الرواتب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:117
+msgid "Payroll Settings: salary is based on Attendance and unmarked days count as Absent. A slip made before the month ends would deduct every day not marked yet. Mark the attendance for the month first, or set 'Consider Unmarked Attendance As' to Present."
+msgstr "إعدادات الرواتب: الراتب مبني على الحضور والأيام غير المسجلة تُحسب غياباً. القسيمة المُنشأة قبل نهاية الشهر ستخصم كل يوم لم يُسجل بعد. سجّل حضور الشهر أولاً، أو اجعل 'اعتبار الحضور غير المسجل' حاضراً."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:50
+msgid "Payroll cancelled: cancel this advance or make a new one"
+msgstr "أُلغي المسير: ألغِ هذا الصرف المقدم أو أنشئ واحداً جديداً"
+
+#: ksa_leave_tickets/accrual/engine.py:842
+#, python-brace-format
+msgid "Payroll is based on {0}."
+msgstr "الرواتب مبنية على {0}."
+
+#. Description of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:5
+msgid "Pays one month's salary before the annual leave, through a single-employee Payroll Entry."
+msgstr "يصرف راتب شهر قبل الإجازة السنوية من خلال مسير رواتب لموظف واحد."
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:89
+msgid "Pending Approval"
+msgstr "بانتظار الموافقة"
+
+#. Label of a Date field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:89
+msgid "Period End"
+msgstr "نهاية الفترة"
+
+#: ksa_leave_tickets/accrual/engine.py:576
+#, python-brace-format
+msgid "Period already expired: posted to the new carry-forward allocation {0}"
+msgstr "الفترة منتهية بالفعل: رُحّل إلى تخصيص الترحيل الجديد {0}"
+
+#. Description of the 'Allocation Period' (Select) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:86
+msgid "Period of each Leave Allocation the accrual creates."
+msgstr "فترة كل تخصيص إجازة يُنشئه الاستحقاق."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:14
+msgid "Policy"
+msgstr ""
+
+#. Label of a Data field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:36
+msgid "Policy Name"
+msgstr "اسم السياسة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:153
+#, python-brace-format
+msgid "Policy {0} covers {1} child(ren)"
+msgstr "السياسة {0} تغطي {1} طفل/أطفال"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:151
+#, python-brace-format
+msgid "Policy {0} covers {1} spouse(s)"
+msgstr "السياسة {0} تغطي {1} زوج/أزواج"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:161
+#, python-brace-format
+msgid "Policy {0} has no {1} fare for {2} to {3}"
+msgstr "السياسة {0} ليس بها سعر {1} لـ {2} إلى {3}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:34
+msgid "Post the accrual now for every completed month that needs it?"
+msgstr "ترحيل الاستحقاق الآن لكل شهر مكتمل يحتاجه؟"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:108
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.js:14
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:29
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:93
+msgid "Posted"
+msgstr "مُرحّل"
+
+#. Label of a Datetime field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:221
+msgid "Posted On"
+msgstr "تاريخ الترحيل"
+
+#. Label of a Section Break field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:198
+msgid "Posting"
+msgstr "الترحيل"
+
+#. Label of a HTML field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:208
+msgid "Pre-flight"
+msgstr "فحص مبدئي"
+
+#. Label of a Section Break field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:203
+msgid "Pre-flight Checks"
+msgstr "الفحوصات المبدئية"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Accrual Log'
+#. Option for the 'Mode' (Select) field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:108
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:55
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:91
+msgid "Preview"
+msgstr ""
+
+#. Description of the 'Mode' (Select) field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:51
+msgid "Preview only calculates and logs. Live posts the days to Leave Allocations."
+msgstr "المعاينة تحسب وتسجل فقط. الوضع الفعلي يُرحّل الأيام إلى تخصيصات الإجازة."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:97
+msgid "Projected"
+msgstr "متوقع"
+
+#. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:141
+msgid "Proportional"
+msgstr "نسبي"
+
+#. Description of the 'Unpaid Days Method' (Select) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:137
+msgid "Proportional: each unpaid calendar day stops that day's share. Whole Month Only: nothing accrues only when the whole month is unpaid. Threshold: the first N unpaid days in a month are ignored."
+msgstr "نسبي: كل يوم بدون راتب يوقف حصة ذلك اليوم. الشهر كاملاً فقط: لا يُستحق شيء إلا إذا كان الشهر كله بدون راتب. حد: تُتجاهل أول N أيام بدون راتب في الشهر."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:23
+msgid "Rate / Month"
+msgstr "المعدل / شهر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:58
+msgid "Recalculate"
+msgstr "إعادة الحساب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:11
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:47
+msgid "Recalculate From Month"
+msgstr "إعادة الحساب من شهر"
+
+#. Label of a Int field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:179
+msgid "Recheck Last N Months"
+msgstr "إعادة فحص آخر N شهر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:24
+msgid "Recheck Last N Months must be between 0 and 24"
+msgstr "يجب أن تكون إعادة فحص آخر N شهر بين 0 و 24"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.js:24
+msgid "Refill Travellers"
+msgstr "إعادة تعبئة المسافرين"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:89
+msgid "Rejected"
+msgstr ""
+
+#. Label of a Select field in DocType 'KSA Employee Dependent'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:28
+msgid "Relation"
+msgstr ""
+
+#. Label of a Small Text field in DocType 'KSA Leave Accrual Log'
+#. Label of a Small Text field in DocType 'KSA Leave Salary Advance'
+#. Label of a Small Text field in DocType 'KSA Ticket Entitlement'
+#. Label of a Small Text field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:227
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:204
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:155
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:245
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:34
+msgid "Remarks"
+msgstr ""
+
+#. Label of a Card Break in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:153
+msgid "Reports"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:22
+msgid "Request"
+msgstr "الطلب"
+
+#. Label of a Date field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:111
+msgid "Request Date"
+msgstr "تاريخ الطلب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.js:4
+msgid "Request Ticket"
+msgstr "طلب تذكرة"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:75
+msgid "Requested"
+msgstr ""
+
+#. Label of a Date field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:158
+msgid "Return Date"
+msgstr "تاريخ العودة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:105
+msgid "Return Date can't be before the Departure Date"
+msgstr "لا يمكن أن يكون تاريخ العودة قبل تاريخ المغادرة"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:108
+msgid "Reversed"
+msgstr "معكوس"
+
+#. Label of a Currency field in DocType 'KSA Ticket Fare'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:47
+msgid "Round-Trip Fare"
+msgstr "سعر الذهاب والعودة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.py:25
+#, python-brace-format
+msgid "Row {0}: fare for {1} / {2} / {3} is entered twice"
+msgstr "الصف {0}: سعر {1} / {2} / {3} مُدخل مرتين"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.py:28
+#, python-brace-format
+msgid "Row {0}: fare must be more than zero"
+msgstr "الصف {0}: يجب أن يكون السعر أكبر من صفر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:135
+#, python-brace-format
+msgid "Row {0}: {1} is not an eligible dependent of this employee under policy {2}. Add them on the employee record (KSA Travel Tickets section) first."
+msgstr "الصف {0}: {1} ليس مرافقاً مستحقاً لهذا الموظف حسب السياسة {2}. أضفه في ملف الموظف (قسم تذاكر السفر) أولاً."
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:145
+#, python-brace-format
+msgid "Row {0}: {1} is {2} years old on the trip date"
+msgstr "الصف {0}: عمر {1} هو {2} سنة في تاريخ الرحلة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:10
+msgid "Run Now"
+msgstr "تشغيل الآن"
+
+#. Description of the 'Enabled' (Check) field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:44
+msgid "Run the monthly Saudi accrual for the leave type below."
+msgstr "تشغيل الاستحقاق الشهري السعودي لنوع الإجازة أدناه."
+
+#. Label of a Link field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:156
+msgid "Salary Component"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.py:19
+#, python-brace-format
+msgid "Salary Component {0} must be an Earning"
+msgstr "يجب أن يكون مكون الراتب {0} من نوع استحقاق"
+
+#. Label of a Section Break field in DocType 'KSA Leave Salary Advance'
+#. Label of a Date field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:118
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:13
+#: ksa_leave_tickets/public/js/leave_application.js:50
+msgid "Salary Month"
+msgstr "شهر الراتب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:217
+msgid "Salary Paid in Advance"
+msgstr "الراتب المصروف مقدماً"
+
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.js:12
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:176
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:19
+msgid "Salary Slip"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+msgid "Salary Slip Created"
+msgstr "أُنشئت قسيمة الراتب"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+msgid "Salary Slip Submitted"
+msgstr "أُكّدت قسيمة الراتب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:83
+#, python-brace-format
+msgid "Salary Slip {0}"
+msgstr "قسيمة الراتب {0}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:74
+#, python-brace-format
+msgid "Salary Slip {0} already covers this month for {1}"
+msgstr "قسيمة الراتب {0} تغطي هذا الشهر بالفعل لـ {1}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:102
+#, python-brace-format
+msgid "Salary Structure {0} is paid {1}; an advance is made for a calendar month only"
+msgstr "هيكل الرواتب {0} يُصرف {1}؛ الصرف المقدم لشهر ميلادي فقط"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:87
+#, python-brace-format
+msgid "Salary for {0} is already advanced by {1}"
+msgstr "راتب {0} صُرف مقدماً بالفعل في {1}"
+
+#. Label of a Card Break in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:123
+msgid "Salary in Advance"
+msgstr "الراتب مقدماً"
+
+#: ksa_leave_tickets/public/js/leave_application.js:13
+msgid "Salary in advance"
+msgstr "الراتب مقدماً"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:158
+#, python-brace-format
+msgid "Salary paid in advance for leave {0} ({1})"
+msgstr "راتب مصروف مقدماً للإجازة {0} ({1})"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:119
+msgid "Salary would be calculated wrong"
+msgstr "سيُحسب الراتب بشكل خاطئ"
+
+#. Description of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:4
+msgid "Saudi annual leave accrual settings"
+msgstr "إعدادات استحقاق الإجازة السنوية السعودية"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:103
+msgid "Save to refresh the checks."
+msgstr "احفظ لتحديث الفحوصات."
+
+#. Label of a Section Break field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:172
+msgid "Schedule"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:87
+msgid "Select the Destination"
+msgstr "اختر الوجهة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:41
+msgid "Select the Employee"
+msgstr "اختر الموظف"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:25
+msgid "Service Start"
+msgstr "بداية الخدمة"
+
+#: ksa_leave_tickets/accrual/engine.py:248
+msgid "Set Accrue From Month"
+msgstr "حدد شهر بداية الاستحقاق"
+
+#: ksa_leave_tickets/accrual/engine.py:245
+msgid "Set the Annual Leave Type"
+msgstr "حدد نوع الإجازة السنوية"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:20
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:21
+msgid "Set the Annual Leave Type in KSA Leave Settings or choose a Leave Type"
+msgstr "حدد نوع الإجازة السنوية في إعدادات الإجازة السعودية أو اختر نوع إجازة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:101
+#, python-brace-format
+msgid "Set the Salary Component for cash in lieu on Ticket Policy {0}"
+msgstr "حدد مكون الراتب للبدل النقدي في سياسة التذاكر {0}"
+
+#: ksa_leave_tickets/tickets/entitlements.py:187
+msgid "Set the ticket destination on the employee record."
+msgstr "حدد وجهة التذاكر في ملف الموظف."
+
+#. Label of a Select field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:124
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:24
+msgid "Settlement"
+msgstr "طريقة الصرف"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.js:7
+msgid "Show"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:108
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:89
+msgid "Skipped"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:38
+msgid "Skipped Months"
+msgstr "الأشهر المتخطاة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:21
+msgid "Slips for Month"
+msgstr "قسائم الشهر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:22
+msgid "Source"
+msgstr ""
+
+#. Option for the 'Relation' (Select) field in DocType 'KSA Employee Dependent'
+#. Option for the 'Traveller' (Select) field in DocType 'KSA Ticket Fare'
+#. Option for the 'Traveller' (Select) field in DocType 'KSA Ticket Request
+#. Traveller'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:29
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:29
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:22
+msgid "Spouse"
+msgstr "الزوج/الزوجة"
+
+#. Label of a Date field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:131
+msgid "Start Date"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:62
+msgid "Started in the background."
+msgstr "بدأ في الخلفية."
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:38
+msgid "Started in the background. Refresh in a minute."
+msgstr "بدأ في الخلفية. حدّث الصفحة بعد دقيقة."
+
+#. Label of a Select field in DocType 'KSA Leave Accrual Log'
+#. Label of a Select field in DocType 'KSA Leave Salary Advance'
+#. Label of a Select field in DocType 'KSA Ticket Entitlement'
+#. Label of a Select field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:107
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:81
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:74
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:87
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:32
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:39
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.js:5
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:17
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.js:6
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:18
+msgid "Status"
+msgstr ""
+
+#. Description of the 'Count Absent Attendance as Unpaid' (Check) field in
+#. DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:164
+msgid "Submitted Attendance marked Absent counts as an unpaid day (Half Day without a leave type as half)."
+msgstr "الحضور المؤكد بحالة غائب يُحسب يوماً بدون راتب (ونصف يوم بدون نوع إجازة يُحسب نصفاً)."
+
+#. Name of a role
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:248
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:236
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:227
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:61
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:175
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:190
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:277
+msgid "System Manager"
+msgstr ""
+
+#. Description of the 'Days Posted by This Entry' (Float) field in DocType 'KSA
+#. Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:125
+msgid "The difference posted by this entry. Corrections can be negative."
+msgstr "الفرق المُرحّل بهذا القيد. قد تكون التصحيحات سالبة."
+
+#: ksa_leave_tickets/public/js/leave_application.js:15
+msgid "The employee asked for the salary to be paid in advance."
+msgstr "طلب الموظف صرف الراتب مقدماً."
+
+#. Description of the 'Allow Cash in Lieu' (Check) field in DocType 'KSA Ticket
+#. Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:147
+msgid "The employee may take the fare as cash. It is paid through payroll as an Additional Salary."
+msgstr "يمكن للموظف أخذ سعر التذكرة نقداً. يُصرف من خلال الرواتب كراتب إضافي."
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:147
+msgid "The employee must be listed exactly once among the travellers"
+msgstr "يجب أن يُذكر الموظف مرة واحدة فقط بين المسافرين"
+
+#. Description of the 'Threshold (Years of Service)' (Int) field in DocType
+#. 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:124
+msgid "The higher rate starts on the anniversary day that completes these years."
+msgstr "يبدأ المعدل الأعلى في يوم الذكرى الذي تكتمل فيه هذه السنوات."
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:47
+#, python-brace-format
+msgid "The leave ({0} to {1}) doesn't touch {2}. Choose a month the leave covers."
+msgstr "الإجازة ({0} إلى {1}) لا تشمل {2}. اختر شهراً تغطيه الإجازة."
+
+#: ksa_leave_tickets/public/js/leave_application.js:54
+msgid "The whole month's salary is paid through a Payroll Entry for this employee only. The company's regular payroll for that month will skip this employee."
+msgstr "يُصرف راتب الشهر كاملاً من خلال مسير رواتب لهذا الموظف فقط. مسير الشركة المعتاد لذلك الشهر سيتخطى هذا الموظف."
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:55
+#, python-brace-format
+msgid "There is no available ticket entitlement for {0}"
+msgstr "لا يوجد استحقاق تذكرة متاح لـ {0}"
+
+#. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:141
+msgid "Threshold"
+msgstr "حد"
+
+#. Label of a Int field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:127
+msgid "Threshold (Years of Service)"
+msgstr "الحد (سنوات الخدمة)"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:22
+msgid "Threshold years can't be negative"
+msgstr "لا يمكن أن تكون سنوات الحد سالبة"
+
+#. Description of the 'Add accrual to existing manual allocations' (Check)
+#. field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:94
+msgid "Tick only after checking the list below: manual allocations (for example opening balances) will receive the monthly accrual. Allocations made by a Leave Policy are never touched."
+msgstr "فعّله فقط بعد مراجعة القائمة أدناه: التخصيصات اليدوية (مثل الأرصدة الافتتاحية) ستستقبل الاستحقاق الشهري. التخصيصات الصادرة من سياسة إجازة لا تُمس أبداً."
+
+#. Description of the 'Cancelled by HR' (Check) field in DocType 'KSA Ticket
+#. Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:147
+msgid "Tick to withdraw this entitlement (it can't be requested any more)."
+msgstr "فعّله لسحب هذا الاستحقاق (لن يمكن طلبه بعد ذلك)."
+
+#. Label of a Data field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:204
+msgid "Ticket / Booking Number"
+msgstr "رقم التذكرة / الحجز"
+
+#. Label of a Check field in DocType 'KSA Employee Dependent'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:52
+msgid "Ticket Eligible"
+msgstr "مستحق للتذكرة"
+
+#. Label of a Link field in DocType 'KSA Ticket Entitlement'
+#. Label of a Link field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:60
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:103
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.js:5
+msgid "Ticket Policy"
+msgstr "سياسة التذاكر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:99
+#, python-brace-format
+msgid "Ticket Policy {0} doesn't allow cash in lieu"
+msgstr "سياسة التذاكر {0} لا تسمح بالبدل النقدي"
+
+#. Label of a Link field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:136
+msgid "Ticket Request"
+msgstr "طلب التذكرة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:115
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:31
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.js:5
+msgid "To"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.js:6
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.js:7
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.js:6
+msgid "To Month"
+msgstr "إلى شهر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:115
+msgid "Total"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:104
+#, python-brace-format
+msgid "Total ({0}) differs from its ledger ({1})"
+msgstr "الإجمالي ({0}) يختلف عن الدفتر ({1})"
+
+#. Label of a Currency field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:183
+msgid "Total Fare"
+msgstr "إجمالي السعر"
+
+#. Label of a Card Break in the KSA Leave Tickets Workspace
+#: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:71
+msgid "Travel Tickets"
+msgstr "تذاكر السفر"
+
+#. Label of a Select field in DocType 'KSA Ticket Fare'
+#. Label of a Select field in DocType 'KSA Ticket Request Traveller'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_fare/ksa_ticket_fare.json:28
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:21
+msgid "Traveller"
+msgstr "المسافر"
+
+#. Label of a Data field in DocType 'KSA Ticket Entitlement'
+#. Label of a Section Break field in DocType 'KSA Ticket Request'
+#. Label of a Table field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:112
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:170
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:24
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:20
+msgid "Travellers"
+msgstr "المسافرون"
+
+#. Label of a Section Break field in DocType 'KSA Ticket Request'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:117
+msgid "Trip"
+msgstr "الرحلة"
+
+#. Label of a Float field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:166
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:25
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:17
+msgid "Unpaid Days"
+msgstr "أيام بدون راتب"
+
+#. Label of a Select field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:140
+msgid "Unpaid Days Method"
+msgstr "طريقة احتساب الأيام بدون راتب"
+
+#. Label of a Float field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:143
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:27
+msgid "Unpaid Deduction"
+msgstr "خصم الأيام بدون راتب"
+
+#. Label of a Section Break field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:133
+msgid "Unpaid Leave"
+msgstr "الإجازة بدون راتب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:21
+msgid "Unpaid Leave Applications"
+msgstr "طلبات الإجازة بدون راتب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:87
+msgid "Unpaid days"
+msgstr "أيام بدون راتب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:26
+msgid "Unpaid days threshold can't be negative"
+msgstr "لا يمكن أن يكون حد الأيام بدون راتب سالباً"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Ticket Entitlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:75
+msgid "Used"
+msgstr ""
+
+#. Label of a Int field in DocType 'KSA Ticket Policy'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:75
+msgid "Valid For (Months)"
+msgstr "الصلاحية (بالأشهر)"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.py:12
+msgid "Valid For must be at least 1 month"
+msgstr "يجب ألا تقل الصلاحية عن شهر واحد"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.js:9
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.js:12
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:14
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:16
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.js:30
+msgid "View"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:7
+msgid "Wage Basis"
+msgstr "أساس الأجر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:30
+msgid "Wage Source"
+msgstr "مصدر الأجر"
+
+#. Description of the 'Month Entitlement (Calculated)' (Float) field in DocType
+#. 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:117
+msgid "What the whole month is worth after the unpaid days."
+msgstr "قيمة الشهر كاملاً بعد خصم الأيام بدون راتب."
+
+#. Description of a DocType
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:5
+msgid "Who gets a ticket, how often, and at what price."
+msgstr "من يستحق التذكرة، وكل كم، وبأي سعر."
+
+#. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA Leave
+#. Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:141
+msgid "Whole Month Only"
+msgstr "الشهر كاملاً فقط"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:18
+msgid "Would Have Accrued"
+msgstr "كان سيُستحق"
+
+#: ksa_leave_tickets/accrual/engine.py:594
+#, python-brace-format
+msgid "Year already carried forward: posted to the current allocation {0}"
+msgstr "السنة مُرحّلة بالفعل: رُحّل إلى التخصيص الحالي {0}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:22
+msgid "Years"
+msgstr "السنوات"
+
+#: ksa_leave_tickets/accrual/events.py:53
+#, python-brace-format
+msgid "{0} KSA accrual entries were linked to this allocation and are now marked Reversed. The next accrual run will post those months again."
+msgstr "{0} من قيود الاستحقاق السعودي كانت مرتبطة بهذا التخصيص وأصبحت معكوسة. التشغيل القادم سيُرحّل تلك الأشهر مرة أخرى."
+
+#: ksa_leave_tickets/accrual/engine.py:820
+#, python-brace-format
+msgid "{0} allocation(s) come from a Leave Policy. They already hold the yearly days, so those months are skipped (no double count). Exclude these employees or cancel the policy allocations."
+msgstr "{0} تخصيص صادر من سياسة إجازة. تحتوي بالفعل على الأيام السنوية، لذلك تُتخطى تلك الأشهر (بدون احتساب مزدوج). استثنِ هؤلاء الموظفين أو ألغِ تخصيصات السياسة."
+
+#: ksa_leave_tickets/accrual/engine.py:799
+#, python-brace-format
+msgid "{0} allows a negative balance."
+msgstr "{0} يسمح برصيد سالب."
+
+#: ksa_leave_tickets/tickets/entitlements.py:77
+#, python-brace-format
+msgid "{0} child"
+msgstr "{0} طفل"
+
+#: ksa_leave_tickets/tickets/entitlements.py:77
+#, python-brace-format
+msgid "{0} children"
+msgstr "{0} أطفال"
+
+#: ksa_leave_tickets/accrual/engine.py:213
+#, python-brace-format
+msgid "{0} employees, {1} months, {2} posted ({3} corrections, {4} days), {5} skipped, {6} preview, {7} new-year allocations, {8} errors"
+msgstr "{0} موظف، {1} شهر، {2} مُرحّل ({3} تصحيح، {4} يوم)، {5} متخطى، {6} معاينة، {7} تخصيص سنة جديدة، {8} خطأ"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:49
+#, python-brace-format
+msgid "{0} is Leave Without Pay"
+msgstr "{0} إجازة بدون راتب"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:51
+#, python-brace-format
+msgid "{0} is a Compensatory leave type"
+msgstr "{0} نوع إجازة تعويضية"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.py:45
+#, python-brace-format
+msgid "{0} is an Earned Leave. HRMS would add its own monthly days on top of this accrual. Untick 'Is Earned Leave' on the Leave Type, or choose another one."
+msgstr "{0} إجازة مكتسبة. سيضيف نظام الموارد البشرية أيامه الشهرية فوق هذا الاستحقاق. ألغِ خيار 'إجازة مكتسبة' في نوع الإجازة، أو اختر نوعاً آخر."
+
+#: ksa_leave_tickets/accrual/engine.py:797
+#, python-brace-format
+msgid "{0} is not carried forward: unused days lapse at the end of each allocation period."
+msgstr "{0} لا يُرحّل: الأيام غير المستخدمة تسقط بنهاية كل فترة تخصيص."
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:44
+#, python-brace-format
+msgid "{0} is unpaid leave; there is no salary to pay in advance"
+msgstr "{0} إجازة بدون راتب؛ لا يوجد راتب لصرفه مقدماً"
+
+#: ksa_leave_tickets/accrual/engine.py:826
+#, python-brace-format
+msgid "{0} manual allocation(s) exist from {1}. They will be skipped until you tick 'Add accrual to existing manual allocations'. Make sure they hold only opening balances."
+msgstr "يوجد {0} تخصيص يدوي من {1}. ستُتخطى حتى تفعّل 'إضافة الاستحقاق إلى التخصيصات اليدوية الموجودة'. تأكد أنها تحتوي الأرصدة الافتتاحية فقط."
+
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:108
+#, python-brace-format
+msgid "{0} month(s) skipped: see the Accrual Log"
+msgstr "{0} شهر متخطى: راجع سجل الاستحقاق"
+
+#: ksa_leave_tickets/tickets/entitlements.py:75
+#, python-brace-format
+msgid "{0} spouse"
+msgstr "{0} زوج/زوجة"
+
+#: ksa_leave_tickets/tickets/entitlements.py:75
+#, python-brace-format
+msgid "{0} spouses"
+msgstr "{0} أزواج"
+

@@ -122,13 +122,13 @@ bench --site <site> migrate
 - تجربة بالمتصفح لكل الشاشات والتقارير الثمانية من غير أي خطأ JavaScript.
 - التشغيل الحقيقي: Run Now من خلال الـ worker، و Explain، وطلب تذكرة لحد الاعتماد، وصرف مقدم لحد Submit كشف الراتب.
 - ESS Hub على الموبايل بموظف عادي: الرصيد، وسجل الاستحقاق، والاستحقاقات، وتقديم طلب تذكرة وإرساله للاعتماد.
+- شاشات Desk بالعربي من اليمين للشمال لمستخدم لغته عربي (ملف `locale/ar.po`).
 
 **لسه ماتأكدش:**
 - **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة. لازم مراجعة من مستشار أو من سياسة شركتك.
 - **Frappe 16:** مفيش بيئة v16 هنا.
 - **قيود المحاسبة:** Bank Entry وقيود GL بتاعة المسير.
 - **الأداء مع عدد كبير من الموظفين.**
-- **ترجمة شاشات Desk للعربي:** مفيش ملف ترجمة لسه.
 
 ---
 
@@ -199,13 +199,13 @@ These are the 18 rows in the Arabic table above:
 - A browser pass over every screen and all 8 reports found no JavaScript errors.
 - These were run end to end in the browser: Run Now through the background worker, Explain, the ticket request through approval, and the salary advance through salary slip submission.
 - ESS Hub on a phone as a regular employee: balance, accrual log, entitlements, and a ticket request created and sent for approval.
+- Desk screens in Arabic (right to left) for a user whose language is Arabic (`locale/ar.po`).
 
 **Not verified:**
 - Saudi legal interpretation (Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay).
 - Frappe/HRMS 16.
 - Payroll accounting (bank entry, GL).
 - Performance at scale.
-- Arabic translation of the Desk screens.
 
 ### Tests
 
