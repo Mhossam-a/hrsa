@@ -1,0 +1,888 @@
+"""Posts the monthly Saudi accrual into standard HRMS Leave Allocations.
+
+How a month is posted (the same primitive HRMS uses for Earned Leave)::
+
+    allocation.total_leaves_allocated += delta      (and new_leaves_allocated, kept in step)
+    Leave Ledger Entry(leaves=delta, transaction=allocation)
+
+The engine is a reconciliation, so it is safe to run again and again:
+
+    delta = calculated entitlement for the month - days already posted for that month (log)
+
+Only the difference is posted. Recalculating an old month after an unpaid leave was approved late
+posts a ``Correction`` row (possibly negative). Nothing is posted when the difference is zero.
+
+Guards (each one explained in the README "Problems and fixes" section):
+
+* no zero allocations: HRMS refuses ``total_leaves_allocated = 0`` for a normal leave type, so an
+  allocation is created only when the first positive amount is due;
+* never posts into an allocation made by a Leave Policy Assignment (it already holds the year);
+* manual allocations (opening balances) receive accrual only after the HR confirmation tick;
+* after the year rolled over into a carry-forward allocation, corrections for the old year go to
+  the current allocation (HRMS has already expired and zeroed the old one);
+* one employee at a time under a row lock, so two runs can't post the same month twice.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+
+import frappe
+from frappe import _
+from frappe.utils import add_days, cint, flt, getdate, now_datetime, today
+
+from ksa_leave_tickets.accrual import calc
+
+SETTINGS = "KSA Leave Settings"
+LOG = "KSA Leave Accrual Log"
+MANAGED_FIELD = "ksa_accrual_managed"
+MIN_DELTA = 0.001
+
+
+# --------------------------------------------------------------------------- settings
+
+
+def get_settings() -> frappe._dict:
+	doc = frappe.get_cached_doc(SETTINGS)
+	s = frappe._dict(doc.as_dict())
+	s.start_month = calc.month_start(getdate(s.start_month)) if s.start_month else None
+	s.rules = calc.Rules(
+		days_before=flt(s.days_before_threshold) or 21,
+		days_after=flt(s.days_after_threshold) or 30,
+		threshold_years=cint(s.threshold_years) if s.threshold_years is not None else 5,
+		unpaid_method=s.unpaid_method or calc.PROPORTIONAL,
+		unpaid_threshold_days=flt(s.unpaid_threshold_days),
+	)
+	s.recheck_months = max(cint(s.recheck_months), 0)
+	return s
+
+
+# --------------------------------------------------------------------------- entry points
+
+
+def scheduled_run():
+	"""Daily job. Does nothing unless the settings are enabled."""
+	settings = get_settings()
+	if not settings.enabled:
+		return
+	run_accrual(settings=settings, commit=True)
+
+
+def enqueue_run(employees=None, from_month=None, to_month=None, reason=None):
+	"""Background run. One job at a time per employee set; deduplicated by job id."""
+	key = "all" if not employees else ",".join(sorted(employees))[:80]
+	kwargs = dict(
+		employees=employees,
+		from_month=str(from_month) if from_month else None,
+		to_month=str(to_month) if to_month else None,
+		commit=True,
+	)
+	if frappe.flags.in_test:
+		return run_accrual(**{**kwargs, "commit": False})
+	frappe.enqueue(
+		"ksa_leave_tickets.accrual.engine.run_as_admin",
+		queue="long",
+		timeout=3600,
+		job_id=f"ksa_leave_accrual::{key}::{from_month or ''}",
+		deduplicate=True,
+		enqueue_after_commit=True,
+		reason=reason,
+		**kwargs,
+	)
+
+
+def run_as_admin(reason=None, **kwargs):
+	"""Posting creates Leave Allocations and expires old ones; HRMS checks the user's permission
+	for that, so background runs started by a leave approver run as Administrator."""
+	user = frappe.session.user
+	frappe.set_user("Administrator")
+	try:
+		return run_accrual(**kwargs)
+	finally:
+		frappe.set_user(user)
+
+
+def run_accrual(
+	as_of=None,
+	employees=None,
+	from_month=None,
+	to_month=None,
+	commit=True,
+	settings=None,
+) -> dict:
+	"""Calculate (and in Live mode post) every month that needs it.
+
+	Without ``from_month`` the months are: every completed month since *Accrue From Month* that has
+	never been posted, plus the last ``recheck_months`` completed months.
+	With ``from_month``/``to_month`` exactly that range is recalculated (used after late changes).
+	"""
+	settings = settings or get_settings()
+	summary = frappe._dict(
+		employees=0,
+		months=0,
+		posted=0,
+		corrections=0,
+		days=0.0,
+		skipped=0,
+		preview=0,
+		errors=0,
+		rollovers=0,
+	)
+	problems = check_settings(settings)
+	if problems:
+		summary.message = "; ".join(problems)
+		return summary
+
+	as_of = getdate(as_of or today())
+	last_month = calc.add_months(as_of, -1)  # last completed month
+	first_month = settings.start_month
+	if as_of < first_month:
+		summary.message = _("Accrual starts in {0}").format(first_month.strftime("%Y-%m"))
+		return summary
+
+	explicit = bool(from_month)
+	if explicit:
+		range_from = max(calc.month_start(getdate(from_month)), first_month)
+		range_to = min(calc.month_start(getdate(to_month)) if to_month else last_month, last_month)
+	else:
+		range_from = calc.add_months(calc.month_start(as_of), -settings.recheck_months)
+		range_to = last_month
+
+	staff = get_employees(settings, first_month, as_of, employees)
+	posted_months = get_posted_months([e.name for e in staff], settings.annual_leave_type)
+	live = settings.mode == "Live"
+	need_rollover = set(missing_current_allocation(staff, settings, as_of)) if live and not explicit else set()
+
+	plans = []
+	for emp in staff:
+		joined = calc.month_start(getdate(emp.date_of_joining))
+		lo = max(first_month, joined)
+		hi = last_month
+		if emp.relieving_date:
+			hi = min(hi, calc.month_start(getdate(emp.relieving_date)))
+		months = []
+		for m in calc.iter_months(lo, hi) if lo <= hi else []:
+			if explicit:
+				if range_from <= m <= range_to:
+					months.append(m)
+			elif m >= range_from or m not in posted_months.get(emp.name, set()):
+				months.append(m)
+		if months or emp.name in need_rollover:
+			plans.append((emp, months))
+
+	if not plans:
+		summary.message = _("Nothing to calculate")
+		_save_summary(settings, summary, commit)
+		return summary
+
+	month_lists = [m for _e, m in plans if m]
+	unpaid = {}
+	if month_lists:
+		window_start = min(m[0] for m in month_lists)
+		window_end = calc.month_end(max(m[-1] for m in month_lists))
+		unpaid = get_unpaid_days([e.name for e, m in plans if m], window_start, window_end, settings)
+
+	for emp, months in plans:
+		summary.employees += 1
+		savepoint = "ksa_accrual"
+		if not commit:
+			frappe.db.savepoint(savepoint)
+		try:
+			process_employee(emp, months, unpaid.get(emp.name, {}), settings, summary)
+			if emp.name in need_rollover:
+				ensure_current_allocation(emp, settings, as_of, summary)
+			if commit:
+				frappe.db.commit()  # nosemgrep: one employee per transaction
+		except Exception:
+			summary.errors += 1
+			if commit:
+				frappe.db.rollback()
+			else:
+				frappe.db.rollback(save_point=savepoint)
+			frappe.log_error(title=f"KSA leave accrual failed for {emp.name}")
+			if frappe.flags.in_test and not frappe.flags.ksa_swallow_errors:
+				raise
+
+	_save_summary(settings, summary, commit)
+	return summary
+
+
+def _save_summary(settings, summary, commit):
+	text = _(
+		"{0} employees, {1} months, {2} posted ({3} corrections, {4} days), {5} skipped, {6} preview, {7} new-year allocations, {8} errors"
+	).format(
+		summary.employees,
+		summary.months,
+		summary.posted,
+		summary.corrections,
+		round(summary.days, 3),
+		summary.skipped,
+		summary.preview,
+		summary.rollovers,
+		summary.errors,
+	)
+	if summary.get("message"):
+		text = summary.message + " — " + text
+	summary.text = text
+	frappe.db.set_single_value(
+		SETTINGS,
+		{"last_run_on": now_datetime(), "last_run_summary": text},
+		update_modified=False,
+	)
+	frappe.clear_document_cache(SETTINGS, SETTINGS)
+	if commit:
+		frappe.db.commit()  # nosemgrep
+
+
+# --------------------------------------------------------------------------- checks
+
+
+def check_settings(settings) -> list[str]:
+	"""Hard problems that stop a run (the settings form refuses to save most of them)."""
+	problems = []
+	if not settings.annual_leave_type:
+		problems.append(_("Set the Annual Leave Type"))
+		return problems
+	if not settings.start_month:
+		problems.append(_("Set Accrue From Month"))
+	lt = frappe.db.get_value(
+		"Leave Type",
+		settings.annual_leave_type,
+		["is_earned_leave", "is_lwp", "is_compensatory"],
+		as_dict=True,
+	)
+	if not lt:
+		problems.append(_("Leave Type {0} not found").format(settings.annual_leave_type))
+	else:
+		if lt.is_earned_leave:
+			problems.append(
+				_(
+					"Leave Type {0} is an Earned Leave: HRMS would accrue it too (double accrual). Untick Is Earned Leave."
+				).format(settings.annual_leave_type)
+			)
+		if lt.is_lwp:
+			problems.append(_("Leave Type {0} is Leave Without Pay").format(settings.annual_leave_type))
+		if lt.is_compensatory:
+			problems.append(_("Leave Type {0} is Compensatory").format(settings.annual_leave_type))
+	return problems
+
+
+# --------------------------------------------------------------------------- data
+
+
+def get_employees(settings, first_day, last_day, only=None) -> list:
+	conditions = [
+		"e.date_of_joining <= %(last_day)s",
+		"ifnull(e.ksa_exclude_from_accrual, 0) = 0",
+		"""(e.status = 'Active' and (e.relieving_date is null or e.relieving_date >= %(first_day)s)
+			or (e.status = 'Left' and e.relieving_date >= %(first_day)s))""",
+	]
+	values = {"first_day": first_day, "last_day": last_day}
+	if settings.company:
+		conditions.append("e.company = %(company)s")
+		values["company"] = settings.company
+	if only:
+		conditions.append("e.name in %(only)s")
+		values["only"] = tuple(only)
+	return frappe.db.sql(
+		f"""select e.name, e.employee_name, e.company, e.date_of_joining, e.relieving_date,
+			e.ksa_service_start_date
+		from `tabEmployee` e where {" and ".join(conditions)} order by e.name""",
+		values,
+		as_dict=True,
+	)
+
+
+def get_posted_months(employees, leave_type) -> dict[str, set]:
+	if not employees:
+		return {}
+	rows = frappe.get_all(
+		LOG,
+		filters={"employee": ("in", employees), "status": "Posted", "leave_type": leave_type},
+		fields=["employee", "period_start"],
+		distinct=True,
+	)
+	out: dict[str, set] = {}
+	for r in rows:
+		out.setdefault(r.employee, set()).add(getdate(r.period_start))
+	return out
+
+
+def unpaid_leave_types(settings) -> dict[str, float]:
+	"""Leave Type -> unpaid weight of one day."""
+	weights = {}
+	for lt in frappe.get_all(
+		"Leave Type",
+		filters={"is_lwp": 1},
+		pluck="name",
+	):
+		weights[lt] = 1.0
+	if settings.count_partial_pay_leave:
+		for lt in frappe.get_all(
+			"Leave Type",
+			filters={"is_ppl": 1},
+			fields=["name", "fraction_of_daily_salary_per_leave"],
+		):
+			weights.setdefault(lt.name, min(max(1 - flt(lt.fraction_of_daily_salary_per_leave), 0), 1))
+	return weights
+
+
+def get_unpaid_days(employees, start: date, end: date, settings) -> dict[str, dict]:
+	"""employee -> {date: unpaid weight}. Calendar days covered by approved unpaid leave
+	(and, if enabled, partially paid leave and absences). Overlaps keep the largest weight."""
+	out: dict[str, dict] = {}
+	if not employees:
+		return out
+
+	def mark(emp, day, weight):
+		if weight <= 0:
+			return
+		days = out.setdefault(emp, {})
+		days[day] = min(max(days.get(day, 0), weight), 1.0)
+
+	weights = unpaid_leave_types(settings)
+	if weights:
+		apps = frappe.get_all(
+			"Leave Application",
+			filters={
+				"employee": ("in", employees),
+				"leave_type": ("in", list(weights)),
+				"docstatus": 1,
+				"status": "Approved",
+				"from_date": ("<=", end),
+				"to_date": (">=", start),
+			},
+			fields=["employee", "leave_type", "from_date", "to_date", "half_day", "half_day_date"],
+		)
+		for app in apps:
+			day = max(getdate(app.from_date), start)
+			last = min(getdate(app.to_date), end)
+			single = getdate(app.from_date) == getdate(app.to_date)
+			half_day = getdate(app.half_day_date) if app.half_day_date else None
+			while day <= last:
+				weight = weights[app.leave_type]
+				if cint(app.half_day) and (single or half_day == day):
+					weight *= 0.5
+				mark(app.employee, day, weight)
+				day = add_days(day, 1)
+
+	if settings.count_absent_as_unpaid:
+		for att in frappe.get_all(
+			"Attendance",
+			filters={
+				"employee": ("in", employees),
+				"docstatus": 1,
+				"status": ("in", ["Absent", "Half Day"]),
+				"attendance_date": ("between", [start, end]),
+			},
+			fields=["employee", "attendance_date", "status", "leave_type"],
+		):
+			if att.status == "Absent":
+				mark(att.employee, getdate(att.attendance_date), 1.0)
+			elif not att.leave_type:
+				mark(att.employee, getdate(att.attendance_date), 0.5)
+	return out
+
+
+# --------------------------------------------------------------------------- per employee
+
+
+def process_employee(emp, months, unpaid, settings, summary):
+	# serialize runs per employee: the second run waits here, then sees what the first posted
+	frappe.db.sql("select name from `tabEmployee` where name = %s for update", emp.name)
+	posted = posted_totals(emp.name, settings.annual_leave_type)
+	joining = getdate(emp.date_of_joining)
+	service_start = getdate(emp.ksa_service_start_date) if emp.ksa_service_start_date else joining
+	relieving = getdate(emp.relieving_date) if emp.relieving_date else None
+
+	for month in sorted(months):
+		summary.months += 1
+		res = calc.accrue_month(
+			month,
+			joining_date=joining,
+			service_start=service_start,
+			relieving_date=relieving,
+			unpaid=unpaid,
+			rules=settings.rules,
+		)
+		frappe.db.delete(
+			LOG,
+			{
+				"employee": emp.name,
+				"period_start": month,
+				"status": ("in", ["Preview", "Skipped"]),
+			},
+		)
+		already = posted.get(month)
+		delta = flt(res.accrued - (already.total if already else 0), calc.PRECISION)
+		if settings.mode != "Live":
+			note = _("Already posted {0}").format(already.total) if already else ""
+			insert_log(emp, settings, res, delta, "Preview", remarks=note)
+			summary.preview += 1
+			continue
+		if already and abs(delta) < MIN_DELTA:
+			continue
+		entry_type = "Correction" if already else "Accrual"
+		if abs(delta) < MIN_DELTA:
+			# nothing due (fully unpaid month, or not employed): record it so the month counts as done
+			insert_log(emp, settings, res, 0, "Posted", entry_type=entry_type, remarks=_("Nothing to post"))
+			summary.posted += 1
+			continue
+		post_delta(emp, settings, res, delta, entry_type, summary)
+
+
+def posted_totals(employee, leave_type) -> dict:
+	rows = frappe.db.sql(
+		f"""select period_start, sum(accrued_days) total, count(*) n
+		from `tab{LOG}` where employee = %s and leave_type = %s and status = 'Posted'
+		group by period_start""",
+		(employee, leave_type),
+		as_dict=True,
+	)
+	return {getdate(r.period_start): frappe._dict(total=flt(r.total, calc.PRECISION), n=r.n) for r in rows}
+
+
+def insert_log(emp, settings, res, delta, status, entry_type="Accrual", remarks="", allocation=None, ledger=None):
+	doc = frappe.get_doc(
+		{
+			"doctype": LOG,
+			"employee": emp.name,
+			"employee_name": emp.employee_name,
+			"company": emp.company,
+			"leave_type": settings.annual_leave_type,
+			"period_start": res.period_start,
+			"period_end": res.period_end,
+			"entry_type": entry_type,
+			"status": status,
+			"month_total": res.accrued,
+			"accrued_days": delta,
+			"gross_days": res.gross,
+			"deduction_days": res.deduction,
+			"days_in_period": res.days_in_period,
+			"employed_days": res.employed_days,
+			"unpaid_days": res.unpaid_days,
+			"service_years": res.service_years,
+			"monthly_rate": res.monthly_rate,
+			"rate_change_date": res.rate_change_date,
+			"breakdown": res.breakdown,
+			"leave_allocation": allocation,
+			"leave_ledger_entry": ledger,
+			"posted_on": now_datetime() if status == "Posted" else None,
+			"remarks": remarks,
+		}
+	)
+	doc.flags.ignore_permissions = True
+	doc.flags.ignore_links = True
+	doc.insert()
+	return doc
+
+
+# --------------------------------------------------------------------------- posting
+
+
+def allocation_period(settings, emp, month: date):
+	"""(from_date, to_date) of the allocation that should hold ``month``."""
+	if settings.allocation_period == "Leave Period":
+		period = frappe.db.get_value(
+			"Leave Period",
+			{
+				"company": emp.company,
+				"is_active": 1,
+				"from_date": ("<=", calc.month_end(month)),
+				"to_date": (">=", calc.month_end(month)),
+			},
+			["from_date", "to_date"],
+			as_dict=True,
+		)
+		if not period:
+			return None, None
+		start, end = getdate(period.from_date), getdate(period.to_date)
+	else:
+		start, end = date(month.year, 1, 1), date(month.year, 12, 31)
+	return max(start, getdate(emp.date_of_joining)), end
+
+
+def find_target_allocation(emp, leave_type, period_end: date):
+	"""The allocation a month's days belong to, or None when one must be created.
+
+	If a newer carry-forward allocation exists, HRMS already moved the old balance into it and
+	zeroed the old allocation, so the days go to the newest one."""
+	fields = ["name", "from_date", "to_date", "leave_policy_assignment", MANAGED_FIELD, "expired", "carry_forward"]
+	newer = frappe.get_all(
+		"Leave Allocation",
+		filters={
+			"employee": emp.name,
+			"leave_type": leave_type,
+			"docstatus": 1,
+			"from_date": (">", period_end),
+			"carry_forward": 1,
+		},
+		fields=fields,
+		order_by="from_date desc",
+		limit=1,
+	)
+	if newer:
+		return newer[0], True
+	covering = frappe.get_all(
+		"Leave Allocation",
+		filters={
+			"employee": emp.name,
+			"leave_type": leave_type,
+			"docstatus": 1,
+			"from_date": ("<=", period_end),
+			"to_date": (">=", period_end),
+		},
+		fields=fields,
+		order_by="from_date desc",
+		limit=1,
+	)
+	return (covering[0] if covering else None), False
+
+
+def post_delta(emp, settings, res, delta, entry_type, summary):
+	leave_type = settings.annual_leave_type
+	target, rolled_over = find_target_allocation(emp, leave_type, res.period_end)
+
+	def skip(reason):
+		insert_log(emp, settings, res, delta, "Skipped", entry_type=entry_type, remarks=reason)
+		summary.skipped += 1
+
+	if target:
+		if target.leave_policy_assignment:
+			return skip(
+				_(
+					"Allocation {0} comes from Leave Policy Assignment {1}, which already grants the yearly days. Not adding accrual on top (double count)."
+				).format(target.name, target.leave_policy_assignment)
+			)
+		if not target.get(MANAGED_FIELD) and not settings.accept_existing_allocations:
+			return skip(
+				_(
+					"Allocation {0} was made by hand. Check it, then tick 'Add accrual to existing manual allocations' in KSA Leave Settings."
+				).format(target.name)
+			)
+
+	remark = ""
+	if target and target.expired and not rolled_over:
+		# HRMS's nightly expiry closed this period (and zeroed its totals) before the month was
+		# posted. Unused days move to the next period only through a carry-forward allocation.
+		carry = cint(frappe.db.get_value("Leave Type", leave_type, "is_carry_forward"))
+		if not carry or delta <= 0:
+			return skip(_("Allocation {0} is already expired; the period is closed").format(target.name))
+		next_day = getdate(add_days(target.to_date, 1))
+		allocation, ledger, error = create_allocation(emp, settings, res, delta, for_date=next_day)
+		if error:
+			return skip(error)
+		remark = _("Period already expired: posted to the new carry-forward allocation {0}").format(allocation)
+	elif not target:
+		if delta <= 0:
+			return skip(_("No allocation to correct"))
+		allocation, ledger, error = create_allocation(emp, settings, res, delta)
+		if error:
+			return skip(error)
+		remark = _("New allocation {0}").format(allocation)
+	else:
+		allocation = target.name
+		delta, cap_note = apply_max_allowed(target.name, leave_type, delta)
+		if abs(delta) < MIN_DELTA:
+			return skip(cap_note)
+		from_date = max(res.period_end, getdate(target.from_date))
+		ledger = add_to_allocation(target.name, delta, from_date, res)
+		remark = cap_note or ""
+		if rolled_over:
+			remark = (
+				remark + " " + _("Year already carried forward: posted to the current allocation {0}").format(target.name)
+			).strip()
+
+	insert_log(
+		emp,
+		settings,
+		res,
+		delta,
+		"Posted",
+		entry_type=entry_type,
+		remarks=remark,
+		allocation=allocation,
+		ledger=ledger,
+	)
+	summary.posted += 1
+	summary.days += delta
+	if entry_type == "Correction":
+		summary.corrections += 1
+
+
+def apply_max_allowed(allocation, leave_type, delta):
+	"""Respect Leave Type 'Maximum Leave Allocation Allowed', like HRMS earned leave does."""
+	max_allowed = flt(frappe.db.get_value("Leave Type", leave_type, "max_leaves_allowed"))
+	if not max_allowed or delta <= 0:
+		return delta, ""
+	total = flt(frappe.db.get_value("Leave Allocation", allocation, "total_leaves_allocated"))
+	room = flt(max_allowed - total, calc.PRECISION)
+	if room >= delta:
+		return delta, ""
+	return max(room, 0), _("Capped by Maximum Leave Allocation Allowed ({0}) on Leave Type {1}").format(
+		max_allowed, leave_type
+	)
+
+
+def add_to_allocation(allocation, delta, from_date, res):
+	doc = frappe.get_doc("Leave Allocation", allocation)
+	precision = doc.precision("total_leaves_allocated") or calc.PRECISION
+	# keep new_leaves_allocated equal to the non carry-forward ledger total, so a later manual edit
+	# of 'New Leaves Allocated' adds exactly the difference the user typed (HRMS on_update_after_submit)
+	frappe.db.set_value(
+		"Leave Allocation",
+		allocation,
+		{
+			"total_leaves_allocated": flt(flt(doc.total_leaves_allocated) + delta, precision),
+			"new_leaves_allocated": flt(flt(doc.new_leaves_allocated) + delta, precision),
+		},
+		update_modified=False,
+	)
+	ledger = frappe.get_doc(
+		{
+			"doctype": "Leave Ledger Entry",
+			"employee": doc.employee,
+			"employee_name": doc.employee_name,
+			"leave_type": doc.leave_type,
+			"transaction_type": "Leave Allocation",
+			"transaction_name": doc.name,
+			"leaves": delta,
+			"from_date": from_date,
+			"to_date": doc.to_date,
+			"is_carry_forward": 0,
+			"is_expired": 0,
+			"is_lwp": 0,
+			"company": doc.company,
+		}
+	)
+	ledger.flags.ignore_permissions = True
+	ledger.submit()
+	doc.add_comment(
+		"Info",
+		_("KSA accrual {0} for {1}: {2}").format(
+			"+" + str(delta) if delta > 0 else delta, res.period_start.strftime("%Y-%m"), res.breakdown
+		),
+	)
+	return ledger.name
+
+
+def create_allocation(emp, settings, res, delta, for_date=None):
+	"""Create and submit the allocation for the period containing ``for_date`` (default: the
+	month's end) with ``delta`` as its first new leaves. ``delta`` may be 0 only when a carried
+	forward balance makes the total positive (HRMS refuses a zero total)."""
+	for_date = for_date or res.period_end
+	from_date, to_date = allocation_period(settings, emp, for_date)
+	if not from_date:
+		return None, None, _("No active Leave Period covers {0} for company {1}").format(for_date, emp.company)
+	carry_forward = cint(frappe.db.get_value("Leave Type", settings.annual_leave_type, "is_carry_forward"))
+	doc = frappe.get_doc(
+		{
+			"doctype": "Leave Allocation",
+			"employee": emp.name,
+			"company": emp.company,
+			"leave_type": settings.annual_leave_type,
+			"from_date": from_date,
+			"to_date": to_date,
+			"new_leaves_allocated": delta,
+			"carry_forward": carry_forward,
+			"description": _("KSA accrual (created by KSA Leave Tickets)"),
+			MANAGED_FIELD: 1,
+		}
+	)
+	doc.flags.ignore_permissions = True
+	messages = len(getattr(frappe.local, "message_log", None) or [])
+	frappe.db.savepoint("ksa_new_allocation")
+	try:
+		doc.insert()
+		doc.submit()
+	except frappe.ValidationError as e:
+		frappe.db.rollback(save_point="ksa_new_allocation")
+		if getattr(frappe.local, "message_log", None):
+			del frappe.local.message_log[messages:]
+		return None, None, _("HRMS refused the new allocation: {0}").format(frappe.utils.strip_html(str(e)))
+	ledger = frappe.db.get_value(
+		"Leave Ledger Entry",
+		{"transaction_type": "Leave Allocation", "transaction_name": doc.name, "is_carry_forward": 0, "docstatus": 1},
+		"name",
+	)
+	if res:
+		doc.add_comment(
+			"Info", _("Created by KSA accrual for {0}: {1}").format(res.period_start.strftime("%Y-%m"), res.breakdown)
+		)
+	return doc.name, ledger, None
+
+
+def missing_current_allocation(staff, settings, as_of) -> list[str]:
+	"""Active employees with no allocation covering today (typically on the first days of a year)."""
+	names = [
+		e.name
+		for e in staff
+		if getdate(e.date_of_joining) <= as_of and (not e.relieving_date or getdate(e.relieving_date) >= as_of)
+	]
+	if not names:
+		return []
+	covered = set(
+		frappe.get_all(
+			"Leave Allocation",
+			filters={
+				"employee": ("in", names),
+				"leave_type": settings.annual_leave_type,
+				"docstatus": 1,
+				"from_date": ("<=", as_of),
+				"to_date": (">=", as_of),
+			},
+			pluck="employee",
+		)
+	)
+	return [n for n in names if n not in covered]
+
+
+def ensure_current_allocation(emp, settings, as_of, summary):
+	"""New period, no allocation yet: create it now with the carried-forward balance, so the
+	employee can use last year's days in January instead of waiting for January's accrual."""
+	leave_type = settings.annual_leave_type
+	if not cint(frappe.db.get_value("Leave Type", leave_type, "is_carry_forward")):
+		return
+	if not frappe.db.exists(
+		"Leave Allocation",
+		{"employee": emp.name, "leave_type": leave_type, "docstatus": 1, "to_date": ("<", as_of)},
+	):
+		return
+	if frappe.db.exists(
+		"Leave Allocation",
+		{
+			"employee": emp.name,
+			"leave_type": leave_type,
+			"docstatus": 1,
+			"from_date": ("<=", as_of),
+			"to_date": (">=", as_of),
+		},
+	):
+		return  # created meanwhile by this run (a month was posted into the new period)
+	from_date, _to = allocation_period(settings, emp, as_of)
+	if not from_date:
+		return
+	from hrms.hr.doctype.leave_allocation.leave_allocation import get_carry_forwarded_leaves
+
+	if flt(get_carry_forwarded_leaves(emp.name, leave_type, from_date, carry_forward=1)) <= 0:
+		return  # nothing to carry; HRMS would refuse a zero allocation anyway
+	allocation, _ledger, error = create_allocation(emp, settings, None, 0, for_date=as_of)
+	if allocation:
+		summary.rollovers += 1
+	elif error:
+		frappe.log_error(title=f"KSA leave accrual: new-year allocation for {emp.name}", message=error)
+
+
+# --------------------------------------------------------------------------- pre-flight
+
+
+@frappe.whitelist()
+def preflight() -> dict:
+	"""Shown on the settings form before switching to Live."""
+	frappe.only_for(("HR Manager", "System Manager"))
+	settings = get_settings()
+	out = {"errors": check_settings(settings), "warnings": [], "info": [], "allocations": []}
+	lt_name = settings.annual_leave_type
+	if not lt_name or not frappe.db.exists("Leave Type", lt_name):
+		return out
+	lt = frappe.get_cached_doc("Leave Type", lt_name)
+	if flt(lt.max_leaves_allowed) and flt(lt.max_leaves_allowed) < flt(settings.days_after_threshold):
+		out["warnings"].append(
+			_(
+				"Maximum Leave Allocation Allowed on {0} is {1}, below {2}: accrual will stop at the cap. Set it to 0 unless that is intended."
+			).format(lt_name, lt.max_leaves_allowed, settings.days_after_threshold)
+		)
+	if not lt.is_carry_forward:
+		out["info"].append(_("{0} is not carried forward: unused days lapse at the end of each allocation period.").format(lt_name))
+	if lt.allow_negative:
+		out["info"].append(_("{0} allows a negative balance.").format(lt_name))
+	if not unpaid_leave_types(settings):
+		out["warnings"].append(_("No Leave Type is marked Is Leave Without Pay, so unpaid leave can't be detected."))
+	if settings.allocation_period == "Leave Period" and not frappe.db.exists("Leave Period", {"is_active": 1}):
+		out["errors"].append(_("Allocation Period is Leave Period but there is no active Leave Period."))
+
+	start = settings.start_month or calc.month_start(getdate(today()))
+	rows = frappe.db.sql(
+		f"""select a.name, a.employee, a.employee_name, a.from_date, a.to_date, a.total_leaves_allocated,
+			a.leave_policy_assignment, ifnull(a.{MANAGED_FIELD}, 0) managed
+		from `tabLeave Allocation` a
+		where a.leave_type = %s and a.docstatus = 1 and a.to_date >= %s
+		order by a.leave_policy_assignment is null, a.employee""",
+		(lt_name, start),
+		as_dict=True,
+	)
+	policy = [r for r in rows if r.leave_policy_assignment]
+	manual = [r for r in rows if not r.leave_policy_assignment and not r.managed]
+	if policy:
+		out["warnings"].append(
+			_(
+				"{0} allocation(s) come from a Leave Policy. They already hold the yearly days, so those months are skipped (no double count). Exclude these employees or cancel the policy allocations."
+			).format(len(policy))
+		)
+	if manual and not settings.accept_existing_allocations:
+		out["warnings"].append(
+			_(
+				"{0} manual allocation(s) exist from {1}. They will be skipped until you tick 'Add accrual to existing manual allocations'. Make sure they hold only opening balances."
+			).format(len(manual), start)
+		)
+	out["allocations"] = [
+		{
+			"name": r.name,
+			"employee": r.employee,
+			"employee_name": r.employee_name,
+			"from_date": str(r.from_date),
+			"to_date": str(r.to_date),
+			"total": flt(r.total_leaves_allocated),
+			"kind": "policy" if r.leave_policy_assignment else ("managed" if r.managed else "manual"),
+		}
+		for r in (policy + manual)[:200]
+	]
+	payroll = frappe.db.get_single_value("Payroll Settings", "payroll_based_on")
+	out["info"].append(_("Payroll is based on {0}.").format(payroll or "Leave"))
+	return out
+
+
+@frappe.whitelist()
+def run_now(from_month=None):
+	frappe.only_for(("HR Manager", "System Manager"))
+	settings = get_settings()
+	problems = check_settings(settings)
+	if problems or not settings.enabled:
+		frappe.throw("<br>".join(problems or [_("Enable the accrual first")]))
+	result = enqueue_run(from_month=from_month or None, reason="manual")
+	if result is not None:
+		return result
+	return {"queued": True}
+
+
+@frappe.whitelist()
+def explain(employee, month):
+	"""Calculation for one employee and month, without writing anything."""
+	frappe.has_permission("Employee", "read", employee, throw=True)
+	settings = get_settings()
+	month = calc.month_start(getdate(month))
+	emp = frappe.db.get_value(
+		"Employee",
+		employee,
+		["name", "employee_name", "company", "date_of_joining", "relieving_date", "ksa_service_start_date"],
+		as_dict=True,
+	)
+	unpaid = get_unpaid_days([employee], month, calc.month_end(month), settings).get(employee, {})
+	res = calc.accrue_month(
+		month,
+		joining_date=getdate(emp.date_of_joining),
+		service_start=getdate(emp.ksa_service_start_date or emp.date_of_joining),
+		relieving_date=getdate(emp.relieving_date) if emp.relieving_date else None,
+		unpaid=unpaid,
+		rules=settings.rules,
+	)
+	posted = posted_totals(employee, settings.annual_leave_type).get(month)
+	return {
+		"month": str(month),
+		"accrued": res.accrued,
+		"posted": posted.total if posted else 0,
+		"unpaid_days": res.unpaid_days,
+		"breakdown": res.breakdown,
+		"segments": json.loads(json.dumps(res.segments)),
+	}

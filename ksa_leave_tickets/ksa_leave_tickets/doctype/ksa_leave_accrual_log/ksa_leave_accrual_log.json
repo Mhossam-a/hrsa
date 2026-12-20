@@ -1,0 +1,281 @@
+{
+ "actions": [],
+ "autoname": "KLA-.YYYY.-.######",
+ "creation": "2026-12-20 10:00:00.000000",
+ "description": "One row per employee and month: calculated entitlement and what was posted.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "company",
+  "leave_type",
+  "column_break_1",
+  "period_start",
+  "period_end",
+  "entry_type",
+  "status",
+  "calculation_section",
+  "month_total",
+  "accrued_days",
+  "gross_days",
+  "deduction_days",
+  "column_break_2",
+  "days_in_period",
+  "employed_days",
+  "unpaid_days",
+  "service_years",
+  "monthly_rate",
+  "rate_change_date",
+  "breakdown",
+  "posting_section",
+  "leave_allocation",
+  "leave_ledger_entry",
+  "column_break_3",
+  "posted_on",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "leave_type",
+   "fieldtype": "Link",
+   "label": "Leave Type",
+   "options": "Leave Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Month",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "label": "Period End",
+   "read_only": 1
+  },
+  {
+   "default": "Accrual",
+   "fieldname": "entry_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Entry Type",
+   "options": "Accrual\nCorrection",
+   "read_only": 1
+  },
+  {
+   "default": "Preview",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Preview\nPosted\nSkipped\nReversed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "calculation_section",
+   "fieldtype": "Section Break",
+   "label": "Calculation"
+  },
+  {
+   "description": "What the whole month is worth after the unpaid days.",
+   "fieldname": "month_total",
+   "fieldtype": "Float",
+   "label": "Month Entitlement (Calculated)",
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "description": "The difference posted by this entry. Corrections can be negative.",
+   "fieldname": "accrued_days",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Days Posted by This Entry",
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gross_days",
+   "fieldtype": "Float",
+   "label": "Before Unpaid Days",
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "fieldname": "deduction_days",
+   "fieldtype": "Float",
+   "label": "Unpaid Deduction",
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "days_in_period",
+   "fieldtype": "Int",
+   "label": "Days in Month",
+   "read_only": 1
+  },
+  {
+   "fieldname": "employed_days",
+   "fieldtype": "Float",
+   "label": "Employed Days",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unpaid_days",
+   "fieldtype": "Float",
+   "label": "Unpaid Days",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_years",
+   "fieldtype": "Int",
+   "label": "Completed Years (Month End)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "monthly_rate",
+   "fieldtype": "Float",
+   "label": "Monthly Rate (Month End)",
+   "precision": "4",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rate_change_date",
+   "fieldtype": "Date",
+   "label": "Higher Rate From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "breakdown",
+   "fieldtype": "Small Text",
+   "label": "Breakdown",
+   "read_only": 1
+  },
+  {
+   "fieldname": "posting_section",
+   "fieldtype": "Section Break",
+   "label": "Posting"
+  },
+  {
+   "fieldname": "leave_allocation",
+   "fieldtype": "Link",
+   "label": "Leave Allocation",
+   "options": "Leave Allocation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "leave_ledger_entry",
+   "fieldtype": "Link",
+   "label": "Leave Ledger Entry",
+   "options": "Leave Ledger Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "posted_on",
+   "fieldtype": "Datetime",
+   "label": "Posted On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-20 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Leave Accrual Log",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "role": "Employee"
+  }
+ ],
+ "show_title_field_in_link": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "employee_name",
+ "track_changes": 0
+}

@@ -1,0 +1,84 @@
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import cint, flt, getdate, today
+
+from ksa_leave_tickets.accrual import calc
+
+
+class KSALeaveSettings(Document):
+	def validate(self):
+		if self.start_month:
+			self.start_month = calc.month_start(getdate(self.start_month))
+		elif self.enabled:
+			# default: accrual starts with the month after activation
+			self.start_month = calc.add_months(getdate(today()), 1)
+
+		if flt(self.days_before_threshold) <= 0 or flt(self.days_after_threshold) <= 0:
+			frappe.throw(_("Days per year must be more than zero"))
+		if flt(self.days_before_threshold) > 366 or flt(self.days_after_threshold) > 366:
+			frappe.throw(_("Days per year can't be more than 366"))
+		if cint(self.threshold_years) < 0:
+			frappe.throw(_("Threshold years can't be negative"))
+		if not 0 <= cint(self.recheck_months) <= 24:
+			frappe.throw(_("Recheck Last N Months must be between 0 and 24"))
+		if self.unpaid_method == calc.THRESHOLD and flt(self.unpaid_threshold_days) < 0:
+			frappe.throw(_("Unpaid days threshold can't be negative"))
+
+		self.validate_leave_type()
+		self.validate_posted_history()
+		if self.enabled and self.mode == "Live":
+			self.validate_live()
+
+	def validate_leave_type(self):
+		if not self.annual_leave_type:
+			return
+		lt = frappe.db.get_value(
+			"Leave Type",
+			self.annual_leave_type,
+			["is_earned_leave", "is_lwp", "is_compensatory"],
+			as_dict=True,
+		)
+		if lt.is_earned_leave:
+			frappe.throw(
+				_(
+					"{0} is an Earned Leave. HRMS would add its own monthly days on top of this accrual. Untick 'Is Earned Leave' on the Leave Type, or choose another one."
+				).format(frappe.bold(self.annual_leave_type))
+			)
+		if lt.is_lwp:
+			frappe.throw(_("{0} is Leave Without Pay").format(self.annual_leave_type))
+		if lt.is_compensatory:
+			frappe.throw(_("{0} is a Compensatory leave type").format(self.annual_leave_type))
+
+	def validate_posted_history(self):
+		before = self.get_doc_before_save()
+		if not before or not before.annual_leave_type or before.annual_leave_type == self.annual_leave_type:
+			return
+		if frappe.db.exists(
+			"KSA Leave Accrual Log", {"leave_type": before.annual_leave_type, "status": "Posted", "accrued_days": ("!=", 0)}
+		):
+			frappe.throw(
+				_(
+					"Days were already posted to {0}. Changing the leave type now would split the balance in two. Cancel those allocations first, or keep the leave type."
+				).format(frappe.bold(before.annual_leave_type))
+			)
+
+	def validate_live(self):
+		before = self.get_doc_before_save()
+		turning_live = not before or before.mode != "Live" or not before.enabled
+		if not turning_live:
+			return
+		from ksa_leave_tickets.accrual.engine import check_settings, get_settings
+
+		settings = get_settings()
+		settings.update(self.as_dict())
+		problems = check_settings(settings)
+		if problems:
+			frappe.throw("<br>".join(problems), title=_("Can't switch to Live"))
+		frappe.msgprint(
+			_(
+				"Live mode: the next run posts days to Leave Allocations. Review the pre-flight list below first, then use 'Run Now' or wait for the nightly run."
+			),
+			indicator="green",
+			alert=True,
+		)
