@@ -1,7 +1,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, flt, getdate
+from frappe.utils import cint, flt, getdate, today
 
 from ksa_leave_tickets.tickets.entitlements import (
 	ENTITLEMENT,
@@ -14,6 +14,11 @@ from ksa_leave_tickets.tickets.entitlements import (
 
 class KSATicketRequest(Document):
 	def validate(self):
+		if not self.posting_date:
+			self.posting_date = today()
+		if not self.entitlement:
+			# the mobile app doesn't run desk scripts: pick the oldest open entitlement here
+			self.entitlement = self.first_available_entitlement()
 		self.entitlement_doc = frappe.get_doc(ENTITLEMENT, self.entitlement)
 		self.policy = frappe.get_cached_doc("KSA Ticket Policy", self.entitlement_doc.ticket_policy)
 		self.ticket_policy = self.policy.name
@@ -30,6 +35,25 @@ class KSATicketRequest(Document):
 
 	def uses_workflow(self):
 		return bool(frappe.get_meta(self.doctype).get_workflow())
+
+	def first_available_entitlement(self):
+		if not self.employee:
+			frappe.throw(_("Select the Employee"))
+		rows = frappe.get_all(
+			ENTITLEMENT,
+			filters={
+				"employee": self.employee,
+				"status": "Available",
+				"expiry_date": (">=", getdate(self.posting_date)),
+			},
+			pluck="name",
+			order_by="due_date",
+			limit=1,
+			ignore_permissions=True,  # the employee's own entitlements; ownership is checked below
+		)
+		if not rows:
+			frappe.throw(_("There is no available ticket entitlement for {0}").format(self.employee))
+		return rows[0]
 
 	# ------------------------------------------------------------------ checks
 
@@ -59,7 +83,11 @@ class KSATicketRequest(Document):
 	def set_defaults(self):
 		if not self.destination:
 			self.destination = self.entitlement_doc.destination
+		if not self.destination:
+			frappe.throw(_("Select the Destination"))
 		self.travel_class = self.policy.travel_class or "Economy"
+		if not self.company:
+			self.company = frappe.db.get_value("Employee", self.employee, "company")
 		self.currency = frappe.get_cached_value("Company", self.company, "default_currency")
 		if self.settlement == "Cash in Lieu" and not self.payroll_date:
 			self.payroll_date = self.posting_date

@@ -90,11 +90,11 @@
    "read_only": 1
   },
   {
+   "description": "Leave empty to use the oldest available entitlement.",
    "fieldname": "entitlement",
    "fieldtype": "Link",
    "label": "Entitlement",
-   "options": "KSA Ticket Entitlement",
-   "reqd": 1
+   "options": "KSA Ticket Entitlement"
   },
   {
    "fetch_from": "entitlement.ticket_policy",
@@ -126,13 +126,13 @@
    "reqd": 1
   },
   {
+   "description": "Leave empty to use the entitlement's destination.",
    "fetch_from": "entitlement.destination",
    "fetch_if_empty": 1,
    "fieldname": "destination",
    "fieldtype": "Link",
    "label": "Destination",
-   "options": "KSA Ticket Destination",
-   "reqd": 1
+   "options": "KSA Ticket Destination"
   },
   {
    "fieldname": "travel_class",
@@ -257,7 +257,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-20 18:00:00.000000",
+ "modified": "2026-12-20 21:30:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Ticket Request",

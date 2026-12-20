@@ -113,18 +113,19 @@ bench --site <site> migrate
 | 15 | إلغاء الصرف المقدم بعد Submit المسير | الفحص كان في `on_cancel` بعد ما الحالة اتكتبت | الفحص اتنقل لـ `before_cancel` |
 | 16 | طلب التذكرة من الاستحقاق مش بيتحفظ من الشاشة | Destination إجباري وكان بيتملا من السيرفر بس | بيتملا من الاستحقاق في الشاشة نفسها (اتلقت في تجربة المتصفح) |
 | 17 | سطر الإجمالي في التقارير بيجمع السنين والمعدلات | Frappe بيجمع أي عمود رقمي | الأعمدة دي مستثناة من الإجمالي (اتلقت في تجربة المتصفح) |
+| 18 | طلب التذكرة من الموبايل (ESS Hub) محتاج الموظف يختار الاستحقاق والوجهة بنفسه | الموبايل مش بيشغّل سكربتات Desk | السيرفر بيختار أقدم استحقاق متاح ووجهته، والموظف بيكتب تاريخ السفر بس |
 
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 71 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية.
+- 72 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية.
 - تجربة بالمتصفح لكل الشاشات والتقارير الثمانية من غير أي خطأ JavaScript.
 - التشغيل الحقيقي: Run Now من خلال الـ worker، و Explain، وطلب تذكرة لحد الاعتماد، وصرف مقدم لحد Submit كشف الراتب.
+- ESS Hub على الموبايل بموظف عادي: الرصيد، وسجل الاستحقاق، والاستحقاقات، وتقديم طلب تذكرة وإرساله للاعتماد.
 
 **لسه ماتأكدش:**
 - **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة. لازم مراجعة من مستشار أو من سياسة شركتك.
 - **Frappe 16:** مفيش بيئة v16 هنا.
-- **الربط الكامل مع ESS Hub:** الإعدادات موجودة في `hooks.py` بس ماتجربتش من الموبايل.
 - **قيود المحاسبة:** Bank Entry وقيود GL بتاعة المسير.
 - **الأداء مع عدد كبير من الموظفين.**
 - **ترجمة شاشات Desk للعربي:** مفيش ملف ترجمة لسه.
@@ -171,7 +172,7 @@ The higher rate starts on the anniversary that completes the threshold (29 Feb �
 
 ### Problems found and fixed
 
-These are the 17 rows in the Arabic table above:
+These are the 18 rows in the Arabic table above:
 1. HRMS rejects zero allocations.
 2. Double accrual through Leave Policy or Earned Leave.
 3. HRMS nightly expiry wiping December.
@@ -189,18 +190,19 @@ These are the 17 rows in the Arabic table above:
 15. Cancel guard placement.
 16. Ticket request Destination not filled in the form.
 17. Report totals summing years and rates.
+18. Ticket requests from the ESS Hub mobile app needing the entitlement and destination picked by hand (the server now picks them).
 
 ### Verified / not verified
 
 **Verified:**
-- 71 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data.
+- 72 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data.
 - A browser pass over every screen and all 8 reports found no JavaScript errors.
 - These were run end to end in the browser: Run Now through the background worker, Explain, the ticket request through approval, and the salary advance through salary slip submission.
+- ESS Hub on a phone as a regular employee: balance, accrual log, entitlements, and a ticket request created and sent for approval.
 
 **Not verified:**
 - Saudi legal interpretation (Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay).
 - Frappe/HRMS 16.
-- ESS Hub end-to-end.
 - Payroll accounting (bank entry, GL).
 - Performance at scale.
 - Arabic translation of the Desk screens.

@@ -173,6 +173,20 @@ class TestTickets(BaseTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			new_request(emp.name, expired.name)
 
+	def test_mobile_request_fills_entitlement_and_destination(self):
+		# the mobile app sends only the employee and dates: the server picks the rest
+		emp = make_ticket_employee()
+		ent = self.available(emp)
+		req = new_request(emp.name, None, posting_date=None)
+		self.assertEqual(req.entitlement, ent)
+		self.assertEqual(req.destination, DESTINATION)
+		self.assertEqual(str(req.posting_date), frappe.utils.today())
+		self.assertEqual(req.total_amount, 5500)
+		# nothing left to request: a clear message, not a missing-field error
+		with self.assertRaises(frappe.ValidationError) as ctx:
+			new_request(emp.name, None)
+		self.assertIn("no available ticket entitlement", str(ctx.exception))
+
 	def test_cash_needs_the_policy_to_allow_it(self):
 		emp = make_ticket_employee()
 		ent = self.available(emp)
