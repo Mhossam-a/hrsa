@@ -176,3 +176,114 @@ def logs(employee, **filters):
 
 def d(text):
 	return date.fromisoformat(text)
+
+
+# --------------------------------------------------------------------------- payroll
+
+BASIC = "_KSA Basic"
+TICKET_ALLOWANCE = "_KSA Ticket Allowance"
+STRUCTURE = "_KSA Monthly"
+
+
+def ensure_component(name, abbr, **values):
+	if not frappe.db.exists("Salary Component", name):
+		frappe.get_doc(
+			{
+				"doctype": "Salary Component",
+				"salary_component": name,
+				"salary_component_abbr": abbr,
+				"type": "Earning",
+				"depends_on_payment_days": 1,
+				**values,
+			}
+		).insert(ignore_permissions=True)
+
+
+def ensure_structure():
+	ensure_component(BASIC, "_KB")
+	ensure_component(TICKET_ALLOWANCE, "_KTA", depends_on_payment_days=0)
+	if frappe.db.exists("Salary Structure", STRUCTURE):
+		return
+	doc = frappe.get_doc(
+		{
+			"doctype": "Salary Structure",
+			"name": STRUCTURE,
+			"__newname": STRUCTURE,
+			"company": COMPANY,
+			"payroll_frequency": "Monthly",
+			"currency": "SAR",
+			"is_active": "Yes",
+			"earnings": [
+				{"salary_component": BASIC, "abbr": "_KB", "amount_based_on_formula": 1, "formula": "base"},
+			],
+		}
+	)
+	doc.insert(ignore_permissions=True)
+	doc.submit()
+
+
+def assign_salary(employee, base=9000, from_date="2025-01-01"):
+	ensure_structure()
+	doc = frappe.get_doc(
+		{
+			"doctype": "Salary Structure Assignment",
+			"employee": employee,
+			"salary_structure": STRUCTURE,
+			"company": COMPANY,
+			"from_date": from_date,
+			"base": base,
+			"currency": "SAR",
+		}
+	)
+	doc.insert(ignore_permissions=True)
+	doc.submit()
+	return doc
+
+
+# --------------------------------------------------------------------------- tickets
+
+DESTINATION = "_KSA Cairo"
+
+
+def ensure_ticket_policy(name="_KSA Staff Tickets", **values):
+	if not frappe.db.exists("KSA Ticket Destination", DESTINATION):
+		frappe.get_doc({"doctype": "KSA Ticket Destination", "destination_name": DESTINATION, "country": "Egypt"}).insert(
+			ignore_permissions=True
+		)
+	if frappe.db.exists("KSA Ticket Policy", name):
+		frappe.delete_doc("KSA Ticket Policy", name, ignore_permissions=True, force=True)
+	data = {
+		"doctype": "KSA Ticket Policy",
+		"policy_name": name,
+		"company": COMPANY,
+		"cycle_years": 1,
+		"validity_months": 12,
+		"generate_from": "2025-01-01",
+		"travel_class": "Economy",
+		"covers_spouse": 1,
+		"max_spouses": 1,
+		"covers_children": 1,
+		"max_children": 2,
+		"child_max_age": 18,
+		"fares": [
+			{"destination": DESTINATION, "traveller_type": "Employee", "travel_class": "Economy", "fare": 2000},
+			{"destination": DESTINATION, "traveller_type": "Spouse", "travel_class": "Economy", "fare": 2000},
+			{"destination": DESTINATION, "traveller_type": "Child", "travel_class": "Economy", "fare": 1500},
+		],
+	}
+	data.update(values)
+	return frappe.get_doc(data).insert(ignore_permissions=True)
+
+
+def make_ticket_employee(joining="2024-03-10", policy="_KSA Staff Tickets", dependents=None):
+	deps = dependents if dependents is not None else [
+		{"dependent_name": "Sara", "relation": "Spouse", "date_of_birth": "1992-05-01"},
+		{"dependent_name": "Omar", "relation": "Child", "date_of_birth": "2021-02-01"},
+		{"dependent_name": "Adam", "relation": "Child", "date_of_birth": "2005-01-01"},  # 21: too old
+	]
+	return make_employee(
+		joining,
+		ksa_ticket_policy=policy,
+		ksa_ticket_destination=DESTINATION,
+		ksa_dependents=deps,
+	)

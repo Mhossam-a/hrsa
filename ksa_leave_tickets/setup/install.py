@@ -26,6 +26,35 @@ def get_custom_fields():
 				"insert_after": "ksa_exclude_from_accrual",
 				"description": "Counts the years for the 30-day rate. Leave empty to use the Date of Joining.",
 			},
+			{
+				"fieldname": "ksa_ticket_section",
+				"fieldtype": "Section Break",
+				"label": "KSA Travel Tickets",
+				"insert_after": "ksa_service_start_date",
+				"collapsible": 1,
+			},
+			{
+				"fieldname": "ksa_ticket_policy",
+				"fieldtype": "Link",
+				"label": "Ticket Policy",
+				"options": "KSA Ticket Policy",
+				"insert_after": "ksa_ticket_section",
+			},
+			{
+				"fieldname": "ksa_ticket_destination",
+				"fieldtype": "Link",
+				"label": "Ticket Destination",
+				"options": "KSA Ticket Destination",
+				"insert_after": "ksa_ticket_policy",
+			},
+			{
+				"fieldname": "ksa_dependents",
+				"fieldtype": "Table",
+				"label": "Dependents",
+				"options": "KSA Employee Dependent",
+				"insert_after": "ksa_ticket_destination",
+				"description": "Family members covered by the ticket policy (as per the contract).",
+			},
 		],
 		"Leave Allocation": [
 			{
@@ -49,6 +78,73 @@ def after_install():
 def after_migrate():
 	create_custom_fields(get_custom_fields(), ignore_validate=True, update=True)
 	frappe.clear_cache(doctype="Employee")
+	ensure_ticket_workflow()
+
+
+WORKFLOW = "KSA Ticket Request Approval"
+STATES = {
+	"Draft": "",
+	"Pending Approval": "Warning",
+	"Approved": "Primary",
+	"Rejected": "Danger",
+	"Issued": "Success",
+	"Cancelled": "Inverse",
+}
+ACTIONS = ["Send for Approval", "Approve", "Reject", "Mark Issued"]
+
+
+def ensure_ticket_workflow():
+	"""HR approves ticket requests (decision 17). Created once; an administrator's own workflow for
+	this DocType, or later edits to this one, are left alone."""
+	if frappe.db.exists("Workflow", {"document_type": "KSA Ticket Request"}):
+		return
+	for state, style in STATES.items():
+		if not frappe.db.exists("Workflow State", state):
+			frappe.get_doc({"doctype": "Workflow State", "workflow_state_name": state, "style": style}).insert(
+				ignore_permissions=True
+			)
+	for action in ACTIONS:
+		if not frappe.db.exists("Workflow Action Master", action):
+			frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": action}).insert(
+				ignore_permissions=True
+			)
+	states = [
+		{"state": "Draft", "doc_status": "0", "allow_edit": role}
+		for role in ("Employee", "HR User", "HR Manager")
+	] + [
+		{"state": "Pending Approval", "doc_status": "0", "allow_edit": "HR Manager"},
+		{"state": "Approved", "doc_status": "1", "allow_edit": "HR Manager"},
+		{"state": "Rejected", "doc_status": "0", "allow_edit": "HR Manager"},
+		{"state": "Issued", "doc_status": "1", "allow_edit": "HR Manager"},
+		{"state": "Cancelled", "doc_status": "2", "allow_edit": "HR Manager"},
+	]
+	transitions = [
+		{"state": "Draft", "action": "Send for Approval", "next_state": "Pending Approval", "allowed": role, "allow_self_approval": 1}
+		for role in ("Employee", "HR User", "HR Manager")
+	] + [
+		{"state": "Pending Approval", "action": "Approve", "next_state": "Approved", "allowed": "HR Manager", "allow_self_approval": 0},
+		{"state": "Pending Approval", "action": "Reject", "next_state": "Rejected", "allowed": "HR Manager", "allow_self_approval": 0},
+		{
+			"state": "Approved",
+			"action": "Mark Issued",
+			"next_state": "Issued",
+			"allowed": "HR Manager",
+			"allow_self_approval": 1,
+			"condition": "doc.settlement == 'Company Booking'",
+		},
+	]
+	frappe.get_doc(
+		{
+			"doctype": "Workflow",
+			"workflow_name": WORKFLOW,
+			"document_type": "KSA Ticket Request",
+			"workflow_state_field": "status",
+			"is_active": 1,
+			"send_email_alert": 0,
+			"states": states,
+			"transitions": transitions,
+		}
+	).insert(ignore_permissions=True)
 
 
 def before_uninstall():

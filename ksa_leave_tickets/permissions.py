@@ -38,3 +38,23 @@ def employee_has_permission(doc, ptype=None, user=None, debug=False):
 
 def accrual_log_query(user=None, **kwargs):
 	return employee_query("KSA Leave Accrual Log", user)
+
+
+def entitlement_query(user=None, **kwargs):
+	return employee_query("KSA Ticket Entitlement", user)
+
+
+def ticket_request_query(user=None, **kwargs):
+	return employee_query("KSA Ticket Request", user)
+
+
+def own_request_permission(doc, ptype=None, user=None, debug=False):
+	"""Employees may create and edit their own requests (the workflow limits which states)."""
+	user = user or frappe.session.user
+	if user == "Administrator" or _is_hr(user):
+		return True
+	if doc.get("employee") not in _own_employees(user):
+		return False
+	if ptype in ("submit", "cancel", "amend"):
+		return False
+	return True

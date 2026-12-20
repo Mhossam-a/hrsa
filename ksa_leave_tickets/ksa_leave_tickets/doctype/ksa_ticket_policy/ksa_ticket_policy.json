@@ -1,0 +1,220 @@
+{
+ "actions": [],
+ "autoname": "field:policy_name",
+ "creation": "2026-12-20 10:00:00.000000",
+ "description": "Who gets a ticket, how often, and at what price.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "policy_name",
+  "company",
+  "column_break_1",
+  "disabled",
+  "cycle_section",
+  "cycle_years",
+  "validity_months",
+  "column_break_2",
+  "generate_from",
+  "travel_class",
+  "family_section",
+  "covers_spouse",
+  "max_spouses",
+  "column_break_3",
+  "covers_children",
+  "max_children",
+  "child_max_age",
+  "settlement_section",
+  "allow_cash_in_lieu",
+  "cash_component",
+  "fares_section",
+  "fares"
+ ],
+ "fields": [
+  {
+   "fieldname": "policy_name",
+   "fieldtype": "Data",
+   "label": "Policy Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "description": "Leave empty for all companies.",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "cycle_section",
+   "fieldtype": "Section Break",
+   "label": "Entitlement"
+  },
+  {
+   "default": "1",
+   "description": "A ticket falls due every N years, counted from the date of joining.",
+   "fieldname": "cycle_years",
+   "fieldtype": "Int",
+   "label": "Every N Years",
+   "reqd": 1
+  },
+  {
+   "default": "12",
+   "description": "An unused entitlement expires this many months after it falls due.",
+   "fieldname": "validity_months",
+   "fieldtype": "Int",
+   "label": "Valid For (Months)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Entitlements that fell due before this date are not created (start of using this app).",
+   "fieldname": "generate_from",
+   "fieldtype": "Date",
+   "label": "Generate From",
+   "reqd": 1
+  },
+  {
+   "default": "Economy",
+   "fieldname": "travel_class",
+   "fieldtype": "Select",
+   "label": "Class",
+   "options": "Economy\nBusiness\nFirst",
+   "reqd": 1
+  },
+  {
+   "fieldname": "family_section",
+   "fieldtype": "Section Break",
+   "label": "Family"
+  },
+  {
+   "default": "0",
+   "fieldname": "covers_spouse",
+   "fieldtype": "Check",
+   "label": "Covers Spouse"
+  },
+  {
+   "default": "1",
+   "depends_on": "covers_spouse",
+   "fieldname": "max_spouses",
+   "fieldtype": "Int",
+   "label": "Max Spouses"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "covers_children",
+   "fieldtype": "Check",
+   "label": "Covers Children"
+  },
+  {
+   "default": "2",
+   "depends_on": "covers_children",
+   "fieldname": "max_children",
+   "fieldtype": "Int",
+   "label": "Max Children"
+  },
+  {
+   "default": "18",
+   "depends_on": "covers_children",
+   "description": "A child is covered until this age (on the travel date).",
+   "fieldname": "child_max_age",
+   "fieldtype": "Int",
+   "label": "Child Age Limit"
+  },
+  {
+   "fieldname": "settlement_section",
+   "fieldtype": "Section Break",
+   "label": "Cash in Lieu"
+  },
+  {
+   "default": "0",
+   "description": "The employee may take the fare as cash. It is paid through payroll as an Additional Salary.",
+   "fieldname": "allow_cash_in_lieu",
+   "fieldtype": "Check",
+   "label": "Allow Cash in Lieu"
+  },
+  {
+   "depends_on": "allow_cash_in_lieu",
+   "fieldname": "cash_component",
+   "fieldtype": "Link",
+   "label": "Salary Component",
+   "mandatory_depends_on": "allow_cash_in_lieu",
+   "options": "Salary Component"
+  },
+  {
+   "fieldname": "fares_section",
+   "fieldtype": "Section Break",
+   "label": "Fares"
+  },
+  {
+   "description": "Fixed round-trip fare per destination, traveller and class.",
+   "fieldname": "fares",
+   "fieldtype": "Table",
+   "label": "Fares",
+   "options": "KSA Ticket Fare"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-20 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Ticket Policy",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

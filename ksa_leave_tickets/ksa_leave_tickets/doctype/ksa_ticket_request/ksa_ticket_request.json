@@ -1,0 +1,321 @@
+{
+ "actions": [],
+ "autoname": "KTR-.YYYY.-.#####",
+ "creation": "2026-12-20 10:00:00.000000",
+ "description": "An employee's request to use a ticket entitlement.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "company",
+  "department",
+  "column_break_1",
+  "status",
+  "entitlement",
+  "ticket_policy",
+  "posting_date",
+  "trip_section",
+  "settlement",
+  "destination",
+  "travel_class",
+  "column_break_2",
+  "travel_date",
+  "return_date",
+  "payroll_date",
+  "travellers_section",
+  "travellers",
+  "total_amount",
+  "currency",
+  "issue_section",
+  "ticket_number",
+  "issued_on",
+  "column_break_3",
+  "actual_cost",
+  "payroll_section",
+  "additional_salary",
+  "more_section",
+  "remarks",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nPending Approval\nApproved\nRejected\nIssued\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "entitlement",
+   "fieldtype": "Link",
+   "label": "Entitlement",
+   "options": "KSA Ticket Entitlement",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "entitlement.ticket_policy",
+   "fieldname": "ticket_policy",
+   "fieldtype": "Link",
+   "label": "Ticket Policy",
+   "options": "KSA Ticket Policy",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Request Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "trip_section",
+   "fieldtype": "Section Break",
+   "label": "Trip"
+  },
+  {
+   "default": "Company Booking",
+   "description": "Company Booking: HR books the tickets. Cash in Lieu: the fare is paid with the salary.",
+   "fieldname": "settlement",
+   "fieldtype": "Select",
+   "label": "Settlement",
+   "options": "Company Booking\nCash in Lieu",
+   "reqd": 1
+  },
+  {
+   "fieldname": "destination",
+   "fieldtype": "Link",
+   "label": "Destination",
+   "options": "KSA Ticket Destination",
+   "reqd": 1
+  },
+  {
+   "fieldname": "travel_class",
+   "fieldtype": "Data",
+   "label": "Class",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.settlement=='Company Booking'",
+   "fieldname": "travel_date",
+   "fieldtype": "Date",
+   "label": "Departure Date",
+   "mandatory_depends_on": "eval:doc.settlement=='Company Booking'"
+  },
+  {
+   "depends_on": "eval:doc.settlement=='Company Booking'",
+   "fieldname": "return_date",
+   "fieldtype": "Date",
+   "label": "Return Date"
+  },
+  {
+   "depends_on": "eval:doc.settlement=='Cash in Lieu'",
+   "fieldname": "payroll_date",
+   "fieldtype": "Date",
+   "label": "Pay With Salary Of",
+   "mandatory_depends_on": "eval:doc.settlement=='Cash in Lieu'"
+  },
+  {
+   "fieldname": "travellers_section",
+   "fieldtype": "Section Break",
+   "label": "Travellers"
+  },
+  {
+   "description": "Leave empty to fill with the employee and the eligible dependents.",
+   "fieldname": "travellers",
+   "fieldtype": "Table",
+   "label": "Travellers",
+   "options": "KSA Ticket Request Traveller"
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Fare",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "depends_on": "eval:doc.docstatus==1 && doc.settlement=='Company Booking'",
+   "fieldname": "issue_section",
+   "fieldtype": "Section Break",
+   "label": "Issue"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "ticket_number",
+   "fieldtype": "Data",
+   "label": "Ticket / Booking Number"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "issued_on",
+   "fieldtype": "Date",
+   "label": "Issued On"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "actual_cost",
+   "fieldtype": "Currency",
+   "label": "Actual Cost",
+   "options": "currency"
+  },
+  {
+   "depends_on": "eval:doc.additional_salary",
+   "fieldname": "payroll_section",
+   "fieldtype": "Section Break",
+   "label": "Payroll"
+  },
+  {
+   "fieldname": "additional_salary",
+   "fieldtype": "Link",
+   "label": "Additional Salary",
+   "no_copy": 1,
+   "options": "Additional Salary",
+   "read_only": 1
+  },
+  {
+   "fieldname": "more_section",
+   "fieldtype": "Section Break",
+   "label": "More"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "KSA Ticket Request",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-20 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Ticket Request",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Employee",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "employee_name",
+ "track_changes": 1
+}

@@ -14,6 +14,7 @@ before_uninstall = "ksa_leave_tickets.setup.install.before_uninstall"
 scheduler_events = {
 	"daily_long": [
 		"ksa_leave_tickets.accrual.engine.scheduled_run",
+		"ksa_leave_tickets.tickets.entitlements.scheduled_generate",
 	],
 }
 
@@ -36,10 +37,14 @@ doc_events = {
 
 permission_query_conditions = {
 	"KSA Leave Accrual Log": "ksa_leave_tickets.permissions.accrual_log_query",
+	"KSA Ticket Entitlement": "ksa_leave_tickets.permissions.entitlement_query",
+	"KSA Ticket Request": "ksa_leave_tickets.permissions.ticket_request_query",
 }
 
 has_permission = {
 	"KSA Leave Accrual Log": "ksa_leave_tickets.permissions.employee_has_permission",
+	"KSA Ticket Entitlement": "ksa_leave_tickets.permissions.employee_has_permission",
+	"KSA Ticket Request": "ksa_leave_tickets.permissions.own_request_permission",
 }
 
 # the log keeps its history after an allocation is cancelled and deleted
@@ -57,5 +62,27 @@ ess_hub_doctypes = [
 		"allow_create": 0,
 		"allow_edit": 0,
 		"list_fields": "period_start,accrued_days,unpaid_days,status",
+	},
+	{
+		"doctype": "KSA Ticket Request",
+		"label": "Travel Tickets",
+		"label_ar": "تذاكر السفر",
+		"icon": "plane",
+		"group": "Requests",
+		"scope": "Mine",
+		"allow_create": 1,
+		"allow_edit": 1,
+		"list_fields": "destination,travel_date,total_amount,status",
+	},
+	{
+		"doctype": "KSA Ticket Entitlement",
+		"label": "Ticket Entitlements",
+		"label_ar": "استحقاق التذاكر",
+		"icon": "badge-check",
+		"group": "HR",
+		"scope": "Mine",
+		"allow_create": 0,
+		"allow_edit": 0,
+		"list_fields": "due_date,expiry_date,status,estimated_amount",
 	},
 ]
