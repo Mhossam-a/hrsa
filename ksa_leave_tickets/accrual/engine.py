@@ -59,6 +59,56 @@ def get_settings() -> frappe._dict:
 	return s
 
 
+# --------------------------------------------------------------------------- leave categories
+
+CATEGORY = "KSA Leave Category"
+CATEGORY_HISTORY = "KSA Leave Category History"
+CATEGORY_FIELD = "ksa_leave_categories"
+
+
+def to_entitlement(category, from_date) -> calc.Entitlement:
+	"""``category`` is a KSA Leave Category row (or dict). Same Days Every Year = no threshold."""
+	before = flt(category.days_before_threshold)
+	if cint(category.same_days_every_year):
+		after, years = before, 0
+	else:
+		after = flt(category.days_after_threshold) or before
+		years = max(cint(category.threshold_years), 0)
+	return calc.Entitlement(getdate(from_date), before, after, years, category.get("leave_category") or category.name)
+
+
+def get_timelines(employees) -> dict:
+	"""{employee: [Entitlement, ...]} from the Annual Leave Category table on each Employee."""
+	employees = [e for e in (employees or []) if e]
+	if not employees:
+		return {}
+	rows = frappe.db.sql(
+		"""select h.parent, h.from_date, h.leave_category, c.name, c.days_before_threshold,
+			c.days_after_threshold, c.threshold_years, c.same_days_every_year
+		from `tabKSA Leave Category History` h
+		join `tabKSA Leave Category` c on c.name = h.leave_category
+		where h.parenttype = 'Employee' and h.parentfield = %(field)s and h.parent in %(employees)s
+			and h.from_date is not null
+		order by h.parent, h.from_date, h.idx""",
+		{"field": CATEGORY_FIELD, "employees": tuple(employees)},
+		as_dict=True,
+	)
+	out = {}
+	for row in rows:
+		out.setdefault(row.parent, []).append(to_entitlement(row, row.from_date))
+	return out
+
+
+def get_timeline(employee) -> list:
+	return get_timelines([employee]).get(employee, [])
+
+
+def category_on(employee, on=None, settings=None) -> calc.Entitlement:
+	"""The days in force for ``employee`` on ``on`` (today by default)."""
+	settings = settings or get_settings()
+	return calc.entitlement_on(getdate(on or today()), get_timeline(employee), settings.rules)
+
+
 # --------------------------------------------------------------------------- entry points
 
 
@@ -425,6 +475,7 @@ def process_employee(emp, months, unpaid, settings, summary, excused=None):
 	joining = getdate(emp.date_of_joining)
 	service_start = getdate(emp.ksa_service_start_date) if emp.ksa_service_start_date else joining
 	relieving = getdate(emp.relieving_date) if emp.relieving_date else None
+	timeline = get_timeline(emp.name)
 
 	for month in sorted(months):
 		summary.months += 1
@@ -436,6 +487,7 @@ def process_employee(emp, months, unpaid, settings, summary, excused=None):
 			unpaid=unpaid,
 			rules=settings.rules,
 			excused=excused,
+			timeline=timeline,
 		)
 		frappe.db.delete(
 			LOG,
@@ -808,6 +860,15 @@ def ensure_current_allocation(emp, settings, as_of, summary):
 # --------------------------------------------------------------------------- pre-flight
 
 
+def highest_category_days() -> list:
+	return [
+		max(flt(c.days_before_threshold), 0 if c.same_days_every_year else flt(c.days_after_threshold))
+		for c in frappe.get_all(
+			CATEGORY, fields=["days_before_threshold", "days_after_threshold", "same_days_every_year"]
+		)
+	]
+
+
 @frappe.whitelist()
 def preflight() -> dict:
 	"""Shown on the settings form before switching to Live."""
@@ -818,11 +879,12 @@ def preflight() -> dict:
 	if not lt_name or not frappe.db.exists("Leave Type", lt_name):
 		return out
 	lt = frappe.get_cached_doc("Leave Type", lt_name)
-	if flt(lt.max_leaves_allowed) and flt(lt.max_leaves_allowed) < flt(settings.days_after_threshold):
+	most_days = max([flt(settings.days_after_threshold), flt(settings.days_before_threshold)] + highest_category_days())
+	if flt(lt.max_leaves_allowed) and flt(lt.max_leaves_allowed) < most_days:
 		out["warnings"].append(
 			_(
 				"Maximum Leave Allocation Allowed on {0} is {1}, below {2}: accrual will stop at the cap. Set it to 0 unless that is intended."
-			).format(lt_name, lt.max_leaves_allowed, settings.days_after_threshold)
+			).format(lt_name, lt.max_leaves_allowed, most_days)
 		)
 	if not lt.is_carry_forward:
 		out["info"].append(_("{0} is not carried forward: unused days lapse at the end of each allocation period.").format(lt_name))
@@ -909,6 +971,7 @@ def explain(employee, month):
 		unpaid=unpaid,
 		rules=settings.rules,
 		excused=excused.get(employee),
+		timeline=get_timeline(employee),
 	)
 	posted = posted_totals(employee, settings.annual_leave_type).get(month)
 	return {

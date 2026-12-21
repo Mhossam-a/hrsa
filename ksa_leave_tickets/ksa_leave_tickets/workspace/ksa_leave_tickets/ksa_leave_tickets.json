@@ -34,7 +34,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Annual Leave Accrual",
-   "link_count": 5,
+   "link_count": 6,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -45,6 +45,17 @@
    "label": "KSA Leave Settings",
    "link_count": 0,
    "link_to": "KSA Leave Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Leave Category",
+   "link_count": 0,
+   "link_to": "KSA Leave Category",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"

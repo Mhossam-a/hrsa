@@ -6,6 +6,8 @@ For one employee and one calendar month::
 
 * ``rate(d)``     monthly rate on that day: ``days_before / 12`` until the service anniversary
                   that completes ``threshold_years``, ``days_after / 12`` from that day on.
+                  The three numbers come from the employee's leave category on that day (a dated
+                  ``timeline`` of ``Entitlement``), or from the settings when no category applies.
 * ``N``           number of days in the month (28 to 31).
 * ``employed(d)`` 1 between the date of joining and the relieving date, 0 outside.
 * ``unpaid(d)``   0 to 1: 1 for a full unpaid day, 0.5 for a half day.
@@ -39,6 +41,35 @@ class Rules:
 	unpaid_method: str = PROPORTIONAL
 	unpaid_threshold_days: float = 0.0
 	article_116_days: float = 20.0
+
+
+@dataclass
+class Entitlement:
+	"""Annual leave days of one leave category, in force from ``from_date``."""
+
+	from_date: date
+	days_before: float
+	days_after: float
+	threshold_years: int
+	category: str = ""
+
+
+def entitlement_on(day: date, timeline: list | None, rules: Rules) -> Entitlement:
+	"""The category in force on ``day``: the last timeline row starting on or before it.
+	Before the first row (or with no timeline) the settings' days apply."""
+	current = None
+	for row in timeline or ():
+		if row.from_date <= day:
+			current = row
+		else:
+			break
+	if current is None:
+		return Entitlement(date.min, rules.days_before, rules.days_after, int(rules.threshold_years))
+	return current
+
+
+def sort_timeline(timeline) -> list:
+	return sorted(timeline or [], key=lambda r: r.from_date)
 
 
 @dataclass
@@ -106,8 +137,12 @@ def accrue_month(
 	unpaid: dict | None = None,
 	rules: Rules | None = None,
 	excused: dict | None = None,
+	timeline: list | None = None,
 ) -> MonthResult:
 	"""Accrual for the calendar month that contains ``period``.
+
+	``timeline`` is the employee's leave categories (``Entitlement`` rows, any order). Days before
+	the first row, or every day when it is empty, use the days in ``rules``.
 
 	``unpaid`` maps a date to its unpaid weight (0 to 1). Days outside employment are ignored even
 	if they appear in the map. ``excused`` (Article 116 only) maps a date to the part of an unpaid
@@ -124,19 +159,25 @@ def accrue_month(
 	n = end.day
 	res = MonthResult(period_start=start, period_end=end, days_in_period=n)
 
-	anniversary = add_years(service_start, int(rules.threshold_years))
-	rate_before = float(rules.days_before) / 12.0
-	rate_after = float(rules.days_after) / 12.0
-	if start < anniversary <= end:
-		res.rate_change_date = anniversary
+	timeline = sort_timeline(timeline)
+
+	def rate_on(day: date) -> float:
+		ent = entitlement_on(day, timeline, rules)
+		if day >= add_years(service_start, int(ent.threshold_years)):
+			return float(ent.days_after) / 12.0
+		return float(ent.days_before) / 12.0
 
 	# group days into segments with the same (rate, unpaid weight) so the breakdown stays readable
 	segments: dict[tuple[float, float], int] = {}
 	day = start
+	previous_rate = rate_on(start)
 	while day <= end:
+		rate = rate_on(day)
+		if res.rate_change_date is None and day > start and rate != previous_rate:
+			res.rate_change_date = day
+		previous_rate = rate
 		employed = day >= joining_date and (relieving_date is None or day <= relieving_date)
 		if employed:
-			rate = rate_after if day >= anniversary else rate_before
 			weight = min(max(float(unpaid.get(day, 0) or 0), 0.0), 1.0)
 			res.employed_days += 1
 			res.unpaid_days += weight
@@ -147,7 +188,7 @@ def accrue_month(
 		day += timedelta(days=1)
 
 	res.service_years = completed_years(service_start, end)
-	res.monthly_rate = rate_after if end >= anniversary else rate_before
+	res.monthly_rate = rate_on(end)
 
 	if res.employed_days <= 0:
 		res.accrued = 0.0

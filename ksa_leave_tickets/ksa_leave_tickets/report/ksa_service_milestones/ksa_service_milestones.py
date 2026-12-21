@@ -1,18 +1,20 @@
-"""Employees who reach the higher annual-leave rate (5 years by default) soon, or recently."""
+"""Employees who reach the higher annual-leave rate (5 years by default) soon, or recently.
+
+Each employee's leave category on the "as on" date gives the threshold and the days; employees whose
+category has the same days every year never appear."""
 
 import frappe
 from frappe import _
-from frappe.utils import cint, getdate, today
+from frappe.utils import cint, flt, getdate, today
 
 from ksa_leave_tickets.accrual import calc
-from ksa_leave_tickets.accrual.engine import get_settings
+from ksa_leave_tickets.accrual.engine import get_settings, get_timelines
 from ksa_leave_tickets.reporting import PURPLE, card, chart, group
 
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	settings = get_settings()
-	years = cint(settings.threshold_years) if settings.threshold_years is not None else 5
 	on = getdate(filters.as_on or today())
 	ahead = cint(filters.months_ahead) if filters.months_ahead is not None else 3
 	back = cint(filters.months_back) if filters.months_back is not None else 1
@@ -23,6 +25,7 @@ def execute(filters=None):
 		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},
 		{"fieldname": "department", "label": _("Department"), "fieldtype": "Link", "options": "Department", "width": 140},
+		{"fieldname": "leave_category", "label": _("Leave Category"), "fieldtype": "Link", "options": "KSA Leave Category", "width": 130},
 		{"fieldname": "service_start", "label": _("Service Start"), "fieldtype": "Date", "width": 105},
 		{"fieldname": "milestone", "label": _("Higher Rate From"), "fieldtype": "Date", "width": 120},
 		{"fieldname": "days_to_go", "label": _("Days To Go"), "fieldtype": "Int", "width": 95},
@@ -33,15 +36,20 @@ def execute(filters=None):
 	if filters.company:
 		conditions["company"] = filters.company
 	out = []
-	for emp in frappe.get_all(
+	employees = frappe.get_all(
 		"Employee",
 		filters=conditions,
 		fields=["name", "employee_name", "department", "date_of_joining", "ksa_service_start_date", "ksa_exclude_from_accrual"],
-	):
+	)
+	timelines = get_timelines([e.name for e in employees])
+	for emp in employees:
 		if emp.ksa_exclude_from_accrual:
 			continue
+		ent = calc.entitlement_on(on, timelines.get(emp.name), settings.rules)
+		if flt(ent.days_after) == flt(ent.days_before):
+			continue
 		start = getdate(emp.ksa_service_start_date or emp.date_of_joining)
-		milestone = calc.add_years(start, years)
+		milestone = calc.add_years(start, int(ent.threshold_years))
 		if not window_from <= milestone <= window_to:
 			continue
 		out.append(
@@ -49,11 +57,12 @@ def execute(filters=None):
 				"employee": emp.name,
 				"employee_name": emp.employee_name,
 				"department": emp.department,
+				"leave_category": ent.category or None,
 				"service_start": start,
 				"milestone": milestone,
 				"days_to_go": (milestone - on).days,
-				"current_days": settings.days_after_threshold if milestone <= on else settings.days_before_threshold,
-				"new_days": settings.days_after_threshold,
+				"current_days": ent.days_after if milestone <= on else ent.days_before,
+				"new_days": ent.days_after,
 			}
 		)
 	out.sort(key=lambda r: r["milestone"])

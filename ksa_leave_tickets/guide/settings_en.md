@@ -110,6 +110,44 @@ The app builds on the standard HRMS screens, so these must be right first.
 
 Years of service count from **KSA Service Start Date** on the employee, or the **Date of Joining** when it is empty.
 
+These numbers are the **default** for everyone. For a group whose contract differs (for example 30 days from the first year), create a **leave category** (next section) instead of changing them here.
+
+<a id="categories"></a>
+
+### Annual leave categories (KSA Leave Category)
+
+A small form for each group of employees whose days differ from the law. Employees with no category get the settings' days (21, then 30 after 5 years).
+
+| Field | Meaning |
+|---|---|
+| **Category Name** | For example "Managers 30 days" |
+| **Same Days Every Year** | Tick when the group gets the same days from the first year (no step after 5 years) |
+| **Days per Year** | Days a year (before the threshold, or every year when ticked) |
+| **Days per Year After Threshold** and **Threshold** | For a category with its own step, for example 25 days, then 35 after 3 years |
+
+**Examples**
+
+| Category | Setup |
+|---|---|
+| 30 days from day one | Same Days Every Year ✔, Days per Year = 30 |
+| The law (21, then 30) | No category needed: it is the default |
+| 25, then 35 after 3 years | Days per Year = 25, After = 35, Threshold = 3 |
+
+**Putting employees in a category**
+
+- **One employee:** on the Employee, table **Annual Leave Category**: category, **From Date** and a reason.
+- **A group:** on the category, button **Assign to Employees**: pick the start date and filter by company, department, branch, grade, designation or employment type. "Only employees without a category" is ticked by default.
+
+**When the category changes (a promotion, for example)**, add a **new row** with the date of the change; don't edit the old row. Months before the date keep the old days, months after use the new ones, and a month that changes in the middle is split by days.
+
+**Exception:** one employee with a different contract gets a row with another category and the reason in **Reason**, kept on the employee record.
+
+**Changing the days of an existing category** recalculates every employee in it from the date they joined it, and posts the difference as corrections. To start new days from a date only, create a new category and add it with that From Date.
+
+**Below the law:** days below Article 109 (21, and 30 after 5 years) save with a warning. Use that only for a justified case.
+
+The **KSA Service Milestones** report reads each employee's category: employees with the same days every year don't appear, and a category with its own threshold shows that threshold.
+
 ### Unpaid Leave
 
 | Field | Meaning |
@@ -208,6 +246,7 @@ The app adds two sections to Employee.
 |---|---|
 | **Exclude from KSA Leave Accrual** | No accrual from the app, for example the employee gets leave from a Leave Policy or has a different contract |
 | **KSA Service Start Date** | Start of service for the 5-year count when it differs from the joining date (for example recognised prior service). Empty = Date of Joining |
+| **Annual Leave Category** | The employee's categories with their dates (category, From Date, Reason). Empty = the settings' days. See [Annual leave categories](#categories) |
 
 **KSA Travel Tickets**
 

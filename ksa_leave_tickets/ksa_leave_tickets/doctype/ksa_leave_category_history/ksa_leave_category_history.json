@@ -1,0 +1,51 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 14:00:00.000000",
+ "modified": "2026-12-21 14:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "module": "KSA Leave Tickets",
+ "name": "KSA Leave Category History",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "leave_category",
+  "from_date",
+  "reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "leave_category",
+   "fieldtype": "Link",
+   "label": "Leave Category",
+   "options": "KSA Leave Category",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Data",
+   "label": "Reason",
+   "in_list_view": 1,
+   "columns": 5,
+   "description": "Why this employee is in this category (contract, promotion, approved exception)."
+  }
+ ]
+}

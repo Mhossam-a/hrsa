@@ -140,3 +140,44 @@ class TestAccrualCalc(unittest.TestCase):
 		self.assertAlmostEqual(june.accrued, round(2.5 - 2.5 * 19 / 30, 3))
 		self.assertIn("[Article 116: 20 unpaid d still accrue]", may.breakdown)
 		self.assertNotIn("Article 116", june.breakdown)
+
+
+class TestLeaveCategoryTimeline(unittest.TestCase):
+	"""Leave categories: dated rows of (days before, days after, threshold years)."""
+
+	THIRTY = calc.Entitlement(date(2000, 1, 1), 30, 30, 0, "Thirty")
+
+	def test_category_from_day_one(self):
+		res = accrue_month(date(2026, 3, 1), JUNIOR, timeline=[self.THIRTY])
+		self.assertEqual(res.accrued, 2.5)
+		self.assertIsNone(res.rate_change_date)
+
+	def test_no_timeline_uses_settings(self):
+		self.assertEqual(accrue_month(date(2026, 3, 1), JUNIOR, timeline=[]).accrued, 1.75)
+
+	def test_days_before_first_row_use_settings(self):
+		# 21-day default until 16 March, 30-day category from 16 March: (15 × 1.75 + 16 × 2.5) / 31
+		row = calc.Entitlement(date(2026, 3, 16), 30, 30, 0, "Thirty")
+		res = accrue_month(date(2026, 3, 1), JUNIOR, timeline=[row])
+		self.assertAlmostEqual(res.accrued, round((15 * 1.75 + 16 * 2.5) / 31, 3))
+		self.assertEqual(res.rate_change_date, date(2026, 3, 16))
+		self.assertEqual(res.monthly_rate, 2.5)
+
+	def test_category_with_own_threshold(self):
+		# 25 days, 35 after 3 years: joined 2024-01-01, 3 years on 2027-01-01
+		row = calc.Entitlement(date(2024, 1, 1), 25, 35, 3, "Managers")
+		self.assertAlmostEqual(accrue_month(date(2026, 12, 1), JUNIOR, timeline=[row]).accrued, round(25 / 12, 3))
+		self.assertAlmostEqual(accrue_month(date(2027, 1, 1), JUNIOR, timeline=[row]).accrued, round(35 / 12, 3))
+
+	def test_latest_row_wins_and_order_does_not_matter(self):
+		first = calc.Entitlement(date(2024, 1, 1), 30, 30, 0, "Thirty")
+		later = calc.Entitlement(date(2026, 1, 1), 21, 30, 5, "Standard")
+		for timeline in ([first, later], [later, first]):
+			self.assertEqual(accrue_month(date(2025, 6, 1), JUNIOR, timeline=timeline).accrued, 2.5)
+			self.assertEqual(accrue_month(date(2026, 6, 1), JUNIOR, timeline=timeline).accrued, 1.75)
+
+	def test_full_year_on_category(self):
+		total = sum(
+			accrue_month(m, JUNIOR, timeline=[self.THIRTY]).accrued for m in calc.iter_months(date(2026, 1, 1), date(2026, 12, 1))
+		)
+		self.assertAlmostEqual(total, 30, places=6)

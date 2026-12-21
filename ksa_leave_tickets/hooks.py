@@ -45,6 +45,7 @@ doc_events = {
 		"on_cancel": "ksa_leave_tickets.accrual.events.on_attendance_change",
 	},
 	"Employee": {
+		"validate": "ksa_leave_tickets.accrual.events.validate_employee_categories",
 		"on_update": "ksa_leave_tickets.accrual.events.on_employee_update",
 	},
 	"Payroll Entry": {

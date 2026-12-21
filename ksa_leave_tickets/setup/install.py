@@ -27,10 +27,18 @@ def get_custom_fields():
 				"description": "Counts the years for the 30-day rate. Leave empty to use the Date of Joining.",
 			},
 			{
+				"fieldname": "ksa_leave_categories",
+				"fieldtype": "Table",
+				"label": "Annual Leave Category",
+				"options": "KSA Leave Category History",
+				"insert_after": "ksa_service_start_date",
+				"description": "Annual leave days from each From Date. Empty: the days in KSA Leave Settings (21, then 30 after 5 years). When the category changes, add a new row instead of editing the old one.",
+			},
+			{
 				"fieldname": "ksa_ticket_section",
 				"fieldtype": "Section Break",
 				"label": "KSA Travel Tickets",
-				"insert_after": "ksa_service_start_date",
+				"insert_after": "ksa_leave_categories",
 				"collapsible": 1,
 			},
 			{
@@ -78,6 +86,30 @@ def get_custom_fields():
 			},
 		],
 	}
+
+
+def _custom_field_labels():
+	"""Never called: lists the custom field texts so the translation extractor finds them."""
+	from frappe import _
+
+	return [
+		_("KSA Leave"),
+		_("Exclude from KSA Leave Accrual"),
+		_("This employee gets annual leave another way (for example a Leave Policy)."),
+		_("KSA Service Start Date"),
+		_("Counts the years for the 30-day rate. Leave empty to use the Date of Joining."),
+		_("Annual Leave Category"),
+		_(
+			"Annual leave days from each From Date. Empty: the days in KSA Leave Settings (21, then 30 after 5 years). When the category changes, add a new row instead of editing the old one."
+		),
+		_("KSA Travel Tickets"),
+		_("Ticket Destination"),
+		_("Dependents"),
+		_("Family members covered by the ticket policy (as per the contract)."),
+		_("Pay My Salary in Advance"),
+		_("Ask HR to pay this month's salary before the leave starts."),
+		_("Managed by KSA Accrual"),
+	]
 
 
 def after_install():

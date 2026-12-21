@@ -16,7 +16,7 @@ from frappe.model.document import Document
 from frappe.utils import flt, get_link_to_form, getdate, today
 
 from ksa_leave_tickets.accrual import calc
-from ksa_leave_tickets.accrual.engine import MIN_DELTA, get_settings, get_unpaid_days, posted_totals
+from ksa_leave_tickets.accrual.engine import MIN_DELTA, get_settings, get_timeline, get_unpaid_days, posted_totals
 from ksa_leave_tickets.wages import ASSIGNMENT, DAYS_IN_MONTH, MANUAL, monthly_wage
 
 
@@ -234,6 +234,7 @@ def unposted_accrual(emp, settings, leave_type):
 	excused = {}
 	unpaid = get_unpaid_days([emp.name], first, calc.month_end(last), settings, excused=excused).get(emp.name, {})
 	posted = posted_totals(emp.name, leave_type)
+	timeline = get_timeline(emp.name)
 	total, lines = 0.0, []
 	for month in calc.iter_months(first, last):
 		res = calc.accrue_month(
@@ -244,6 +245,7 @@ def unposted_accrual(emp, settings, leave_type):
 			unpaid=unpaid,
 			rules=settings.rules,
 			excused=excused.get(emp.name),
+			timeline=timeline,
 		)
 		done = posted[month].total if month in posted else 0
 		delta = flt(res.accrued - done, calc.PRECISION)

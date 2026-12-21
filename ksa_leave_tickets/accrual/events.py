@@ -82,8 +82,31 @@ def on_attendance_change(doc, method=None):
 	_recalculate(doc.employee, doc.attendance_date, doc.attendance_date, reason=f"Attendance {doc.name} {method}")
 
 
+def validate_employee_categories(doc, method=None):
+	"""Annual Leave Category rows: sorted by From Date, one row per date."""
+	rows = doc.get("ksa_leave_categories") or []
+	if not rows:
+		return
+	seen = set()
+	for row in rows:
+		if not row.from_date:
+			frappe.throw(_("Row {0} of Annual Leave Category needs a From Date.").format(row.idx))
+		key = getdate(row.from_date)
+		if key in seen:
+			frappe.throw(_("Two annual leave categories start on {0}. Keep one row per date.").format(frappe.format(key, "Date")))
+		seen.add(key)
+	rows.sort(key=lambda r: getdate(r.from_date))
+	for i, row in enumerate(rows, 1):
+		row.idx = i
+
+
+def _category_rows(doc):
+	return {(r.leave_category, str(getdate(r.from_date))) for r in (doc.get("ksa_leave_categories") or []) if r.from_date}
+
+
 def on_employee_update(doc, method=None):
-	"""Joining, relieving or service start date changed: recalculate from the earliest affected month."""
+	"""Joining, relieving or service start date, or the leave categories changed: recalculate from
+	the earliest affected month."""
 	before = doc.get_doc_before_save()
 	if not before:
 		return
@@ -94,6 +117,7 @@ def on_employee_update(doc, method=None):
 		for d in (doc.get(field), before.get(field))
 		if d
 	]
+	changed += [d for _category, d in _category_rows(doc) ^ _category_rows(before)]
 	if not changed:
 		return
-	_recalculate(doc.name, min(getdate(d) for d in changed), today(), reason="Employee dates changed")
+	_recalculate(doc.name, min(getdate(d) for d in changed), today(), reason="Employee dates or leave category changed")
