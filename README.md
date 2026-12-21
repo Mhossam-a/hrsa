@@ -19,6 +19,9 @@ Payroll Entry, Additional Salary) and never replaces them.
 | استحقاق الإجازة السنوية | يضيف للموظف كل شهر 21 يوم ÷ 12 (1.75)، أو 30 ÷ 12 (2.5) بعد 5 سنين خدمة. الإجازة بدون راتب توقف الاستحقاق بنسبة أيامها. الأيام بتنزل على **Leave Allocation** العادي في HRMS، فرصيد الإجازة وطلب الإجازة وتقارير HRMS كلها شغالة زي ما هي. |
 | تذاكر السفر | سياسة تذاكر (كل سنة أو كل سنتين)، وسعر تذكرة لكل وجهة ولكل نوع مسافر (الموظف، الزوجة، الطفل). استحقاق التذكرة بيتولّد تلقائي في ميعاده، والتذكرة (أو بدلها النقدي) بتتصرف مع إجازة سنوية فعلية ومعتمدة. الموظف يقدّم طلب و HR تعتمده. |
 | صرف الراتب مقدماً مع الإجازة | من طلب إجازة معتمد، HR تدوس زرار واحد فيتعمل **Payroll Entry** للموظف ده لوحده عن الشهر المطلوب، ومسير الرواتب العادي للشركة يتخطاه في الشهر ده. |
+| تسوية الإجازة في نهاية الخدمة (المادة 111) | زرار **Leave Settlement** في ملف الموظف بعد تسجيل تاريخ خروجه. بيحسب الرصيد لحد يوم الخروج (ومعاه الاستحقاق اللي لسه مانزلش) × الأجر اليومي (الشهري ÷ 30)، ويصرفه كـ **Additional Salary** مع آخر راتب. |
+| أقل مدة خدمة قبل الإجازة السنوية | إعداد بالشهور (الافتراضي 0 = مفيش حد). الإجازة السنوية قبل المدة دي بتترفض، وHR Manager بيطلعله تنبيه بس عشان الاستثناءات. |
+| طريقة المادة 116 | طريقة رابعة للإجازة بدون راتب: أول 20 يوم من كل إجازة بدون راتب بيفضلوا يستحقوا، واللي بعدهم بس بيوقف الاستحقاق. |
 | 9 تقارير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، وسجل صرف الراتب مقدماً. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
 | لوحة متابعة | 8 كروت أرقام و 7 رسومات في الـ Workspace وفي لوحة **KSA Leave & Tickets**. |
 | دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، بتشرح كل إعداد ومعناه والقيمة المقترحة، وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
@@ -54,11 +57,14 @@ bench --site <site> migrate
 | Allocation Period | Calendar Year | أو Leave Period لو بتستخدم Leave Period في HRMS |
 | Days per Year Before / After Threshold | 21 / 30 | |
 | Threshold (Years of Service) | 5 | المعدل الأعلى بيبدأ من يوم إتمام الخمس سنين بالظبط |
-| Unpaid Days Method | Proportional | كل يوم بدون راتب بيلغي حصته من الشهر |
+| Unpaid Days Method | Proportional | كل يوم بدون راتب بيلغي حصته من الشهر. أو **Article 116**: أول 20 يوم من كل إجازة بدون راتب بيفضلوا يستحقوا |
 | Count Partially Paid Leave | لا | لو اتفعّل، الإجازة نصف المدفوعة بتخصم بنسبة الجزء غير المدفوع |
 | Count Absent Attendance as Unpaid | لا | لو اتفعّل، الغياب (Absent) بيتحسب يوم بدون راتب |
 | Recheck Last N Months | 3 | كل ليلة بيعيد حساب آخر 3 شهور عشان يلقط أي إجازة اتسجلت متأخر |
 | Mode | Preview في الأول | بيحسب ويسجّل في السجل من غير ما يلمس الأرصدة. راجع، وبعدين حوّله Live |
+| Minimum Service Before Annual Leave (Months) | 0 | مثلاً 3: الإجازة السنوية ماتبدأش قبل 3 شهور من بداية الخدمة |
+| Leave Payout Salary Component | بند Earning | البند اللي التسوية بتصرف بيه الرصيد في نهاية الخدمة |
+| Settlement Wage Basis | Salary Structure Assignment Base | منين الراتب الشهري بتاع التسوية (أو Last Salary Slip Gross، أو Manual) |
 
 تحت الإعدادات فيه جدول **Pre-flight** بيوريك أي حاجة ممكن تعمل ازدواج: Leave Policy Assignment، أو Allocations يدوية، أو أنواع Earned Leave.
 
@@ -103,6 +109,11 @@ bench --site <site> migrate
 - افتح طلب إجازة **Approved** و Submitted، ودوس **Pay Salary in Advance**، واختار الشهر.
 - هيتعمل Payroll Entry للموظف لوحده. من جوّاه: **Create Salary Slips** وبعدين **Submit Salary Slip**.
 - مسير الشركة لنفس الشهر بيشيل الموظف ده تلقائي، فمفيش صرف مرتين.
+
+**6. نهاية الخدمة (تسوية رصيد الإجازة)**
+- حط **Relieving Date** في ملف الموظف، ودوس **Leave Settlement**.
+- احفظ: الأيام = رصيد HRMS يوم الخروج + الاستحقاق اللي لسه مانزلش لحد اليوم ده، والمبلغ = الأيام × (الراتب ÷ 30). التفصيل مكتوب في الشاشة.
+- اعمل Submit: بيتعمل **Additional Salary** بالمبلغ في شهر الخروج. بعدها أي إجازة سنوية جديدة للموظف بتترفض، وتقرير الالتزام بيشيله.
 
 ### إزاي الحساب بيتم (أمثلة حقيقية من التجربة)
 
@@ -174,11 +185,18 @@ bench --site <site> migrate
 | 23 | زرار Generate Entitlements Now كان بيطلع خطأ JavaScript | الزرار كان بيرجّع نتيجة `frappe.call` (jQuery Deferred)، وFrappe بيستدعي عليها `.finally` | الزرار مابقاش بيرجّع حاجة (اتلقت في تجربة المتصفح) |
 | 24 | رسم الطلبات والاستحقاقات حسب الحالة بيكتب الحالات بالإنجليزي | رسومات Group By في Frappe بتعرض القيمة زي ما هي من غير ترجمة | مصدر رسم صغير (KSA Status Breakdown) بيرجّع الحالات مترجمة ومن غير الملغي (اتلقت في تجربة المتصفح) |
 | 25 | كلمة Liability في تقرير الالتزام اتترجمت "الخصوم" | ترجمة ERPNext المحاسبية للكلمة دي | اتغيرت لـ "Liability Amount" = قيمة الالتزام |
+| 26 | شاشة التسوية مش راضية تتحفظ ("حقول مفقودة") | مكوّن الراتب وتاريخ الصرف كانوا إجباريين، وFrappe بيفحص الإجباري في المتصفح قبل ما السيرفر يملاهم من الإعدادات | مابقوش إجباريين في الشاشة. السيرفر بيملاهم، والشاشة بتعرضهم من الإعدادات أول ما تفتح، والـ Submit بيترفض من غير مكوّن راتب (اتلقت في تجربة المتصفح) |
+| 27 | إعداد Settlement Wage Basis كان بيتجاهل | Frappe بيدّي أي حقل Select أول اختيار فيه في المستند الجديد (في السيرفر والمتصفح) | أول اختيار بقى فاضي، فالقيمة بتيجي من الإعدادات (اتلقت في اختبار) |
+| 28 | الحقول الجديدة في الإعدادات فاضية على المواقع القديمة | Frappe مش بيحط القيم الافتراضية في مستند Single متحفظ قبل كده. وحقل المادة 116 الفاضي كان هيتحفظ صفر، يعني ولا يوم مسموح | Patch بيملا القيم الافتراضية مرة واحدة وقت migrate (20 يوم، 0 شهور) |
+| 29 | المعتمد ماقدرش يعتمد إجازة HR سمحت بيها كاستثناء من أقل مدة خدمة | التواريخ جاية من الشاشة كنص، والنسخة المتحفظة فيها تاريخ، فالمقارنة كانت دايماً بتقول "اتغير" | المقارنة بقت بالتاريخ (اتلقت في اختبار) |
+| 30 | سطر الإجمالي في كل التقارير مكتوب "الاجمالي غير شامل الضريبة" | ترجمة Frappe العربية لكلمة Total | ترجمتنا بقت "الإجمالي"، وده بيصلّحها في باقي الشاشات كمان لمستخدم العربي (اتلقت في تجربة المتصفح) |
+| 31 | شرح التسوية كان بيقول "الرصيد في 15-01-2027" والرصيد فعلاً متاخد يوم 31-12-2026 | لما مفيش Allocation بيغطي يوم الخروج، بناخد آخر يوم في آخر Allocation، بس السطر كان بيكتب يوم الخروج | السطر بيكتب التاريخ اللي اتاخد بيه الرصيد فعلاً (اتلقت في تجربة المتصفح) |
+| 32 | "Amount" اتترجمت "كمية"، و"Payroll Date" اتترجمت "جدول الرواتب" | ترجمات Frappe/HRMS العامة | الأسماء بقت "Settlement Amount" (مبلغ التسوية) و"Payout Payroll Date" (تاريخ الصرف في الرواتب) و"Wage and Amount" (الأجر والمبلغ) |
 
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 105 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية. منهم 16 لإثبات الإجازة، و 17 للوحة والتقارير والدليل.
+- 125 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية. منهم 16 لإثبات الإجازة، و 17 للوحة والتقارير والدليل، و 20 للإعدادات الثلاثة الجديدة (المادة 116، وأقل مدة خدمة، وتسوية نهاية الخدمة).
 - تجربة بالمتصفح لكل الشاشات والتقارير الثمانية من غير أي خطأ JavaScript.
 - التشغيل الحقيقي: Run Now من خلال الـ worker، و Explain، وطلب تذكرة لحد الاعتماد، وصرف مقدم لحد Submit كشف الراتب.
 - ESS Hub على الموبايل بموظف عادي: الرصيد، وسجل الاستحقاق، والاستحقاقات، وتقديم طلب تذكرة وإرساله للاعتماد.
@@ -189,10 +207,16 @@ bench --site <site> migrate
   - الاعتماد اترفض لحد ما الإجازة اتعتمدت، وبعدها اتعتمد.
   - زرار Request Ticket في شاشة الإجازة اشتغل.
 - في المتصفح بالعربي: الـ Workspace بالكروت والرسومات، ولوحة KSA Leave & Tickets، والتقارير التسعة بالملخص والرسم، وكارت "طلبات تحتاج متابعة" بيفتح سجل التذاكر على الطلب المطلوب، وصفحة الدليل بالعربي والإنجليزي والانتقال للقسم من زرار الإعدادات والسياسة.
+- الإعدادات الثلاثة الجديدة في المتصفح بالعربي:
+  - الأقسام الجديدة في الإعدادات، وحقل الـ 20 يوم بيظهر مع Article 116.
+  - زرار تسوية الإجازة في ملف الموظف فتح التسوية والقيم الافتراضية جاهزة. الحساب ظهر بالتفصيل، وتنبيه كشف الراتب ظهر لما اخترنا شهر كشفه متعمله Submit.
+  - الـ Submit عمل Additional Salary. بعدها إجازة سنوية جديدة للموظف اترفضت، وتقرير الالتزام شاله. والإلغاء والـ Amend اشتغلوا.
+  - HR Manager طلعله تنبيه أقل مدة خدمة واتحفظت الإجازة، والموظفة طلعلها الخطأ بالعربي.
 - **ملاحظة:** في Console المتصفح ممكن يظهر خطأ `removeChild` من مكتبة الرسومات بتاعة Frappe (frappe-charts) لما الرسم يتغير مقاسه وهو بيترسم أول مرة. ده بيحصل مع أي رسم وبالإنجليزي كمان، والرسم بيظهر سليم. مش من التطبيق.
 
 **لسه ماتأكدش:**
-- **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة. لازم مراجعة من مستشار أو من سياسة شركتك.
+- **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة وفي التسوية. وكمان تطبيقنا للمادة 116: العدّ لكل إجازة، والطلبات اللي ورا بعض من غير يوم فاصل إجازة واحدة، وعلى Leave Without Pay بس. لازم مراجعة من مستشار أو من سياسة شركتك.
+- **مكافأة نهاية الخدمة** مش جزء من التطبيق. التسوية بتصرف رصيد الإجازة بس.
 - **Frappe 16:** مفيش بيئة v16 هنا.
 - **قيود المحاسبة:** Bank Entry وقيود GL بتاعة المسير.
 - **الأداء مع عدد كبير من الموظفين.**
@@ -208,6 +232,9 @@ bench --site <site> migrate
 | Annual leave accrual | Adds 21/12 (1.75) days a month, or 30/12 (2.5) after 5 years of service. Unpaid leave stops accrual for its share of the month. Days land on standard HRMS **Leave Allocations**, so balances, Leave Applications and HRMS reports keep working as they are. |
 | Travel tickets | Ticket policy (every 1 or 2 years) with a fare per destination and traveller type. Entitlements are generated on schedule; a ticket (or its cash) is given with an actual, approved annual leave. The employee requests and HR approves. |
 | Salary in advance | From an approved leave, HR clicks one button and gets a single-employee **Payroll Entry** for that month; the company's regular payroll skips the employee for that month. |
+| End-of-service leave settlement (Article 111) | A **Leave Settlement** button on the employee once a relieving date is set. It pays the balance up to that date (plus accrual not posted yet) × daily wage (monthly ÷ 30) as an **Additional Salary** with the last salary. |
+| Minimum service before annual leave | A setting in months (default 0 = no limit). An earlier annual leave is refused; HR Managers get a warning, for exceptions. |
+| Article 116 method | A fourth unpaid-leave method: the first 20 days of each unpaid leave still accrue; only the days beyond them stop the accrual. |
 | 9 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register. Each has summary numbers on top and a chart. |
 | Dashboard | 8 number cards and 7 charts on the workspace and on the **KSA Leave & Tickets** dashboard. |
 | Settings guide | An in-app **Settings Guide** page in Arabic and English that explains every setting, with a button on the settings form and on each ticket policy. |
@@ -231,7 +258,9 @@ bench --site <site> migrate
 1. **Leave Type** (standard HRMS): a normal type, with **Is Carry Forward** if balances roll over. Do **not** tick Is Earned Leave; the app refuses it because HRMS would add days too. The unpaid type must have **Is LWP**.
 2. **KSA Leave Settings**:
    - Pick the leave type and company. Set **Accrue From Month**; balances before it come from opening allocations.
-   - Keep 21 / 30 days and the 5-year threshold, with Proportional unpaid days and Recheck Last 3 Months.
+   - Keep 21 / 30 days and the 5-year threshold, with Proportional unpaid days (or **Article 116**) and Recheck Last 3 Months.
+   - **Using Annual Leave:** Minimum Service Before Annual Leave (months, 0 = no limit).
+   - **End of Service:** the Earning component for the leave payout, and the wage basis.
    - Start in **Preview**, review the log, then switch to **Live**. The pre-flight table lists anything that could double-count.
 3. **Employee**: Exclude from KSA Leave Accrual, KSA Service Start Date (when service started before the joining date), Ticket Policy, Ticket Destination and Dependents.
 4. **Tickets**: set up Destinations, then a Ticket Policy with cycle, validity, class, coverage, age limit, fares and an optional cash component. Entitlements follow the joining date.
@@ -240,6 +269,7 @@ bench --site <site> migrate
      - **Minimum Leave (Days)** (0 means any length).
      - **Travel Margin (Days)** (default 2): how many days before the leave the departure may be, and after it the return.
 5. **Salary in advance**: on a submitted, approved Leave Application, click **Pay Salary in Advance**, pick the month, then in the Payroll Entry click **Create Salary Slips** and **Submit Salary Slip**.
+6. **End of service**: set the employee's **Relieving Date** and click **Leave Settlement**. Save to see the days (HRMS balance on the relieving date + accrual not posted yet) and the amount (days × monthly ÷ 30), then submit to create the **Additional Salary**. After that a new annual leave for the employee is refused and the liability report leaves them out.
 
 ### Tickets go with an annual leave
 
@@ -293,7 +323,7 @@ The higher rate starts on the anniversary that completes the threshold (29 Feb �
 
 ### Problems found and fixed
 
-These are the 25 rows in the Arabic table above:
+These are the 32 rows in the Arabic table above:
 1. HRMS rejects zero allocations.
 2. Double accrual through Leave Policy or Earned Leave.
 3. HRMS nightly expiry wiping December.
@@ -319,11 +349,18 @@ These are the 25 rows in the Arabic table above:
 23. **Generate Entitlements Now** threw a JavaScript error: the button returned the `frappe.call` jQuery Deferred, and Frappe calls `.finally` on it. The handler no longer returns it. Found in the browser.
 24. The status charts showed English statuses on an Arabic desk: Frappe's Group By charts don't translate values. A small chart source (KSA Status Breakdown) returns translated statuses. Found in the browser.
 25. "Liability" was translated with ERPNext's accounting word "الخصوم" (liabilities). The label is now "Liability Amount".
+26. The settlement form wouldn't save ("Missing fields"): Salary Component and the payroll date were required, and Frappe checks required fields in the browser before the server can fill them from the settings. They are no longer required in the form; the server fills them, the form shows the defaults on load, and submit is refused without a component. Found in the browser.
+27. The Settlement Wage Basis setting was ignored: Frappe gives a new Select field its first option, on the server and in the browser. The first option is now empty, so the setting applies. Found by a test.
+28. The new settings were empty on existing sites: Frappe doesn't apply defaults to a Single document that was already saved, and an empty Article 116 field would save as 0 (no free days). A patch fills the defaults once on migrate.
+29. An approver couldn't approve a leave that HR had accepted as a minimum-service exception: the form sends dates as text and the saved copy has date objects, so they always looked changed. They are compared as dates now. Found by a test.
+30. Every report's total row said "الاجمالي غير شامل الضريبة" (total excluding tax), Frappe's Arabic for "Total". This app translates it "الإجمالي", which also fixes it on other screens for Arabic users. Found in the browser.
+31. The settlement said "balance on 15-01-2027" while the balance came from 31-12-2026 (no allocation covered the relieving date yet). It now shows the date actually used. Found in the browser.
+32. "Amount" was translated "كمية" (quantity) and "Payroll Date" "جدول الرواتب" (payroll table) by the core files. The labels are now Settlement Amount, Payout Payroll Date and Wage and Amount.
 
 ### Verified / not verified
 
 **Verified:**
-- 105 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data (16 for the leave rule, 17 for the dashboard, reports and guide).
+- 125 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data (16 for the leave rule, 17 for the dashboard, reports and guide, 20 for Article 116, minimum service and the leave settlement).
 - A browser pass over every screen and all 8 reports found no JavaScript errors.
 - These were run end to end in the browser: Run Now through the background worker, Explain, the ticket request through approval, and the salary advance through salary slip submission.
 - ESS Hub on a phone as a regular employee: balance, accrual log, entitlements, and a ticket request created and sent for approval.
@@ -334,10 +371,16 @@ These are the 25 rows in the Arabic table above:
   - Approval was refused until the leave was approved, then went through.
   - **Request Ticket** on the leave form worked.
 - In the browser in Arabic: the workspace cards and charts, the KSA Leave & Tickets dashboard, all nine reports with summary and chart, the "needing attention" card opening the register on the right request, and the guide page in both languages, opened at the right section from the settings and policy buttons.
+- The three new options in the browser in Arabic:
+  - The new settings sections, with the 20-day field shown for Article 116.
+  - The employee's **Leave Settlement** button opened the settlement with its defaults; the calculation was explained, and the salary-slip warning appeared for a month whose slip was submitted.
+  - Submitting created the Additional Salary. After that, a new annual leave was refused and the liability report left the employee out. Cancel and amend worked.
+  - An HR Manager got the minimum-service warning and the leave was saved; the employee got the error in Arabic.
 - **Note:** the browser console can show a `removeChild` error from Frappe's chart library (frappe-charts) when a chart is resized during its first draw. It happens with any chart and in English too, and the chart still draws correctly. It doesn't come from this app.
 
 **Not verified:**
-- Saudi legal interpretation (Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay).
+- Saudi legal interpretation: Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay and the settlement, and our reading of Article 116 (counted per leave, back-to-back applications are one leave, Leave Without Pay only).
+- The end-of-service award is not part of the app; the settlement pays the leave balance only.
 - Frappe/HRMS 16.
 - Payroll accounting (bank entry, GL).
 - Performance at scale.

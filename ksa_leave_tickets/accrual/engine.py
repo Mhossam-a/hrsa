@@ -53,6 +53,7 @@ def get_settings() -> frappe._dict:
 		threshold_years=cint(s.threshold_years) if s.threshold_years is not None else 5,
 		unpaid_method=s.unpaid_method or calc.PROPORTIONAL,
 		unpaid_threshold_days=flt(s.unpaid_threshold_days),
+		article_116_days=max(flt(s.article_116_days), 0) if s.article_116_days is not None else 20,
 	)
 	s.recheck_months = max(cint(s.recheck_months), 0)
 	return s
@@ -177,11 +178,13 @@ def run_accrual(
 		return summary
 
 	month_lists = [m for _e, m in plans if m]
-	unpaid = {}
+	unpaid, excused = {}, {}
 	if month_lists:
 		window_start = min(m[0] for m in month_lists)
 		window_end = calc.month_end(max(m[-1] for m in month_lists))
-		unpaid = get_unpaid_days([e.name for e, m in plans if m], window_start, window_end, settings)
+		unpaid = get_unpaid_days(
+			[e.name for e, m in plans if m], window_start, window_end, settings, excused=excused
+		)
 
 	for emp, months in plans:
 		summary.employees += 1
@@ -189,7 +192,9 @@ def run_accrual(
 		if not commit:
 			frappe.db.savepoint(savepoint)
 		try:
-			process_employee(emp, months, unpaid.get(emp.name, {}), settings, summary)
+			process_employee(
+				emp, months, unpaid.get(emp.name, {}), settings, summary, excused=excused.get(emp.name)
+			)
 			if emp.name in need_rollover:
 				ensure_current_allocation(emp, settings, as_of, summary)
 			if commit:
@@ -328,12 +333,22 @@ def unpaid_leave_types(settings) -> dict[str, float]:
 	return weights
 
 
-def get_unpaid_days(employees, start: date, end: date, settings) -> dict[str, dict]:
+def get_unpaid_days(employees, start: date, end: date, settings, excused: dict | None = None) -> dict[str, dict]:
 	"""employee -> {date: unpaid weight}. Calendar days covered by approved unpaid leave
-	(and, if enabled, partially paid leave and absences). Overlaps keep the largest weight."""
+	(and, if enabled, partially paid leave and absences). Overlaps keep the largest weight.
+
+	With the Article 116 method the first N days of each Leave Without Pay are not unpaid days;
+	they are put in ``excused`` (employee -> {date: weight}) when a dict is passed, for the breakdown.
+	"""
 	out: dict[str, dict] = {}
 	if not employees:
 		return out
+	article_116 = settings.rules.unpaid_method == calc.ARTICLE_116
+	lwp_types = set(frappe.get_all("Leave Type", filters={"is_lwp": 1}, pluck="name")) if article_116 else set()
+	allowance = flt(settings.rules.article_116_days)
+	# a leave that started up to 2N+1 days before the window can still have free days in it
+	# (half days count 0.5); anything earlier has used them all before the window starts
+	lookback = add_days(start, -int(2 * allowance + 2)) if article_116 else start
 
 	def mark(emp, day, weight):
 		if weight <= 0:
@@ -351,12 +366,14 @@ def get_unpaid_days(employees, start: date, end: date, settings) -> dict[str, di
 				"docstatus": 1,
 				"status": "Approved",
 				"from_date": ("<=", end),
-				"to_date": (">=", start),
+				"to_date": (">=", lookback),
 			},
 			fields=["employee", "leave_type", "from_date", "to_date", "half_day", "half_day_date"],
 		)
+		lwp_days: dict[str, dict] = {}
 		for app in apps:
-			day = max(getdate(app.from_date), start)
+			lwp = app.leave_type in lwp_types
+			day = max(getdate(app.from_date), lookback if lwp else start)
 			last = min(getdate(app.to_date), end)
 			single = getdate(app.from_date) == getdate(app.to_date)
 			half_day = getdate(app.half_day_date) if app.half_day_date else None
@@ -364,8 +381,21 @@ def get_unpaid_days(employees, start: date, end: date, settings) -> dict[str, di
 				weight = weights[app.leave_type]
 				if cint(app.half_day) and (single or half_day == day):
 					weight *= 0.5
-				mark(app.employee, day, weight)
+				if lwp:
+					days = lwp_days.setdefault(app.employee, {})
+					days[day] = max(days.get(day, 0), weight)
+				elif day >= start:
+					mark(app.employee, day, weight)
 				day = add_days(day, 1)
+		for emp, days in lwp_days.items():
+			still_unpaid, free = calc.split_article_116(days, allowance)
+			for day, weight in still_unpaid.items():
+				if day >= start:
+					mark(emp, day, weight)
+			if excused is not None:
+				free = {d: w for d, w in free.items() if d >= start}
+				if free:
+					excused[emp] = free
 
 	if settings.count_absent_as_unpaid:
 		for att in frappe.get_all(
@@ -388,7 +418,7 @@ def get_unpaid_days(employees, start: date, end: date, settings) -> dict[str, di
 # --------------------------------------------------------------------------- per employee
 
 
-def process_employee(emp, months, unpaid, settings, summary):
+def process_employee(emp, months, unpaid, settings, summary, excused=None):
 	# serialize runs per employee: the second run waits here, then sees what the first posted
 	frappe.db.sql("select name from `tabEmployee` where name = %s for update", emp.name)
 	posted = posted_totals(emp.name, settings.annual_leave_type)
@@ -405,6 +435,7 @@ def process_employee(emp, months, unpaid, settings, summary):
 			relieving_date=relieving,
 			unpaid=unpaid,
 			rules=settings.rules,
+			excused=excused,
 		)
 		frappe.db.delete(
 			LOG,
@@ -868,7 +899,8 @@ def explain(employee, month):
 		["name", "employee_name", "company", "date_of_joining", "relieving_date", "ksa_service_start_date"],
 		as_dict=True,
 	)
-	unpaid = get_unpaid_days([employee], month, calc.month_end(month), settings).get(employee, {})
+	excused = {}
+	unpaid = get_unpaid_days([employee], month, calc.month_end(month), settings, excused=excused).get(employee, {})
 	res = calc.accrue_month(
 		month,
 		joining_date=getdate(emp.date_of_joining),
@@ -876,6 +908,7 @@ def explain(employee, month):
 		relieving_date=getdate(emp.relieving_date) if emp.relieving_date else None,
 		unpaid=unpaid,
 		rules=settings.rules,
+		excused=excused.get(employee),
 	)
 	posted = posted_totals(employee, settings.annual_leave_type).get(month)
 	return {
@@ -883,6 +916,7 @@ def explain(employee, month):
 		"accrued": res.accrued,
 		"posted": posted.total if posted else 0,
 		"unpaid_days": res.unpaid_days,
+		"excused_days": res.excused_days,
 		"breakdown": res.breakdown,
 		"segments": json.loads(json.dumps(res.segments)),
 	}

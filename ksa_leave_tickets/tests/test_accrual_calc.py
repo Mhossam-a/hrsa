@@ -96,3 +96,47 @@ class TestAccrualCalc(unittest.TestCase):
 	def test_breakdown_is_readable(self):
 		res = accrue_month(date(2026, 6, 1), date(2021, 6, 11))
 		self.assertEqual(res.breakdown, "10 d × 1.75/30 + 20 d × 2.5/30 = 2.25")
+
+	# ------------------------------------------------------------------ Article 116
+
+	def test_article_116_first_days_of_each_leave_are_excused(self):
+		leave = days(date(2026, 6, 1), 30)  # one 30-day unpaid leave
+		unpaid, excused = calc.split_article_116(leave, 20)
+		self.assertEqual(sum(excused.values()), 20)
+		self.assertEqual(sum(unpaid.values()), 10)
+		self.assertEqual(min(unpaid), date(2026, 6, 21))  # the days beyond the first 20
+
+		# a short leave is fully excused
+		unpaid, excused = calc.split_article_116(days(date(2026, 6, 1), 12), 20)
+		self.assertEqual((unpaid, sum(excused.values())), ({}, 12))
+
+	def test_article_116_back_to_back_applications_are_one_leave(self):
+		# 15 + 15 days with no gap: one leave of 30, not two leaves of 15
+		leave = {**days(date(2026, 6, 1), 15), **days(date(2026, 6, 16), 15)}
+		unpaid, _excused = calc.split_article_116(leave, 20)
+		self.assertEqual(sum(unpaid.values()), 10)
+		# one day between them: two separate leaves, both fully excused
+		leave = {**days(date(2026, 6, 1), 15), **days(date(2026, 6, 17), 14)}
+		unpaid, excused = calc.split_article_116(leave, 20)
+		self.assertEqual((unpaid, sum(excused.values())), ({}, 29))
+
+	def test_article_116_half_days_and_zero_allowance(self):
+		leave = {date(2026, 6, 1): 0.5, **days(date(2026, 6, 2), 20)}
+		unpaid, excused = calc.split_article_116(leave, 20)
+		self.assertEqual(sum(excused.values()), 20)
+		self.assertEqual(unpaid, {date(2026, 6, 21): 0.5})  # the last day is half excused
+		unpaid, excused = calc.split_article_116(days(date(2026, 6, 1), 5), 0)
+		self.assertEqual((sum(unpaid.values()), excused), (5, {}))
+
+	def test_article_116_month_and_breakdown(self):
+		rules = Rules(unpaid_method=calc.ARTICLE_116)
+		# a 40-day leave from 11 May: May has 21 leave days (20 excused, 1 unpaid), June has 19 unpaid
+		unpaid, excused = calc.split_article_116(days(date(2026, 5, 11), 40), 20)
+		may = accrue_month(date(2026, 5, 1), SENIOR, unpaid=unpaid, rules=rules, excused=excused)
+		june = accrue_month(date(2026, 6, 1), SENIOR, unpaid=unpaid, rules=rules, excused=excused)
+		self.assertEqual((may.unpaid_days, may.excused_days), (1, 20))
+		self.assertAlmostEqual(may.accrued, round(2.5 - 2.5 / 31, 3))
+		self.assertEqual((june.unpaid_days, june.excused_days), (19, 0))
+		self.assertAlmostEqual(june.accrued, round(2.5 - 2.5 * 19 / 30, 3))
+		self.assertIn("[Article 116: 20 unpaid d still accrue]", may.breakdown)
+		self.assertNotIn("Article 116", june.breakdown)

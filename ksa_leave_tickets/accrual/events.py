@@ -2,7 +2,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cint, getdate, today
+from frappe.utils import add_days, cint, getdate, today
 
 from ksa_leave_tickets.accrual import calc
 from ksa_leave_tickets.accrual.engine import LOG, enqueue_run, get_settings
@@ -66,7 +66,13 @@ def on_leave_application_change(doc, method=None):
 	settings = _active_settings()
 	if not settings or not doc.leave_type or not _is_unpaid_leave(doc.leave_type, settings):
 		return
-	_recalculate(doc.employee, doc.from_date, doc.to_date, reason=f"{doc.doctype} {doc.name} {method}")
+	to_date = getdate(doc.to_date)
+	if settings.rules.unpaid_method == calc.ARTICLE_116 and cint(
+		frappe.get_cached_value("Leave Type", doc.leave_type, "is_lwp")
+	):
+		# a leave right after this one may gain or lose its free days (Article 116)
+		to_date = add_days(to_date, int(2 * settings.rules.article_116_days + 2))
+	_recalculate(doc.employee, doc.from_date, to_date, reason=f"{doc.doctype} {doc.name} {method}")
 
 
 def on_attendance_change(doc, method=None):

@@ -1,0 +1,302 @@
+{
+ "actions": [],
+ "autoname": "KLST-.YYYY.-.#####",
+ "creation": "2026-12-21 10:00:00.000000",
+ "description": "Pays the unused annual leave in cash at the end of service (Labor Law Article 111), as an Additional Salary in the last salary slip.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "company",
+  "department",
+  "column_break_1",
+  "date_of_joining",
+  "relieving_date",
+  "leave_type",
+  "days_section",
+  "posted_balance",
+  "pending_days",
+  "column_break_2",
+  "days_to_pay",
+  "breakdown",
+  "amount_section",
+  "wage_basis",
+  "monthly_wage",
+  "wage_source",
+  "column_break_3",
+  "daily_wage",
+  "amount",
+  "currency",
+  "payment_section",
+  "salary_component",
+  "payroll_date",
+  "column_break_4",
+  "additional_salary",
+  "remarks",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_of_joining",
+   "fieldtype": "Date",
+   "label": "Date of Joining",
+   "read_only": 1
+  },
+  {
+   "description": "From the employee record. Days are counted up to this date.",
+   "fieldname": "relieving_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Relieving Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "leave_type",
+   "fieldtype": "Link",
+   "label": "Leave Type",
+   "options": "Leave Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "days_section",
+   "fieldtype": "Section Break",
+   "label": "Days"
+  },
+  {
+   "description": "HRMS leave balance on the relieving date (allocations minus leaves taken).",
+   "fieldname": "posted_balance",
+   "fieldtype": "Float",
+   "label": "Balance on Relieving Date",
+   "no_copy": 1,
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "description": "Saudi accrual up to the relieving date that the monthly run has not posted yet (Live mode only).",
+   "fieldname": "pending_days",
+   "fieldtype": "Float",
+   "label": "Accrual Not Yet Posted",
+   "no_copy": 1,
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "bold": 1,
+   "fieldname": "days_to_pay",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Days to Pay",
+   "no_copy": 1,
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "fieldname": "breakdown",
+   "fieldtype": "Small Text",
+   "label": "How the Days Were Calculated",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount_section",
+   "fieldtype": "Section Break",
+   "label": "Wage and Amount"
+  },
+  {
+   "description": "Empty = the Settlement Wage Basis in KSA Leave Settings.",
+   "fieldname": "wage_basis",
+   "fieldtype": "Select",
+   "label": "Wage Basis",
+   "options": "\nSalary Structure Assignment Base\nLast Salary Slip Gross\nManual"
+  },
+  {
+   "description": "With Manual, enter the actual monthly wage (basic plus fixed allowances, per your contract).",
+   "fieldname": "monthly_wage",
+   "fieldtype": "Currency",
+   "label": "Monthly Wage",
+   "options": "currency",
+   "read_only_depends_on": "eval:doc.wage_basis!='Manual'"
+  },
+  {
+   "fieldname": "wage_source",
+   "fieldtype": "Data",
+   "label": "Wage Source",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Monthly wage ÷ 30",
+   "fieldname": "daily_wage",
+   "fieldtype": "Currency",
+   "label": "Daily Wage",
+   "no_copy": 1,
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Settlement Amount",
+   "no_copy": 1,
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "payment_section",
+   "fieldtype": "Section Break",
+   "label": "Payment"
+  },
+  {
+   "description": "An Earning. Default from KSA Leave Settings.",
+   "fieldname": "salary_component",
+   "fieldtype": "Link",
+   "label": "Salary Component",
+   "options": "Salary Component"
+  },
+  {
+   "description": "The Additional Salary is added to the salary slip of this month. Empty = the relieving date. It must be on or before the relieving date.",
+   "fieldname": "payroll_date",
+   "fieldtype": "Date",
+   "label": "Payout Payroll Date"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "additional_salary",
+   "fieldtype": "Link",
+   "label": "Additional Salary",
+   "no_copy": 1,
+   "options": "Additional Salary",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "KSA Leave Settlement",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-21 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Leave Settlement",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "employee_name",
+ "track_changes": 1
+}

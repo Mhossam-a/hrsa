@@ -289,9 +289,11 @@ class TestDashboardAndGuide(BaseTestCase):
 			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_leave_settings", "ksa_leave_settings.js")
 		).read() + open(
 			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_ticket_policy", "ksa_ticket_policy.js")
+		).read() + open(
+			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_leave_settlement", "ksa_leave_settlement.js")
 		).read()
 		wanted = set(re.findall(r'"ksa-settings-guide", "([a-z-]+)"', js))
-		self.assertEqual(wanted, {"leave-settings", "ticket-policy"})
+		self.assertEqual(wanted, {"leave-settings", "ticket-policy", "end-of-service"})
 		sections = None
 		for lang in ("ar", "en"):
 			out = get_guide(lang)

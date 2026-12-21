@@ -12,10 +12,11 @@ This guide explains every setting in the app: what it means, the suggested value
 6. [Ticket entitlement](#entitlement)
 7. [Ticket request: from request to payment](#ticket-request)
 8. [Salary in advance](#salary-advance)
-9. [Dashboard and reports](#dashboard)
-10. [Roles](#roles)
-11. [ESS Hub mobile app](#mobile)
-12. [Common problems](#faq)
+9. [End of service: leave settlement](#end-of-service)
+10. [Dashboard and reports](#dashboard)
+11. [Roles](#roles)
+12. [ESS Hub mobile app](#mobile)
+13. [Common problems](#faq)
 
 **First-time setup order (checklist):**
 
@@ -115,20 +116,50 @@ Years of service count from **KSA Service Start Date** on the employee, or the *
 |---|---|
 | **Unpaid Days Method** | How unpaid leave reduces the accrual (examples below) |
 | **Ignore First N Unpaid Days per Month** | Threshold method only: the first N unpaid days of a month are not counted |
+| **Days of Each Unpaid Leave That Still Accrue** | Article 116 method only (default 20): the first N days of each unpaid leave still accrue |
 | **Count Partially Paid Leave** | Partially paid leave reduces the accrual by its unpaid share. Half pay = half an unpaid day for each day |
 | **Count Absent Attendance as Unpaid** | Submitted Attendance marked Absent counts as an unpaid day; Half Day without a leave type counts as half |
 
-**The three methods:** April (30 days), 1.75 days a month, 10 unpaid days.
+**The four methods:** April (30 days), 1.75 days a month, one unpaid leave of 10 days.
 
 | Method | Calculation | Accrued |
 |---|---|---|
 | **Proportional** (suggested) | 1.75 × (30 − 10) ÷ 30 | **1.167** |
 | **Whole Month Only** | The month is not fully unpaid, so nothing is deducted | **1.75** |
 | **Threshold**, N = 5 | Only 10 − 5 = 5 days count: 1.75 × 25 ÷ 30 | **1.458** |
+| **Article 116**, N = 20 | A 10-day leave is inside its first 20 days, so nothing is deducted | **1.75** |
 
-A month that is entirely unpaid gives **zero** with every method.
+A month that is entirely unpaid gives **zero** with every method, except Article 116 when the leave's first 20 days fall in that month.
+
+**Article 116 in detail.** Labor Law Article 116: during an unpaid leave the contract is suspended only for the part **beyond 20 days**, unless agreed otherwise. So the first 20 days of each unpaid leave count as service and still accrue; only the days after them stop the accrual.
+
+- The count is **per leave**, not per month: a leave from 6 April to 10 May (35 days) has 25 days in April (20 accrue, 5 don't) and 10 in May (none accrue): April 1.75 × 25 ÷ 30 = **1.458**, May 1.75 × 21 ÷ 31 = **1.185**.
+- Applications that follow each other with **no day between** count as one leave, so splitting a long leave into short applications doesn't reset the 20 days.
+- It applies to **Leave Without Pay** types only. Partially paid leave and absences reduce the accrual as in Proportional.
+- The month's breakdown in the accrual log shows it, for example `[Article 116: 20 unpaid d still accrue]`.
+- If your contract or work regulations agree otherwise, change the number (0 = every unpaid day stops the accrual, the same as Proportional).
 
 > Saudi law does not fix one method. Proportional is the most accurate and the easiest to explain. Use the one in your company's work regulations.
+
+### Using Annual Leave
+
+| Field | Meaning | Default |
+|---|---|---|
+| **Minimum Service Before Annual Leave (Months)** | An annual leave can start only after this many months from the **KSA Service Start Date** (or the Date of Joining). 0 = no limit | 0 |
+
+- **Example:** joined 15-03-2026 and the setting is 3. A leave starting on 10-06-2026 is refused with the message "Annual leave can start from 15-06-2026"; a leave from 15-06-2026 is accepted.
+- The rule applies to the annual leave type only, and also to requests from the ESS Hub mobile app.
+- **HR Manager** (and System Manager) gets a warning instead of an error, for an agreed exception. The approver can then approve it even without the HR Manager role. Changing the start date checks the rule again.
+- It works even when the accrual is off. Days still accrue from the first month; only **using** them waits.
+
+### End of Service (Labor Law Article 111)
+
+| Field | Meaning |
+|---|---|
+| **Leave Payout Salary Component** | An **Earning** (for example "Leave Encashment"). KSA Leave Settlement pays the unused balance with it as an Additional Salary |
+| **Settlement Wage Basis** | Where each settlement takes the monthly wage from: Salary Structure Assignment Base, Last Salary Slip Gross, or Manual. It can be changed on each settlement |
+
+How the settlement works is in [section 9](#end-of-service).
 
 ### Schedule
 
@@ -401,9 +432,50 @@ If the leave is cancelled and amended, the ticket moves to the new leave by itse
 
 ---
 
+<a id="end-of-service"></a>
+
+## 9. End of service: leave settlement (KSA Leave Settlement)
+
+Article 109 doesn't allow paying cash instead of leave while the employee is working. **Article 111** says that when the service ends, the employee is paid the wage of the leave days earned and not used, including the share of the last year. The settlement does exactly that, and nothing else (the end-of-service award is separate).
+
+**Steps:**
+
+1. Set the **Relieving Date** on the employee record.
+2. On the employee record, click **Leave Settlement** (HR Manager). It opens the existing settlement, or a new one.
+3. Save: the days and the amount are calculated, with the explanation in **How the Days Were Calculated**.
+4. Submit: an **Additional Salary** is created and submitted with the amount, so it is paid with the last salary slip.
+
+**Days to pay** = the HRMS **balance on the relieving date** + the **accrual not yet posted** up to that date.
+
+- The monthly run posts a month after it ends, so the last month (and any month not posted yet) is calculated here, with the same rules (unpaid leave, Article 116, the 5-year rate). Nothing is posted by the settlement; the nightly run still posts the last month later, so the accrual log stays complete.
+- In **Preview** mode, or for an employee excluded from the accrual, only the HRMS balance is used.
+- If no allocation covers the relieving date yet (for example early next year), the balance at the end of the last allocation is used, and the explanation says so.
+
+**Settlement Amount** = days × daily wage, where daily wage = monthly wage ÷ 30.
+
+| Field | Meaning |
+|---|---|
+| **Wage Basis** | Salary Structure Assignment Base, Last Salary Slip Gross, or **Manual** (enter the actual wage: basic plus fixed allowances, as in your contract) |
+| **Payout Payroll Date** | The month whose salary slip carries the payout. Default: the relieving date. It must be between the joining and relieving dates |
+| **Salary Component** | Default from the settings |
+
+**Example:** 5 years and more (2.5 days a month), relieving date 15-06-2026, January to April posted (10 days), monthly wage 9,000.
+May 2.5 + June 2.5 × 15 ÷ 30 = 1.25, so 3.75 days not posted yet. Days to pay = **13.75**. Daily wage 300. Amount = **4,125**.
+
+**Guards:**
+
+- One settlement per employee; cancel it to make another.
+- Submitting is refused if there is nothing to pay or the wage is zero.
+- A warning appears if the payout payroll date's salary slip is already submitted (it wouldn't include the payout).
+- After the settlement is submitted, a new annual leave for that employee is refused (it would be paid twice), and the **Leave Liability** report leaves the employee out.
+- Cancelling the settlement cancels its Additional Salary. If a submitted salary slip already used it, cancel that slip first.
+- If the relieving date is still ahead, leaves or unpaid days before it change the result: cancel and amend the settlement.
+
+---
+
 <a id="dashboard"></a>
 
-## 9. Dashboard and reports
+## 10. Dashboard and reports
 
 ### Number cards on the workspace
 
@@ -433,7 +505,7 @@ Each report has summary numbers on top and a chart.
 | **KSA Leave Accrual Statement** | What each employee accrued each month, and why | Employees, entitlement, posted, not posted, unpaid days |
 | **KSA Leave Balance Reconciliation** | Does the log match the Leave Allocations? | Allocations, need checking, balance |
 | **KSA Unpaid Leave Impact** | Days lost to unpaid leave | Unpaid days, days not accrued |
-| **KSA Leave Liability** | Value of leave balances (daily wage = monthly ÷ 30) | Balance, liability, employees without a wage |
+| **KSA Leave Liability** | Value of leave balances (daily wage = monthly ÷ 30). Employees with a submitted leave settlement are left out | Balance, liability, employees without a wage |
 | **KSA Service Milestones** | Who reaches 5 years soon (rate change) | Reached, coming up, extra days a year |
 | **KSA Ticket Register** | Every ticket request with its leave, booking and cost | Requests, pending, approved fares, cash, actual cost, needs attention |
 | **KSA Ticket Entitlements** | Entitlements, status and days left | Available, requested, used, expired, expiring in 30 days |
@@ -453,12 +525,12 @@ Each report has summary numbers on top and a chart.
 
 <a id="roles"></a>
 
-## 10. Roles
+## 11. Roles
 
 | Role | Can |
 |---|---|
-| **HR Manager** | All settings and policies, approve and reject tickets, salary in advance, exceptions |
-| **HR User** | Read settings and policies, create requests and destinations, set an exception. Can't approve |
+| **HR Manager** | All settings and policies, approve and reject tickets, salary in advance, leave settlements, exceptions (including the minimum service) |
+| **HR User** | Read settings, policies and leave settlements, create requests and destinations, set an exception. Can't approve |
 | **Employee** | Create own ticket requests and send them for approval; see own entitlements and accrual log |
 
 **Finance:** the reports read HRMS records (Leave Allocation, Salary Slip) and ticket requests, and the Accounts Manager role alone has no access to them in HRMS. If an accountant needs the cost and liability reports, give them the **HR User** role, or add **Read** and **Report** permission on those DocTypes in **Role Permissions Manager**.
@@ -467,7 +539,7 @@ Each report has summary numbers on top and a chart.
 
 <a id="mobile"></a>
 
-## 11. ESS Hub mobile app
+## 12. ESS Hub mobile app
 
 With ESS Hub installed, employees can on their phone:
 
@@ -480,7 +552,7 @@ With ESS Hub installed, employees can on their phone:
 
 <a id="faq"></a>
 
-## 12. Common problems
+## 13. Common problems
 
 | Problem | Cause | Fix |
 |---|---|---|
@@ -496,5 +568,9 @@ With ESS Hub installed, employees can on their phone:
 | Salary in advance refused because of Payroll Settings | Payroll on attendance with unmarked days as Absent | Mark attendance, or set unmarked days to Present |
 | Company payroll doesn't include an employee | The employee has an advance for that month | Intended, to avoid paying twice |
 | Leave Liability card doesn't change at once | Refreshed every hour for speed | Open the report for the live figure |
+| "Annual leave can start from …" | Minimum Service Before Annual Leave in the settings | Wait for the date, or an HR Manager saves it as an exception |
+| "Set the Relieving Date … first" on a settlement | The settlement counts days up to the relieving date | Set the relieving date on the employee |
+| "was paid in cash by …" on a leave | A leave settlement is submitted for the employee | Cancel the settlement if the leave must be taken, then make it again |
+| A settlement's days look wrong | Leaves or unpaid days changed after it was saved | Save the draft again (it recalculates), or cancel and amend a submitted one |
 
-> **Legal note:** the defaults (21 and 30 days, 5 years) follow Article 109 of the Saudi Labor Law. The annual ticket is a contractual right under your contract or work regulations. Check with your legal adviser or regulations before going live.
+> **Legal note:** the defaults (21 and 30 days, 5 years) follow Article 109 of the Saudi Labor Law; the leave settlement follows Article 111, and the Article 116 method its 20 days. The annual ticket is a contractual right under your contract or work regulations. Check with your legal adviser or regulations before going live.

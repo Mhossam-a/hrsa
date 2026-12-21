@@ -383,3 +383,53 @@ class TestAccrualEngine(BaseTestCase):
 		out = engine.explain(emp.name, "2026-06-20")
 		self.assertEqual((out["month"], out["accrued"], out["posted"], out["unpaid_days"]), ("2026-06-01", 1.667, 0, 10))
 		self.assertIn("unpaid", out["breakdown"])
+
+	# ------------------------------------------------------------------ Article 116
+
+	def test_article_116_long_unpaid_leave(self):
+		emp = make_employee("2015-01-01")  # 2.5 days a month
+		# 25 days in May + 10 in June, filed as two applications with no day between: one leave of 35
+		make_leave(emp.name, "2026-05-07", "2026-05-31")
+		make_leave(emp.name, "2026-06-01", "2026-06-10")
+		configure(unpaid_method="Article 116", article_116_days=20)
+		run("2026-07-05", [emp.name])
+		rows = {str(r.period_start): r for r in logs(emp.name, status="Posted")}
+		# May: the first 20 days still accrue, the last 5 don't
+		self.assertAlmostEqual(rows["2026-05-01"].month_total, round(2.5 - 2.5 * 5 / 31, 3))
+		self.assertEqual(rows["2026-05-01"].unpaid_days, 5)
+		self.assertIn("Article 116: 20 unpaid d still accrue", rows["2026-05-01"].breakdown)
+		# June: all 10 days are beyond the first 20
+		self.assertAlmostEqual(rows["2026-06-01"].month_total, round(2.5 - 2.5 * 10 / 30, 3))
+
+		# the same leaves under the default method stop the accrual from the first day
+		configure(unpaid_method="Proportional")
+		out = engine.explain(emp.name, "2026-05-01")
+		self.assertEqual(out["unpaid_days"], 25)
+		self.assertEqual(out["excused_days"], 0)
+
+	def test_article_116_leave_started_before_the_window(self):
+		emp = make_employee("2015-01-01")
+		make_leave(emp.name, "2026-05-20", "2026-06-15")  # 12 days in May, 15 in June
+		configure(unpaid_method="Article 116", article_116_days=20, start_month="2026-06-01")
+		out = engine.explain(emp.name, "2026-06-01")
+		# 12 free days were used in May, so June has 8 free and 7 unpaid
+		self.assertEqual((out["excused_days"], out["unpaid_days"]), (8, 7))
+
+	def test_article_116_ignores_partially_paid_leave(self):
+		emp = make_employee("2015-01-01")
+		ensure_leave_type("_KSA Sick 75", is_ppl=1, fraction_of_daily_salary_per_leave=0.25)
+		frappe.get_doc(
+			{
+				"doctype": "Leave Allocation",
+				"employee": emp.name,
+				"leave_type": "_KSA Sick 75",
+				"from_date": "2026-01-01",
+				"to_date": "2026-12-31",
+				"new_leaves_allocated": 30,
+			}
+		).insert().submit()
+		make_leave(emp.name, "2026-06-01", "2026-06-10", leave_type="_KSA Sick 75")
+		configure(unpaid_method="Article 116", count_partial_pay_leave=1)
+		out = engine.explain(emp.name, "2026-06-01")
+		self.assertEqual((out["unpaid_days"], out["excused_days"]), (7.5, 0))
+

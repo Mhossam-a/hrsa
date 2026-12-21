@@ -9,9 +9,8 @@ from frappe.utils import cint, flt, getdate, today
 
 from ksa_leave_tickets.accrual.engine import get_settings
 from ksa_leave_tickets.reporting import BLUE, card, chart, currency_of, good_or_bad, total
-
-ASSIGNMENT = "Salary Structure Assignment Base"
-SLIP = "Last Salary Slip Gross"
+from ksa_leave_tickets.wages import ASSIGNMENT, DAYS_IN_MONTH
+from ksa_leave_tickets.wages import monthly_wage as wage
 
 
 def execute(filters=None):
@@ -39,7 +38,7 @@ def get_data(filters, leave_type):
 	from hrms.hr.doctype.leave_application.leave_application import get_leave_balance_on
 
 	on = getdate(filters.as_on or today())
-	divisor = cint(filters.divisor) or 30
+	divisor = cint(filters.divisor) or DAYS_IN_MONTH
 	basis = filters.wage_basis or ASSIGNMENT
 	conditions = {"status": "Active", "date_of_joining": ("<=", on)}
 	if filters.company:
@@ -49,8 +48,12 @@ def get_data(filters, leave_type):
 	employees = frappe.get_all(
 		"Employee", filters=conditions, fields=["name", "employee_name", "department", "company"], order_by="name"
 	)
+	# a submitted end-of-service settlement already turned the balance into an Additional Salary
+	settled = set(frappe.get_all("KSA Leave Settlement", filters={"docstatus": 1}, pluck="employee"))
 	out = []
 	for emp in employees:
+		if emp.name in settled:
+			continue
 		bal = flt(get_leave_balance_on(emp.name, leave_type, on), 3)
 		if not bal and not filters.include_zero:
 			continue
@@ -70,30 +73,6 @@ def get_data(filters, leave_type):
 			}
 		)
 	return out
-
-
-def wage(employee, on, basis):
-	if basis == SLIP:
-		slip = frappe.get_all(
-			"Salary Slip",
-			filters={"employee": employee, "docstatus": 1, "start_date": ("<=", on)},
-			fields=["name", "gross_pay", "currency"],
-			order_by="start_date desc",
-			limit=1,
-		)
-		if slip:
-			return flt(slip[0].gross_pay), slip[0].currency, _("Salary Slip {0}").format(slip[0].name)
-		return 0, None, _("No submitted Salary Slip")
-	ssa = frappe.get_all(
-		"Salary Structure Assignment",
-		filters={"employee": employee, "docstatus": 1, "from_date": ("<=", on)},
-		fields=["name", "base", "currency"],
-		order_by="from_date desc",
-		limit=1,
-	)
-	if ssa:
-		return flt(ssa[0].base), ssa[0].currency, _("Assignment {0}").format(ssa[0].name)
-	return 0, None, _("No Salary Structure Assignment")
 
 
 def get_summary(data, filters):

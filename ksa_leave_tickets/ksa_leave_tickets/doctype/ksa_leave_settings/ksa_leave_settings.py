@@ -24,6 +24,14 @@ class KSALeaveSettings(Document):
 			frappe.throw(_("Recheck Last N Months must be between 0 and 24"))
 		if self.unpaid_method == calc.THRESHOLD and flt(self.unpaid_threshold_days) < 0:
 			frappe.throw(_("Unpaid days threshold can't be negative"))
+		if self.unpaid_method == calc.ARTICLE_116 and not 0 <= flt(self.article_116_days) <= 366:
+			frappe.throw(_("Days of each unpaid leave that still accrue must be between 0 and 366"))
+		if not 0 <= cint(self.min_service_months) <= 120:
+			frappe.throw(_("Minimum service before annual leave must be between 0 and 120 months"))
+		if self.leave_payout_component and (
+			frappe.db.get_value("Salary Component", self.leave_payout_component, "type") != "Earning"
+		):
+			frappe.throw(_("{0} must be an Earning component").format(frappe.bold(self.leave_payout_component)))
 
 		self.validate_leave_type()
 		self.validate_posted_history()

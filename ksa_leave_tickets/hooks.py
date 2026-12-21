@@ -13,6 +13,7 @@ before_uninstall = "ksa_leave_tickets.setup.install.before_uninstall"
 
 doctype_js = {
 	"Leave Application": "public/js/leave_application.js",
+	"Employee": "public/js/employee.js",
 }
 
 scheduler_events = {
@@ -29,6 +30,7 @@ doc_events = {
 		"on_cancel": "ksa_leave_tickets.accrual.events.on_allocation_cancel",
 	},
 	"Leave Application": {
+		"validate": "ksa_leave_tickets.accrual.usage.validate_leave_application",
 		"on_submit": [
 			"ksa_leave_tickets.accrual.events.on_leave_application_change",
 			"ksa_leave_tickets.tickets.leave.on_leave_submit",
