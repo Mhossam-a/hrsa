@@ -10,6 +10,7 @@ from ksa_leave_tickets.tickets.entitlements import (
 	fare_for,
 	refresh_status,
 )
+from ksa_leave_tickets.tickets.leave import check_leave, find_leave, get_leave
 
 
 class KSATicketRequest(Document):
@@ -19,10 +20,9 @@ class KSATicketRequest(Document):
 		if not self.entitlement:
 			# the mobile app doesn't run desk scripts: pick the oldest open entitlement here
 			self.entitlement = self.first_available_entitlement()
-		self.entitlement_doc = frappe.get_doc(ENTITLEMENT, self.entitlement)
-		self.policy = frappe.get_cached_doc("KSA Ticket Policy", self.entitlement_doc.ticket_policy)
-		self.ticket_policy = self.policy.name
+		self.load_entitlement()
 		self.validate_entitlement()
+		self.validate_leave()
 		self.set_defaults()
 		self.validate_settlement()
 		self.validate_dates()
@@ -32,6 +32,11 @@ class KSATicketRequest(Document):
 		self.set_fares()
 		if not self.uses_workflow() and self.docstatus == 0:
 			self.status = "Draft"
+
+	def load_entitlement(self):
+		self.entitlement_doc = frappe.get_doc(ENTITLEMENT, self.entitlement)
+		self.policy = frappe.get_cached_doc("KSA Ticket Policy", self.entitlement_doc.ticket_policy)
+		self.ticket_policy = self.policy.name
 
 	def uses_workflow(self):
 		return bool(frappe.get_meta(self.doctype).get_workflow())
@@ -79,6 +84,29 @@ class KSATicketRequest(Document):
 			frappe.throw(_("Entitlement {0} is already used by request {1}").format(ent.name, other[0]))
 		if self.is_new() and getdate(self.posting_date) > getdate(ent.expiry_date):
 			frappe.throw(_("Entitlement {0} expired on {1}").format(ent.name, frappe.format(ent.expiry_date, "Date")))
+
+	def validate_leave(self):
+		"""Proof of leave: the ticket goes with an annual leave (see tickets/leave.py)."""
+		if self.status == "Rejected":
+			return
+		if cint(self.leave_exception) and not (self.exception_reason or "").strip():
+			frappe.throw(_("Write the reason for the leave exception"))
+		if not self.leave_application:
+			if cint(self.leave_exception) or not cint(self.policy.requires_leave):
+				self.leave_from_date = self.leave_to_date = None
+				return
+			self.leave_application = find_leave(self)
+		leave = get_leave(self.leave_application)
+		self.leave_from_date, self.leave_to_date = leave.from_date, leave.to_date
+		if cint(self.leave_exception):
+			if leave.employee != self.employee:
+				frappe.throw(_("Leave Application {0} belongs to another employee").format(leave.name))
+			return
+		if self.settlement == "Company Booking":
+			self.travel_date = self.travel_date or leave.from_date
+			self.return_date = self.return_date or leave.to_date
+		# a request can wait for the leave's approval, but can't be approved before it
+		check_leave(self, leave, approved=self.docstatus == 1)
 
 	def set_defaults(self):
 		if not self.destination:
@@ -178,6 +206,21 @@ class KSATicketRequest(Document):
 		if self.settlement == "Cash in Lieu":
 			self.make_additional_salary()
 		refresh_status(self.entitlement)
+
+	def before_update_after_submit(self):
+		# HR may link another leave after approval (the leave was cancelled and not amended)
+		before = self.get_doc_before_save()
+		if before and before.leave_application == self.leave_application:
+			return
+		self.load_entitlement()
+		if not self.leave_application:
+			if cint(self.policy.requires_leave) and not cint(self.leave_exception):
+				frappe.throw(_("Ticket Policy {0} requires an annual leave").format(self.policy.name))
+			self.leave_from_date = self.leave_to_date = None
+			return
+		leave = get_leave(self.leave_application)
+		self.leave_from_date, self.leave_to_date = leave.from_date, leave.to_date
+		check_leave(self, leave, approved=True)
 
 	def on_update_after_submit(self):
 		if self.settlement == "Company Booking" and self.ticket_number and self.status == "Approved" and not self.uses_workflow():

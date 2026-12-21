@@ -29,8 +29,14 @@ doc_events = {
 		"on_cancel": "ksa_leave_tickets.accrual.events.on_allocation_cancel",
 	},
 	"Leave Application": {
-		"on_submit": "ksa_leave_tickets.accrual.events.on_leave_application_change",
-		"on_cancel": "ksa_leave_tickets.accrual.events.on_leave_application_change",
+		"on_submit": [
+			"ksa_leave_tickets.accrual.events.on_leave_application_change",
+			"ksa_leave_tickets.tickets.leave.on_leave_submit",
+		],
+		"on_cancel": [
+			"ksa_leave_tickets.accrual.events.on_leave_application_change",
+			"ksa_leave_tickets.tickets.leave.on_leave_cancel",
+		],
 	},
 	"Attendance": {
 		"on_submit": "ksa_leave_tickets.accrual.events.on_attendance_change",

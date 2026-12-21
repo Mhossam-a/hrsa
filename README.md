@@ -15,7 +15,7 @@ Payroll Entry, Additional Salary) and never replaces them.
 | الجزء | الوظيفة |
 |---|---|
 | استحقاق الإجازة السنوية | يضيف للموظف كل شهر 21 يوم ÷ 12 (1.75)، أو 30 ÷ 12 (2.5) بعد 5 سنين خدمة. الإجازة بدون راتب توقف الاستحقاق بنسبة أيامها. الأيام بتنزل على **Leave Allocation** العادي في HRMS، فرصيد الإجازة وطلب الإجازة وتقارير HRMS كلها شغالة زي ما هي. |
-| تذاكر السفر | سياسة تذاكر (كل سنة أو كل سنتين)، وسعر تذكرة لكل وجهة ولكل نوع مسافر (الموظف، الزوجة، الطفل). استحقاق التذكرة بيتولّد تلقائي في ميعاده، والموظف يقدّم طلب و HR تعتمده. فيه خيار بدل نقدي على المرتب. |
+| تذاكر السفر | سياسة تذاكر (كل سنة أو كل سنتين)، وسعر تذكرة لكل وجهة ولكل نوع مسافر (الموظف، الزوجة، الطفل). استحقاق التذكرة بيتولّد تلقائي في ميعاده، والتذكرة (أو بدلها النقدي) بتتصرف مع إجازة سنوية فعلية ومعتمدة. الموظف يقدّم طلب و HR تعتمده. |
 | صرف الراتب مقدماً مع الإجازة | من طلب إجازة معتمد، HR تدوس زرار واحد فيتعمل **Payroll Entry** للموظف ده لوحده عن الشهر المطلوب، ومسير الرواتب العادي للشركة يتخطاه في الشهر ده. |
 | 8 تقارير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، استحقاقات التذاكر، توقع تكلفة التذاكر، وسجل صرف الراتب مقدماً. |
 
@@ -63,6 +63,33 @@ bench --site <site> migrate
 - **KSA Ticket Destination**: الوجهات (القاهرة، عمّان، …).
 - **KSA Ticket Policy**: كل كام سنة (Every N Years)، صلاحية الاستحقاق بالشهور، الدرجة، بيغطي الزوجة والأطفال ولحد أي سن، وجدول **Fares**: سعر لكل وجهة × نوع مسافر. لو البدل النقدي مسموح، اختار **Salary Component** من نوع Earning.
 - الاستحقاق بيتولّد كل ليلة من تاريخ التعيين. مثال: تعيين 15-03-2019 وسياسة سنوية ⇒ استحقاق كل 15 مارس، صالح لحد 14 مارس السنة اللي بعدها.
+- قسم **إثبات الإجازة** في السياسة (التفاصيل في الفقرة الجاية):
+
+| الحقل | الافتراضي | المعنى |
+|---|---|---|
+| Requires an Annual Leave | مفعّل | التذكرة أو بدلها النقدي بتتصرف بس مع إجازة سنوية |
+| Minimum Leave (Days) | 0 | أقل مدة إجازة تستاهل تذكرة، مثلاً 15. صفر = أي مدة |
+| Travel Margin (Days) | 2 | السفر مسموح قبل أول يوم إجازة بيومين، والرجوع بعد آخر يوم بيومين (الويك إند أو إجازة رسمية جنب الإجازة) |
+
+**4-ب. التذكرة مع الإجازة (إثبات الإجازة)**
+
+الاستحقاق معناه إن الموظف *من حقه* تذكرة. صرفها فعلاً بيحتاج إثبات إنه نازل إجازة:
+1. الموظف يقدّم **طلب إجازة سنوية** (من الموبايل أو من Desk).
+2. يقدّم **طلب التذكرة**. حقل **Leave Application** ممكن يسيبه فاضي، والسيرفر هيدوّر على إجازته السنوية اللي تاريخ السفر جواها. ولو ماكتبش تاريخ سفر، بياخد أول إجازة جاية، وتاريخ السفر والعودة بيتملوا من الإجازة.
+   أو من شاشة الإجازة نفسها: زرار **Request Ticket** بيفتح طلب التذكرة ومعاه الإجازة والاستحقاق والتواريخ.
+3. الطلب ممكن يتحفظ ويتبعت للاعتماد والإجازة لسه مستنية، بس **مايتعتمدش قبل ما الإجازة تتعتمد**.
+4. التحقق: الإجازة لنفس الموظف، ومن نوع الإجازة السنوية (Annual Leave Type في الإعدادات)، ومش ملغية أو مرفوضة، ومدتها مش أقل من الحد الأدنى، وماخلصتش قبل ميعاد الاستحقاق. وكمان تاريخ السفر والعودة جوه الإجازة (مع الهامش)، و**تذكرة واحدة بس لكل إجازة**.
+5. لو HR عدّلت الإجازة (Cancel ثم Amend): الإلغاء مش بيتمنع، والتذكرة بتنتقل تلقائي للإجازة المعدّلة أول ما تتعتمد، مع تعليق على الطلب. ولو تاريخ السفر بقى برّه الإجازة، بيظهر تنبيه. ولو الإجازة اتلغت من غير تعديل، بيتسجّل تعليق على التذكرة، وHR تقدر تربطها بإجازة تانية حتى بعد الاعتماد.
+6. **استثناء:** HR بس تقدر تعلّم **Leave Exception** وتكتب السبب، مثلاً لو الشركة أجّلت إجازة الموظف. ساعتها التذكرة بتتصرف من غير إجازة. الموظف مايقدرش يعلّم الخانة دي.
+7. لو الشركة مش عايزة الشرط ده، تقفل **Requires an Annual Leave** في السياسة.
+
+**إيه اللي الأنظمة التانية والشركات بتعمله (بحث 21-12-2026):**
+- **Jisr**: نفس الفكرة بالظبط. فيه خيار في سياسة التذاكر اسمه "Tickets are booked only with annual leave" (يتم حجز التذاكر فقط مع الإجازة السنوية)، والموظف لازم يرفق طلب إجازة سنوية معتمد. وفيه كمان "Allow Exception Requests" للاستثناءات، وده اللي عملنا زيه في Leave Exception.
+- **Odoo (Gulf Air Ticket Benefits)**: طلب التذكرة بيتعمل من طلب الإجازة السنوية بضغطة واحدة، وده زي زرار Request Ticket عندنا. والبدل النقدي بينزل على كشف الراتب.
+- **ZenHR و Bayzat و Keka**: عندهم سياسات ورصيد وبدل نقدي، بس الربط بالإجازة مش موجود في التوثيق المنشور.
+- **ERPNext/HRMS**: مفيش حاجة جاهزة للتذاكر.
+- **النظام والممارسة في السعودية:** التذكرة السنوية حق تعاقدي (العقد أو لائحة تنظيم العمل)، مش مادة في نظام العمل. اللي في النظام هو تذكرة العودة النهائية (المادة 40). والرأي الشائع إنها "مرتبطة وجوداً وعدماً بسفر العامل" إلا لو العقد قال غير كده. وفيه شركات بتشترط حد أدنى للإجازة، زي 15 يوم، عشان تصرف بدل التذكرة.
+- **هامش السفر (يومين)** ده اختيار مننا، مالقيناش له مرجع. غيّره حسب سياستك.
 
 **5. الراتب مقدماً**
 - افتح طلب إجازة **Approved** و Submitted، ودوس **Pay Salary in Advance**، واختار الشهر.
@@ -114,15 +141,22 @@ bench --site <site> migrate
 | 16 | طلب التذكرة من الاستحقاق مش بيتحفظ من الشاشة | Destination إجباري وكان بيتملا من السيرفر بس | بيتملا من الاستحقاق في الشاشة نفسها (اتلقت في تجربة المتصفح) |
 | 17 | سطر الإجمالي في التقارير بيجمع السنين والمعدلات | Frappe بيجمع أي عمود رقمي | الأعمدة دي مستثناة من الإجمالي (اتلقت في تجربة المتصفح) |
 | 18 | طلب التذكرة من الموبايل (ESS Hub) محتاج الموظف يختار الاستحقاق والوجهة بنفسه | الموبايل مش بيشغّل سكربتات Desk | السيرفر بيختار أقدم استحقاق متاح ووجهته، والموظف بيكتب تاريخ السفر بس |
+| 19 | زرار Request Ticket في الإجازة كان بيفتح الطلب من غير الإجازة | الحقل كان No Copy، وFrappe بيتجاهل الحقول دي في القيم اللي بتتبعت للشاشة الجديدة | اتشال No Copy، والتكرار ممنوع من السيرفر (تذكرة واحدة لكل إجازة). اتلقت في تجربة المتصفح |
+| 20 | إلغاء الإجازة لتعديل تواريخها هيترفض لو عليها تذكرة معتمدة | Frappe بيرفض إلغاء مستند مربوط بمستند Submitted | الإلغاء مسموح للتذكرة بس، والتذكرة بتنتقل للإجازة المعدّلة (اتعمل في التصميم واتغطّى باختبار) |
 
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 72 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية.
+- 88 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية. منهم 16 لإثبات الإجازة.
 - تجربة بالمتصفح لكل الشاشات والتقارير الثمانية من غير أي خطأ JavaScript.
 - التشغيل الحقيقي: Run Now من خلال الـ worker، و Explain، وطلب تذكرة لحد الاعتماد، وصرف مقدم لحد Submit كشف الراتب.
 - ESS Hub على الموبايل بموظف عادي: الرصيد، وسجل الاستحقاق، والاستحقاقات، وتقديم طلب تذكرة وإرساله للاعتماد.
 - شاشات Desk بالعربي من اليمين للشمال لمستخدم لغته عربي (ملف `locale/ar.po`).
+- إثبات الإجازة في المتصفح من أول لآخر خطوة:
+  - HR ماقدرتش تعتمد تذكرة قديمة من غير إجازة، والرسالة ظهرت بالعربي.
+  - الموظفة قدّمت الإجازة من الموبايل، وبعدها قدّمت طلب التذكرة بتاريخ السفر بس، والسيرفر ربطه بالإجازة.
+  - الاعتماد اترفض لحد ما الإجازة اتعتمدت، وبعدها اتعتمد.
+  - زرار Request Ticket في شاشة الإجازة اشتغل.
 
 **لسه ماتأكدش:**
 - **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة. لازم مراجعة من مستشار أو من سياسة شركتك.
@@ -139,7 +173,7 @@ bench --site <site> migrate
 | Part | What it does |
 |---|---|
 | Annual leave accrual | Adds 21/12 (1.75) days a month, or 30/12 (2.5) after 5 years of service. Unpaid leave stops accrual for its share of the month. Days land on standard HRMS **Leave Allocations**, so balances, Leave Applications and HRMS reports keep working as they are. |
-| Travel tickets | Ticket policy (every 1 or 2 years) with a fare per destination and traveller type. Entitlements are generated on schedule; the employee requests and HR approves. Optional cash in lieu through payroll. |
+| Travel tickets | Ticket policy (every 1 or 2 years) with a fare per destination and traveller type. Entitlements are generated on schedule; a ticket (or its cash) is given with an actual, approved annual leave. The employee requests and HR approves. |
 | Salary in advance | From an approved leave, HR clicks one button and gets a single-employee **Payroll Entry** for that month; the company's regular payroll skips the employee for that month. |
 | 8 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket entitlements, ticket cost forecast, salary advance register. |
 
@@ -162,7 +196,42 @@ Requires ERPNext and HRMS version 15. A **KSA Leave Tickets** workspace is added
    - Start in **Preview**, review the log, then switch to **Live**. The pre-flight table lists anything that could double-count.
 3. **Employee**: Exclude from KSA Leave Accrual, KSA Service Start Date (when service started before the joining date), Ticket Policy, Ticket Destination and Dependents.
 4. **Tickets**: set up Destinations, then a Ticket Policy with cycle, validity, class, coverage, age limit, fares and an optional cash component. Entitlements follow the joining date.
+   - **Proof of Leave** on the policy has three settings:
+     - **Requires an Annual Leave** (on by default).
+     - **Minimum Leave (Days)** (0 means any length).
+     - **Travel Margin (Days)** (default 2): how many days before the leave the departure may be, and after it the return.
 5. **Salary in advance**: on a submitted, approved Leave Application, click **Pay Salary in Advance**, pick the month, then in the Payroll Entry click **Create Salary Slips** and **Submit Salary Slip**.
+
+### Tickets go with an annual leave
+
+An entitlement means the employee *may* have a ticket. Using it needs proof that they are going on leave:
+- **Linking:**
+  - The ticket request links to a **Leave Application**.
+  - If the link is left empty, the server picks the employee's annual leave that covers the departure date. Without a departure date, it takes the first upcoming leave and copies its dates.
+  - On the leave form, **Request Ticket** opens a request prefilled with the leave, the entitlement and the dates.
+- **Approval:** the request can be saved and sent while the leave is pending, but it can't be approved before the leave is approved.
+- **Checks:**
+  - The leave belongs to the same employee and is of the settings' annual leave type.
+  - It isn't cancelled or rejected, and it isn't shorter than the minimum.
+  - It didn't end before the entitlement fell due.
+  - The departure and return dates fit the leave, within the margin.
+  - There is one ticket per leave.
+- **Changed leave:**
+  - A leave with a ticket can still be cancelled, so HR can amend its dates. The ticket moves to the amended leave on submit, with a comment and a warning if the departure no longer fits.
+  - If the leave is cancelled and not amended, the request gets a comment, and HR can link another leave even after approval.
+- **HR exception:** only HR can tick **Leave Exception** with a reason (for example, the company postponed the leave). Employees can't set it.
+
+What other systems and companies do (researched 2026-12-21):
+- **Products:**
+  - **Jisr** has the same rule, "Tickets are booked only with annual leave" (an approved annual leave must be attached), plus "Allow Exception Requests".
+  - An **Odoo** Gulf air-ticket module creates the ticket request from the annual leave in one click.
+  - **ZenHR, Bayzat and Keka** document policies, balances and encashment, but no link to leave.
+  - **ERPNext/HRMS** has nothing built in.
+- **Saudi practice:**
+  - The annual ticket is contractual; the labour law itself covers the final return ticket (Article 40).
+  - The common reading is that the ticket goes with the employee actually travelling, unless the contract says otherwise.
+  - Some company policies require a minimum leave (e.g. 15 days) for ticket cash.
+- **Our own choice:** the 2-day travel margin has no external source; adjust it to your policy.
 
 ### How the numbers are calculated
 
@@ -172,7 +241,7 @@ The higher rate starts on the anniversary that completes the threshold (29 Feb �
 
 ### Problems found and fixed
 
-These are the 18 rows in the Arabic table above:
+These are the 20 rows in the Arabic table above:
 1. HRMS rejects zero allocations.
 2. Double accrual through Leave Policy or Earned Leave.
 3. HRMS nightly expiry wiping December.
@@ -191,15 +260,22 @@ These are the 18 rows in the Arabic table above:
 16. Ticket request Destination not filled in the form.
 17. Report totals summing years and rates.
 18. Ticket requests from the ESS Hub mobile app needing the entitlement and destination picked by hand (the server now picks them).
+19. **Request Ticket** on the leave opened the request without the leave: the field was No Copy, which Frappe drops from prefilled values. No Copy was removed; duplicates are stopped by the one-ticket-per-leave check.
+20. Cancelling a leave to amend its dates would be refused while an approved ticket links to it. The cancel is allowed for the ticket link only, and the ticket moves to the amended leave.
 
 ### Verified / not verified
 
 **Verified:**
-- 72 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data.
+- 88 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data (16 of them for the leave rule).
 - A browser pass over every screen and all 8 reports found no JavaScript errors.
 - These were run end to end in the browser: Run Now through the background worker, Explain, the ticket request through approval, and the salary advance through salary slip submission.
 - ESS Hub on a phone as a regular employee: balance, accrual log, entitlements, and a ticket request created and sent for approval.
 - Desk screens in Arabic (right to left) for a user whose language is Arabic (`locale/ar.po`).
+- The leave rule end to end in the browser:
+  - Approving an old request without a leave was refused, with the message in Arabic.
+  - The employee applied for leave on the phone, then requested a ticket with only a departure date, and the server linked the leave.
+  - Approval was refused until the leave was approved, then went through.
+  - **Request Ticket** on the leave form worked.
 
 **Not verified:**
 - Saudi legal interpretation (Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay).

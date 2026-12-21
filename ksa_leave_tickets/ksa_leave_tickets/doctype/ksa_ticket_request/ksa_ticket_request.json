@@ -16,10 +16,15 @@
   "ticket_policy",
   "posting_date",
   "trip_section",
+  "leave_application",
+  "leave_exception",
+  "exception_reason",
   "settlement",
   "destination",
   "travel_class",
   "column_break_2",
+  "leave_from_date",
+  "leave_to_date",
   "travel_date",
   "return_date",
   "payroll_date",
@@ -117,6 +122,33 @@
    "label": "Trip"
   },
   {
+   "allow_on_submit": 1,
+   "description": "The annual leave this trip is for. Leave empty to use the leave that covers the departure date.",
+   "fieldname": "leave_application",
+   "fieldtype": "Link",
+   "label": "Leave Application",
+   "options": "Leave Application",
+   "search_index": 1
+  },
+  {
+   "default": "0",
+   "description": "HR only: give this ticket without an annual leave (for example the company postponed the employee's leave). Write the reason.",
+   "fieldname": "leave_exception",
+   "fieldtype": "Check",
+   "label": "Leave Exception",
+   "no_copy": 1,
+   "permlevel": 1
+  },
+  {
+   "depends_on": "leave_exception",
+   "fieldname": "exception_reason",
+   "fieldtype": "Small Text",
+   "label": "Exception Reason",
+   "mandatory_depends_on": "leave_exception",
+   "no_copy": 1,
+   "permlevel": 1
+  },
+  {
    "default": "Company Booking",
    "description": "Company Booking: HR books the tickets. Cash in Lieu: the fare is paid with the salary.",
    "fieldname": "settlement",
@@ -143,6 +175,24 @@
   {
    "fieldname": "column_break_2",
    "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "depends_on": "leave_application",
+   "fetch_from": "leave_application.from_date",
+   "fieldname": "leave_from_date",
+   "fieldtype": "Date",
+   "label": "Leave From",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "depends_on": "leave_application",
+   "fetch_from": "leave_application.to_date",
+   "fieldname": "leave_to_date",
+   "fieldtype": "Date",
+   "label": "Leave To",
+   "read_only": 1
   },
   {
    "depends_on": "eval:doc.settlement=='Company Booking'",
@@ -257,7 +307,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-20 21:30:00.000000",
+ "modified": "2026-12-21 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Ticket Request",
@@ -313,6 +363,29 @@
    "read": 1,
    "role": "Employee",
    "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "HR Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "HR User",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Employee"
   }
  ],
  "sort_field": "modified",

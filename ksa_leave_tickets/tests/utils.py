@@ -270,6 +270,7 @@ def ensure_ticket_policy(name="_KSA Staff Tickets", **values):
 		"covers_children": 1,
 		"max_children": 2,
 		"child_max_age": 18,
+		"requires_leave": 0,  # the leave rule has its own tests (test_ticket_leave.py)
 		"fares": [
 			{"destination": DESTINATION, "traveller_type": "Employee", "travel_class": "Economy", "fare": 2000},
 			{"destination": DESTINATION, "traveller_type": "Spouse", "travel_class": "Economy", "fare": 2000},

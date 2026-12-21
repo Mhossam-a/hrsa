@@ -1,9 +1,11 @@
 // KSA Leave & Tickets: salary in advance from an approved leave
 const KSA_ADVANCE = "ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_leave_salary_advance";
+const KSA_TICKET_LEAVE = "ksa_leave_tickets.tickets.leave";
 
 frappe.ui.form.on("Leave Application", {
 	refresh(frm) {
 		if (frm.is_new()) return;
+		show_tickets(frm);
 		frappe.call({ method: `${KSA_ADVANCE}.get_for_leave`, args: { leave_application: frm.doc.name } }).then((r) => {
 			const rows = r.message || [];
 			if (rows.length) {
@@ -21,6 +23,31 @@ frappe.ui.form.on("Leave Application", {
 		});
 	},
 });
+
+// the travel ticket that goes with this leave (proof of leave)
+function show_tickets(frm) {
+	frappe.call({ method: `${KSA_TICKET_LEAVE}.get_for_leave`, args: { leave_application: frm.doc.name } }).then((r) => {
+		const data = r.message || {};
+		const rows = data.requests || [];
+		if (rows.length) {
+			const text = rows
+				.map((t) => `<a href="/app/ksa-ticket-request/${encodeURIComponent(t.name)}">${t.name}</a> · ${__(t.settlement)} · ${__(t.status)}${t.total_amount ? " · " + format_currency(t.total_amount, t.currency) : ""}`)
+				.join("<br>");
+			frm.dashboard.add_comment(`${__("Travel ticket")}:<br>${text}`, "blue", true);
+		}
+		if (data.entitlement && frappe.model.can_create("KSA Ticket Request")) {
+			frm.add_custom_button(__("Request Ticket"), () => {
+				frappe.new_doc("KSA Ticket Request", {
+					employee: frm.doc.employee,
+					leave_application: frm.doc.name,
+					entitlement: data.entitlement,
+					travel_date: frm.doc.from_date,
+					return_date: frm.doc.to_date,
+				});
+			});
+		}
+	});
+}
 
 function leave_months(from, to) {
 	const out = [];

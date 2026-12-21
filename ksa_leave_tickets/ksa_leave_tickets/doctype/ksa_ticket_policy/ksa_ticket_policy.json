@@ -23,6 +23,11 @@
   "covers_children",
   "max_children",
   "child_max_age",
+  "leave_section",
+  "requires_leave",
+  "min_leave_days",
+  "column_break_4",
+  "leave_margin_days",
   "settlement_section",
   "allow_cash_in_lieu",
   "cash_component",
@@ -138,6 +143,40 @@
    "label": "Child Age Limit"
   },
   {
+   "fieldname": "leave_section",
+   "fieldtype": "Section Break",
+   "label": "Proof of Leave"
+  },
+  {
+   "default": "1",
+   "description": "A ticket or its cash is given only for an annual leave the employee actually takes. The request is linked to the Leave Application, and it can't be approved before the leave is approved.",
+   "fieldname": "requires_leave",
+   "fieldtype": "Check",
+   "label": "Requires an Annual Leave"
+  },
+  {
+   "default": "0",
+   "depends_on": "requires_leave",
+   "description": "A ticket is given only with an annual leave of at least this many days (for example 15). 0 means any length.",
+   "fieldname": "min_leave_days",
+   "fieldtype": "Int",
+   "label": "Minimum Leave (Days)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "2",
+   "depends_on": "requires_leave",
+   "description": "The departure may be up to this many days before the leave starts, and the return up to this many days after it ends (weekend or public holiday next to the leave).",
+   "fieldname": "leave_margin_days",
+   "fieldtype": "Int",
+   "label": "Travel Margin (Days)",
+   "non_negative": 1
+  },
+  {
    "fieldname": "settlement_section",
    "fieldtype": "Section Break",
    "label": "Cash in Lieu"
@@ -172,7 +211,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-20 10:00:00.000000",
+ "modified": "2026-12-21 11:10:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Ticket Policy",

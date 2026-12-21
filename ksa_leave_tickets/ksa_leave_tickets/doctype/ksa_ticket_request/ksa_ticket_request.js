@@ -3,6 +3,17 @@ frappe.ui.form.on("KSA Ticket Request", {
 		frm.set_query("entitlement", () => ({
 			filters: { employee: frm.doc.employee, status: ["in", ["Available", "Requested"]] },
 		}));
+		frm.set_query("leave_application", () => ({
+			filters: { employee: frm.doc.employee, docstatus: ["<", 2], status: ["in", ["Open", "Approved"]] },
+		}));
+	},
+	leave_application(frm) {
+		if (!frm.doc.leave_application || frm.doc.settlement !== "Company Booking") return;
+		frappe.db.get_value("Leave Application", frm.doc.leave_application, ["from_date", "to_date"]).then((r) => {
+			const leave = r.message || {};
+			if (!frm.doc.travel_date) frm.set_value("travel_date", leave.from_date);
+			if (!frm.doc.return_date) frm.set_value("return_date", leave.to_date);
+		});
 	},
 	employee(frm) {
 		if (!frm.doc.employee) return;
