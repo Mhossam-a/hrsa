@@ -20,6 +20,7 @@ Payroll Entry, Additional Salary) and never replaces them.
 | تذاكر السفر | سياسة تذاكر (كل سنة أو كل سنتين)، وسعر تذكرة لكل وجهة ولكل نوع مسافر (الموظف، الزوجة، الطفل). استحقاق التذكرة بيتولّد تلقائي في ميعاده، والتذكرة (أو بدلها النقدي) بتتصرف مع إجازة سنوية فعلية ومعتمدة. الموظف يقدّم طلب و HR تعتمده. |
 | صرف الراتب مقدماً مع الإجازة | من طلب إجازة معتمد، HR تدوس زرار واحد فيتعمل **Payroll Entry** للموظف ده لوحده عن الشهر المطلوب، ومسير الرواتب العادي للشركة يتخطاه في الشهر ده. |
 | تسوية الإجازة في نهاية الخدمة (المادة 111) | زرار **Leave Settlement** في ملف الموظف بعد تسجيل تاريخ خروجه. بيحسب الرصيد لحد يوم الخروج (ومعاه الاستحقاق اللي لسه مانزلش) × الأجر اليومي (الشهري ÷ 30)، ويصرفه كـ **Additional Salary** مع آخر راتب. |
+| تذكرة العودة النهائية (المادة 40) | زرار **Return Ticket Decision** في ملف الموظف بعد تسجيل تاريخ خروجه. HR بتختار سبب الترك وتكتب ملاحظة، والنظام بيحدد مين يدفع التذكرة: الشركة، أو الموظف (لو ساب بدون سبب مشروع أو طلع غير لائق للعمل)، أو مفيش تذكرة (لو فاضل في المملكة). لو على الشركة، السعر بيتحسب من سياسة التذاكر، من غير استحقاق ومن غير إجازة. |
 | أقل مدة خدمة قبل الإجازة السنوية | إعداد بالشهور (الافتراضي 0 = مفيش حد). الإجازة السنوية قبل المدة دي بتترفض، وHR Manager بيطلعله تنبيه بس عشان الاستثناءات. |
 | طريقة المادة 116 | طريقة رابعة للإجازة بدون راتب: أول 20 يوم من كل إجازة بدون راتب بيفضلوا يستحقوا، واللي بعدهم بس بيوقف الاستحقاق. |
 | 9 تقارير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، وسجل صرف الراتب مقدماً. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
@@ -115,6 +116,14 @@ bench --site <site> migrate
 - احفظ: الأيام = رصيد HRMS يوم الخروج + الاستحقاق اللي لسه مانزلش لحد اليوم ده، والمبلغ = الأيام × (الراتب ÷ 30). التفصيل مكتوب في الشاشة.
 - اعمل Submit: بيتعمل **Additional Salary** بالمبلغ في شهر الخروج. بعدها أي إجازة سنوية جديدة للموظف بتترفض، وتقرير الالتزام بيشيله.
 
+**7. تذكرة العودة النهائية (المادة 40)**
+- المادة 40: صاحب العمل بيدفع تذكرة عودة العامل لما العلاقة تنتهي. العامل بيدفعها بس لو طلع غير لائق للعمل، أو لو ساب الشغل بدون سبب مشروع. النظام ماعرّفش "السبب المشروع"، فـ HR بتسجّله في كل حالة.
+- **KSA Ticket Leaving Reason**: أسباب الترك. كل سبب ليه **Initiated By** (الموظف، أو صاحب العمل، أو انتهاء العقد) و **Legitimate Reason** (بيفرق بس لو الموظف هو اللي ساب). التطبيق بيعمل 5 أسباب افتراضية لما القايمة تكون فاضية، وHR تعدّلها أو تمسحها براحتها.
+- حط **Relieving Date** في ملف الموظف، ودوس **Return Ticket Decision**. اختار السبب، والخانات **Legitimate Reason** و **Unfit for Work** و **Leaving the Kingdom**، واكتب **HR Note** (إجباري).
+- القاعدة: مش هيسافر ⇐ مفيش تذكرة. غير لائق ⇐ الموظف. ساب هو بدون سبب مشروع ⇐ الموظف. غير كده ⇐ الشركة.
+- لو على الشركة: السعر من **Ticket Policy** والوجهة من ملف الموظف، للموظف بس. **Include Dependents** بيضيف الأسرة لو العقد بيغطي رجوعهم.
+- بعد الـ Submit: سجّل رقم الحجز والتكلفة الفعلية، فالحالة تبقى **Issued**. قرار واحد بس لكل موظف.
+
 ### إزاي الحساب بيتم (أمثلة حقيقية من التجربة)
 
 | الموظف | الحالة | الحساب | الرصيد في 01-12-2026 |
@@ -197,6 +206,7 @@ bench --site <site> migrate
 
 **اتأكد:**
 - 125 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية. منهم 16 لإثبات الإجازة، و 17 للوحة والتقارير والدليل، و 20 للإعدادات الثلاثة الجديدة (المادة 116، وأقل مدة خدمة، وتسوية نهاية الخدمة).
+- 15 اختبار لتذكرة العودة (المادة 40) ناجحين على موقع Frappe 15 جديد. على نفس الموقع، اختبار واحد من اختبارات اللوحة بيفشل لأن Annual Leave Type مش متسجل في الإعدادات، وبيفشل بنفس الشكل على الكود اللي قبل التعديل.
 - تجربة بالمتصفح لكل الشاشات والتقارير الثمانية من غير أي خطأ JavaScript.
 - التشغيل الحقيقي: Run Now من خلال الـ worker، و Explain، وطلب تذكرة لحد الاعتماد، وصرف مقدم لحد Submit كشف الراتب.
 - ESS Hub على الموبايل بموظف عادي: الرصيد، وسجل الاستحقاق، والاستحقاقات، وتقديم طلب تذكرة وإرساله للاعتماد.
@@ -217,6 +227,8 @@ bench --site <site> migrate
 **لسه ماتأكدش:**
 - **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة وفي التسوية. وكمان تطبيقنا للمادة 116: العدّ لكل إجازة، والطلبات اللي ورا بعض من غير يوم فاصل إجازة واحدة، وعلى Leave Without Pay بس. لازم مراجعة من مستشار أو من سياسة شركتك.
 - **مكافأة نهاية الخدمة** مش جزء من التطبيق. التسوية بتصرف رصيد الإجازة بس.
+- شاشات تذكرة العودة في المتصفح لسه ماتجربتش (الاختبارات على السيرفر بس).
+- **تذكرة العودة (المادة 40):** النص المجمّع للمادة بعد آخر تعديلات، وقايمة الأسباب المشروعة الافتراضية (خصوصاً اعتبار الاستقالة بالمادة 81 سبب مشروع، والفصل بالمادة 80 على الشركة). محتاجين مراجعة مستشار.
 - **Frappe 16:** مفيش بيئة v16 هنا.
 - **قيود المحاسبة:** Bank Entry وقيود GL بتاعة المسير.
 - **الأداء مع عدد كبير من الموظفين.**
@@ -233,6 +245,7 @@ bench --site <site> migrate
 | Travel tickets | Ticket policy (every 1 or 2 years) with a fare per destination and traveller type. Entitlements are generated on schedule; a ticket (or its cash) is given with an actual, approved annual leave. The employee requests and HR approves. |
 | Salary in advance | From an approved leave, HR clicks one button and gets a single-employee **Payroll Entry** for that month; the company's regular payroll skips the employee for that month. |
 | End-of-service leave settlement (Article 111) | A **Leave Settlement** button on the employee once a relieving date is set. It pays the balance up to that date (plus accrual not posted yet) × daily wage (monthly ÷ 30) as an **Additional Salary** with the last salary. |
+| Final return ticket (Article 40) | A **Return Ticket Decision** button on the employee once a relieving date is set. HR picks the leaving reason and writes a note; the app decides who pays: the company, the employee (left without a legitimate reason, or unfit for the work), or no ticket (staying in the Kingdom). When the company pays, the fare comes from the ticket policy, with no entitlement or leave needed. |
 | Minimum service before annual leave | A setting in months (default 0 = no limit). An earlier annual leave is refused; HR Managers get a warning, for exceptions. |
 | Article 116 method | A fourth unpaid-leave method: the first 20 days of each unpaid leave still accrue; only the days beyond them stop the accrual. |
 | 9 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register. Each has summary numbers on top and a chart. |
@@ -270,6 +283,12 @@ bench --site <site> migrate
      - **Travel Margin (Days)** (default 2): how many days before the leave the departure may be, and after it the return.
 5. **Salary in advance**: on a submitted, approved Leave Application, click **Pay Salary in Advance**, pick the month, then in the Payroll Entry click **Create Salary Slips** and **Submit Salary Slip**.
 6. **End of service**: set the employee's **Relieving Date** and click **Leave Settlement**. Save to see the days (HRMS balance on the relieving date + accrual not posted yet) and the amount (days × monthly ÷ 30), then submit to create the **Additional Salary**. After that a new annual leave for the employee is refused and the liability report leaves them out.
+7. **Final return ticket (Article 40)**: the employer pays the return ticket when the relationship ends; the employee pays only if unfit for the work or leaving without a legitimate reason, which the law doesn't define.
+   - **KSA Ticket Leaving Reason** lists the reasons, each with **Initiated By** (Employee, Employer, Contract End) and a default **Legitimate Reason**. Five are created while the list is empty; HR edits them freely.
+   - With a **Relieving Date** set, click **Return Ticket Decision** on the employee. Pick the reason, check **Legitimate Reason**, **Unfit for Work** and **Leaving the Kingdom**, and write the **HR Note** (required).
+   - Rule: not leaving the Kingdom ⇒ no ticket; unfit ⇒ employee; employee left without a legitimate reason ⇒ employee; otherwise ⇒ company.
+   - When the company pays, the fare comes from the **Ticket Policy** and the employee's destination, for the employee only; **Include Dependents** adds the family when the contract covers their return. No entitlement or leave is needed.
+   - After submit, record the booking number and actual cost: the status becomes **Issued**. One decision per employee.
 
 ### Tickets go with an annual leave
 
@@ -361,6 +380,7 @@ These are the 32 rows in the Arabic table above:
 
 **Verified:**
 - 125 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data (16 for the leave rule, 17 for the dashboard, reports and guide, 20 for Article 116, minimum service and the leave settlement).
+- 15 tests for the Article 40 return ticket pass on a fresh Frappe 15 site. On that site one dashboard test fails because no Annual Leave Type is set in the settings; it fails the same way on the code before this change.
 - A browser pass over every screen and all 8 reports found no JavaScript errors.
 - These were run end to end in the browser: Run Now through the background worker, Explain, the ticket request through approval, and the salary advance through salary slip submission.
 - ESS Hub on a phone as a regular employee: balance, accrual log, entitlements, and a ticket request created and sent for approval.
@@ -381,6 +401,8 @@ These are the 32 rows in the Arabic table above:
 **Not verified:**
 - Saudi legal interpretation: Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay and the settlement, and our reading of Article 116 (counted per leave, back-to-back applications are one leave, Leave Without Pay only).
 - The end-of-service award is not part of the app; the settlement pays the leave balance only.
+- The return ticket screens have not been tried in a browser yet (server tests only).
+- Article 40 return ticket: the consolidated text of the article after recent amendments, and the default reasons (an Article 81 resignation counted as legitimate, an Article 80 dismissal paid by the company) need a legal review.
 - Frappe/HRMS 16.
 - Payroll accounting (bank entry, GL).
 - Performance at scale.

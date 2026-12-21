@@ -65,6 +65,7 @@ permission_query_conditions = {
 	"KSA Ticket Entitlement": "ksa_leave_tickets.permissions.entitlement_query",
 	"KSA Ticket Request": "ksa_leave_tickets.permissions.ticket_request_query",
 	"KSA Leave Salary Advance": "ksa_leave_tickets.permissions.salary_advance_query",
+	"KSA Return Ticket Decision": "ksa_leave_tickets.permissions.return_ticket_query",
 }
 
 has_permission = {
@@ -72,6 +73,7 @@ has_permission = {
 	"KSA Ticket Entitlement": "ksa_leave_tickets.permissions.employee_has_permission",
 	"KSA Ticket Request": "ksa_leave_tickets.permissions.own_request_permission",
 	"KSA Leave Salary Advance": "ksa_leave_tickets.permissions.employee_has_permission",
+	"KSA Return Ticket Decision": "ksa_leave_tickets.permissions.employee_has_permission",
 }
 
 # the log keeps its history after an allocation is cancelled and deleted; an advance survives the

@@ -3148,3 +3148,147 @@ msgstr "{0} زوج/زوجة"
 msgid "{0} spouses"
 msgstr "{0} أزواج"
 
+
+msgid "KSA Return Ticket Decision"
+msgstr "قرار تذكرة العودة"
+
+msgid "Who pays the employee's final return ticket at the end of service (Labor Law Article 40), and the ticket itself when the company pays."
+msgstr "من يدفع تذكرة عودة الموظف النهائية عند انتهاء الخدمة (المادة 40 من نظام العمل)، والتذكرة نفسها عندما تدفعها الشركة."
+
+msgid "Taken from the employee record."
+msgstr "من ملف الموظف."
+
+msgid "Company Pays"
+msgstr "على الشركة"
+
+msgid "Employee Pays"
+msgstr "على الموظف"
+
+msgid "No Ticket"
+msgstr "لا توجد تذكرة"
+
+msgid "Decision Date"
+msgstr "تاريخ القرار"
+
+msgid "Article 40"
+msgstr "المادة 40"
+
+msgid "Leaving Reason"
+msgstr "سبب ترك العمل"
+
+msgid "Initiated By"
+msgstr "بمبادرة من"
+
+msgid "Legitimate Reason"
+msgstr "سبب مشروع"
+
+msgid "Left empty, it takes the reason's default. Change it if this case is different and explain why in the HR note."
+msgstr "إذا تُرك فارغًا يأخذ القيمة الافتراضية للسبب. غيّره إذا كانت هذه الحالة مختلفة واشرح السبب في ملاحظة الموارد البشرية."
+
+msgid "Unfit for Work"
+msgstr "غير لائق للعمل"
+
+msgid "Article 40: the employee pays the return if found unfit for the work."
+msgstr "المادة 40: يدفع الموظف تكلفة عودته إذا ثبت عدم لياقته للعمل."
+
+msgid "Leaving the Kingdom"
+msgstr "مغادر للمملكة"
+
+msgid "Clear it if the employee stays (for example moves to another employer in the Kingdom): no ticket is needed."
+msgstr "أزل العلامة إذا بقي الموظف (مثلًا انتقل لصاحب عمل آخر داخل المملكة): لا حاجة لتذكرة."
+
+msgid "Ticket Paid By"
+msgstr "التذكرة على"
+
+msgid "Basis"
+msgstr "الأساس"
+
+msgid "HR Note"
+msgstr "ملاحظة الموارد البشرية"
+
+msgid "Why this decision. Required, because Article 40 doesn't define a legitimate reason."
+msgstr "سبب هذا القرار. إلزامي لأن المادة 40 لا تعرّف السبب المشروع."
+
+msgid "Ticket"
+msgstr "التذكرة"
+
+msgid "Gives the fares. The return ticket doesn't use an entitlement."
+msgstr "منها تؤخذ الأسعار. تذكرة العودة لا تستخدم استحقاقًا."
+
+msgid "Include Dependents"
+msgstr "تشمل المرافقين"
+
+msgid "Article 40 covers the employee. Tick it only if the contract also covers the family's return."
+msgstr "المادة 40 تغطي الموظف. ضع العلامة فقط إذا كان العقد يغطي عودة الأسرة أيضًا."
+
+msgid "Travel Date"
+msgstr "تاريخ السفر"
+
+msgid "Estimated Amount"
+msgstr "المبلغ التقديري"
+
+msgid "KSA Ticket Leaving Reason"
+msgstr "سبب ترك العمل"
+
+msgid "Why a service ended. Decides who pays the final return ticket under Labor Law Article 40."
+msgstr "سبب انتهاء الخدمة. يحدد من يدفع تذكرة العودة النهائية وفق المادة 40 من نظام العمل."
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Who ended the service. Only an end started by the employee can put the ticket on the employee."
+msgstr "من أنهى الخدمة. لا تكون التذكرة على الموظف إلا إذا كان هو من أنهاها."
+
+msgid "Employer"
+msgstr "صاحب العمل"
+
+msgid "Contract End"
+msgstr "انتهاء العقد"
+
+msgid "Default for new decisions. Article 40 puts the ticket on an employee who leaves without a legitimate reason; HR can change it in each decision."
+msgstr "القيمة الافتراضية للقرارات الجديدة. المادة 40 تجعل التذكرة على الموظف الذي يترك العمل دون سبب مشروع؛ ويمكن للموارد البشرية تغييرها في كل قرار."
+
+msgid "Labor Law Reference"
+msgstr "المرجع في نظام العمل"
+
+msgid "The employee stays in the Kingdom, so no return ticket is needed."
+msgstr "الموظف باقٍ في المملكة، فلا حاجة لتذكرة عودة."
+
+msgid "Article 40: the employee pays the return when found unfit for the work."
+msgstr "المادة 40: يدفع الموظف تكلفة عودته إذا ثبت عدم لياقته للعمل."
+
+msgid "Article 40: the employee pays the return when leaving without a legitimate reason."
+msgstr "المادة 40: يدفع الموظف تكلفة عودته إذا ترك العمل دون سبب مشروع."
+
+msgid "Article 40: the employee left for a legitimate reason, so the employer pays the return."
+msgstr "المادة 40: ترك الموظف العمل لسبب مشروع، فيدفع صاحب العمل تذكرة العودة."
+
+msgid "Article 40: the employer pays the return when the relationship ends."
+msgstr "المادة 40: يدفع صاحب العمل تذكرة العودة عند انتهاء العلاقة."
+
+msgid "Write the HR note: why this decision"
+msgstr "اكتب ملاحظة الموارد البشرية: سبب هذا القرار"
+
+msgid "Set the Relieving Date on employee {0} first."
+msgstr "سجّل تاريخ ترك العمل في ملف الموظف {0} أولًا."
+
+msgid "Leaving Reason {0} not found"
+msgstr "سبب ترك العمل {0} غير موجود"
+
+msgid "Leaving Reason {0} is disabled"
+msgstr "سبب ترك العمل {0} معطّل"
+
+msgid "Employee {0} already has return ticket decision {1}"
+msgstr "للموظف {0} قرار تذكرة عودة بالفعل: {1}"
+
+msgid "Select the Ticket Policy: it gives the fares"
+msgstr "اختر سياسة التذاكر: منها تؤخذ الأسعار"
+
+msgid "The company doesn't pay this ticket, so it has no booking to record"
+msgstr "الشركة لا تدفع هذه التذكرة، فلا يوجد حجز لتسجيله"
+
+msgid "Ticket paid by: {0}"
+msgstr "التذكرة على: {0}"
+
+msgid "Return Ticket Decision"
+msgstr "قرار تذكرة العودة"

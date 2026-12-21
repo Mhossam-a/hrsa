@@ -13,6 +13,7 @@ This guide explains every setting in the app: what it means, the suggested value
 7. [Ticket request: from request to payment](#ticket-request)
 8. [Salary in advance](#salary-advance)
 9. [End of service: leave settlement](#end-of-service)
+    - [Final return ticket (Article 40)](#return-ticket)
 10. [Dashboard and reports](#dashboard)
 11. [Roles](#roles)
 12. [ESS Hub mobile app](#mobile)
@@ -470,6 +471,42 @@ May 2.5 + June 2.5 × 15 ÷ 30 = 1.25, so 3.75 days not posted yet. Days to pay 
 - After the settlement is submitted, a new annual leave for that employee is refused (it would be paid twice), and the **Leave Liability** report leaves the employee out.
 - Cancelling the settlement cancels its Additional Salary. If a submitted salary slip already used it, cancel that slip first.
 - If the relieving date is still ahead, leaves or unpaid days before it change the result: cancel and amend the settlement.
+
+---
+
+<a id="return-ticket"></a>
+
+### Final return ticket (KSA Return Ticket Decision)
+
+Labor Law Article 40: the employer pays the employee's return ticket when the relationship ends. The employee pays it only when found unfit for the work, or when leaving without a legitimate reason. The law doesn't define a legitimate reason, so each decision carries an HR note.
+
+**Leaving reasons (KSA Ticket Leaving Reason)**
+
+| Field | Meaning |
+|---|---|
+| Reason | The name, for example "Resignation" |
+| Initiated By | Who ended the service: Employee, Employer or Contract End |
+| Legitimate Reason | Default for "legitimate reason". Only matters when the employee left |
+| Labor Law Reference | The article, for reference |
+
+Five reasons are created while the list is empty: End of Contract, Termination by Employer, Dismissal (Article 80), Resignation, and Resignation for Employer Breach (Article 81, legitimate). They are a starting point; edit or delete them.
+
+**The decision**
+
+1. Set the employee's **Relieving Date** and click **Return Ticket Decision**.
+2. Pick the **Leaving Reason**. **Legitimate Reason** is filled from it; change it for this case if needed.
+3. **Unfit for Work**: the employee was found unfit for the work.
+4. **Leaving the Kingdom**: clear it if the employee stays (for example moves to another employer).
+5. Write the **HR Note** (required) and save.
+
+| Case | Ticket paid by |
+|---|---|
+| Not leaving the Kingdom | No ticket |
+| Unfit for the work | Employee |
+| The employee left without a legitimate reason | Employee |
+| Any other case | Company |
+
+When the company pays, the fare comes from the **Ticket Policy** and the employee's destination, for the employee only. Tick **Include Dependents** when the contract covers the family's return. No entitlement or leave is needed. After submit, record the booking number and actual cost: the status becomes **Issued**. One decision per employee.
 
 ---
 

@@ -88,6 +88,25 @@ def after_migrate():
 	create_custom_fields(get_custom_fields(), ignore_validate=True, update=True)
 	frappe.clear_cache(doctype="Employee")
 	ensure_ticket_workflow()
+	ensure_leaving_reasons()
+
+
+# Starting list for the final return ticket (Article 40). HR owns it (decision 22): it is created only
+# while the list is empty, so reasons HR renamed or deleted don't come back.
+LEAVING_REASONS = [
+	{"reason": "End of Contract", "initiated_by": "Contract End", "legitimate": 0, "article": "Article 40, 55"},
+	{"reason": "Termination by Employer", "initiated_by": "Employer", "legitimate": 0, "article": "Article 40, 75, 77"},
+	{"reason": "Dismissal (Article 80)", "initiated_by": "Employer", "legitimate": 0, "article": "Article 40, 80"},
+	{"reason": "Resignation", "initiated_by": "Employee", "legitimate": 0, "article": "Article 40"},
+	{"reason": "Resignation for Employer Breach (Article 81)", "initiated_by": "Employee", "legitimate": 1, "article": "Article 40, 81"},
+]
+
+
+def ensure_leaving_reasons():
+	if frappe.db.count("KSA Ticket Leaving Reason"):
+		return
+	for row in LEAVING_REASONS:
+		frappe.get_doc({"doctype": "KSA Ticket Leaving Reason", **row}).insert(ignore_permissions=True)
 
 
 WORKFLOW = "KSA Ticket Request Approval"
