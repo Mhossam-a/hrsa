@@ -6,6 +6,7 @@ from frappe.utils import cint, getdate, today
 
 from ksa_leave_tickets.accrual import calc
 from ksa_leave_tickets.accrual.engine import get_settings
+from ksa_leave_tickets.reporting import PURPLE, card, chart, group
 
 
 def execute(filters=None):
@@ -56,4 +57,27 @@ def execute(filters=None):
 			}
 		)
 	out.sort(key=lambda r: r["milestone"])
-	return columns, out
+	return columns, out, None, get_chart(out), get_summary(out)
+
+
+def get_summary(rows):
+	coming = [r for r in rows if r["days_to_go"] > 0]
+	return [
+		card(_("Reached"), len(rows) - len(coming), "Int", "Green"),
+		card(_("Coming Up"), len(coming), "Int", "Orange" if coming else "Green"),
+		card(
+			_("Extra Days per Year"),
+			sum((r["new_days"] or 0) - (r["current_days"] or 0) for r in coming),
+			"Float",
+			"Blue",
+		),
+	]
+
+
+def get_chart(rows):
+	for r in rows:
+		r["_month"] = r["milestone"].strftime("%Y-%m")
+	counts = group(rows, "_month")
+	for r in rows:
+		del r["_month"]
+	return chart(counts.keys(), [(_("Employees"), counts.values())], fieldtype="Int", colors=[PURPLE])

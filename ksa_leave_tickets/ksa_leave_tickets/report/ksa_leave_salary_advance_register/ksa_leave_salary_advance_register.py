@@ -3,6 +3,8 @@
 import frappe
 from frappe import _
 
+from ksa_leave_tickets.reporting import BLUE, card, chart, currency_of, good_or_bad, group, total
+
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
@@ -50,4 +52,20 @@ def execute(filters=None):
 			r.check = _("Payroll cancelled: cancel this advance or make a new one")
 		else:
 			r.check = ""
-	return columns, rows
+	return columns, rows, None, get_chart(rows), get_summary(rows, filters)
+
+
+def get_summary(rows, filters):
+	issues = sum(1 for r in rows if r.check)
+	paid = [r for r in rows if r.status == "Salary Slip Submitted"]
+	return [
+		card(_("Advances"), len(rows), "Int"),
+		card(_("Paid in Advance"), total(paid, "net_pay", 2), "Currency", "Green", currency_of(rows, filters.company)),
+		card(_("Waiting for Payroll"), sum(1 for r in rows if r.status in ("Payroll Entry Created", "Salary Slip Created")), "Int", "Orange"),
+		card(_("Need Checking"), issues, "Int", good_or_bad(issues)),
+	]
+
+
+def get_chart(rows):
+	by_month = group(rows, "month", "net_pay")
+	return chart(by_month.keys(), [(_("Net Pay"), by_month.values())], fieldtype="Currency", colors=[BLUE])

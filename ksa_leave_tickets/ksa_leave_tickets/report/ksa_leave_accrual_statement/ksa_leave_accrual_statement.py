@@ -5,13 +5,15 @@ from frappe import _
 from frappe.utils import flt, getdate
 
 from ksa_leave_tickets.accrual import calc
+from ksa_leave_tickets.reporting import GREEN, ORANGE, card, chart, good_or_bad, group, total
 
 LOG = "KSA Leave Accrual Log"
 
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
-	return get_columns(), get_data(filters)
+	data = get_data(filters)
+	return get_columns(), data, None, get_chart(data), get_summary(data)
 
 
 def get_columns():
@@ -94,3 +96,26 @@ def get_data(filters):
 		line.remarks = " | ".join(dict.fromkeys(line.remarks))
 		del line["statuses"]
 	return out
+
+
+def get_summary(data):
+	not_posted = total(data, "difference")
+	unpaid = total(data, "unpaid_days", 2)
+	return [
+		card(_("Employees"), len({r.employee for r in data}), "Int"),
+		card(_("Entitlement (Days)"), total(data, "month_total")),
+		card(_("Posted (Days)"), total(data, "posted"), indicator="Green"),
+		card(_("Not Posted (Days)"), not_posted, indicator=good_or_bad(abs(not_posted) >= 0.001)),
+		card(_("Unpaid Days"), unpaid, indicator="Orange" if unpaid else "Green"),
+	]
+
+
+def get_chart(data):
+	posted = group(data, "month", "posted")
+	lost = group(data, "month", "deduction_days")
+	return chart(
+		posted.keys(),
+		[(_("Posted"), posted.values()), (_("Unpaid Deduction"), [lost.get(m, 0) for m in posted])],
+		colors=[GREEN, ORANGE],
+		barOptions={"stacked": 1},
+	)

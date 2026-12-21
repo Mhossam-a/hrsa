@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_months, getdate, today
 
+from ksa_leave_tickets.reporting import card, currency_of
 from ksa_leave_tickets.tickets.entitlements import ENTITLEMENT, POLICY, due_dates, estimate, summarize
 
 
@@ -28,7 +29,7 @@ def execute(filters=None):
 	]
 	rows = open_entitlements(filters, end) + projected(filters, start, end)
 	rows.sort(key=lambda r: (r["due_date"], r["employee"]))
-	return columns, rows, None, chart(rows)
+	return columns, rows, None, chart(rows), get_summary(rows, filters)
 
 
 def open_entitlements(filters, end):
@@ -100,6 +101,7 @@ def projected(filters, start, end):
 					"amount": amount,
 					"note": note,
 					"currency": currency,
+					"needs_data": 1 if note else 0,
 				}
 			)
 	return out
@@ -117,3 +119,14 @@ def chart(rows):
 		"type": "bar",
 		"fieldtype": "Currency",
 	}
+
+
+def get_summary(rows, filters):
+	needs = sum(r.get("needs_data", 0) for r in rows)
+	projected_rows = sum(1 for r in rows if r["source"] == _("Projected"))
+	return [
+		card(_("Estimated Cost"), sum(r["amount"] or 0 for r in rows), "Currency", "Blue", currency_of(rows, filters.company)),
+		card(_("Open Entitlements"), len(rows) - projected_rows, "Int", "Green"),
+		card(_("Will Fall Due"), projected_rows, "Int", "Orange"),
+		card(_("Missing Fare or Destination"), needs, "Int", "Red" if needs else "Green"),
+	]

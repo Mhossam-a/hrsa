@@ -1,0 +1,349 @@
+"""Ticket Register, workspace cards, report summaries/charts and the settings guide."""
+
+import json
+import os
+import re
+from unittest.mock import patch
+
+import frappe
+
+from ksa_leave_tickets import dashboard
+from ksa_leave_tickets.accrual import engine
+from ksa_leave_tickets.guide import GUIDE_DIR, get_guide
+from ksa_leave_tickets.ksa_leave_tickets.dashboard_chart_source.ksa_status_breakdown.ksa_status_breakdown import (
+	get as status_breakdown,
+)
+from ksa_leave_tickets.tests.test_reports import report
+from ksa_leave_tickets.tests.test_ticket_leave import allocate, open_leave
+from ksa_leave_tickets.tests.test_tickets import REQ, act, new_request
+from ksa_leave_tickets.tests.utils import (
+	ANNUAL,
+	COMPANY,
+	BaseTestCase,
+	configure,
+	ensure_basics,
+	ensure_structure,
+	ensure_ticket_policy,
+	make_employee,
+	make_leave,
+	make_ticket_employee,
+)
+from ksa_leave_tickets.tickets import entitlements
+
+REGISTER = "KSA Ticket Register"
+REGISTER_MODULE = "ksa_leave_tickets.ksa_leave_tickets.report.ksa_ticket_register.ksa_ticket_register"
+APP_DIR = os.path.dirname(GUIDE_DIR)
+
+
+def full(name, **filters):
+	"""columns, data, message, chart, summary of a report."""
+	path = frappe.scrub(name)
+	module = frappe.get_module(f"ksa_leave_tickets.ksa_leave_tickets.report.{path}.{path}")
+	result = module.execute(frappe._dict(filters))
+	return tuple(result) + (None,) * (5 - len(result))
+
+
+def summary(rows):
+	return {s["label"]: s["value"] for s in rows}
+
+
+class TestTicketRegister(BaseTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		ensure_basics()
+		ensure_structure()
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		frappe.db.savepoint("ksa_register_test")
+		configure(enabled=0)
+		self.policy = ensure_ticket_policy(requires_leave=1, leave_margin_days=2)
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.rollback(save_point="ksa_register_test")
+
+	def employee(self):
+		emp = make_ticket_employee("2024-03-10")
+		entitlements.generate(as_of="2026-12-20", employees=[emp.name])
+		allocate(emp.name)
+		return emp
+
+	def rows(self, emp, **filters):
+		_c, data = report(REGISTER, employee=emp, **filters)
+		return {r.name: r for r in data}
+
+	def approved(self, emp):
+		make_leave(emp.name, "2027-01-09", "2027-01-31", leave_type=ANNUAL)
+		return act(act(new_request(emp.name, None), "Send for Approval"), "Approve")
+
+	def test_waiting_for_the_leave_then_clean(self):
+		emp = self.employee()
+		leave = open_leave(emp.name, "2027-01-10", "2027-01-30")
+		req = act(new_request(emp.name, None), "Send for Approval")
+		row = self.rows(emp.name)[req.name]
+		self.assertIn("Waiting for the leave approval", row.attention)
+		self.assertEqual(row.travellers, 3)  # employee, spouse, young child
+
+		leave.reload()
+		leave.status = "Approved"
+		leave.submit()
+		act(frappe.get_doc(REQ, req.name), "Approve")
+		row = self.rows(emp.name)[req.name]
+		self.assertEqual((row.attention, row.leave_status, row.leave_problem), ("", "Approved", 0))
+
+	def test_cancelled_leave_is_flagged(self):
+		emp = self.employee()
+		req = self.approved(emp)
+		frappe.get_doc("Leave Application", req.leave_application).cancel()
+		row = self.rows(emp.name)[req.name]
+		self.assertIn("no longer valid", row.attention)
+		self.assertEqual(row.leave_problem, 1)
+
+	def test_request_from_before_the_rule(self):
+		self.policy.db_set("requires_leave", 0)
+		emp = self.employee()
+		req = act(act(new_request(emp.name, None), "Send for Approval"), "Approve")
+		self.assertFalse(self.rows(emp.name)[req.name].attention)
+		self.policy.db_set("requires_leave", 1)
+		row = self.rows(emp.name)[req.name]
+		self.assertEqual((row.attention, row.leave_status), ("No annual leave linked", "Missing"))
+
+	def test_booking_overdue_and_cost_above_fare(self):
+		emp = self.employee()
+		req = self.approved(emp)
+		with patch(f"{REGISTER_MODULE}.today", return_value="2027-01-11"):
+			row = self.rows(emp.name)[req.name]
+		self.assertIn("Departure date passed and no ticket number", row.attention)
+
+		frappe.db.set_value(REQ, req.name, {"ticket_number": "PNR123", "actual_cost": req.total_amount + 700})
+		with patch(f"{REGISTER_MODULE}.today", return_value="2027-01-11"):
+			row = self.rows(emp.name)[req.name]
+		self.assertNotIn("Departure date passed", row.attention)
+		self.assertIn("above the fare", row.attention)
+		self.assertEqual(row.over_fare, 700)
+
+	def test_only_attention_summary_and_card(self):
+		emp = self.employee()
+		clean = self.approved(emp)
+		other = self.employee()
+		pending = act(new_request(other.name, None, leave_application=open_leave(other.name, "2027-01-10", "2027-01-30").name), "Send for Approval")
+
+		_c, data, _m, chart, cards = full(REGISTER, company=COMPANY, from_date="2026-12-01", to_date="2026-12-31")
+		mine = [r for r in data if r.employee in (emp.name, other.name)]
+		self.assertEqual({r.name for r in mine}, {clean.name, pending.name})
+		values = summary(cards)
+		self.assertGreaterEqual(values["Requests"], 2)
+		self.assertGreaterEqual(values["Pending Approval"], 1)
+		self.assertGreaterEqual(values["Approved Fares"], clean.total_amount)
+		self.assertTrue(chart["data"]["labels"])
+
+		flagged = {r.name for r in report(REGISTER, only_attention=1)[1]}
+		self.assertIn(pending.name, flagged)
+		self.assertNotIn(clean.name, flagged)
+
+		card = dashboard.tickets_needing_attention()
+		self.assertEqual(card["value"], len(flagged))
+		self.assertEqual(card["route"], ["query-report", REGISTER])
+
+	def test_rejected_and_cancelled_need_nothing(self):
+		emp = self.employee()
+		leave = open_leave(emp.name, "2027-01-10", "2027-01-30")
+		req = act(act(new_request(emp.name, None, leave_application=leave.name), "Send for Approval"), "Reject")
+		row = self.rows(emp.name, status="Rejected")[req.name]
+		self.assertEqual((row.status, row.attention), ("Rejected", ""))
+
+		approved = self.approved(self.employee())
+		frappe.get_doc(REQ, approved.name).cancel()
+		self.assertNotIn(approved.name, self.rows(approved.employee))  # cancelled only when asked for
+		self.assertEqual(self.rows(approved.employee, status="Cancelled")[approved.name].attention, "")
+
+
+class TestReportSummaries(BaseTestCase):
+	"""Every report gives summary numbers and a chart, and the numbers agree with the rows."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		ensure_basics()
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		frappe.db.savepoint("ksa_summary_test")
+		configure()
+		self.emp = make_employee("2015-01-01")
+		make_leave(self.emp.name, "2026-02-01", "2026-02-14")
+		engine.run_accrual(as_of="2026-04-05", employees=[self.emp.name], commit=False)
+
+	def tearDown(self):
+		frappe.db.rollback(save_point="ksa_summary_test")
+		frappe.clear_document_cache(engine.SETTINGS, engine.SETTINGS)
+
+	def test_accrual_statement(self):
+		_c, data, _m, chart, cards = full(
+			"KSA Leave Accrual Statement", employee=self.emp.name, from_month="2026-01-01", to_month="2026-03-31"
+		)
+		values = summary(cards)
+		self.assertEqual(values["Employees"], 1)
+		self.assertAlmostEqual(values["Posted (Days)"], sum(r["posted"] for r in data))
+		self.assertAlmostEqual(values["Posted (Days)"], 2.5 + 1.25 + 2.5)
+		self.assertEqual(values["Unpaid Days"], 14)
+		self.assertEqual(chart["data"]["labels"], ["2026-01", "2026-02", "2026-03"])
+
+	def test_reconciliation(self):
+		_c, _d, _m, chart, cards = full("KSA Leave Balance Reconciliation", employee=self.emp.name, as_on="2026-04-05")
+		values = summary(cards)
+		self.assertEqual((values["Allocations"], values["Need Checking"]), (1, 0))
+		self.assertEqual(chart["type"], "donut")
+
+	def test_unpaid_impact(self):
+		_c, _d, _m, chart, cards = full(
+			"KSA Unpaid Leave Impact", employee=self.emp.name, from_month="2026-01-01", to_month="2026-03-31"
+		)
+		values = summary(cards)
+		self.assertEqual(values["Unpaid Days"], 14)
+		self.assertAlmostEqual(values["Days Not Accrued"], 1.25)
+		self.assertEqual(chart["data"]["labels"], ["2026-02"])
+
+	def test_liability_and_its_card(self):
+		_c, data, _m, chart, cards = full("KSA Leave Liability", company=COMPANY, as_on="2026-04-05", leave_type=ANNUAL)
+		values = summary(cards)
+		self.assertAlmostEqual(values["Leave Balance (Days)"], sum(r["balance"] for r in data))
+		self.assertTrue(chart)
+
+		frappe.cache.delete_keys("ksa_leave_liability:")
+		with patch.object(dashboard, "_company", return_value=COMPANY):
+			card = dashboard.leave_liability()
+		self.assertEqual(card["fieldtype"], "Currency")
+		self.assertEqual(card["route_options"], {"company": COMPANY})
+
+	def test_milestones(self):
+		make_employee("2021-05-10")
+		_c, data, _m, _chart, cards = full(
+			"KSA Service Milestones", company=COMPANY, as_on="2026-04-05", months_ahead=2, months_back=0
+		)
+		self.assertEqual(summary(cards)["Coming Up"], len(data))
+
+
+class TestDashboardAndGuide(BaseTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		frappe.db.savepoint("ksa_dashboard_test")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.rollback(save_point="ksa_dashboard_test")
+
+	def test_workspace_points_at_real_records(self):
+		ws = json.load(open(os.path.join(APP_DIR, "ksa_leave_tickets", "workspace", "ksa_leave_tickets", "ksa_leave_tickets.json")))
+		blocks = json.loads(ws["content"])
+		for b in blocks:
+			if b["type"] == "number_card":
+				self.assertTrue(frappe.db.exists("Number Card", b["data"]["number_card_name"]), b)
+			elif b["type"] == "chart":
+				self.assertTrue(frappe.db.exists("Dashboard Chart", b["data"]["chart_name"]), b)
+			elif b["type"] == "shortcut":
+				self.assertIn(b["data"]["shortcut_name"], [s["label"] for s in ws["shortcuts"]])
+		for s in ws["shortcuts"]:
+			doctype = {"DocType": "DocType", "Report": "Report", "Page": "Page", "Dashboard": "Dashboard"}[s["type"]]
+			self.assertTrue(frappe.db.exists(doctype, s["link_to"]), s)
+		for link in ws["links"]:
+			if link["type"] == "Link":
+				self.assertTrue(frappe.db.exists(link["link_type"], link["link_to"]), link)
+
+	def test_cards_and_charts_compute(self):
+		from frappe.desk.doctype.dashboard_chart.dashboard_chart import get as get_chart
+		from frappe.desk.doctype.number_card.number_card import get_result
+
+		dash = frappe.get_doc("Dashboard", "KSA Leave & Tickets")
+		for row in dash.cards:
+			card = frappe.get_doc("Number Card", row.card)
+			if card.type == "Custom":
+				self.assertIn("value", frappe.get_attr(card.method)())
+			else:
+				get_result(card.as_dict(), card.filters_json)
+		for row in dash.charts:
+			chart = frappe.get_doc("Dashboard Chart", row.chart)
+			if chart.chart_type == "Custom":
+				self.assertIn("labels", status_breakdown(chart_name=chart.name, filters="{}"))
+			elif chart.chart_type != "Report":
+				self.assertIn("labels", get_chart(chart_name=chart.name, refresh=1))
+
+	def test_status_chart_counts_and_translates(self):
+		ensure_basics()
+		ensure_ticket_policy()
+		emp = make_ticket_employee("2024-03-10")
+		entitlements.generate(as_of="2026-12-20", employees=[emp.name])
+		out = status_breakdown(chart_name="Ticket Entitlements by Status", filters=json.dumps({"company": COMPANY}))
+		counts = dict(zip(out["labels"], out["datasets"][0]["values"]))
+		self.assertGreaterEqual(counts.get("Available", 0), 1)
+		self.assertGreaterEqual(counts.get("Expired", 0), 1)
+		source = "ksa_leave_tickets.ksa_leave_tickets.dashboard_chart_source.ksa_status_breakdown.ksa_status_breakdown"
+		with patch(f"{source}._", side_effect=lambda text, *a, **k: f"<{text}>"):
+			out = status_breakdown(chart_name="Ticket Entitlements by Status", filters="{}")
+		self.assertTrue(all(label.startswith("<") for label in out["labels"]))
+
+	def test_guide_in_both_languages(self):
+		js = open(
+			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_leave_settings", "ksa_leave_settings.js")
+		).read() + open(
+			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_ticket_policy", "ksa_ticket_policy.js")
+		).read()
+		wanted = set(re.findall(r'"ksa-settings-guide", "([a-z-]+)"', js))
+		self.assertEqual(wanted, {"leave-settings", "ticket-policy"})
+		sections = None
+		for lang in ("ar", "en"):
+			out = get_guide(lang)
+			self.assertEqual(out["lang"], lang)
+			ids = re.findall(r'<a id="([a-z-]+)"', out["html"])
+			links = set(re.findall(r'href="#([a-z-]+)"', out["html"]))
+			self.assertTrue(wanted <= set(ids))
+			self.assertTrue(links <= set(ids), links - set(ids))
+			self.assertIn("<table", out["html"])
+			if sections is not None:
+				self.assertEqual(ids, sections)  # both languages have the same sections
+			sections = ids
+
+	def test_guide_is_for_hr(self):
+		user = "_ksa_guide_employee@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{"doctype": "User", "email": user, "first_name": "Guide", "send_welcome_email": 0, "roles": [{"role": "Employee"}]}
+			).insert(ignore_permissions=True)
+		frappe.set_user(user)
+		frappe.flags.in_test = False  # frappe.only_for lets everything through in tests
+		try:
+			with self.assertRaises(frappe.PermissionError):
+				get_guide("en")
+		finally:
+			frappe.flags.in_test = True
+
+
+class TestGenerateNow(BaseTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		ensure_basics()
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		frappe.db.savepoint("ksa_generate_now_test")
+		self.policy = ensure_ticket_policy()
+
+	def tearDown(self):
+		frappe.db.rollback(save_point="ksa_generate_now_test")
+
+	def test_queues_the_policy_employees(self):
+		with self.assertRaisesRegex(frappe.ValidationError, "No active employee has ticket policy"):
+			entitlements.generate_now(self.policy.name)
+		emp = make_ticket_employee("2024-03-10")
+		with patch.object(frappe, "enqueue") as enqueue:
+			self.assertEqual(entitlements.generate_now(self.policy.name), 1)
+		kwargs = enqueue.call_args.kwargs
+		self.assertEqual(kwargs["employees"], [emp.name])
+		self.assertTrue(kwargs["deduplicate"])
+
+		self.policy.db_set("disabled", 1)
+		with self.assertRaisesRegex(frappe.ValidationError, "is disabled"):
+			entitlements.generate_now(self.policy.name)

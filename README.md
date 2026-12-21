@@ -6,6 +6,8 @@ Payroll Entry, Additional Salary) and never replaces them.
 
 [العربية](#بالعربية) · [English](#english)
 
+**دليل الإعدادات / Settings guide:** [العربية](ksa_leave_tickets/guide/settings_ar.md) · [English](ksa_leave_tickets/guide/settings_en.md)
+
 ---
 
 ## بالعربية
@@ -17,19 +19,25 @@ Payroll Entry, Additional Salary) and never replaces them.
 | استحقاق الإجازة السنوية | يضيف للموظف كل شهر 21 يوم ÷ 12 (1.75)، أو 30 ÷ 12 (2.5) بعد 5 سنين خدمة. الإجازة بدون راتب توقف الاستحقاق بنسبة أيامها. الأيام بتنزل على **Leave Allocation** العادي في HRMS، فرصيد الإجازة وطلب الإجازة وتقارير HRMS كلها شغالة زي ما هي. |
 | تذاكر السفر | سياسة تذاكر (كل سنة أو كل سنتين)، وسعر تذكرة لكل وجهة ولكل نوع مسافر (الموظف، الزوجة، الطفل). استحقاق التذكرة بيتولّد تلقائي في ميعاده، والتذكرة (أو بدلها النقدي) بتتصرف مع إجازة سنوية فعلية ومعتمدة. الموظف يقدّم طلب و HR تعتمده. |
 | صرف الراتب مقدماً مع الإجازة | من طلب إجازة معتمد، HR تدوس زرار واحد فيتعمل **Payroll Entry** للموظف ده لوحده عن الشهر المطلوب، ومسير الرواتب العادي للشركة يتخطاه في الشهر ده. |
-| 8 تقارير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، استحقاقات التذاكر، توقع تكلفة التذاكر، وسجل صرف الراتب مقدماً. |
+| 9 تقارير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، وسجل صرف الراتب مقدماً. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
+| لوحة متابعة | 8 كروت أرقام و 7 رسومات في الـ Workspace وفي لوحة **KSA Leave & Tickets**. |
+| دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، بتشرح كل إعداد ومعناه والقيمة المقترحة، وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
 
 ### التثبيت
 
 ```bash
-bench get-app https://github.com/<owner>/ksa_leave_tickets
+bench get-app https://github.com/Mhossam-a/hrsa
 bench --site <site> install-app ksa_leave_tickets
 bench --site <site> migrate
 ```
 
-محتاج ERPNext و HRMS على الإصدار 15. بعد التثبيت هتلاقي Workspace اسمه **KSA Leave Tickets**.
+- اسم الـ repo **hrsa**، بس اسم التطبيق جوه Frappe **ksa_leave_tickets**. bench بيعرف الاسم لوحده من `pyproject.toml`، فأمر install-app بيكون بـ `ksa_leave_tickets`.
+- محتاج ERPNext و HRMS على الإصدار 15.
+- بعد التثبيت هتلاقي Workspace اسمه **KSA Leave Tickets**، فيه الكروت والرسومات والاختصارات.
 
 ### الإعداد خطوة بخطوة
+
+> الشرح الكامل لكل إعداد، بالأمثلة، في [دليل الإعدادات](ksa_leave_tickets/guide/settings_ar.md). نفس الدليل جوه النظام: **Settings Guide**.
 
 **1. نوع الإجازة (Leave Type) — من HRMS نفسه**
 - اعمل نوع إجازة عادي، مثلاً "الإجازة السنوية"، وفعّل **Is Carry Forward** لو الرصيد بيترحّل.
@@ -115,9 +123,27 @@ bench --site <site> migrate
 | KSA Unpaid Leave Impact | كام يوم استحقاق ضاع بسبب الإجازة بدون راتب |
 | KSA Leave Liability | رصيد الإجازات بالريال (الأجر اليومي = الشهري ÷ 30) |
 | KSA Service Milestones | مين هيكمّل 5 سنين قريب (والمعدل هيتغير) |
+| KSA Ticket Register | كل طلبات التذاكر مع الإجازة والحجز والتكلفة، وعمود **Needs Attention** بيقولك إيه اللي محتاج متابعة (إجازة اتلغت، مفيش إجازة، السفر عدّى ومفيش رقم حجز، التكلفة أعلى من السعر) |
 | KSA Ticket Entitlements | الاستحقاقات وحالتها وأيام الصلاحية الباقية |
 | KSA Ticket Cost Forecast | تكلفة التذاكر المتوقعة، مع رسم بياني |
 | KSA Leave Salary Advance Register | كل صرف مقدم، مع فحص إن الموظف ماتصرفلوش كشفين لنفس الشهر |
+
+كل تقرير فوقه **ملخص بالأرقام** (مثلاً: الطلبات، مستني اعتماد، المعتمد، محتاج متابعة) و**رسم بياني**.
+
+### لوحة المتابعة
+
+| الكارت | بيعرض |
+|---|---|
+| Leave Accrued This Year (Days) | الأيام اللي نزلت السنة دي |
+| Leave Liability | قيمة أرصدة الإجازات بالريال (HR Manager بس، وبيتحدّث كل ساعة) |
+| Ticket Cost This Year | أسعار التذاكر المعتمدة السنة دي |
+| Salary Paid in Advance This Year | الرواتب المصروفة مقدماً |
+| Available Ticket Entitlements | الاستحقاقات المتاحة |
+| Ticket Entitlements Expiring in 60 Days | الاستحقاقات اللي هتنتهي قريب |
+| Ticket Requests Pending Approval | طلبات مستنية HR |
+| Ticket Requests Needing Attention | طلبات فيها مشكلة (بيفتح سجل التذاكر على اللي محتاج متابعة) |
+
+والرسومات: الاستحقاق الشهري، تكلفة التذاكر بالشهر، الطلبات حسب الحالة، توقع التكلفة، الأيام بدون راتب بالشهر، الاستحقاقات حسب الحالة، والالتزام حسب القسم.
 
 ### المشاكل اللي اتلقت وإزاي اتحلّت
 
@@ -143,11 +169,16 @@ bench --site <site> migrate
 | 18 | طلب التذكرة من الموبايل (ESS Hub) محتاج الموظف يختار الاستحقاق والوجهة بنفسه | الموبايل مش بيشغّل سكربتات Desk | السيرفر بيختار أقدم استحقاق متاح ووجهته، والموظف بيكتب تاريخ السفر بس |
 | 19 | زرار Request Ticket في الإجازة كان بيفتح الطلب من غير الإجازة | الحقل كان No Copy، وFrappe بيتجاهل الحقول دي في القيم اللي بتتبعت للشاشة الجديدة | اتشال No Copy، والتكرار ممنوع من السيرفر (تذكرة واحدة لكل إجازة). اتلقت في تجربة المتصفح |
 | 20 | إلغاء الإجازة لتعديل تواريخها هيترفض لو عليها تذكرة معتمدة | Frappe بيرفض إلغاء مستند مربوط بمستند Submitted | الإلغاء مسموح للتذكرة بس، والتذكرة بتنتقل للإجازة المعدّلة (اتعمل في التصميم واتغطّى باختبار) |
+| 21 | لوحة KSA Leave & Tickets ماكانتش بتظهر بعد migrate | ملف الـ Dashboard كان في فولدر `dashboard/`، وFrappe بيدوّر في `<module>_dashboard/` | الملف اتنقل للفولدر الصح |
+| 22 | دور Accounts Manager كان مكتوب على 4 تقارير وبيطلعله "You don't have permission" | Frappe بيطلب صلاحية Report على الشاشة اللي التقرير مبني عليها، وHRMS مش بيدّي الدور ده صلاحية على Leave Allocation ولا Salary Slip | الدور اتشال من التقارير، والدليل بيشرح إزاي تدّي المحاسب صلاحية لو محتاجها |
+| 23 | زرار Generate Entitlements Now كان بيطلع خطأ JavaScript | الزرار كان بيرجّع نتيجة `frappe.call` (jQuery Deferred)، وFrappe بيستدعي عليها `.finally` | الزرار مابقاش بيرجّع حاجة (اتلقت في تجربة المتصفح) |
+| 24 | رسم الطلبات والاستحقاقات حسب الحالة بيكتب الحالات بالإنجليزي | رسومات Group By في Frappe بتعرض القيمة زي ما هي من غير ترجمة | مصدر رسم صغير (KSA Status Breakdown) بيرجّع الحالات مترجمة ومن غير الملغي (اتلقت في تجربة المتصفح) |
+| 25 | كلمة Liability في تقرير الالتزام اتترجمت "الخصوم" | ترجمة ERPNext المحاسبية للكلمة دي | اتغيرت لـ "Liability Amount" = قيمة الالتزام |
 
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 88 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية. منهم 16 لإثبات الإجازة.
+- 105 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية. منهم 16 لإثبات الإجازة، و 17 للوحة والتقارير والدليل.
 - تجربة بالمتصفح لكل الشاشات والتقارير الثمانية من غير أي خطأ JavaScript.
 - التشغيل الحقيقي: Run Now من خلال الـ worker، و Explain، وطلب تذكرة لحد الاعتماد، وصرف مقدم لحد Submit كشف الراتب.
 - ESS Hub على الموبايل بموظف عادي: الرصيد، وسجل الاستحقاق، والاستحقاقات، وتقديم طلب تذكرة وإرساله للاعتماد.
@@ -157,6 +188,8 @@ bench --site <site> migrate
   - الموظفة قدّمت الإجازة من الموبايل، وبعدها قدّمت طلب التذكرة بتاريخ السفر بس، والسيرفر ربطه بالإجازة.
   - الاعتماد اترفض لحد ما الإجازة اتعتمدت، وبعدها اتعتمد.
   - زرار Request Ticket في شاشة الإجازة اشتغل.
+- في المتصفح بالعربي: الـ Workspace بالكروت والرسومات، ولوحة KSA Leave & Tickets، والتقارير التسعة بالملخص والرسم، وكارت "طلبات تحتاج متابعة" بيفتح سجل التذاكر على الطلب المطلوب، وصفحة الدليل بالعربي والإنجليزي والانتقال للقسم من زرار الإعدادات والسياسة.
+- **ملاحظة:** في Console المتصفح ممكن يظهر خطأ `removeChild` من مكتبة الرسومات بتاعة Frappe (frappe-charts) لما الرسم يتغير مقاسه وهو بيترسم أول مرة. ده بيحصل مع أي رسم وبالإنجليزي كمان، والرسم بيظهر سليم. مش من التطبيق.
 
 **لسه ماتأكدش:**
 - **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة. لازم مراجعة من مستشار أو من سياسة شركتك.
@@ -175,19 +208,25 @@ bench --site <site> migrate
 | Annual leave accrual | Adds 21/12 (1.75) days a month, or 30/12 (2.5) after 5 years of service. Unpaid leave stops accrual for its share of the month. Days land on standard HRMS **Leave Allocations**, so balances, Leave Applications and HRMS reports keep working as they are. |
 | Travel tickets | Ticket policy (every 1 or 2 years) with a fare per destination and traveller type. Entitlements are generated on schedule; a ticket (or its cash) is given with an actual, approved annual leave. The employee requests and HR approves. |
 | Salary in advance | From an approved leave, HR clicks one button and gets a single-employee **Payroll Entry** for that month; the company's regular payroll skips the employee for that month. |
-| 8 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket entitlements, ticket cost forecast, salary advance register. |
+| 9 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register. Each has summary numbers on top and a chart. |
+| Dashboard | 8 number cards and 7 charts on the workspace and on the **KSA Leave & Tickets** dashboard. |
+| Settings guide | An in-app **Settings Guide** page in Arabic and English that explains every setting, with a button on the settings form and on each ticket policy. |
 
 ### Install
 
 ```bash
-bench get-app https://github.com/<owner>/ksa_leave_tickets
+bench get-app https://github.com/Mhossam-a/hrsa
 bench --site <site> install-app ksa_leave_tickets
 bench --site <site> migrate
 ```
 
-Requires ERPNext and HRMS version 15. A **KSA Leave Tickets** workspace is added.
+- The repository is **hrsa**; the Frappe app inside it is **ksa_leave_tickets**. bench reads the app name from `pyproject.toml`, so install-app uses `ksa_leave_tickets`.
+- Requires ERPNext and HRMS version 15.
+- A **KSA Leave Tickets** workspace is added, with the cards, charts and shortcuts.
 
 ### Setup
+
+> Every setting, with examples, is explained in the [settings guide](ksa_leave_tickets/guide/settings_en.md), also inside the app as **Settings Guide**.
 
 1. **Leave Type** (standard HRMS): a normal type, with **Is Carry Forward** if balances roll over. Do **not** tick Is Earned Leave; the app refuses it because HRMS would add days too. The unpaid type must have **Is LWP**.
 2. **KSA Leave Settings**:
@@ -233,6 +272,19 @@ What other systems and companies do (researched 2026-12-21):
   - Some company policies require a minimum leave (e.g. 15 days) for ticket cash.
 - **Our own choice:** the 2-day travel margin has no external source; adjust it to your policy.
 
+### Dashboard and reports
+
+- **Number cards:** leave accrued this year, leave liability (HR Manager only, refreshed hourly), ticket cost this year, salary paid in advance, available entitlements, entitlements expiring in 60 days, requests pending approval, and requests needing attention.
+- **Charts:** monthly accrual, ticket cost by month, requests by status, cost forecast, unpaid days by month, entitlements by status, liability by department.
+- **KSA Ticket Register** (new): every ticket request with its leave, booking and cost. Its **Needs Attention** column flags:
+  - a leave that was cancelled, rejected or deleted;
+  - no leave when the policy needs one;
+  - an exception without a reason;
+  - a request still waiting for the leave's approval;
+  - a passed departure with no booking number;
+  - an actual cost above the fare.
+- Every report has summary numbers on top and a chart.
+
 ### How the numbers are calculated
 
 `month = Σ over days (rate of that day ÷ days in month) × employed × (1 − unpaid share)`, rounded to 3 decimals.
@@ -241,7 +293,7 @@ The higher rate starts on the anniversary that completes the threshold (29 Feb �
 
 ### Problems found and fixed
 
-These are the 20 rows in the Arabic table above:
+These are the 25 rows in the Arabic table above:
 1. HRMS rejects zero allocations.
 2. Double accrual through Leave Policy or Earned Leave.
 3. HRMS nightly expiry wiping December.
@@ -262,11 +314,16 @@ These are the 20 rows in the Arabic table above:
 18. Ticket requests from the ESS Hub mobile app needing the entitlement and destination picked by hand (the server now picks them).
 19. **Request Ticket** on the leave opened the request without the leave: the field was No Copy, which Frappe drops from prefilled values. No Copy was removed; duplicates are stopped by the one-ticket-per-leave check.
 20. Cancelling a leave to amend its dates would be refused while an approved ticket links to it. The cancel is allowed for the ticket link only, and the ticket moves to the amended leave.
+21. The dashboard wasn't imported on migrate: its file was in `dashboard/`, but Frappe reads `<module>_dashboard/`. Moved.
+22. Four reports listed Accounts Manager, but that role got "You don't have permission": Frappe needs report permission on the report's DocType, and HRMS gives the role none on Leave Allocation or Salary Slip. The role was removed, and the guide explains how to give an accountant access.
+23. **Generate Entitlements Now** threw a JavaScript error: the button returned the `frappe.call` jQuery Deferred, and Frappe calls `.finally` on it. The handler no longer returns it. Found in the browser.
+24. The status charts showed English statuses on an Arabic desk: Frappe's Group By charts don't translate values. A small chart source (KSA Status Breakdown) returns translated statuses. Found in the browser.
+25. "Liability" was translated with ERPNext's accounting word "الخصوم" (liabilities). The label is now "Liability Amount".
 
 ### Verified / not verified
 
 **Verified:**
-- 88 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data (16 of them for the leave rule).
+- 105 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data (16 for the leave rule, 17 for the dashboard, reports and guide).
 - A browser pass over every screen and all 8 reports found no JavaScript errors.
 - These were run end to end in the browser: Run Now through the background worker, Explain, the ticket request through approval, and the salary advance through salary slip submission.
 - ESS Hub on a phone as a regular employee: balance, accrual log, entitlements, and a ticket request created and sent for approval.
@@ -276,6 +333,8 @@ These are the 20 rows in the Arabic table above:
   - The employee applied for leave on the phone, then requested a ticket with only a departure date, and the server linked the leave.
   - Approval was refused until the leave was approved, then went through.
   - **Request Ticket** on the leave form worked.
+- In the browser in Arabic: the workspace cards and charts, the KSA Leave & Tickets dashboard, all nine reports with summary and chart, the "needing attention" card opening the register on the right request, and the guide page in both languages, opened at the right section from the settings and policy buttons.
+- **Note:** the browser console can show a `removeChild` error from Frappe's chart library (frappe-charts) when a chart is resized during its first draw. It happens with any chart and in English too, and the chart still draws correctly. It doesn't come from this app.
 
 **Not verified:**
 - Saudi legal interpretation (Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay).

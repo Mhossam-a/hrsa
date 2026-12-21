@@ -14,6 +14,7 @@ frappe.ui.form.on("KSA Leave Settings", {
 		frm.add_custom_button(__("Accrual Log"), () => frappe.set_route("List", "KSA Leave Accrual Log"), __("View"));
 		frm.add_custom_button(__("Accrual Statement"), () =>
 			frappe.set_route("query-report", "KSA Leave Accrual Statement"), __("View"));
+		frm.add_custom_button(__("Settings Guide"), () => frappe.set_route("ksa-settings-guide", "leave-settings"));
 
 		const mode = frm.doc.enabled ? frm.doc.mode : __("Disabled");
 		frm.dashboard.clear_headline();

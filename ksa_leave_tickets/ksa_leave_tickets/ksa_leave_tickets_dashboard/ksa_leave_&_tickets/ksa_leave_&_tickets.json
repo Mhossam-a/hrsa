@@ -1,0 +1,146 @@
+{
+ "cards": [
+  {
+   "card": "Leave Accrued This Year (Days)",
+   "doctype": "Number Card Link",
+   "idx": 1,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Leave Liability",
+   "doctype": "Number Card Link",
+   "idx": 2,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Ticket Cost This Year",
+   "doctype": "Number Card Link",
+   "idx": 3,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Salary Paid in Advance This Year",
+   "doctype": "Number Card Link",
+   "idx": 4,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Available Ticket Entitlements",
+   "doctype": "Number Card Link",
+   "idx": 5,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Ticket Entitlements Expiring in 60 Days",
+   "doctype": "Number Card Link",
+   "idx": 6,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Ticket Requests Pending Approval",
+   "doctype": "Number Card Link",
+   "idx": 7,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Ticket Requests Needing Attention",
+   "doctype": "Number Card Link",
+   "idx": 8,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  }
+ ],
+ "chart_options": "{}",
+ "charts": [
+  {
+   "chart": "Monthly Leave Accrual (Days)",
+   "doctype": "Dashboard Chart Link",
+   "idx": 1,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "charts",
+   "parenttype": "Dashboard",
+   "width": "Half"
+  },
+  {
+   "chart": "Unpaid Days by Month",
+   "doctype": "Dashboard Chart Link",
+   "idx": 2,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "charts",
+   "parenttype": "Dashboard",
+   "width": "Half"
+  },
+  {
+   "chart": "Ticket Cost by Month",
+   "doctype": "Dashboard Chart Link",
+   "idx": 3,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "charts",
+   "parenttype": "Dashboard",
+   "width": "Half"
+  },
+  {
+   "chart": "Ticket Requests by Status",
+   "doctype": "Dashboard Chart Link",
+   "idx": 4,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "charts",
+   "parenttype": "Dashboard",
+   "width": "Half"
+  },
+  {
+   "chart": "Ticket Entitlements by Status",
+   "doctype": "Dashboard Chart Link",
+   "idx": 5,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "charts",
+   "parenttype": "Dashboard",
+   "width": "Half"
+  },
+  {
+   "chart": "Ticket Cost Forecast",
+   "doctype": "Dashboard Chart Link",
+   "idx": 6,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "charts",
+   "parenttype": "Dashboard",
+   "width": "Half"
+  },
+  {
+   "chart": "Leave Liability by Department",
+   "doctype": "Dashboard Chart Link",
+   "idx": 7,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "charts",
+   "parenttype": "Dashboard",
+   "width": "Half"
+  }
+ ],
+ "creation": "2026-12-21 12:30:00.000000",
+ "dashboard_name": "KSA Leave & Tickets",
+ "docstatus": 0,
+ "doctype": "Dashboard",
+ "idx": 0,
+ "is_default": 0,
+ "is_standard": 1,
+ "modified": "2026-12-21 12:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Leave & Tickets",
+ "owner": "Administrator"
+}

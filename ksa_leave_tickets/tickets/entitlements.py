@@ -219,3 +219,24 @@ def expiry_date(due: date, months) -> date:
 
 def scheduled_generate():
 	generate(commit=True)
+
+
+@frappe.whitelist()
+def generate_now(policy: str) -> int:
+	"""Ticket Policy button: create the entitlements already due for this policy's employees now
+	instead of waiting for the nightly job."""
+	frappe.only_for(("HR Manager", "System Manager"))
+	if cint(frappe.db.get_value(POLICY, policy, "disabled")):
+		frappe.throw(_("Ticket Policy {0} is disabled").format(policy))
+	employees = frappe.get_all("Employee", {"status": "Active", "ksa_ticket_policy": policy}, pluck="name")
+	if not employees:
+		frappe.throw(_("No active employee has ticket policy {0}. Set it on the employee record first.").format(policy))
+	frappe.enqueue(
+		generate,
+		queue="long",
+		job_id=f"ksa_ticket_generate::{policy}",
+		deduplicate=True,
+		employees=employees,
+		commit=True,
+	)
+	return len(employees)

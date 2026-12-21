@@ -6,6 +6,7 @@ from frappe.utils import flt, getdate
 
 from ksa_leave_tickets.accrual import calc
 from ksa_leave_tickets.accrual.engine import LOG, get_settings, unpaid_leave_types
+from ksa_leave_tickets.reporting import ORANGE, card, chart, group, total
 
 
 def execute(filters=None):
@@ -20,7 +21,8 @@ def execute(filters=None):
 		{"fieldname": "days_lost", "label": _("Days Not Accrued"), "fieldtype": "Float", "precision": 3, "width": 125},
 		{"fieldname": "applications", "label": _("Unpaid Leave Applications"), "fieldtype": "Data", "width": 320},
 	]
-	return columns, get_data(filters)
+	data = get_data(filters)
+	return columns, data, None, get_chart(data), get_summary(data)
 
 
 def get_data(filters):
@@ -74,3 +76,17 @@ def get_data(filters):
 			}
 		)
 	return out
+
+
+def get_summary(data):
+	lost = total(data, "days_lost")
+	return [
+		card(_("Employees"), len({r["employee"] for r in data}), "Int"),
+		card(_("Unpaid Days"), total(data, "unpaid_days", 2), indicator="Orange"),
+		card(_("Days Not Accrued"), lost, indicator="Red" if lost else "Green"),
+	]
+
+
+def get_chart(data):
+	lost = group(data, "month", "days_lost")
+	return chart(lost.keys(), [(_("Days Not Accrued"), lost.values())], colors=[ORANGE])

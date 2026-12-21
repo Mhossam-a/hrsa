@@ -258,7 +258,7 @@ class TestTickets(BaseTestCase):
 		self.assertEqual([r.status for r in rows], ["Expired", "Available"])
 
 		module = frappe.get_module("ksa_leave_tickets.ksa_leave_tickets.report.ksa_ticket_cost_forecast.ksa_ticket_cost_forecast")
-		_c, rows, _m, chart = module.execute(frappe._dict(company=COMPANY, from_date="2026-12-20", to_date="2027-12-31"))
+		_c, rows, _m, chart = module.execute(frappe._dict(company=COMPANY, from_date="2026-12-20", to_date="2027-12-31"))[:4]
 		mine = [r for r in rows if r["employee"] == emp.name]
 		self.assertEqual([(str(r["due_date"]), r["source"], r["amount"]) for r in mine], [("2026-03-10", "Available", 5500), ("2027-03-10", "Projected", 5500)])
 		self.assertTrue(chart)

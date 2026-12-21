@@ -1,0 +1,13 @@
+{
+ "creation": "2026-12-21 10:00:00",
+ "docstatus": 0,
+ "doctype": "Dashboard Chart Source",
+ "idx": 0,
+ "modified": "2026-12-21 10:00:00",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Status Breakdown",
+ "owner": "Administrator",
+ "source_name": "KSA Status Breakdown",
+ "timeseries": 0
+}

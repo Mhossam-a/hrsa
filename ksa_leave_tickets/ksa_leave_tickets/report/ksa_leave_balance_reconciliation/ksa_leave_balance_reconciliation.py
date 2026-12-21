@@ -8,6 +8,7 @@ from frappe import _
 from frappe.utils import flt, getdate, today
 
 from ksa_leave_tickets.accrual.engine import LOG, MANAGED_FIELD, get_settings
+from ksa_leave_tickets.reporting import GREEN, RED, card, chart, good_or_bad, group, total
 
 TOLERANCE = 0.001
 
@@ -18,7 +19,8 @@ def execute(filters=None):
 	leave_type = filters.leave_type or settings.annual_leave_type
 	if not leave_type:
 		frappe.throw(_("Set the Annual Leave Type in KSA Leave Settings or choose a Leave Type"))
-	return get_columns(), get_data(filters, leave_type)
+	data = get_data(filters, leave_type)
+	return get_columns(), data, None, get_chart(data), get_summary(data)
 
 
 def get_columns():
@@ -133,3 +135,19 @@ def get_data(filters, leave_type):
 
 def accrual_posted(value):
 	return abs(flt(value)) > TOLERANCE
+
+
+def get_summary(data):
+	issues = sum(1 for r in data if r.issues)
+	return [
+		card(_("Allocations"), len(data), "Int"),
+		card(_("Need Checking"), issues, "Int", good_or_bad(issues)),
+		card(_("Accrual Posted (Days)"), total(data, "accrued"), indicator="Green"),
+		card(_("Balance On Date (Days)"), total(data, "balance")),
+	]
+
+
+def get_chart(data):
+	counts = group(data, "status")
+	colors = [RED if k == _("Check") else GREEN for k in counts]
+	return chart(counts.keys(), [(_("Allocations"), counts.values())], kind="donut", fieldtype="Int", colors=colors)

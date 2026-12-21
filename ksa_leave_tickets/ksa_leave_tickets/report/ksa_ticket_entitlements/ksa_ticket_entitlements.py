@@ -4,6 +4,10 @@ import frappe
 from frappe import _
 from frappe.utils import getdate
 
+from ksa_leave_tickets.reporting import BLUE, GREEN, GREY, ORANGE, RED, card, chart, currency_of, group
+
+STATUS_COLORS = {"Available": GREEN, "Requested": BLUE, "Used": GREY, "Cashed": ORANGE, "Expired": RED, "Cancelled": "#5e64ff"}
+
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
@@ -58,4 +62,29 @@ def execute(filters=None):
 		if req:
 			r.settled_amount = req.total_amount if req.docstatus == 1 else None
 			r.settlement = _(req.settlement)
-	return columns, rows
+	return columns, rows, None, get_chart(rows), get_summary(rows, filters)
+
+
+def get_summary(rows, filters):
+	count = lambda *statuses: sum(1 for r in rows if r.status in statuses)  # noqa: E731
+	expiring = sum(1 for r in rows if r.days_left is not None and r.days_left <= 30)
+	open_value = sum(r.estimated_amount or 0 for r in rows if r.status in ("Available", "Requested"))
+	return [
+		card(_("Available"), count("Available"), "Int", "Green"),
+		card(_("Requested"), count("Requested"), "Int", "Blue"),
+		card(_("Used or Cashed"), count("Used", "Cashed"), "Int", "Grey"),
+		card(_("Expired"), count("Expired"), "Int", "Red" if count("Expired") else "Grey"),
+		card(_("Expiring in 30 Days"), expiring, "Int", "Orange" if expiring else "Green"),
+		card(_("Open Value"), open_value, "Currency", "Blue", currency_of(rows, filters.company)),
+	]
+
+
+def get_chart(rows):
+	counts = group(rows, "status")
+	return chart(
+		[_(k) for k in counts],
+		[(_("Entitlements"), counts.values())],
+		kind="donut",
+		fieldtype="Int",
+		colors=[STATUS_COLORS.get(k, GREY) for k in counts],
+	)
