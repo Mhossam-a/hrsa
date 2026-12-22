@@ -14,6 +14,17 @@ UNPAID_ALLOWANCE = 20  # Article 116: days of each unpaid leave that don't suspe
 MONTH_DAYS = 30  # daily wage = monthly wage / 30
 # Article 84: from year, to year (0 = no limit), months of wage for each year
 ARTICLE_84 = ((0, 5, 0.5), (5, 0, 1))
+# Article 85, resignation: service, years, share of the award (%)
+ARTICLE_85 = (("At Least", 2, 33.33), ("More Than", 5, 66.67), ("At Least", 10, 100))
+LEAVING_REASONS = (
+	(_lt("End of contract, or ended by the company (Article 84)"), "Full Award"),
+	(_lt("Resignation (Article 85)"), "By Years of Service"),
+	(_lt("Left within 6 months of her marriage or 3 months of giving birth (Article 87)"), "Full Award"),
+	(_lt("Force majeure (Article 87)"), "Full Award"),
+	(_lt("Left because the company broke its obligations (Article 81)"), "Full Award"),
+	(_lt("Retirement, disability or death"), "Full Award"),
+	(_lt("Dismissed for cause (Article 80)"), "No Award"),
+)
 
 DEFAULTS = {
 	"days_before_threshold": ANNUAL_DAYS,
@@ -101,6 +112,30 @@ def award_row(settings):
 	]
 
 
+def steps_state(steps):
+	"""The share of the award on resignation, against Article 85, around every limit of both."""
+	from ksa_leave_tickets.ksa_end_of_service.award import share_for
+
+	law = [frappe._dict(condition=c, years=y, share=s) for c, y, s in ARTICLE_85]
+	points = sorted({max(flt(x.years) + gap, 0) for x in [*steps, *law] for gap in (-0.01, 0, 0.01)})
+	mine = [share_for(p, steps) for p in points]
+	expected = [share_for(p, law) for p in points]
+	if any(a < b for a, b in zip(mine, expected, strict=True)):
+		return LESS
+	return LAW if mine == expected else BETTER
+
+
+def leaving_row(settings):
+	from ksa_leave_tickets.ksa_end_of_service.award import BY_YEARS, by_reason, steps_text
+
+	law = _("A third from 2 years, two thirds after 5, all of it from 10")
+	row = {"rule": _("Award on resignation (Article 85)"), "now": law, "law": law, "state": LAW, "in_rule": 1}
+	if not by_reason(settings) or not any(r.award == BY_YEARS for r in settings.leaving_reasons):
+		return row | {"now": _("The full award, whatever the reason for leaving"), "state": BETTER}
+	state = steps_state(settings.award_steps)
+	return row if state == LAW else row | {"now": steps_text(settings.award_steps), "state": state}
+
+
 def compare(settings):
 	"""Rows for the settings screen: what is set now, what the law says, and which is better."""
 	month = cint(settings.get("wage_days_in_month")) or MONTH_DAYS
@@ -142,7 +177,7 @@ def compare(settings):
 			"state": LAW if month == MONTH_DAYS else (BETTER if month < MONTH_DAYS else LESS),
 		},
 	]
-	return rows + award_row(settings)
+	return [*rows, *award_row(settings), leaving_row(settings)]
 
 
 @frappe.whitelist()

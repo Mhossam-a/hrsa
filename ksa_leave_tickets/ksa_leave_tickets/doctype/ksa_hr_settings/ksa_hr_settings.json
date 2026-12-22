@@ -56,6 +56,13 @@
   "slab_calculation",
   "column_break_rule",
   "rule_html",
+  "leaving_section",
+  "award_when_leaving",
+  "column_break_leaving",
+  "leaving_html",
+  "leaving_tables_section",
+  "leaving_reasons",
+  "award_steps",
   "provision_section",
   "provision_schedule",
   "relieving_date_handling",
@@ -242,7 +249,7 @@
   },
   {
    "default": "0",
-   "description": "Partially paid leave types reduce accrual by their unpaid share (1 \u2212 fraction of daily salary).",
+   "description": "Partially paid leave types reduce accrual by their unpaid share (1 − fraction of daily salary).",
    "fieldname": "count_partial_pay_leave",
    "fieldtype": "Check",
    "label": "Count Partially Paid Leave",
@@ -418,6 +425,48 @@
    "label": "What the Rule Says"
   },
   {
+   "fieldname": "leaving_section",
+   "fieldtype": "Section Break",
+   "label": "Award and the Reason for Leaving"
+  },
+  {
+   "fieldname": "award_when_leaving",
+   "fieldtype": "Select",
+   "label": "Award When an Employee Leaves",
+   "options": "Always the Full Award\nBy the Reason for Leaving",
+   "default": "Always the Full Award",
+   "description": "Always the Full Award: nothing is taken off. By the Reason for Leaving: HR chooses the reason on the Gratuity, and the tables below say how much of the award it gives. Nothing changes until you choose it here."
+  },
+  {
+   "fieldname": "column_break_leaving",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "leaving_html",
+   "fieldtype": "HTML",
+   "label": "Leaving Rules",
+   "depends_on": "eval:doc.award_when_leaving=='By the Reason for Leaving'"
+  },
+  {
+   "fieldname": "leaving_tables_section",
+   "fieldtype": "Section Break",
+   "depends_on": "eval:doc.award_when_leaving=='By the Reason for Leaving'"
+  },
+  {
+   "fieldname": "leaving_reasons",
+   "fieldtype": "Table",
+   "label": "Reasons for Leaving",
+   "options": "KSA Leaving Reason",
+   "description": "The list HR chooses from on the Gratuity. Add, rename or remove reasons."
+  },
+  {
+   "fieldname": "award_steps",
+   "fieldtype": "Table",
+   "label": "Award by Years of Service",
+   "options": "KSA Resignation Step",
+   "description": "For the reasons marked By Years of Service. The last row that fits is used, and service shorter than the first row gives no award. 33.33 is calculated as exactly a third and 66.67 as two thirds."
+  },
+  {
    "fieldname": "provision_section",
    "fieldtype": "Section Break",
    "label": "Monthly Provision"
@@ -590,7 +639,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 12:00:00.000000",
+ "modified": "2026-12-22 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",

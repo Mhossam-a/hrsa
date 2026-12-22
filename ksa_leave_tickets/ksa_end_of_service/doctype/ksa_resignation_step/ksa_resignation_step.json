@@ -1,0 +1,52 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 14:00:00.000000",
+ "modified": "2026-12-22 14:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "module": "KSA End of Service",
+ "name": "KSA Resignation Step",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "condition",
+  "years",
+  "share"
+ ],
+ "fields": [
+  {
+   "fieldname": "condition",
+   "fieldtype": "Select",
+   "label": "Service Is",
+   "options": "At Least\nMore Than",
+   "default": "At Least",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "years",
+   "fieldtype": "Float",
+   "label": "Years",
+   "precision": "2",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "share",
+   "fieldtype": "Percent",
+   "label": "Share of the Award (%)",
+   "precision": "2",
+   "in_list_view": 1,
+   "columns": 4
+  }
+ ]
+}

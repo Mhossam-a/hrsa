@@ -4,6 +4,7 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, today
 
 from ksa_leave_tickets.accrual import calc
+from ksa_leave_tickets.ksa_end_of_service import award
 from ksa_leave_tickets.ksa_end_of_service import calculation as eosb
 
 ACCOUNT_FIELDS = (
@@ -53,6 +54,7 @@ class KSAHRSettings(Document):
 		self.validate_leave_type()
 		self.validate_posted_history()
 		self.validate_company_accounts()
+		award.validate_rules(self)
 		if self.enabled and self.mode == "Live":
 			self.validate_live()
 

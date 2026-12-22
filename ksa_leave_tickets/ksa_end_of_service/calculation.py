@@ -584,6 +584,15 @@ def get_earnings(employees, calc_dates, components, company, as_of, source=None)
 	return out, errors
 
 
+def get_days_off_service(employees, calc_dates, settings):
+	"""الأيام بدون راتب اللي بتتخصم من مدة الخدمة، حسب Unpaid Days Taken Off the Service."""
+	if settings.get("service_unpaid_days") == ARTICLE_116:
+		return get_article_116_days(employees, calc_dates)
+	if settings.get("service_unpaid_days") == ALL_UNPAID:
+		return get_unpaid_days(employees, calc_dates)
+	return {}
+
+
 def get_article_116_days(employees, calc_dates):
 	"""الأيام اللي بتوقف العقد حسب المادة 116: اللي بعد أول 20 يوم من كل إجازة بدون أجر
 	(عدد الأيام من KSA HR Settings). بنفس دالة استحقاق الإجازات عشان الاتنين يطلعوا رقم واحد."""
@@ -724,11 +733,7 @@ def compute_employees(
 	salaries, salary_errors = get_earnings(
 		emp_ids, calc_dates, rule.components, company, as_of, settings.get("earnings_source")
 	)
-	unpaid = {}
-	if settings.get("service_unpaid_days") == ARTICLE_116:
-		unpaid = get_article_116_days(emp_ids, calc_dates)
-	elif settings.get("service_unpaid_days") == ALL_UNPAID:
-		unpaid = get_unpaid_days(emp_ids, calc_dates)
+	unpaid = get_days_off_service(emp_ids, calc_dates, settings)
 	leaves = {}
 	if leave_mode(settings) != LEAVE_OFF:
 		leaves = get_leave_balances([e for e in emp_ids if e in salaries], rule.leave_types, calc_dates, ksa_leave_type(settings))

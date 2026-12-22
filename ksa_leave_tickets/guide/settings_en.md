@@ -264,7 +264,7 @@ Everything about the award, its provision and their accounts, explained in [sect
 
 ### Labor Law Check tab
 
-A table shows each rule (annual leave, unpaid leave, the daily wage and the end of service award): your value, the law's value and the result:
+A table shows each rule (annual leave, unpaid leave, the daily wage, the end of service award and resignation): your value, the law's value and the result:
 
 | Result | Meaning |
 |---|---|
@@ -272,7 +272,7 @@ A table shows each rule (annual leave, unpaid leave, the daily wage and the end 
 | **Better for the employee** (blue) | Gives the employee more than the law, which is allowed |
 | **Less than the law** (orange) | Below the law; review it with your legal adviser |
 
-**Use the Labor Law Values** puts the Saudi values back (21 / 30 / 5 years, Article 116 with 20 days for the leave and the end of service, a 30-day month). Nothing is kept until you save. The award row is read from the **Gratuity Rule**, so change it there. The table only compares; it doesn't block any value.
+**Use the Labor Law Values** puts the Saudi values back (21 / 30 / 5 years, Article 116 with 20 days for the leave and the end of service, a 30-day month). Nothing is kept until you save. The award row is read from the **Gratuity Rule** and the resignation row from [the reasons and shares](#leaving); the button leaves both alone. The table only compares; it doesn't block any value.
 
 ### Advanced tab: monthly run
 
@@ -638,6 +638,7 @@ This was the separate **eosb_provision** app; it is now part of this one, with *
 | **Gratuity Rule** | The main setting. Its earnings are **the wage**, and its slabs are the months for each year. The screen shows what the rule says next to it; change it on the rule itself |
 | **Read the Earnings From** | The amounts of those earnings: Salary Structure Assignment or the last salary slip |
 | **Slab Calculation** | Shown only when the rule says **Current Slab**: the sum of the slabs (Saudi), or as the rule says |
+| **Award When an Employee Leaves** | Always the full award, or by the reason for leaving. Explained [below](#leaving) |
 | **Create the Provision** | **By Hand**, or **Every Month** or **Every Quarter** by itself on the first day of the new period. An opening provision must exist first |
 | **Employees with Relieving Date** | Once an employee has a relieving date: out of the provision at once, or kept until that date |
 | **Unused Leave in the Provision** | Off, calculate only, or calculate and post |
@@ -651,7 +652,53 @@ The unpaid days taken off the service are on the **Unpaid Leave** tab and the da
 
 **Guards:** a provision's journal entry can't be cancelled or changed on its own; cancel the EOSB Provision and it cancels its entry. A provision can't be dated before the last one.
 
-> **Resignation (Article 85):** the provision counts the full award. An employee who resigns gets one third from 2 to 5 years, two thirds from 5 to 10, and the full award after 10. That is still done by hand on the Gratuity form.
+<a id="leaving"></a>
+
+### The award by the reason for leaving (Articles 80, 85 and 87)
+
+**Off until you switch it on.** On the **End of Service** tab, the field **Award When an Employee Leaves**:
+
+| Choice | Meaning |
+|---|---|
+| **Always the Full Award** (default) | The full award for every reason. Nothing is taken off |
+| **By the Reason for Leaving** | HR chooses the reason on the Gratuity, and the award follows the two tables below |
+
+Choosing the second one fills in both tables with the law's values, and you can change them before saving:
+
+**Reasons for Leaving:** add, rename or remove rows. Each reason gives the full award, an award by years of service, or no award.
+
+| Reason | In the law |
+|---|---|
+| End of contract, or ended by the company (Article 84) | Full |
+| Resignation (Article 85) | By years of service |
+| Left within 6 months of her marriage or 3 months of giving birth (Article 87) | Full |
+| Force majeure (Article 87) | Full |
+| Left because the company broke its obligations (Article 81) | Full |
+| Retirement, disability or death | Full |
+| Dismissed for cause (Article 80) | None |
+
+**Award by Years of Service:**
+
+| Service | Share in the law |
+|---|---|
+| Less than 2 years | None |
+| At least 2 years | 33.33 (exactly a third) |
+| More than 5 years | 66.67 (exactly two thirds) |
+| At least 10 years | 100 |
+
+**On the Gratuity**, a **Reason for Leaving** section shows the reason, the full award, the share, the award to pay and a line that explains the calculation. If the employee has a resignation letter date, the form only points it out; the choice is yours.
+
+**Example:** 8 years and a wage of 10,000. Full award = 5 × 5,000 + 3 × 10,000 = 55,000. Resignation = two thirds = **36,666.67**.
+
+- **Exception:** an HR Manager can tick **Set the Share by Hand** and enter another share with a reason, which is kept on the document.
+- **The limits follow the calendar:** one day short of 2 years gives nothing, and exactly 5 years is still a third. Days taken off the service (Unpaid Leave tab) come off first.
+- **When the award is zero**, the document stays a draft. It can't be submitted, because there is nothing to pay.
+- **The provision keeps counting the full award**, because the reason is known only at the end. If the employee gets less, the difference stays in the provision account until your accountant closes it with a journal entry (debit the provision, credit the expense).
+- **No Submit button?** HRMS doesn't give HR Manager the Submit permission on Gratuity. Add it in the Role Permission Manager.
+
+### Years on the Gratuity form
+
+With a rule on the **KSA Labor Law** method, the Gratuity form now counts the years exactly as the provision does (30-day months, the last day included, unpaid days by your setting). HRMS used to divide calendar days by 360, so 7 years came out as 7.1 and the amount about 2% too high. Submitted documents don't change; drafts are corrected when they are next saved.
 
 <a id="old-eosb-app"></a>
 

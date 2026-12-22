@@ -8,8 +8,8 @@ from frappe.utils import flt
 
 from ksa_leave_tickets import ksa_law, wages
 from ksa_leave_tickets.accrual import engine
+from ksa_leave_tickets.ksa_end_of_service import award, setup
 from ksa_leave_tickets.ksa_end_of_service import calculation as calc
-from ksa_leave_tickets.ksa_end_of_service import setup
 from ksa_leave_tickets.ksa_end_of_service.saudi_rule import create_saudi_rule
 from ksa_leave_tickets.tests.utils import (
 	BASIC,
@@ -204,6 +204,156 @@ class TestProvision(EOSBCase):
 		self.assertEqual(frappe.db.get_value("Journal Entry", entry.name, "docstatus"), 2)
 
 
+class TestLeavingReason(EOSBCase):
+	RESIGNED = "Resignation (Article 85)"
+	ENDED = "End of contract, or ended by the company (Article 84)"
+	DISMISSED = "Dismissed for cause (Article 80)"
+
+	def by_reason(self, **values):
+		settings = frappe.get_doc(SETTINGS)
+		settings.update({"award_when_leaving": award.BY_REASON, **award.law_rules(), **values})
+		settings.save()
+
+	def leaver(self, joining, left):
+		"""A wage of 10,000 (basic 8,000 and housing 2,000) on a submitted salary slip."""
+		from hrms.payroll.doctype.salary_structure.salary_structure import make_salary_slip
+
+		emp = self.employee(joining, base=8000)
+		slip = make_salary_slip(STRUCTURE, employee=emp.name, posting_date="2026-01-31")
+		slip.update({"start_date": "2026-01-01", "end_date": "2026-01-31", "posting_date": "2026-01-31"})
+		slip.insert()
+		slip.submit()
+		frappe.db.set_value("Employee", emp.name, "relieving_date", left)
+		return emp
+
+	def gratuity(self, emp, reason=None, **values):
+		doc = frappe.get_doc(
+			{
+				"doctype": "Gratuity",
+				"employee": emp.name,
+				"company": COMPANY,
+				"posting_date": "2026-12-31",
+				"gratuity_rule": RULE,
+				"pay_via_salary_slip": 0,
+				"expense_account": self.accounts["default_expense_account"],
+				"payable_account": account("_KSA Gratuity Payable", "Liability", "Payable"),
+				"cost_center": frappe.db.get_value("Company", COMPANY, "cost_center"),
+				"ksa_leaving_reason": reason,
+				**values,
+			}
+		)
+		return doc.insert()
+
+	def test_nothing_is_taken_off_until_the_setting_is_chosen(self):
+		doc = self.gratuity(self.leaver("2024-01-01", "2026-12-31"))
+		self.assertEqual((doc.ksa_by_reason, doc.ksa_award_share), (0, 100))
+		self.assertEqual(doc.amount, 15000)  # 3 years of half a month
+		field = frappe.get_meta(SETTINGS).get_field("award_when_leaving")
+		self.assertNotEqual(field.default, award.BY_REASON)
+
+	def test_same_award_as_the_provision(self):
+		"""HRMS divides calendar days by 360 for the KSA rule, which made 7 years 7.1."""
+		emp = self.leaver("2020-01-01", "2026-12-31")
+		doc = self.gratuity(emp)
+		self.assertEqual((doc.current_work_experience, doc.amount), (7, 45000))
+		frappe.db.set_value("Employee", emp.name, "relieving_date", None)
+		self.assertEqual(self.compute(emp, "2026-12-31").allocated_amount, doc.amount)
+		part = self.gratuity(self.leaver("2019-09-01", "2026-12-31"))  # 7 years and 4 months
+		self.assertEqual((part.current_work_experience, part.amount), (7.333, 48333.33))
+
+	def test_unpaid_leave_beyond_article_116_comes_off_both(self):
+		emp = self.leaver("2020-01-01", "2026-12-31")
+		make_leave(emp.name, "2026-03-01", "2026-04-29")  # 60 days, 40 of them beyond the first 20
+		frappe.clear_document_cache(SETTINGS, SETTINGS)
+		doc = self.gratuity(emp)
+		frappe.db.set_value("Employee", emp.name, "relieving_date", None)
+		self.assertEqual(doc.amount, self.compute(emp, "2026-12-31").allocated_amount)
+		self.assertEqual(doc.amount, flt(10000 * (2.5 + 2 - 40 / 360), 2))
+
+	def test_article_85_at_its_exact_limits(self):
+		steps = [frappe._dict(condition=c, years=y, share=s) for c, y, s in ksa_law.ARTICLE_85]
+		for years, share in ((0, 0), (1.99, 0), (2, 33.33), (5, 33.33), (5.01, 66.67), (9.99, 66.67), (10, 100), (25, 100)):
+			self.assertEqual(award.share_for(years, steps), share, years)
+
+	def test_resignation_on_the_form(self):
+		self.by_reason()
+		for joining, full, amount in (
+			("2025-01-02", 10000, 0),  # a day less than 2 years
+			("2025-01-01", 10000, 3333.33),
+			("2022-01-01", 25000, 8333.33),  # exactly 5 years is still a third
+			("2021-12-31", 25027.78, 16685.19),  # a day more
+			("2017-01-02", 75000, 50000),
+			("2017-01-01", 75000, 75000),
+		):
+			doc = self.gratuity(self.leaver(joining, "2026-12-31"), self.RESIGNED)
+			self.assertEqual((doc.ksa_full_award, doc.amount, doc.ksa_award_due), (full, amount, amount), joining)
+
+	def test_other_reasons_and_no_award(self):
+		self.by_reason()
+		emp = self.leaver("2024-01-01", "2026-12-31")
+		self.assertRaises(frappe.ValidationError, self.gratuity, emp)  # the reason is asked for
+		self.assertRaises(frappe.ValidationError, self.gratuity, emp, "Not in the list")
+		self.assertEqual(self.gratuity(emp, self.ENDED).amount, 15000)
+		doc = self.gratuity(emp, self.DISMISSED)
+		self.assertEqual(doc.amount, 0)
+		self.assertRaisesRegex(frappe.ValidationError, "no award", doc.submit)
+
+	def test_reduced_award_is_what_gets_booked(self):
+		self.by_reason()
+		doc = self.gratuity(self.leaver("2024-01-01", "2026-12-31"), self.RESIGNED)
+		doc.submit()
+		self.assertEqual(doc.amount, 5000)
+		booked = frappe.db.sql("select sum(credit) from `tabGL Entry` where voucher_no = %s and is_cancelled = 0", doc.name)
+		self.assertEqual(flt(booked[0][0]), 5000)
+
+	def test_reduced_award_paid_with_the_salary(self):
+		self.by_reason()
+		emp = self.leaver("2024-01-01", "2026-12-31")
+		pay = {"pay_via_salary_slip": 1, "payroll_date": "2026-12-31", "salary_component": HOUSING}
+		doc = self.gratuity(emp, self.RESIGNED, **pay)
+		doc.submit()
+		self.assertEqual(frappe.db.get_value("Additional Salary", {"ref_docname": doc.name}, "amount"), 5000)
+
+	def test_own_reasons_and_shares(self):
+		self.by_reason(
+			leaving_reasons=[{"reason": "Agreed exit", "award": award.BY_YEARS}],
+			award_steps=[
+				{"condition": "At Least", "years": 3, "share": 80},
+				{"condition": "At Least", "years": 1, "share": 50},
+			],
+		)
+		self.assertEqual(self.gratuity(self.leaver("2025-01-01", "2026-12-31"), "Agreed exit").amount, 5000)
+		self.assertEqual(self.gratuity(self.leaver("2024-01-01", "2026-12-31"), "Agreed exit").amount, 12000)
+		state = ksa_law.compare_settings()["rows"][-1]["state"]
+		self.assertEqual(state, ksa_law.LESS)  # 80% after 10 years
+
+	def test_exception_needs_a_reason_and_an_hr_manager(self):
+		self.by_reason()
+		emp = self.leaver("2024-01-01", "2026-12-31")
+		by_hand = {"ksa_share_by_hand": 1, "ksa_award_share": 75}
+		self.assertRaises(frappe.ValidationError, self.gratuity, emp, self.RESIGNED, **by_hand)
+		by_hand["ksa_exception_reason"] = "Agreed with the management"
+		with patch.object(award, "can_override", return_value=False):
+			self.assertRaises(frappe.PermissionError, self.gratuity, emp, self.RESIGNED, **by_hand)
+		doc = self.gratuity(emp, self.RESIGNED, **by_hand)
+		self.assertEqual(doc.amount, 11250)
+		with patch.object(award, "can_override", return_value=False):
+			doc.save()  # another user can still work on it
+			doc.ksa_award_share = 90
+			self.assertRaises(frappe.PermissionError, doc.save)
+
+	def test_tables_are_checked(self):
+		for wrong in (
+			{"leaving_reasons": []},
+			{"award_steps": []},
+			{"award_steps": [{"condition": "At Least", "years": 2, "share": 120}]},
+			{"award_steps": [{"condition": "At Least", "years": 2, "share": 10}] * 2},
+			{"leaving_reasons": [{"reason": "Same", "award": award.FULL}] * 2},
+		):
+			self.assertRaises(frappe.ValidationError, self.by_reason, **wrong)
+			frappe.clear_messages()
+
+
 class TestTakeOver(EOSBCase):
 	"""Sites that had the stand-alone eosb_provision app."""
 
@@ -383,11 +533,13 @@ class TestLaw(BaseTestCase):
 	def test_settings_screen_rows(self):
 		ensure_basics()
 		plain = {"wage_days_in_month": 30, "gratuity_rule": None, "service_unpaid_days": "Labor Law Article 116"}
+		plain["award_when_leaving"] = "Always the Full Award"
 		configure(unpaid_method="Article 116", article_116_days=20, **plain)
 		out = ksa_law.compare_settings()
-		self.assertEqual({r["state"] for r in out["rows"]}, {ksa_law.LAW})
-		configure(unpaid_method="Proportional")
-		self.assertEqual([r["state"] for r in ksa_law.compare_settings()["rows"]], ["law", "less", "law", "law"])
+		# the full award for everyone is more than Article 85 asks for
+		self.assertEqual([r["state"] for r in out["rows"]], ["law", "law", "law", "law", "better"])
+		configure(unpaid_method="Proportional", award_when_leaving=award.BY_REASON, **award.law_rules())
+		self.assertEqual([r["state"] for r in ksa_law.compare_settings()["rows"]], ["law", "less", "law", "law", "law"])
 		meta = frappe.get_meta("KSA HR Settings")
 		for field, value in out["defaults"].items():
 			self.assertEqual(str(meta.get_field(field).default), str(value), field)

@@ -16,8 +16,12 @@ doctype_js = {
 	"Leave Application": "public/js/leave_application.js",
 	"Employee": "public/js/employee.js",
 	"Salary Component": "public/js/salary_component.js",
+	"Gratuity": "public/js/gratuity.js",
 	"EOSB Provision Settings": "public/js/eosb_provision_settings.js",
 }
+
+# the years of the Saudi rule and the award by reason for leaving (KSA HR Settings)
+override_doctype_class = {"Gratuity": "ksa_leave_tickets.ksa_end_of_service.award.KSAGratuity"}
 
 # Navigation. v15: the workspace is a page under HR. v16: a "KSA HR" entry inside Frappe HR
 # (desktop_icon/ and workspace_sidebar/ before 16.50, dock/ and the module's sidebar/ after it).

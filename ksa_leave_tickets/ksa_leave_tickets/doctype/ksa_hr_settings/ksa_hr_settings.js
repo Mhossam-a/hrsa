@@ -1,6 +1,7 @@
 const ENGINE = "ksa_leave_tickets.accrual.engine";
 
 const EOSB = "ksa_leave_tickets.ksa_end_of_service";
+const BY_REASON = "By the Reason for Leaving";
 
 frappe.ui.form.on("KSA HR Settings", {
 	setup(frm) {
@@ -41,6 +42,7 @@ frappe.ui.form.on("KSA HR Settings", {
 		load_preflight(frm);
 		load_law(frm);
 		show_rule(frm);
+		show_leaving(frm);
 		show_list(frm, "categories_html", {
 			doctype: "KSA Leave Category",
 			fields: ["days_before_threshold", "days_after_threshold", "threshold_years", "same_days_every_year"],
@@ -61,6 +63,11 @@ frappe.ui.form.on("KSA HR Settings", {
 		});
 	},
 	gratuity_rule: show_rule,
+	award_when_leaving(frm) {
+		show_leaving(frm);
+		const empty = !(frm.doc.leaving_reasons || []).length && !(frm.doc.award_steps || []).length;
+		if (frm.doc.award_when_leaving === BY_REASON && empty) fill_leaving(frm);
+	},
 	annual_leave_type: load_preflight,
 	start_month: load_preflight,
 	accept_existing_allocations: load_preflight,
@@ -153,6 +160,32 @@ function show_rule(frm) {
 			</table><p class="small"><a href="/app/gratuity-rule/${encodeURIComponent(name)}">${__("Open the rule to change it")}</a></p>`);
 		// only this kind of rule gives another amount
 		frm.toggle_display("slab_calculation", rule.calculate_gratuity_amount_based_on === "Current Slab");
+	});
+}
+
+// the reasons for leaving and the resignation shares: two tables HR edits, and a button for the law's values
+function show_leaving(frm) {
+	const wrapper = frm.get_field("leaving_html").$wrapper.empty();
+	if (frm.doc.award_when_leaving !== BY_REASON || !frm.perm[0].write) return;
+	wrapper.html(`<p class="text-muted small">${__("The provision keeps counting the full award, because the reason is known only when the employee leaves.")}</p>`);
+	$(`<button class="btn btn-default btn-sm" style="margin-bottom:12px">${__("Fill In the Labor Law Reasons and Shares")}</button>`)
+		.appendTo(wrapper)
+		.on("click", () => {
+			const used = (frm.doc.leaving_reasons || []).length || (frm.doc.award_steps || []).length;
+			if (!used) return fill_leaving(frm);
+			frappe.confirm(__("Replace the reasons and shares in the two tables with the Labor Law ones?"), () => fill_leaving(frm));
+		});
+}
+
+function fill_leaving(frm) {
+	return frappe.call({ method: `${EOSB}.award.law_rules` }).then((r) => {
+		for (const [table, rows] of Object.entries(r.message)) {
+			frm.clear_table(table);
+			rows.forEach((row) => frm.add_child(table, row));
+			frm.refresh_field(table);
+		}
+		frm.dirty();
+		frappe.show_alert({ message: __("Labor Law values filled in. Save to keep them."), indicator: "blue" });
 	});
 }
 

@@ -24,6 +24,7 @@ Payroll Entry, Additional Salary) and never replaces them.
 | طريقة المادة 116 | طريقة رابعة للإجازة بدون راتب: أول 20 يوم من كل إجازة بدون راتب بيفضلوا يستحقوا، واللي بعدهم بس بيوقف الاستحقاق. |
 | فئات الإجازة السنوية | شاشة **KSA Leave Category** لكل مجموعة أيامها مختلفة: مثلاً 30 يوم من أول يوم، أو 25 وبعد 3 سنين 35. الموظف بياخد الفئة من تاريخ معين (جدول في ملفه أو زرار **Assign to Employees** لمجموعة)، والترقية سطر جديد بتاريخها. اللي مالوش فئة بياخد أرقام القانون من الإعدادات. |
 | مكافأة نهاية الخدمة ومخصصها (المادة 84) | **EOSB Provision**: كل شهر بيحسب المستحق لكل موظف (نهاية الخدمة ورصيد الإجازة) ويقيّد الفرق بس. ده تطبيق **eosb_provision** القديم، بنفس المستندات والبيانات، وإعداداته بقت تاب في شاشة الإعدادات الواحدة. وزرار **Create Saudi Gratuity Rule** بيعمل القاعدة السعودية بخطوة واحدة. |
+| المكافأة حسب سبب ترك العمل (المواد 80 و 85 و 87) | إعداد مقفول لحد ما تشغّله. الأسباب والنسب جدولين تعدّلهم، والـ HR بيختار السبب في شاشة Gratuity، وفيه استثناء لـ HR Manager بسبب مكتوب. |
 | شاشة إعدادات واحدة | **KSA HR Settings** فيها كل حاجة في تابات: الإجازة السنوية، الإجازة بدون راتب، الراتب، التذاكر، نهاية الخدمة، والمقارنة بالنظام. الأيام والسنين والمادة 116 وعدد أيام الشهر ويوم صرف الراتب ومصدر الأجر، وإن الراتب المقدم يتعمل بزرار أو لوحده عند الموافقة. القيم الافتراضية هي نظام العمل السعودي، وجدول في الإعدادات بيقارن قيمك بيه وزرار يرجّعها. |
 | 11 تقرير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، سجل صرف الراتب مقدماً، رصيد مخصص نهاية الخدمة، وفحص تعيين الرواتب. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
 | لوحة متابعة | 8 كروت أرقام و 7 رسومات في الـ Workspace وفي لوحة **KSA Leave & Tickets**. |
@@ -211,13 +212,16 @@ bench --site <site> uninstall-app eosb_provision
 | 35 | كارت التزام الإجازات بيطلع خطأ على موقع جديد | التقرير بيرفض يشتغل قبل ما نوع الإجازة يتحدد | الكارت بيعرض صفر لحد ما الإعدادات تكمل |
 | 36 | بعد شيل eosb_provision من الموقع، كود التطبيق القديم كان ممكن يفضل شغال | Frappe بيلاقي كود المستند من اسم الـ Module، والاسم كان واحد في التطبيقين | الـ Module بقى اسمه KSA End of Service، والمستندات بتتنقل له مع كل migrate |
 | 37 | شاشتين إعدادات، ونفس الإعداد مرتين (أيام الشهر، والأيام بدون راتب)، وقايمة طويلة | شاشات eosb_provision اتنقلت زي ما هي | شاشة واحدة KSA HR Settings، والقيم القديمة بتتنقل لوحدها بنفس المبالغ. والقايمة بقى فيها الشغل اليومي ظاهر والباقي مطوي |
+| 38 | مكافأة القاعدة السعودية في شاشة Gratuity أعلى من المخصص (7 سنين = 7.1) | HRMS مايعرفش طريقة KSA Labor Law، فكان بيقسم أيام التقويم على 360 | الشاشة بقت بتحسب السنين بنفس دالة المخصص، والمبلغين نفس الرقم |
+| 39 | موظف ناقصه يوم عن السنتين كان هياخد تلت المكافأة | حساب الشهر بـ 30 يوم بيخلّي سنة و 11 شهر و 30 يوم = سنتين | حدود المادة 85 بالتقويم الفعلي (اتلقت في اختبار) |
 
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 181 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
+- 192 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
 - **دمج eosb_provision:** جربنا مواقع عليها التطبيق القديم ومخصص متقيّد (15 بالترتيبين، و 16). حدّثنا hrsa وبعدها شلنا القديم: المخصص وقيده والإعدادات وقاعدة المكافأة فضلوا، والشهر اللي بعده قيّد الفرق بس.
 - **دمج شاشتين الإعدادات:** حدّثنا مواقع 15 و 16 من النسخة اللي قبلها وعليها إعدادات مخصص محفوظة. المبالغ قبل وبعد التحديث نفس الأرقام، ومفيش قيمة ضاعت.
+- **المكافأة حسب سبب ترك العمل:** في المتصفح بالعربي على 15 و 16: تشغيل الإعداد وملء الجدولين، واختيار السبب، والحفظ، والاستثناء، وقفل الإعداد تاني. ونص المواد 80 و 81 و 84 و 85 و 87 من [موقع وزارة الموارد البشرية](https://www.hrsd.gov.sa/node/5576001).
 - في المتصفح بالعربي على 15 و 16: KSA HR جوه الموارد البشرية، وتابات الإعدادات، وجدول المقارنة بالنظام وزراره، وزرار إنشاء القاعدة السعودية، وصفحة الدليل.
 - تجربة بالمتصفح لكل الشاشات والتقارير الثمانية من غير أي خطأ JavaScript.
 - التشغيل الحقيقي: Run Now من خلال الـ worker، و Explain، وطلب تذكرة لحد الاعتماد، وصرف مقدم لحد Submit كشف الراتب.
@@ -238,7 +242,7 @@ bench --site <site> uninstall-app eosb_provision
 
 **لسه ماتأكدش:**
 - **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة وفي التسوية. وكمان تطبيقنا للمادة 116: العدّ لكل إجازة، والطلبات اللي ورا بعض من غير يوم فاصل إجازة واحدة، وعلى Leave Without Pay بس. لازم مراجعة من مستشار أو من سياسة شركتك.
-- **الاستقالة (المادة 85) ومكافأة العقد المنتهي:** المخصص بيحسب المكافأة كاملة. نسبة التلت والتلتين عند الاستقالة لسه بتتعمل بإيدك في شاشة Gratuity.
+- **المخصص بعد الاستقالة:** المخصص بيحسب المكافأة كاملة. لو الموظف خد أقل (حسب سبب ترك العمل)، الفرق بيفضل في حساب المخصص لحد ما المحاسب يقفله بقيد يومية.
 - **الكروت والرسومات على Frappe 16:** اتحسبت صح في الاختبارات، بس ماشفناهاش مرسومة لأن أداة بناء رسومات Frappe 16 ماكانتش متاحة في بيئة التجربة (نفس الشيء لكروت HRMS نفسها).
 - **الإصدارات الأولى من 16 (قبل 16.50):** ملفات القائمة الخاصة بيها موجودة، بس ماتجربتش.
 - **قيود المحاسبة:** Bank Entry وقيود GL بتاعة المسير.
@@ -260,6 +264,7 @@ bench --site <site> uninstall-app eosb_provision
 | Article 116 method | A fourth unpaid-leave method: the first 20 days of each unpaid leave still accrue; only the days beyond them stop the accrual. |
 | Annual leave categories | A **KSA Leave Category** for each group with different days, for example 30 days from day one, or 25 then 35 after 3 years. An employee gets a category from a date (a table on the employee, or **Assign to Employees** for a group); a promotion is a new dated row. Employees without one get the law's days from the settings. |
 | End-of-service award and provision (Article 84) | **EOSB Provision** calculates each month what every employee has earned (end of service and unused leave) and books only the difference. This is the former **eosb_provision** app, with the same documents and data; its settings are a tab of the one settings screen. **Create Saudi Gratuity Rule** sets up the Saudi rule in one step. |
+| Award by the reason for leaving (Articles 80, 85 and 87) | A setting that is off until you switch it on. The reasons and shares are two tables you edit, HR chooses the reason on the Gratuity, and an HR Manager can make an exception with a written reason. |
 | One settings screen | **KSA HR Settings** has everything in tabs: annual leave, unpaid leave, salary, tickets, end of service and the Labor Law check. Days, years, Article 116, days in a month, payday, where the wage comes from, and whether the salary in advance is made by a button or on approval. The defaults are the Saudi Labor Law; a table in the settings compares your values with it, and a button puts them back. |
 | 11 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register, EOSB provision balance, salary assignment check. Each has summary numbers on top and a chart. |
 | Dashboard | 8 number cards and 7 charts on the workspace and on the **KSA Leave & Tickets** dashboard. |
@@ -396,13 +401,16 @@ These are the 32 rows in the Arabic table above:
 35. The Leave Liability card showed an error on a new site before a leave type was chosen. It shows zero until the settings are filled in.
 36. After removing eosb_provision, its code could still run: Frappe finds a document's code by its module name, and both apps used the same name. The module is now KSA End of Service, and the documents move to it on every migrate.
 37. There were two settings screens with the same setting twice (days in a month, unpaid days) and a long menu, because the eosb_provision screens had moved in as they were. KSA HR Settings is now the only one; the saved values move by themselves with the same amounts. The menu shows the daily work and folds the rest.
+38. With the Saudi rule, the Gratuity form gave more than the provision (7 years came out as 7.1), because HRMS doesn't know the KSA Labor Law method and divided calendar days by 360. The form now counts the years with the provision's own function, and the two amounts are the same.
+39. An employee one day short of 2 years would have received a third of the award, because on 30-day months 1 year, 11 months and 30 days make 2 years. The Article 85 limits now follow the calendar. Found by a test.
 
 ### Verified / not verified
 
 **Verified:**
-- 181 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
+- 192 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
 - **Taking over from eosb_provision:** tried on sites with the old app and a booked provision (15 with both install orders, and 16). After updating hrsa and removing the old app, the provision, its journal entry, the settings and the Gratuity Rule were still there, and the next month booked only the difference.
 - **Merging the two settings screens:** sites on 15 and 16 were updated from the previous version with saved provision settings. The amounts before and after were the same and no value was lost.
+- **Award by the reason for leaving:** in the browser in Arabic on 15 and 16: switching it on, filling the tables, choosing a reason, saving, the exception, and switching it off again. Articles 80, 81, 84, 85 and 87 were read on the [ministry's site](https://www.hrsd.gov.sa/node/5576001).
 - In the browser in Arabic on 15 and 16: KSA HR inside HR, the settings tabs, the Labor Law comparison and its button, creating the Saudi Gratuity Rule, and the guide page.
 - A browser pass over every screen and all 8 reports found no JavaScript errors.
 - These were run end to end in the browser: Run Now through the background worker, Explain, the ticket request through approval, and the salary advance through salary slip submission.
@@ -423,7 +431,7 @@ These are the 32 rows in the Arabic table above:
 
 **Not verified:**
 - Saudi legal interpretation: Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay and the settlement, and our reading of Article 116 (counted per leave, back-to-back applications are one leave, Leave Without Pay only).
-- Resignation (Article 85): the provision counts the full award. The one-third and two-thirds shares are still entered by hand on the Gratuity form.
+- The provision after a resignation: it counts the full award. When the employee gets less (by the reason for leaving), the difference stays in the provision account until your accountant closes it with a journal entry.
 - Number cards and charts as drawn on Frappe 16: the tests compute them, but Frappe 16's chart build tool was not available in the test environment, so they were not seen drawn (the same for HRMS's own cards).
 - The first releases of 16 (before 16.50): their menu files are included but were not tried.
 - Payroll accounting (bank entry, GL).
