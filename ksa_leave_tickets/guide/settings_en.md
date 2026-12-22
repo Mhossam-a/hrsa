@@ -448,26 +448,52 @@ If the leave is cancelled and amended, the ticket moves to the new leave by itse
 
 ## 8. Salary in advance (KSA Leave Salary Advance)
 
+This is not a loan or an Employee Advance. It is the employee's own salary, paid before its usual date because of the leave. Article 109 says the leave is "paid in advance".
+
 **Steps:**
 
 1. Open the Leave Application. It must be **Approved** and submitted.
-2. Click **Pay Salary in Advance** and pick the month.
-3. A **Payroll Entry** is made for this employee only, for the whole month.
-4. In the Payroll Entry: **Create Salary Slips**, then **Submit Salary Slip**.
-5. The advance status follows by itself: Payroll Entry Created, then Salary Slip Created, then Salary Slip Submitted.
+2. Click **Pay Salary in Advance**. You get one line per month of the leave, each with 3 choices:
+
+| Choice | What happens | When |
+|---|---|---|
+| **Whole Month** | A **Payroll Entry** for this employee only, for the whole month; the company payroll for that month skips him | He is away on payday (end of month) |
+| **Leave Days Only** | The month's leave days × (monthly wage ÷ 30) are added to the salary of the **previous month** and taken back from this month's salary. The company payroll pays him the rest as usual | He is back before payday, but the leave days are paid before he travels |
+| **Don't Pay Early** | Nothing | The month is paid with everyone |
+
+The dialog suggests Whole Month for a month he is away at its end, and Leave Days Only for a month he returns in. You can change it.
+
+**Example:** wage 9,000; leave 15-11 to 14-12, back on 15-12 (14 leave days in December).
+
+| Month | Choice | Paid when | Amount |
+|---|---|---|---|
+| November | Whole Month | Before travel | 9,000 + 4,200 (14 × 300) = 13,200 |
+| December | Leave Days Only | With December's regular payroll | 9,000 − 4,200 = 4,800 |
+
+3. **Whole Month**: in the Payroll Entry, **Create Salary Slips**, then **Submit Salary Slip**. The advance status follows by itself: Payroll Entry Created, Salary Slip Created, Salary Slip Submitted.
+4. **Leave Days Only**: two **Additional Salary** records are made, an earning on the previous month and a deduction on this month; the status is Additional Salary Created. A draft slip of the previous month is updated by itself.
 
 | Field | Meaning |
 |---|---|
-| **Salary Month** | Any day of the month; the whole month is paid (saved as its first day) |
-| **Payroll Posting Date** | Posting date |
-| **Payment Account** | Bank or cash account (optional, for the bank entry later) |
+| **Salary Month** | Any day of the month (saved as its first day) |
+| **What to Pay Early** | Whole Month or Leave Days Only |
+| **Payroll Posting Date** | Posting date (Whole Month only) |
+| **Payment Account** | Bank or cash account (optional, Whole Month only) |
+| **Monthly Wage** | Leave Days Only: from the Salary Structure Assignment (or the last salary slip, as in KSA Leave Settings). Editable before submitting |
+| **Amount Paid Early** | Leave days × wage ÷ 30 |
+
+**One-time setup for Leave Days Only:** the app creates two salary components, **Leave Days Paid Early** (earning) and **Leave Days Paid Early Recovery** (deduction), and sets them in KSA Leave Settings. Open each and add the same account for your company under **Accounts**. Use an asset account such as **Employee Advances**, so each month's salary cost stays in its month.
 
 **Double-payment guards:**
 
-- The company's regular payroll for that month skips this employee automatically.
-- Refused if a salary slip already covers the month, or another advance exists.
+- The company's regular payroll skips the employee only for a month paid **whole** in advance.
+- One advance per month, whatever its type.
+- Whole Month: refused if a salary slip already covers the month.
+- Leave Days Only: refused if the previous month or this month is already paid (submitted slip), if the employee joined this month, or if a component has no account.
 - Refused if the month is outside the leave, the leave is unpaid, or the employee is not active or leaves before that month.
-- Can't be cancelled after the Payroll Entry made salary slips. Cancel the Payroll Entry first.
+- Cancelling: Whole Month can't be cancelled after the Payroll Entry made salary slips (cancel the Payroll Entry first). Leave Days Only can't be cancelled once a submitted slip paid part of it; otherwise cancelling cancels both Additional Salaries.
+
+**Still by hand:** if he comes back late after the month was paid, deduct the late days from the next month with an Additional Salary.
 
 ---
 

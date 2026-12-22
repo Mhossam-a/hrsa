@@ -13,6 +13,7 @@ def execute(filters=None):
 		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 160},
 		{"fieldname": "month", "label": _("Salary Month"), "fieldtype": "Data", "width": 100},
+		{"fieldname": "advance_type", "label": _("What to Pay Early"), "fieldtype": "Data", "width": 130},
 		{"fieldname": "leave_application", "label": _("Leave"), "fieldtype": "Link", "options": "Leave Application", "width": 140},
 		{"fieldname": "leave_from", "label": _("Leave From"), "fieldtype": "Date", "width": 95},
 		{"fieldname": "leave_to", "label": _("Leave To"), "fieldtype": "Date", "width": 95},
@@ -20,6 +21,7 @@ def execute(filters=None):
 		{"fieldname": "payroll_entry", "label": _("Payroll Entry"), "fieldtype": "Link", "options": "Payroll Entry", "width": 150},
 		{"fieldname": "salary_slip", "label": _("Salary Slip"), "fieldtype": "Link", "options": "Salary Slip", "width": 170},
 		{"fieldname": "net_pay", "label": _("Net Pay"), "fieldtype": "Currency", "options": "currency", "width": 110},
+		{"fieldname": "amount", "label": _("Amount Paid Early"), "fieldtype": "Currency", "options": "currency", "width": 130},
 		{"fieldname": "slips_for_month", "label": _("Slips for Month"), "fieldtype": "Int", "width": 110, "disable_total": 1},
 		{"fieldname": "check", "label": _("Check"), "fieldtype": "Data", "width": 260},
 		{"fieldname": "currency", "label": _("Currency"), "fieldtype": "Link", "options": "Currency", "hidden": 1},
@@ -35,13 +37,15 @@ def execute(filters=None):
 		filters=conditions,
 		fields=[
 			"name", "employee", "employee_name", "start_date", "end_date", "leave_application", "leave_from", "leave_to",
-			"status", "payroll_entry", "salary_slip", "net_pay", "currency",
+			"status", "advance_type", "payroll_entry", "salary_slip", "net_pay", "amount", "currency",
 		],
 		order_by="start_date desc",
 		limit_page_length=0,
 	)
 	for r in rows:
 		r.month = r.start_date.strftime("%Y-%m")
+		r.leave_days_only = r.advance_type == "Leave Days Only"
+		r.advance_type = _(r.advance_type or "Whole Month")
 		r.slips_for_month = frappe.db.count(
 			"Salary Slip",
 			{"employee": r.employee, "docstatus": ("!=", 2), "start_date": ("<=", r.end_date), "end_date": (">=", r.start_date)},
@@ -61,6 +65,13 @@ def get_summary(rows, filters):
 	return [
 		card(_("Advances"), len(rows), "Int"),
 		card(_("Paid in Advance"), total(paid, "net_pay", 2), "Currency", "Green", currency_of(rows, filters.company)),
+		card(
+			_("Leave Days Paid Early"),
+			total([r for r in rows if r.leave_days_only], "amount", 2),
+			"Currency",
+			"Blue",
+			currency_of(rows, filters.company),
+		),
 		card(_("Waiting for Payroll"), sum(1 for r in rows if r.status in ("Payroll Entry Created", "Salary Slip Created")), "Int", "Orange"),
 		card(_("Need Checking"), issues, "Int", good_or_bad(issues)),
 	]

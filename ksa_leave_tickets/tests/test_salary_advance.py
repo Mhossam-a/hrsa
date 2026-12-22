@@ -3,7 +3,9 @@ from unittest.mock import patch
 import frappe
 
 from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_leave_salary_advance import (
+	create_for_leave,
 	create_from_leave,
+	preview_leave_days,
 )
 from ksa_leave_tickets.tests.utils import (
 	ANNUAL,
@@ -160,3 +162,121 @@ class TestSalaryAdvance(BaseTestCase):
 		_c, rows = report("KSA Leave Salary Advance Register", employee=self.emp.name)
 		self.assertEqual(len(rows), 1)
 		self.assertEqual((rows[0].month, rows[0].status, rows[0].slips_for_month, rows[0].check), ("2026-11", "Salary Slip Created", 1, ""))
+
+
+def component_account(component):
+	"""The Leave Days Only components need an account for the company (asset account in real use)."""
+	doc = frappe.get_doc("Salary Component", component)
+	if not any(a.company == COMPANY for a in doc.accounts):
+		account = frappe.db.get_value("Account", {"company": COMPANY, "is_group": 0, "root_type": "Asset"}, "name")
+		doc.append("accounts", {"company": COMPANY, "account": account})
+		doc.save()
+
+
+def slip_rows(slip, component):
+	return [(r.salary_component, r.amount) for t in (slip.earnings, slip.deductions) for r in t if r.salary_component == component]
+
+
+class TestLeaveDaysOnly(BaseTestCase):
+	"""Leave 15 Nov to 14 Dec, back on 15 Dec: November whole month early, December's 14 leave days
+	paid with November's salary and taken back from December's."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		ensure_basics()
+		ensure_structure()
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.no_commit = patch.object(frappe.db, "commit", lambda *a, **k: None)
+		self.no_commit.start()
+		frappe.db.savepoint("ksa_days_test")
+		frappe.db.set_single_value(
+			"Payroll Settings", {"payroll_based_on": "Leave", "consider_unmarked_attendance_as": "Present"}
+		)
+		from ksa_leave_tickets.setup.install import ensure_advance_components
+
+		ensure_advance_components()
+		self.settings = frappe.get_doc("KSA Leave Settings")
+		for c in (self.settings.advance_earning_component, self.settings.advance_recovery_component):
+			component_account(c)
+		self.emp = make_employee("2024-01-01")
+		assign_salary(self.emp.name, base=9000)
+		allocate(self.emp.name, days=30)
+		self.leave = make_leave(self.emp.name, "2026-11-15", "2026-12-14", leave_type=ANNUAL)
+
+	def tearDown(self):
+		frappe.db.rollback(save_point="ksa_days_test")
+		self.no_commit.stop()
+
+	def plan(self, *rows):
+		return create_for_leave(self.leave.name, [{"month": m, "advance_type": t} for m, t in rows])
+
+	def test_whole_november_and_december_leave_days(self):
+		self.assertEqual(preview_leave_days(self.leave.name, "2026-12-01")["amount"], 4200)
+		made = self.plan(("2026-12-01", "Leave Days Only"), ("2026-11-01", "Whole Month"))
+		self.assertEqual([m["advance_type"] for m in made], ["Whole Month", "Leave Days Only"])  # earliest first
+		dec = frappe.get_doc(ADV, made[1]["advance"])
+		self.assertEqual((dec.leave_days, dec.monthly_wage, dec.daily_wage, dec.amount), (14, 9000, 300, 4200))
+		self.assertEqual((str(dec.paid_with_month), dec.status), ("2026-11-01", "Additional Salary Created"))
+		paid = frappe.get_doc("Additional Salary", dec.earning_salary)
+		back = frappe.get_doc("Additional Salary", dec.recovery_salary)
+		self.assertEqual((paid.docstatus, paid.amount, str(paid.payroll_date)), (1, 4200, "2026-11-01"))
+		self.assertEqual((back.docstatus, back.amount, str(back.payroll_date)), (1, 4200, "2026-12-01"))
+
+		# November's own early payroll carries the 4,200
+		entry = frappe.get_doc("Payroll Entry", made[0]["payroll_entry"])
+		entry.submit()
+		nov = frappe.get_doc("Salary Slip", {"payroll_entry": entry.name})
+		self.assertEqual(slip_rows(nov, self.settings.advance_earning_component), [(self.settings.advance_earning_component, 4200)])
+
+		# December: the regular payroll keeps the employee and takes the 4,200 back
+		dec_entry = company_payroll([self.emp.name], "2026-12-01", "2026-12-31")
+		self.assertEqual([r.employee for r in dec_entry.employees], [self.emp.name])
+		dec_entry.submit()
+		dec_slip = frappe.get_doc("Salary Slip", {"payroll_entry": dec_entry.name})
+		self.assertEqual(slip_rows(dec_slip, self.settings.advance_recovery_component), [(self.settings.advance_recovery_component, 4200)])
+
+	def test_draft_slip_picks_up_the_amount(self):
+		made = self.plan(("2026-11-01", "Whole Month"))
+		entry = frappe.get_doc("Payroll Entry", made[0]["payroll_entry"])
+		entry.create_salary_slips()
+		nov = frappe.get_doc("Salary Slip", {"payroll_entry": entry.name})
+		self.assertEqual(slip_rows(nov, self.settings.advance_earning_component), [])
+		dec = frappe.get_doc(ADV, create_from_leave(self.leave.name, "2026-12-01", "Leave Days Only")["advance"])
+		nov.reload()
+		self.assertEqual(slip_rows(nov, self.settings.advance_earning_component), [(self.settings.advance_earning_component, 4200)])
+		dec.cancel()  # cancels both Additional Salaries and takes the row out of the draft slip
+		nov.reload()
+		self.assertEqual(slip_rows(nov, self.settings.advance_earning_component), [])
+		self.assertEqual(frappe.db.get_value("Additional Salary", dec.earning_salary, "docstatus"), 2)
+		self.assertEqual(frappe.db.get_value(ADV, dec.name, "status"), "Cancelled")
+
+	def test_refused_when_the_earlier_salary_is_paid(self):
+		entry = company_payroll([self.emp.name])
+		entry.submit()
+		frappe.get_doc("Salary Slip", {"payroll_entry": entry.name}).submit()  # November already paid
+		with self.assertRaises(frappe.ValidationError):
+			create_from_leave(self.leave.name, "2026-12-01", "Leave Days Only")
+
+	def test_one_advance_per_month_whatever_the_type(self):
+		create_from_leave(self.leave.name, "2026-12-01", "Leave Days Only")
+		with self.assertRaises(frappe.ValidationError):
+			create_from_leave(self.leave.name, "2026-12-01", "Whole Month")
+
+	def test_cancel_blocked_after_the_slip_is_paid(self):
+		made = self.plan(("2026-11-01", "Whole Month"), ("2026-12-01", "Leave Days Only"))
+		frappe.get_doc("Payroll Entry", made[0]["payroll_entry"]).submit()
+		nov = frappe.get_doc("Salary Slip", {"employee": self.emp.name, "start_date": "2026-11-01"})
+		nov.submit()
+		dec = frappe.get_doc(ADV, made[1]["advance"])
+		with self.assertRaises(frappe.ValidationError):
+			dec.cancel()
+
+	def test_component_without_account_is_refused(self):
+		comp = frappe.get_doc("Salary Component", self.settings.advance_recovery_component)
+		comp.set("accounts", [])
+		comp.save()
+		with self.assertRaises(frappe.ValidationError):
+			create_from_leave(self.leave.name, "2026-12-01", "Leave Days Only")

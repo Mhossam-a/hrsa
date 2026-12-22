@@ -33,6 +33,10 @@
   "leave_payout_component",
   "column_break_6",
   "settlement_wage_basis",
+  "advance_section",
+  "advance_earning_component",
+  "column_break_7",
+  "advance_recovery_component",
   "schedule_section",
   "recheck_months",
   "column_break_4",
@@ -262,12 +266,35 @@
    "fieldname": "preflight_html",
    "fieldtype": "HTML",
    "label": "Pre-flight"
+  },
+  {
+   "fieldname": "advance_section",
+   "fieldtype": "Section Break",
+   "label": "Salary in Advance: Leave Days Only",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "advance_earning_component",
+   "fieldtype": "Link",
+   "label": "Leave Days Paid Early (Earning)",
+   "options": "Salary Component",
+   "description": "Created for you. Give it and the next component the same account (Salary Component > Accounts), an asset account such as Employee Advances, so the month's salary cost stays in its month."
+  },
+  {
+   "fieldname": "column_break_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "advance_recovery_component",
+   "fieldtype": "Link",
+   "label": "Leave Days Taken Back (Deduction)",
+   "options": "Salary Component"
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-21 10:00:00.000000",
+ "modified": "2026-12-21 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Leave Settings",

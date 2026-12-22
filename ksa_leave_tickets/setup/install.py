@@ -120,6 +120,38 @@ def after_migrate():
 	create_custom_fields(get_custom_fields(), ignore_validate=True, update=True)
 	frappe.clear_cache(doctype="Employee")
 	ensure_ticket_workflow()
+	ensure_advance_components()
+
+
+ADVANCE_COMPONENTS = (
+	("advance_earning_component", "Leave Days Paid Early", "LDPE", "Earning"),
+	("advance_recovery_component", "Leave Days Paid Early Recovery", "LDPR", "Deduction"),
+)
+
+
+def ensure_advance_components():
+	"""Salary in advance, Leave Days Only: two plain components (not prorated, not taxed), set in
+	KSA Leave Settings unless HR already chose others. HR adds the account on each."""
+	if not frappe.db.exists("DocType", "Salary Component"):
+		return
+	for field, name, abbr, kind in ADVANCE_COMPONENTS:
+		if frappe.db.get_single_value("KSA Leave Settings", field):
+			continue
+		if not frappe.db.exists("Salary Component", name):
+			if frappe.db.exists("Salary Component", {"salary_component_abbr": abbr}):
+				continue
+			frappe.get_doc(
+				{
+					"doctype": "Salary Component",
+					"salary_component": name,
+					"salary_component_abbr": abbr,
+					"type": kind,
+					"depends_on_payment_days": 0,
+					"is_tax_applicable": 0,
+					"description": "KSA Leave & Tickets: leave days of the next month paid early with the annual leave.",
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.set_single_value("KSA Leave Settings", field, name)
 
 
 WORKFLOW = "KSA Ticket Request Approval"

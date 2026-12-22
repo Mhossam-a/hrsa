@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KSA Leave & Tickets VERSION\n"
 "Report-Msgid-Bugs-To: noreply@example.com\n"
-"POT-Creation-Date: 2026-12-21 13:31+0000\n"
+"POT-Creation-Date: 2026-12-22 07:43+0000\n"
 "PO-Revision-Date: 2026-12-20 21:04+0000\n"
 "Last-Translator: noreply@example.com\n"
 "Language: ar\n"
@@ -46,7 +46,7 @@ msgstr "مجموعة موظفين ليهم نفس أيام الإجازة الس
 
 #. Description of the 'Annual Leave Type' (Link) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:67
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:71
 msgid "A normal Leave Type (not Earned Leave, not Leave Without Pay)."
 msgstr "نوع إجازة عادي (ليس إجازة مكتسبة وليس إجازة بدون راتب)."
 
@@ -84,7 +84,7 @@ msgstr "فوق السعر"
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:10
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:11
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:13
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:48
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:52
 msgid "Accrual"
 msgstr "الاستحقاق"
 
@@ -123,7 +123,7 @@ msgid "Accrual starts in {0}"
 msgstr "يبدأ الاستحقاق في {0}"
 
 #. Label of a Date field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:89
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:93
 msgid "Accrue From Month"
 msgstr "الاستحقاق ابتداءً من شهر"
 
@@ -131,7 +131,7 @@ msgstr "الاستحقاق ابتداءً من شهر"
 msgid "Accrued"
 msgstr "المستحق"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:34
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:35
 #, python-brace-format
 msgid "Active employees in this category today: {0}"
 msgstr "الموظفين النشطين في الفئة دي النهارده: {0}"
@@ -149,11 +149,16 @@ msgid "Actual cost is {0} above the fare"
 msgstr "التكلفة الفعلية أعلى من السعر بـ {0}"
 
 #. Label of a Check field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:105
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:109
 msgid "Add accrual to existing manual allocations"
 msgstr "إضافة الاستحقاق إلى التخصيصات اليدوية الموجودة"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:79
+#. Label of a Date field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:282
+msgid "Added to the Salary of"
+msgstr "تضاف على راتب شهر"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:80
 #, python-brace-format
 msgid "Added to {0} employee(s). Skipped {1}."
 msgstr "اتضافت لـ {0} موظف، واتخطّى {1}."
@@ -167,11 +172,26 @@ msgstr "اتضافت لـ {0} موظف، واتخطّى {1}."
 msgid "Additional Salary"
 msgstr ""
 
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:289
+msgid "Additional Salary (Paid)"
+msgstr "الراتب الإضافي (المدفوع)"
+
+#. Label of a Link field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:297
+msgid "Additional Salary (Taken Back)"
+msgstr "الراتب الإضافي (المسترد)"
+
+#. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:93
+msgid "Additional Salary Created"
+msgstr "تم إنشاء الراتب الإضافي"
+
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:12
 msgid "Advance"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:62
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:66
 msgid "Advances"
 msgstr ""
 
@@ -185,7 +205,7 @@ msgid "Allocation"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:97
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:101
 msgid "Allocation Period"
 msgstr "فترة التخصيص"
 
@@ -234,11 +254,17 @@ msgstr "مُرحّل سابقاً {0}"
 #. Label of a Link field in DocType 'KSA Leave Salary Advance'
 #. Label of a Link field in DocType 'KSA Leave Settlement'
 #. Label of a Link field in DocType 'KSA Ticket Request'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:209
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:222
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:240
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:300
 msgid "Amended From"
 msgstr ""
+
+#. Label of a Currency field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:274
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:24
+msgid "Amount Paid Early"
+msgstr "المبلغ المدفوع مقدماً"
 
 #. Description of the 'Salary Component' (Link) field in DocType 'KSA Leave
 #. Settlement'
@@ -248,7 +274,7 @@ msgstr "بند استحقاق (Earning). القيمة الافتراضية من 
 
 #. Description of the 'Minimum Service Before Annual Leave (Months)' (Int)
 #. field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:192
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:196
 msgid "An annual leave can start only after this many months from the KSA Service Start Date (or the Date of Joining). 0 = no limit. HR Managers get a warning instead of an error, for agreed exceptions. Works even when the accrual is off."
 msgstr "لا تبدأ الإجازة السنوية إلا بعد هذا العدد من الأشهر من تاريخ بداية الخدمة (أو تاريخ التعيين). 0 = بلا حد. يظهر لمدير الموارد البشرية تنبيه بدل الخطأ للاستثناءات المتفق عليها. يعمل حتى لو كان الاستحقاق متوقفاً."
 
@@ -277,7 +303,7 @@ msgid "Annual Leave Needed"
 msgstr "يلزم وجود إجازة سنوية"
 
 #. Label of a Link field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:70
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:74
 msgid "Annual Leave Type"
 msgstr "نوع الإجازة السنوية"
 
@@ -296,9 +322,9 @@ msgstr "أي يوم من الشهر"
 
 #. Description of the 'Salary Month' (Date) field in DocType 'KSA Leave Salary
 #. Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:121
-msgid "Any day of the month to pay. The whole month is paid (saved as its first day)."
-msgstr "أي يوم من الشهر المراد صرفه. يُصرف الشهر كاملاً (يُحفظ كأول يوم فيه)."
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:131
+msgid "Any day of the month (saved as its first day)."
+msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:94
@@ -315,7 +341,7 @@ msgstr "أسعار التذاكر المعتمدة"
 
 #. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:149
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:153
 msgid "Article 116"
 msgstr "المادة 116"
 
@@ -329,21 +355,21 @@ msgstr "كما في"
 msgid "Ask HR to pay this month's salary before the leave starts."
 msgstr "اطلب من HR صرف راتب الشهر ده قبل ما الإجازة تبدأ."
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:57
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:58
 msgid "Assign"
 msgstr "إضافة"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:15
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:83
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:16
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:84
 msgid "Assign to Employees"
 msgstr "إضافة لموظفين"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:42
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:43
 #, python-brace-format
 msgid "Assign {0} to Employees"
 msgstr "إضافة {0} لموظفين"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:74
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:75
 msgid "Assigning..."
 msgstr "جاري الإضافة..."
 
@@ -405,7 +431,7 @@ msgstr "أقل من المادة 109 من نظام العمل (على الأقل
 msgid "Below the Labor Law minimum"
 msgstr "أقل من الحد الأدنى في نظام العمل"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:51
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:52
 msgid "Branch"
 msgstr ""
 
@@ -442,7 +468,7 @@ msgstr "الحساب"
 
 #. Option for the 'Allocation Period' (Select) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:98
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:102
 msgid "Calendar Year"
 msgstr "سنة ميلادية"
 
@@ -450,7 +476,7 @@ msgstr "سنة ميلادية"
 msgid "Can't switch to Live"
 msgstr "لا يمكن التحويل إلى الوضع الفعلي"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:165
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:292
 #, python-brace-format
 msgid "Cancel Payroll Entry {0} first; it has already created salary slips."
 msgstr "ألغِ مسير الرواتب {0} أولاً؛ فقد أنشأ قسائم رواتب بالفعل."
@@ -458,7 +484,7 @@ msgstr "ألغِ مسير الرواتب {0} أولاً؛ فقد أنشأ قسا
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
 #. Option for the 'Status' (Select) field in DocType 'KSA Ticket Entitlement'
 #. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:93
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:75
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:94
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.py:116
@@ -499,7 +525,7 @@ msgstr "اسم الفئة"
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:128
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:152
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:24
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:26
 msgid "Check"
 msgstr ""
 
@@ -552,9 +578,9 @@ msgstr "قريباً"
 #. Label of a Link field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/dashboard_chart_source/ksa_status_breakdown/ksa_status_breakdown.js:8
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:62
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:49
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:58
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:78
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:50
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:68
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:82
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:63
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:53
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:49
@@ -600,12 +626,12 @@ msgid "Count"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:183
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:187
 msgid "Count Absent Attendance as Unpaid"
 msgstr "احتساب الغياب كيوم بدون راتب"
 
 #. Label of a Check field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:176
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:180
 msgid "Count Partially Paid Leave"
 msgstr "احتساب الإجازة مدفوعة جزئياً"
 
@@ -628,27 +654,33 @@ msgstr "تشمل الأطفال"
 msgid "Covers Spouse"
 msgstr "تشمل الزوج/الزوجة"
 
-#: ksa_leave_tickets/public/js/leave_application.js:84
-msgid "Create Payroll Entry"
-msgstr "إنشاء مسير رواتب"
+#: ksa_leave_tickets/public/js/leave_application.js:110
+msgid "Create"
+msgstr ""
 
 #: ksa_leave_tickets/accrual/engine.py:794
 #, python-brace-format
 msgid "Created by KSA accrual for {0}: {1}"
 msgstr "أنشأه الاستحقاق السعودي لـ {0}: {1}"
 
+#. Description of the 'Leave Days Paid Early (Earning)' (Link) field in DocType
+#. 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:281
+msgid "Created for you. Give it and the next component the same account (Salary Component > Accounts), an asset account such as Employee Advances, so the month's salary cost stays in its month."
+msgstr "يتم إنشاؤه تلقائياً. حدد له وللمكوّن التالي نفس الحساب (مكوّن الراتب > الحسابات)، ويكون حساب أصول مثل «سلف الموظفين»، حتى تبقى تكلفة راتب الشهر في شهرها."
+
 #. Label of a Link field in DocType 'KSA Leave Salary Advance'
 #. Label of a Link field in DocType 'KSA Leave Settlement'
 #. Label of a Link field in DocType 'KSA Ticket Entitlement'
 #. Label of a Link field in DocType 'KSA Ticket Request'
 #. Label of a Link field in DocType 'KSA Ticket Request Traveller'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:198
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:211
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:198
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:130
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:241
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:59
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:31
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:25
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:27
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:28
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:29
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.py:42
@@ -660,7 +692,9 @@ msgstr ""
 msgid "Cycle"
 msgstr "الدورة"
 
+#. Label of a Currency field in DocType 'KSA Leave Salary Advance'
 #. Label of a Currency field in DocType 'KSA Leave Settlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:262
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:179
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:28
 msgid "Daily Wage"
@@ -720,7 +754,7 @@ msgid "Days in a Month"
 msgstr "عدد أيام الشهر"
 
 #. Label of a Int field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:165
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:169
 msgid "Days of Each Unpaid Leave That Still Accrue"
 msgstr "أيام كل إجازة بدون راتب التي يستمر فيها الاستحقاق"
 
@@ -736,12 +770,12 @@ msgstr "الأيام في السنة"
 #. Label of a Float field in DocType 'KSA Leave Category'
 #. Label of a Float field in DocType 'KSA Leave Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:63
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:123
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:127
 msgid "Days per Year After Threshold"
 msgstr "أيام السنة بعد الحد"
 
 #. Label of a Float field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:116
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:120
 msgid "Days per Year Before Threshold"
 msgstr "أيام السنة قبل الحد"
 
@@ -775,8 +809,8 @@ msgstr ""
 #. Label of a Link field in DocType 'KSA Leave Salary Advance'
 #. Label of a Link field in DocType 'KSA Leave Settlement'
 #. Label of a Link field in DocType 'KSA Ticket Request'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:50
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:66
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:51
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:76
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:71
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:77
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:5
@@ -805,7 +839,7 @@ msgstr "المرافقين"
 msgid "Description"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:54
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:55
 msgid "Designation"
 msgstr ""
 
@@ -836,9 +870,13 @@ msgstr ""
 msgid "Disabled"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/leave_application.js:99
+msgid "Don't Pay Early"
+msgstr "بدون صرف مقدم"
+
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
 #. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:93
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:94
 msgid "Draft"
 msgstr ""
@@ -863,7 +901,7 @@ msgstr "مستحق حتى"
 
 #. Description of the 'Leave Payout Salary Component' (Link) field in DocType
 #. 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:207
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:211
 msgid "Earning used by KSA Leave Settlement to pay the unused balance with the last salary (as an Additional Salary)."
 msgstr "بند الاستحقاق الذي تستخدمه تسوية الإجازة لصرف الرصيد غير المستخدم مع آخر راتب (كراتب إضافي)."
 
@@ -892,8 +930,8 @@ msgstr "أيام العمل"
 #. Label of a Link in the KSA Leave Tickets Workspace
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:44
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:272
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:41
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:268
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:51
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:355
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:75
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:116
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:45
@@ -930,7 +968,7 @@ msgstr ""
 #. Label of a Data field in DocType 'KSA Ticket Entitlement'
 #. Label of a Data field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:54
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:51
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:61
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:55
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:45
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:62
@@ -956,12 +994,12 @@ msgstr "للموظف {0} استحقاق بالفعل بتاريخ {1}"
 msgid "Employee {0} already has settlement {1}. Cancel it first."
 msgstr "للموظف {0} تسوية بالفعل {1}. ألغها أولاً."
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:57
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:76
 #, python-brace-format
 msgid "Employee {0} is not active"
 msgstr "الموظف {0} غير نشط"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:59
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:78
 #, python-brace-format
 msgid "Employee {0} leaves before this month"
 msgstr "يترك الموظف {0} العمل قبل هذا الشهر"
@@ -975,11 +1013,11 @@ msgstr "يترك الموظف {0} العمل قبل هذا الشهر"
 msgid "Employees"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:7
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:8
 msgid "Employees without a category get the days in KSA Leave Settings (Labor Law: 21, then 30 after 5 years). Add this category to an employee in the Annual Leave Category table on the Employee, with the date it starts."
 msgstr "الموظف اللي مالوش فئة بياخد أيام إعدادات الإجازة (نظام العمل: 21، وبعد 5 سنين 30). ضيف الفئة دي للموظف من جدول «فئة الإجازة السنوية» في ملفه، بتاريخ بدايتها."
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:55
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:56
 msgid "Employment Type"
 msgstr ""
 
@@ -994,17 +1032,17 @@ msgid "Enable the accrual first"
 msgstr "فعّل الاستحقاق أولاً"
 
 #. Label of a Check field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:55
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:59
 msgid "Enabled"
 msgstr ""
 
 #. Label of a Date field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:137
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:147
 msgid "End Date"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:204
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:208
 msgid "End of Service (Labor Law Article 111)"
 msgstr "نهاية الخدمة (المادة 111 من نظام العمل)"
 
@@ -1026,7 +1064,7 @@ msgid "Entitlement (Days)"
 msgstr "الاستحقاق (أيام)"
 
 #. Label of a Section Break field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:110
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:114
 msgid "Entitlement (Labor Law Article 109)"
 msgstr "الاستحقاق (المادة 109 من نظام العمل)"
 
@@ -1097,7 +1135,7 @@ msgstr "كل أشهر هذه الإجازة لها راتب مقدم بالفع�
 
 #. Description of the 'Recheck Last N Months' (Int) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:232
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:236
 msgid "Every night the last N completed months are recalculated and any difference is posted as a correction."
 msgstr "كل ليلة يُعاد حساب آخر N شهر مكتمل ويُرحّل أي فرق كتصحيح."
 
@@ -1179,9 +1217,15 @@ msgstr "الأسعار"
 msgid "First"
 msgstr ""
 
+#. Description of the 'Added to the Salary of' (Date) field in DocType 'KSA
+#. Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:284
+msgid "First day of the month whose salary slip carries the amount."
+msgstr "أول يوم في الشهر الذي يضاف المبلغ على قسيمة راتبه."
+
 #. Description of the 'Accrue From Month' (Date) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:86
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:90
 msgid "First month to accrue. Saved as the first day of that month. Balances before it come from your opening allocations."
 msgstr "أول شهر يُحتسب. يُحفظ كأول يوم في الشهر. الأرصدة قبله تأتي من التخصيصات الافتتاحية."
 
@@ -1197,7 +1241,7 @@ msgid "From"
 msgstr ""
 
 #. Label of a Date field in DocType 'KSA Leave Category History'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:44
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:45
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category_history/ksa_leave_category_history.json:37
 msgid "From Date"
 msgstr ""
@@ -1208,6 +1252,12 @@ msgstr ""
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.js:5
 msgid "From Month"
 msgstr "من شهر"
+
+#. Description of the 'Monthly Wage' (Currency) field in DocType 'KSA Leave
+#. Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:257
+msgid "From the Salary Structure Assignment (or the last salary slip, as in KSA Leave Settings). You can change it before submitting."
+msgstr "من تعيين هيكل الراتب (أو آخر قسيمة راتب، حسب إعدادات الإجازات). يمكنك تعديله قبل الاعتماد."
 
 #. Description of the 'Relieving Date' (Date) field in DocType 'KSA Leave
 #. Settlement'
@@ -1224,15 +1274,15 @@ msgstr "إنشاء الاستحقاقات الآن"
 msgid "Generate From"
 msgstr "الإنشاء ابتداءً من"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:53
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:54
 msgid "Grade"
 msgstr ""
 
 #. Name of a role
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:257
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:114
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:251
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:294
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:338
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:321
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:282
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:73
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:187
@@ -1244,8 +1294,8 @@ msgstr ""
 #. Name of a role
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:266
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:126
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:262
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:304
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:349
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:331
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:293
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:84
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:197
@@ -1293,7 +1343,7 @@ msgid "ID / Passport"
 msgstr "الهوية / الجواز"
 
 #. Label of a Float field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:157
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:161
 msgid "Ignore First N Unpaid Days per Month"
 msgstr "تجاهل أول N يوم بدون راتب في الشهر"
 
@@ -1386,7 +1436,7 @@ msgstr "التزام الإجازات"
 #. Name of a DocType
 #. Label of a Link in the KSA Leave Tickets Workspace
 #. Label of a shortcut in the KSA Leave Tickets Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:222
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:309
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:171
 msgid "KSA Leave Salary Advance"
 msgstr "صرف الراتب مقدماً مع الإجازة"
@@ -1401,7 +1451,7 @@ msgstr "سجل صرف الرواتب مقدماً"
 #. Name of a DocType
 #. Label of a Link in the KSA Leave Tickets Workspace
 #. Label of a shortcut in the KSA Leave Tickets Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:273
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:300
 #: ksa_leave_tickets/ksa_leave_tickets/page/ksa_settings_guide/ksa_settings_guide.js:23
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:45
 msgid "KSA Leave Settings"
@@ -1523,29 +1573,29 @@ msgstr "النوع"
 
 #. Description of the 'Days of Each Unpaid Leave That Still Accrue' (Int) field
 #. in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:162
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:166
 msgid "Labor Law Article 116: the contract is suspended only for the part of an unpaid leave beyond 20 days, unless agreed otherwise. Applications that follow each other with no day between count as one leave. Applies to Leave Without Pay types only, not to partially paid leave or absences."
 msgstr "المادة 116 من نظام العمل: يُوقف العقد خلال الإجازة بدون أجر فيما زاد على 20 يوماً فقط، ما لم يُتفق على خلاف ذلك. الطلبات المتتالية بلا يوم فاصل تُعد إجازة واحدة. تنطبق على أنواع الإجازة بدون راتب فقط، لا على الإجازة مدفوعة جزئياً ولا على الغياب."
 
 #. Label of a Datetime field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:245
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:249
 msgid "Last Run On"
 msgstr "آخر تشغيل في"
 
 #. Label of a Small Text field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:252
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:256
 msgid "Last Run Summary"
 msgstr "ملخص آخر تشغيل"
 
 #. Option for the 'Settlement Wage Basis' (Select) field in DocType 'KSA Leave
 #. Settings'
 #. Option for the 'Wage Basis' (Select) field in DocType 'KSA Leave Settlement'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:223
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:227
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:154
 msgid "Last Salary Slip Gross"
 msgstr "إجمالي آخر كشف راتب"
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:16
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:17
 msgid "Leave"
 msgstr ""
 
@@ -1574,7 +1624,7 @@ msgstr "تمت تسوية الإجازة"
 #. Label of a Link field in DocType 'KSA Leave Salary Advance'
 #. Label of a Link field in DocType 'KSA Ticket Request'
 #. Label of a Link in the KSA Leave Tickets Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:89
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:99
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:129
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.py:31
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:89
@@ -1586,7 +1636,7 @@ msgstr ""
 msgid "Leave Application {0} already has ticket request {1}"
 msgstr "طلب الإجازة {0} مرتبط بالفعل بطلب التذكرة {1}"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:40
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:59
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:103
 #: ksa_leave_tickets/tickets/leave.py:95
 #, python-brace-format
@@ -1613,7 +1663,7 @@ msgstr "حالة طلب الإجازة {0}: {1}. اربط الإجازة الس�
 msgid "Leave Application {0} is {1}. Tickets are given with the annual leave."
 msgstr "طلب الإجازة {0} من نوع {1}. التذاكر تُصرف مع الإجازة السنوية فقط."
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:42
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:61
 #: ksa_leave_tickets/tickets/leave.py:101
 #, python-brace-format
 msgid "Leave Application {0} must be approved and submitted first"
@@ -1650,6 +1700,39 @@ msgstr "فئة الإجازة"
 msgid "Leave Category {0} not found."
 msgstr "فئة الإجازة {0} مش موجودة."
 
+#. Option for the 'What to Pay Early' (Select) field in DocType 'KSA Leave
+#. Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:232
+#: ksa_leave_tickets/public/js/leave_application.js:98
+msgid "Leave Days Only"
+msgstr "أيام الإجازة فقط"
+
+#: ksa_leave_tickets/public/js/leave_application.js:103
+#, python-brace-format
+msgid "Leave Days Only: {0} days = {1}, added to the salary of {2}"
+msgstr "أيام الإجازة فقط: {0} يوم = {1}، تضاف على راتب {2}"
+
+#. Label of a Section Break field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:242
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:69
+msgid "Leave Days Paid Early"
+msgstr "أيام الإجازة المدفوعة مقدماً"
+
+#. Label of a Link field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:279
+msgid "Leave Days Paid Early (Earning)"
+msgstr "أيام الإجازة المدفوعة مقدماً (استحقاق)"
+
+#. Label of a Link field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:290
+msgid "Leave Days Taken Back (Deduction)"
+msgstr "استرداد أيام الإجازة (خصم)"
+
+#. Label of a Float field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:248
+msgid "Leave Days in This Month"
+msgstr "أيام الإجازة في هذا الشهر"
+
 #. Label of a Check field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:138
 msgid "Leave Exception"
@@ -1657,9 +1740,9 @@ msgstr "استثناء من شرط الإجازة"
 
 #. Label of a Date field in DocType 'KSA Leave Salary Advance'
 #. Label of a Date field in DocType 'KSA Ticket Request'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:105
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:115
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:185
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:17
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:18
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.py:32
 msgid "Leave From"
 msgstr "الإجازة من"
@@ -1679,13 +1762,13 @@ msgid "Leave Liability by Department"
 msgstr "التزام الإجازات حسب القسم"
 
 #. Label of a Link field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:210
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:214
 msgid "Leave Payout Salary Component"
 msgstr "مكوّن راتب صرف رصيد الإجازة"
 
 #. Option for the 'Allocation Period' (Select) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:98
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:102
 msgid "Leave Period"
 msgstr "فترة الإجازة"
 
@@ -1707,9 +1790,9 @@ msgstr "حالة الإجازة"
 
 #. Label of a Date field in DocType 'KSA Leave Salary Advance'
 #. Label of a Date field in DocType 'KSA Ticket Request'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:112
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:122
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:194
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:18
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:19
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.py:33
 msgid "Leave To"
 msgstr "الإجازة إلى"
@@ -1719,7 +1802,7 @@ msgstr "الإجازة إلى"
 #. Label of a Link field in DocType 'KSA Leave Settlement'
 #. Label of a Link in the KSA Leave Tickets Workspace
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:69
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:97
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:107
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:96
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:6
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:6
@@ -1759,7 +1842,7 @@ msgid "Leave empty to fill with the employee and the eligible dependents."
 msgstr "اتركه فارغاً ليُملأ بالموظف والمرافقين المستحقين."
 
 #. Description of the 'Company' (Link) field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:75
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:79
 msgid "Leave empty to include every company."
 msgstr "اتركه فارغاً لتشمل كل الشركات."
 
@@ -1790,7 +1873,7 @@ msgid "Liability Amount"
 msgstr "قيمة الالتزام"
 
 #. Option for the 'Mode' (Select) field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:63
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:67
 msgid "Live"
 msgstr "فعلي"
 
@@ -1806,7 +1889,7 @@ msgstr "بيديره استحقاق الإجازة السعودية"
 #. Settings'
 #. Option for the 'Wage Basis' (Select) field in DocType 'KSA Leave Settlement'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:114
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:223
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:227
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:154
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:112
 msgid "Manual"
@@ -1849,7 +1932,7 @@ msgid "Minimum Service"
 msgstr "الحد الأدنى للخدمة"
 
 #. Label of a Int field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:195
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:199
 msgid "Minimum Service Before Annual Leave (Months)"
 msgstr "الحد الأدنى للخدمة قبل الإجازة السنوية (بالأشهر)"
 
@@ -1867,7 +1950,7 @@ msgstr "سعر أو وجهة ناقصة"
 
 #. Label of a Select field in DocType 'KSA Leave Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.js:22
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:62
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:66
 msgid "Mode"
 msgstr "الوضع"
 
@@ -1895,11 +1978,17 @@ msgstr "استحقاق الإجازة الشهري (أيام)"
 msgid "Monthly Rate (Month End)"
 msgstr "المعدل الشهري (نهاية الشهر)"
 
+#. Label of a Currency field in DocType 'KSA Leave Salary Advance'
 #. Label of a Currency field in DocType 'KSA Leave Settlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:255
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:160
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:27
 msgid "Monthly Wage"
 msgstr "الأجر الشهري"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:125
+msgid "Monthly Wage is 0. Enter the employee's monthly wage."
+msgstr "الأجر الشهري صفر. أدخل الأجر الشهري للموظف."
 
 #. Description of the 'Settlement Wage Basis' (Select) field in DocType 'KSA
 #. Leave Settings'
@@ -1908,7 +1997,9 @@ msgid "Monthly wage the settlement starts from (daily wage = monthly ÷ 30). It 
 msgstr "الأجر الشهري الذي تبدأ منه التسوية (الأجر اليومي = الشهري ÷ 30). يمكن تغييره في كل تسوية."
 
 #. Description of the 'Daily Wage' (Currency) field in DocType 'KSA Leave
+#. Salary Advance'
 #. Settlement'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json
 msgid "Monthly wage ÷ 30"
 msgstr "الأجر الشهري ÷ 30"
@@ -1926,7 +2017,7 @@ msgstr "أشهر سابقة"
 msgid "More"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:50
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:54
 msgid "More than one salary slip for this month"
 msgstr "أكثر من قسيمة راتب لهذا الشهر"
 
@@ -1943,7 +2034,7 @@ msgid "Name"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:144
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:65
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:76
 msgid "Need Checking"
 msgstr "تحتاج مراجعة"
 
@@ -1953,9 +2044,9 @@ msgid "Needs Attention"
 msgstr "يحتاج متابعة"
 
 #. Label of a Currency field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:189
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:22
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:71
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:202
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:23
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:82
 msgid "Net Pay"
 msgstr ""
 
@@ -1985,7 +2076,7 @@ msgstr "لا يوجد نوع إجازة مُعلّم كإجازة بدون را�
 msgid "No Salary Structure Assignment"
 msgstr "لا يوجد تعيين هيكل رواتب"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:98
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:215
 #, python-brace-format
 msgid "No Salary Structure Assignment for {0} on {1}"
 msgstr "لا يوجد تعيين هيكل رواتب لـ {0} في {1}"
@@ -2057,12 +2148,12 @@ msgstr "غير مُرحّل"
 msgid "Not Posted (Days)"
 msgstr "غير مُرحّل (أيام)"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:214
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:367
 #, python-brace-format
 msgid "Not included, their salary for this month was paid in advance: {0}"
 msgstr "غير مشمولين، صُرف راتبهم لهذا الشهر مقدماً: {0}"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:81
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:82
 msgid "Not saved:"
 msgstr "ماتحفظوش:"
 
@@ -2117,7 +2208,7 @@ msgstr "المشاكل فقط"
 msgid "Only Needing Attention"
 msgstr "ما يحتاج متابعة فقط"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:47
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:48
 msgid "Only employees without a category"
 msgstr "بس الموظفين اللي مالهمش فئة"
 
@@ -2131,7 +2222,7 @@ msgstr "القيمة المفتوحة"
 
 #. Description of the 'Payment Account' (Link) field in DocType 'KSA Leave
 #. Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:152
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:163
 msgid "Optional: bank or cash account used later for the bank entry."
 msgstr "اختياري: حساب البنك أو النقدية المستخدم لاحقاً في القيد البنكي."
 
@@ -2139,7 +2230,7 @@ msgstr "اختياري: حساب البنك أو النقدية المستخدم
 msgid "Paid as Cash"
 msgstr "المصروف نقداً"
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:63
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:67
 msgid "Paid in Advance"
 msgstr "المصروف مقدماً"
 
@@ -2154,7 +2245,7 @@ msgid "Pay My Salary in Advance"
 msgstr "صرف راتبي مقدماً"
 
 #: ksa_leave_tickets/public/js/leave_application.js:21
-#: ksa_leave_tickets/public/js/leave_application.js:72
+#: ksa_leave_tickets/public/js/leave_application.js:108
 msgid "Pay Salary in Advance"
 msgstr "صرف الراتب مقدماً"
 
@@ -2169,7 +2260,7 @@ msgid "Payment"
 msgstr ""
 
 #. Label of a Link field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:155
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:166
 msgid "Payment Account"
 msgstr ""
 
@@ -2185,37 +2276,32 @@ msgstr "تاريخ الصرف في الرواتب يجب أن يكون بين ت
 
 #. Label of a Section Break field in DocType 'KSA Leave Salary Advance'
 #. Label of a Section Break field in DocType 'KSA Ticket Request'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:161
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:173
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:277
 msgid "Payroll"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:93
 msgid "Payroll Cancelled"
 msgstr "أُلغي المسير"
 
 #. Label of a Link field in DocType 'KSA Leave Salary Advance'
 #. Label of a Link in the KSA Leave Tickets Workspace
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.js:9
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:167
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:20
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:180
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:21
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:182
 msgid "Payroll Entry"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:93
 msgid "Payroll Entry Created"
 msgstr "أُنشئ مسير الرواتب"
 
-#: ksa_leave_tickets/public/js/leave_application.js:92
-#, python-brace-format
-msgid "Payroll Entry {0} created. Continue there: Create Salary Slips, then Submit."
-msgstr "أُنشئ مسير الرواتب {0}. أكمل من هناك: إنشاء قسائم الرواتب ثم التأكيد."
-
 #. Label of a Date field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:148
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:158
 msgid "Payroll Posting Date"
 msgstr "تاريخ ترحيل الرواتب"
 
@@ -2224,11 +2310,11 @@ msgstr "تاريخ ترحيل الرواتب"
 msgid "Payroll Settings"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:117
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:234
 msgid "Payroll Settings: salary is based on Attendance and unmarked days count as Absent. A slip made before the month ends would deduct every day not marked yet. Mark the attendance for the month first, or set 'Consider Unmarked Attendance As' to Present."
 msgstr "إعدادات الرواتب: الراتب مبني على الحضور والأيام غير المسجلة تُحسب غياباً. القسيمة المُنشأة قبل نهاية الشهر ستخصم كل يوم لم يُسجل بعد. سجّل حضور الشهر أولاً، أو اجعل 'اعتبار الحضور غير المسجل' حاضراً."
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:52
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:56
 msgid "Payroll cancelled: cancel this advance or make a new one"
 msgstr "أُلغي المسير: ألغِ هذا الصرف المقدم أو أنشئ واحداً جديداً"
 
@@ -2265,7 +2351,7 @@ msgstr "الفترة منتهية بالفعل: رُحّل إلى تخصيص ا�
 
 #. Description of the 'Allocation Period' (Select) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:94
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:98
 msgid "Period of each Leave Allocation the accrual creates."
 msgstr "فترة كل تخصيص إجازة يُنشئه الاستحقاق."
 
@@ -2321,25 +2407,25 @@ msgid "Posting"
 msgstr "الترحيل"
 
 #. Label of a HTML field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:264
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:268
 msgid "Pre-flight"
 msgstr "فحص مبدئي"
 
 #. Label of a Section Break field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:259
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:263
 msgid "Pre-flight Checks"
 msgstr "الفحوصات المبدئية"
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Accrual Log'
 #. Option for the 'Mode' (Select) field in DocType 'KSA Leave Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:108
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:63
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:67
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:93
 msgid "Preview"
 msgstr ""
 
 #. Description of the 'Mode' (Select) field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:59
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:63
 msgid "Preview only calculates and logs. Live posts the days to Leave Allocations."
 msgstr "المعاينة تحسب وتسجل فقط. الوضع الفعلي يُرحّل الأيام إلى تخصيصات الإجازة."
 
@@ -2355,13 +2441,13 @@ msgstr "إثبات الإجازة"
 
 #. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:149
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:153
 msgid "Proportional"
 msgstr "نسبي"
 
 #. Description of the 'Unpaid Days Method' (Select) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:145
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:149
 msgid "Proportional: each unpaid calendar day stops that day's share. Whole Month Only: nothing accrues only when the whole month is unpaid. Threshold: the first N unpaid days in a month are ignored. Article 116: the first N days of each unpaid leave still accrue; only the days beyond them stop the accrual."
 msgstr "نسبي: كل يوم تقويمي بدون راتب يوقف نصيب ذلك اليوم. الشهر الكامل فقط: لا يُستحق شيء إلا إذا كان الشهر كله بدون راتب. حد: تُتجاهل أول N أيام بدون راتب في الشهر. المادة 116: أول N أيام من كل إجازة بدون راتب يستمر فيها الاستحقاق، وما بعدها فقط يوقفه."
 
@@ -2374,7 +2460,7 @@ msgid "Reached"
 msgstr "وصلوا"
 
 #. Label of a Data field in DocType 'KSA Leave Category History'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:46
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:47
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category_history/ksa_leave_category_history.json:45
 msgid "Reason"
 msgstr ""
@@ -2389,7 +2475,7 @@ msgid "Recalculate From Month"
 msgstr "إعادة الحساب من شهر"
 
 #. Label of a Int field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:235
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:239
 msgid "Recheck Last N Months"
 msgstr "إعادة فحص آخر N شهر"
 
@@ -2426,7 +2512,7 @@ msgstr "تاريخ المغادرة غير محدد"
 #. Label of a Small Text field in DocType 'KSA Ticket Entitlement'
 #. Label of a Small Text field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:227
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:204
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:217
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:235
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:155
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:295
@@ -2528,7 +2614,7 @@ msgid "Run Now"
 msgstr "تشغيل الآن"
 
 #. Description of the 'Enabled' (Check) field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:52
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:56
 msgid "Run the monthly Saudi accrual for the leave type below."
 msgstr "تشغيل الاستحقاق الشهري السعودي لنوع الإجازة أدناه."
 
@@ -2541,20 +2627,29 @@ msgstr "تشغيل الاستحقاق الشهري السعودي لنوع ال�
 msgid "Salary Component"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:158
+#, python-brace-format
+msgid "Salary Component {0} has no account for {1}. Open it and add one under Accounts: use the same asset account (for example Employee Advances) on both Leave Days Only components."
+msgstr "مكوّن الراتب {0} ليس له حساب في شركة {1}. افتحه وأضف الحساب في جدول «الحسابات»: استخدم نفس حساب الأصول (مثل سلف الموظفين) للمكوّنين."
+
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.py:19
 #, python-brace-format
 msgid "Salary Component {0} must be an Earning"
 msgstr "يجب أن يكون مكون الراتب {0} من نوع استحقاق"
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:154
+#, python-brace-format
+msgid "Salary Component {0} must be of type {1}."
+msgstr "مكوّن الراتب {0} يجب أن يكون من نوع {1}."
+
 #. Label of a Section Break field in DocType 'KSA Leave Salary Advance'
 #. Label of a Date field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:118
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:128
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:15
-#: ksa_leave_tickets/public/js/leave_application.js:77
 msgid "Salary Month"
 msgstr "شهر الراتب"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:217
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:370
 msgid "Salary Paid in Advance"
 msgstr "الراتب المصروف مقدماً"
 
@@ -2565,8 +2660,8 @@ msgstr "الرواتب المصروفة مقدماً هذا العام"
 
 #. Label of a Link field in DocType 'KSA Leave Salary Advance'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.js:12
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:176
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:21
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:189
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:22
 msgid "Salary Slip"
 msgstr ""
 
@@ -2575,12 +2670,12 @@ msgid "Salary Slip Already Submitted"
 msgstr "كشف الراتب مؤكد بالفعل"
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:93
 msgid "Salary Slip Created"
 msgstr "أُنشئت قسيمة الراتب"
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:83
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:93
 msgid "Salary Slip Submitted"
 msgstr "أُكّدت قسيمة الراتب"
 
@@ -2589,10 +2684,15 @@ msgstr "أُكّدت قسيمة الراتب"
 msgid "Salary Slip {0}"
 msgstr "قسيمة الراتب {0}"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:74
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:93
 #, python-brace-format
 msgid "Salary Slip {0} already covers this month for {1}"
 msgstr "قسيمة الراتب {0} تغطي هذا الشهر بالفعل لـ {1}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:286
+#, python-brace-format
+msgid "Salary Slip {0} already paid part of this. Cancel that salary slip first."
+msgstr "قسيمة الراتب {0} دفعت جزءاً من هذا المبلغ. ألغِ قسيمة الراتب أولاً."
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.py:132
 #, python-brace-format
@@ -2602,36 +2702,47 @@ msgstr "كشف الراتب {0} لتاريخ الصرف مؤكد بالفعل، 
 #. Option for the 'Settlement Wage Basis' (Select) field in DocType 'KSA Leave
 #. Settings'
 #. Option for the 'Wage Basis' (Select) field in DocType 'KSA Leave Settlement'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:223
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:227
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:154
 msgid "Salary Structure Assignment Base"
 msgstr "أساس تعيين هيكل الراتب"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:102
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:219
 #, python-brace-format
 msgid "Salary Structure {0} is paid {1}; an advance is made for a calendar month only"
 msgstr "هيكل الرواتب {0} يُصرف {1}؛ الصرف المقدم لشهر ميلادي فقط"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:87
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:108
 #, python-brace-format
 msgid "Salary for {0} is already advanced by {1}"
 msgstr "راتب {0} صُرف مقدماً بالفعل في {1}"
 
 #. Label of a Card Break in the KSA Leave Tickets Workspace
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:162
+#: ksa_leave_tickets/public/js/leave_application.js:127
 msgid "Salary in Advance"
 msgstr "الراتب مقدماً"
+
+#. Label of a Section Break field in DocType 'KSA Leave Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:273
+msgid "Salary in Advance: Leave Days Only"
+msgstr "صرف الراتب مقدماً: أيام الإجازة فقط"
 
 #: ksa_leave_tickets/public/js/leave_application.js:15
 msgid "Salary in advance"
 msgstr "الراتب مقدماً"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:158
+#: ksa_leave_tickets/public/js/leave_application.js:95
+#, python-brace-format
+msgid "Salary of {0}"
+msgstr "راتب {0}"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:278
 #, python-brace-format
 msgid "Salary paid in advance for leave {0} ({1})"
 msgstr "راتب مصروف مقدماً للإجازة {0} ({1})"
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:119
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:236
 msgid "Salary would be calculated wrong"
 msgstr "سيُحسب الراتب بشكل خاطئ"
 
@@ -2660,7 +2771,7 @@ msgid "Saved because you are an HR Manager (exception)."
 msgstr "تم الحفظ لأنك مدير موارد بشرية (استثناء)."
 
 #. Label of a Section Break field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:228
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:232
 msgid "Schedule"
 msgstr ""
 
@@ -2692,6 +2803,10 @@ msgstr "حدّد نوع الإجازة السنوية في إعدادات الإ
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:21
 msgid "Set the Annual Leave Type in KSA Leave Settings or choose a Leave Type"
 msgstr "حدد نوع الإجازة السنوية في إعدادات الإجازة السعودية أو اختر نوع إجازة"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:152
+msgid "Set the Leave Days Only salary components in KSA Leave Settings."
+msgstr "حدد مكوّنات راتب «أيام الإجازة فقط» في إعدادات الإجازات السعودية."
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.py:84
 #, python-brace-format
@@ -2735,7 +2850,7 @@ msgid "Settlement Amount"
 msgstr "مبلغ التسوية"
 
 #. Label of a Select field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:222
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:226
 msgid "Settlement Wage Basis"
 msgstr "أساس أجر التسوية"
 
@@ -2758,7 +2873,7 @@ msgstr ""
 msgid "Skipped Months"
 msgstr "الأشهر المتخطاة"
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:23
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:25
 msgid "Slips for Month"
 msgstr "قسائم الشهر"
 
@@ -2777,7 +2892,7 @@ msgid "Spouse"
 msgstr "الزوج/الزوجة"
 
 #. Label of a Date field in DocType 'KSA Leave Salary Advance'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:131
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:141
 msgid "Start Date"
 msgstr ""
 
@@ -2799,13 +2914,13 @@ msgstr "بدأ في الخلفية. حدّث الصفحة بعد دقيقة."
 #. Label of a Select field in DocType 'KSA Ticket Entitlement'
 #. Label of a Select field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:107
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:81
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:91
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:74
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:92
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:34
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:41
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.js:5
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:19
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:20
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.js:6
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:22
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.js:5
@@ -2815,7 +2930,7 @@ msgstr ""
 
 #. Description of the 'Count Absent Attendance as Unpaid' (Check) field in
 #. DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:180
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:184
 msgid "Submitted Attendance marked Absent counts as an unpaid day (Half Day without a leave type as half)."
 msgstr "الحضور المؤكد بحالة غائب يُحسب يوماً بدون راتب (ونصف يوم بدون نوع إجازة يُحسب نصفاً)."
 
@@ -2826,8 +2941,8 @@ msgstr "التأكيد يضيف المبلغ إلى آخر راتب كراتب �
 #. Name of a role
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:248
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:102
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:236
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:283
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:323
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:310
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:267
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:61
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:175
@@ -2866,7 +2981,7 @@ msgstr "الإجازة السنوية الخاصة بهذه الرحلة. اتر
 msgid "The days changed: accrual will be recalculated for {0} employee(s) from the date they joined this category."
 msgstr "الأيام اتغيرت: الاستحقاق هيتعاد حسابه لـ {0} موظف من يوم ما دخلوا الفئة."
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:45
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:46
 msgid "The days of this category start on this date. Earlier months keep the employee's previous days."
 msgstr "أيام الفئة بتبدأ من التاريخ ده. الشهور اللي قبله بتفضل بأيام الموظف القديمة."
 
@@ -2909,11 +3024,11 @@ msgstr "الأيام الأعلى بتبدأ من يوم إتمام السنين
 
 #. Description of the 'Threshold (Years of Service)' (Int) field in DocType
 #. 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:132
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:136
 msgid "The higher rate starts on the anniversary day that completes these years."
 msgstr "يبدأ المعدل الأعلى في يوم الذكرى الذي تكتمل فيه هذه السنوات."
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:47
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:66
 #, python-brace-format
 msgid "The leave ({0} to {1}) doesn't touch {2}. Choose a month the leave covers."
 msgstr "الإجازة ({0} إلى {1}) لا تشمل {2}. اختر شهراً تغطيه الإجازة."
@@ -2931,9 +3046,10 @@ msgstr "تاريخ المغادرة لم يأتِ بعد: الإجازات أو 
 msgid "The return date {0} is after the leave ends on {1}. Extend the leave or change the return date."
 msgstr "تاريخ العودة {0} بعد نهاية الإجازة في {1}. مدّد الإجازة أو غيّر تاريخ العودة."
 
-#: ksa_leave_tickets/public/js/leave_application.js:81
-msgid "The whole month's salary is paid through a Payroll Entry for this employee only. The company's regular payroll for that month will skip this employee."
-msgstr "يُصرف راتب الشهر كاملاً من خلال مسير رواتب لهذا الموظف فقط. مسير الشركة المعتاد لذلك الشهر سيتخطى هذا الموظف."
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:146
+#, python-brace-format
+msgid "The salary of {0} is already paid (Salary Slip {1}), so {2}. Use Whole Month, or pay the days by hand."
+msgstr "راتب {0} مصروف بالفعل (قسيمة الراتب {1})، لذلك {2}. استخدم «الشهر كامل»، أو اصرف الأيام يدوياً."
 
 #: ksa_leave_tickets/tickets/leave.py:81
 #, python-brace-format
@@ -2956,14 +3072,14 @@ msgstr "الموظف ده بياخد إجازته السنوية بطريقة ت
 
 #. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:149
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:153
 msgid "Threshold"
 msgstr "حد"
 
 #. Label of a Int field in DocType 'KSA Leave Category'
 #. Label of a Int field in DocType 'KSA Leave Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:72
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:135
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:139
 msgid "Threshold (Years of Service)"
 msgstr "الحد (سنوات الخدمة)"
 
@@ -2977,7 +3093,7 @@ msgstr "لا يمكن أن تكون سنوات الحد سالبة"
 
 #. Description of the 'Add accrual to existing manual allocations' (Check)
 #. field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:102
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:106
 msgid "Tick only after checking the list below: manual allocations (for example opening balances) will receive the monthly accrual. Allocations made by a Leave Policy are never touched."
 msgstr "فعّله فقط بعد مراجعة القائمة أدناه: التخصيصات اليدوية (مثل الأرصدة الافتتاحية) ستستقبل الاستحقاق الشهري. التخصيصات الصادرة من سياسة إجازة لا تُمس أبداً."
 
@@ -3166,7 +3282,7 @@ msgid "Unpaid Days"
 msgstr "أيام بدون راتب"
 
 #. Label of a Select field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:148
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:152
 msgid "Unpaid Days Method"
 msgstr "طريقة احتساب الأيام بدون راتب"
 
@@ -3182,7 +3298,7 @@ msgid "Unpaid Deduction"
 msgstr "خصم الأيام بدون راتب"
 
 #. Label of a Section Break field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:141
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:145
 msgid "Unpaid Leave"
 msgstr "الإجازة بدون راتب"
 
@@ -3208,7 +3324,7 @@ msgid "Used or Cashed"
 msgstr "مستخدم أو مصروف نقداً"
 
 #. Label of a Section Break field in DocType 'KSA Leave Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:188
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:192
 msgid "Using Annual Leave"
 msgstr "استخدام الإجازة السنوية"
 
@@ -3247,7 +3363,7 @@ msgstr "مصدر الأجر"
 msgid "Wage and Amount"
 msgstr "الأجر والمبلغ"
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:64
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:75
 msgid "Waiting for Payroll"
 msgstr "بانتظار مسير الرواتب"
 
@@ -3261,7 +3377,13 @@ msgstr "بانتظار اعتماد الإجازة"
 msgid "What the whole month is worth after the unpaid days."
 msgstr "قيمة الشهر كاملاً بعد خصم الأيام بدون راتب."
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:48
+#. Label of a Select field in DocType 'KSA Leave Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:231
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:16
+msgid "What to Pay Early"
+msgstr "ما يُصرف مقدماً"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:49
 msgid "Which Employees (leave empty for all active)"
 msgstr "أنهي موظفين (سيبها فاضية لكل النشطين)"
 
@@ -3276,11 +3398,30 @@ msgstr "مين يدخل الفئة دي، مثلاً بند العقد."
 msgid "Who gets a ticket, how often, and at what price."
 msgstr "من يستحق التذكرة، وكل كم، وبأي سعر."
 
+#. Option for the 'What to Pay Early' (Select) field in DocType 'KSA Leave
+#. Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:232
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:48
+#: ksa_leave_tickets/public/js/leave_application.js:13
+#: ksa_leave_tickets/public/js/leave_application.js:97
+msgid "Whole Month"
+msgstr "الشهر كامل"
+
 #. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA Leave
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:149
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settings/ksa_leave_settings.json:153
 msgid "Whole Month Only"
 msgstr "الشهر كاملاً فقط"
+
+#: ksa_leave_tickets/public/js/leave_application.js:82
+msgid "Whole Month: the month's salary slip is made now, for this employee only, and the company payroll skips the employee that month. Leave Days Only: only the leave days of the month are added to the previous month's salary, then taken back from this month's salary."
+msgstr "الشهر كامل: يتم إصدار قسيمة راتب الشهر الآن لهذا الموظف فقط، ومسير رواتب الشركة يستثنيه في هذا الشهر. أيام الإجازة فقط: تضاف أيام الإجازة الواقعة في الشهر على راتب الشهر السابق، ثم تُسترد من راتب نفس الشهر."
+
+#. Description of the 'What to Pay Early' (Select) field in DocType 'KSA Leave
+#. Salary Advance'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:237
+msgid "Whole Month: this month's salary slip is made and paid early. Leave Days Only: only the leave days of this month are paid with the previous month's salary, then taken back from this month's salary."
+msgstr "الشهر كامل: يتم إصدار قسيمة راتب هذا الشهر وصرفها مبكراً. أيام الإجازة فقط: تُصرف أيام الإجازة الواقعة في هذا الشهر مع راتب الشهر السابق، ثم تُسترد من راتب هذا الشهر."
 
 #. Description of the 'Reason' (Data) field in DocType 'KSA Leave Category
 #. History'
@@ -3318,6 +3459,14 @@ msgstr "السنة مُرحّلة بالفعل: رُحّل إلى التخصيص
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:24
 msgid "Years"
 msgstr "السنوات"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:133
+msgid "the leave days can't be added to it"
+msgstr "لا يمكن إضافة أيام الإجازة عليه"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:133
+msgid "they can't be taken back from it"
+msgstr "لا يمكن استردادها منه"
 
 #: ksa_leave_tickets/accrual/events.py:53
 #, python-brace-format
@@ -3369,10 +3518,15 @@ msgstr "{0} إجازة مكتسبة. سيضيف نظام الموارد البش
 msgid "{0} is not carried forward: unused days lapse at the end of each allocation period."
 msgstr "{0} لا يُرحّل: الأيام غير المستخدمة تسقط بنهاية كل فترة تخصيص."
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:44
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:63
 #, python-brace-format
 msgid "{0} is unpaid leave; there is no salary to pay in advance"
 msgstr "{0} إجازة بدون راتب؛ لا يوجد راتب لصرفه مقدماً"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:129
+#, python-brace-format
+msgid "{0} joined in {1}: there is no earlier salary to add the leave days to. Use Whole Month."
+msgstr "{0} التحق بالعمل في {1}: لا يوجد راتب سابق لإضافة أيام الإجازة عليه. استخدم «الشهر كامل»."
 
 #: ksa_leave_tickets/accrual/engine.py:919
 #, python-brace-format
@@ -3403,4 +3557,14 @@ msgstr "{0} زوج/زوجة"
 #, python-brace-format
 msgid "{0} spouses"
 msgstr "{0} أزواج"
+
+#: ksa_leave_tickets/public/js/leave_application.js:124
+#, python-brace-format
+msgid "{0}: Payroll Entry {1}. Continue there: Create Salary Slips, then Submit."
+msgstr "{0}: مسير الرواتب {1}. أكمل من هناك: إنشاء قسائم الرواتب ثم الاعتماد."
+
+#: ksa_leave_tickets/public/js/leave_application.js:125
+#, python-brace-format
+msgid "{0}: {1} added to the previous month's salary and taken back from this month."
+msgstr "{0}: أضيف {1} على راتب الشهر السابق، ويُسترد من هذا الشهر."
 
