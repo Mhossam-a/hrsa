@@ -1,0 +1,78 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 08:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nationality_group",
+  "from_date",
+  "employee_rate",
+  "employer_rate",
+  "min_wage",
+  "max_wage"
+ ],
+ "fields": [
+  {
+   "fieldname": "nationality_group",
+   "fieldtype": "Select",
+   "label": "Group",
+   "options": "Saudi\nSaudi (New System)\nGCC Citizen\nNon-Saudi",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "employee_rate",
+   "fieldtype": "Percent",
+   "label": "Employee %",
+   "in_list_view": 1,
+   "columns": 2,
+   "precision": "2"
+  },
+  {
+   "fieldname": "employer_rate",
+   "fieldtype": "Percent",
+   "label": "Employer %",
+   "in_list_view": 1,
+   "columns": 2,
+   "precision": "2"
+  },
+  {
+   "fieldname": "min_wage",
+   "fieldtype": "Currency",
+   "label": "Lowest Wage",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "A lower wage is counted as this one. 0: no limit."
+  },
+  {
+   "fieldname": "max_wage",
+   "fieldtype": "Currency",
+   "label": "Highest Wage",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "The part of the wage above it is not insured. 0: no limit."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 08:00:00",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA GOSI Rate",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

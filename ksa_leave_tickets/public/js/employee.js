@@ -46,3 +46,39 @@ frappe.ui.form.on("Employee", {
 		});
 	},
 });
+
+// Iqama, work permit, medical insurance, passport: the days left on each, and a button to renew it
+frappe.ui.form.on("Employee", {
+	refresh: show_documents,
+	ksa_nationality_group: show_documents,
+});
+
+function show_documents(frm) {
+	const field = frm.get_field("ksa_documents_html");
+	if (!field || frm.is_new()) return;
+	const wrapper = field.$wrapper;
+	frappe.call({ method: "ksa_leave_tickets.residency.documents.for_employee", args: { employee: frm.doc.name } }).then((r) => {
+		const rows = r.message || [];
+		if (!rows.length) {
+			wrapper.html(`<p class="text-muted small">${__("Enter the expiry dates above, and the app warns HR before each one ends.")}</p>`);
+			return;
+		}
+		const esc = frappe.utils.escape_html;
+		const color = { Expired: "red", "Expires Soon": "orange", Valid: "green", "No Date": "gray" };
+		const can_renew = frappe.model.can_create("KSA Document Renewal");
+		wrapper.html(`<table class="table table-bordered" style="margin-bottom:12px"><thead><tr>
+				<th>${__("Document")}</th><th>${__("Number")}</th><th>${__("Expiry Date")}</th><th>${__("Days Left")}</th><th>${__("Status")}</th>${can_renew ? '<th style="width:1%"></th>' : ""}
+			</tr></thead><tbody>${rows
+				.map(
+					(x, i) => `<tr><td>${esc(x.label)}${x.dependent ? ` <span class="text-muted">(${esc(x.dependent)})</span>` : ""}</td>
+						<td>${esc(x.number || "")}</td><td>${x.expiry ? esc(frappe.datetime.str_to_user(x.expiry)) : ""}</td><td>${x.days_left == null ? "" : x.days_left}</td>
+						<td><span class="indicator-pill ${color[x.state]}" style="white-space:nowrap">${esc(x.state_label)}</span></td>
+						${can_renew ? `<td><button class="btn btn-default btn-xs" data-renew="${i}">${__("Renew")}</button></td>` : ""}</tr>`
+				)
+				.join("")}</tbody></table>`);
+		wrapper.find("[data-renew]").on("click", (e) => {
+			const { document, dependent } = rows[Number(e.currentTarget.dataset.renew)];
+			frappe.new_doc("KSA Document Renewal", { employee: frm.doc.name, document, dependent: dependent || "" });
+		});
+	});
+}

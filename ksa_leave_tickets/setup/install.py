@@ -1,6 +1,7 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from ksa_leave_tickets.insurance import setup as insurance_setup
 from ksa_leave_tickets.ksa_end_of_service import setup as eosb_setup
 from ksa_leave_tickets.ksa_mobile_app import setup as mobile_setup
 from ksa_leave_tickets.ksa_my_page import setup as my_page_setup
@@ -9,11 +10,134 @@ from ksa_leave_tickets.ksa_my_page import setup as my_page_setup
 def get_custom_fields():
 	return {
 		"Employee": [
+			# one tab for everything of this app, after Profile
+			{
+				"fieldname": "ksa_hr_tab",
+				"fieldtype": "Tab Break",
+				"label": "Saudi HR",
+				"insert_after": "internal_work_history",
+			},
+			{
+				"fieldname": "ksa_identity_section",
+				"fieldtype": "Section Break",
+				"label": "Nationality and Documents",
+				"insert_after": "ksa_hr_tab",
+			},
+			{
+				"fieldname": "ksa_nationality_group",
+				"fieldtype": "Select",
+				"label": "Nationality Group",
+				"options": "\nSaudi\nGCC Citizen\nNon-Saudi",
+				"length": 20,
+				"insert_after": "ksa_identity_section",
+				"in_standard_filter": 1,
+				"description": "Decides the social insurance rates and whether an Iqama is followed. Filled from the ID number when it is empty.",
+			},
+			{
+				"fieldname": "ksa_id_number",
+				"fieldtype": "Data",
+				"label": "National ID or Iqama Number",
+				"length": 20,
+				"insert_after": "ksa_nationality_group",
+			},
+			{
+				"fieldname": "ksa_identity_column",
+				"fieldtype": "Column Break",
+				"insert_after": "ksa_id_number",
+			},
+			{
+				"fieldname": "ksa_iqama_expiry",
+				"fieldtype": "Date",
+				"label": "Iqama Expiry",
+				"insert_after": "ksa_identity_column",
+				"depends_on": "eval:doc.ksa_nationality_group!='Saudi'",
+			},
+			{
+				"fieldname": "ksa_work_permit_expiry",
+				"fieldtype": "Date",
+				"label": "Work Permit Expiry",
+				"insert_after": "ksa_iqama_expiry",
+				"depends_on": "eval:doc.ksa_nationality_group!='Saudi'",
+			},
+			{
+				"fieldname": "ksa_medical_expiry",
+				"fieldtype": "Date",
+				"label": "Medical Insurance Expiry",
+				"insert_after": "ksa_work_permit_expiry",
+			},
+			{
+				"fieldname": "ksa_documents_section",
+				"fieldtype": "Section Break",
+				"insert_after": "ksa_medical_expiry",
+			},
+			{
+				"fieldname": "ksa_documents_html",
+				"fieldtype": "HTML",
+				"label": "Documents",
+				"insert_after": "ksa_documents_section",
+			},
+			{
+				"fieldname": "ksa_gosi_section",
+				"fieldtype": "Section Break",
+				"label": "Social Insurance (GOSI)",
+				"insert_after": "ksa_documents_html",
+				"collapsible": 1,
+			},
+			{
+				"fieldname": "ksa_gosi_number",
+				"fieldtype": "Data",
+				"label": "GOSI Subscriber Number",
+				"length": 20,
+				"insert_after": "ksa_gosi_section",
+			},
+			{
+				"fieldname": "ksa_gosi_new_system",
+				"fieldtype": "Check",
+				"label": "New System: First Insured on or After 3 July 2024",
+				"insert_after": "ksa_gosi_number",
+				"depends_on": "eval:doc.ksa_nationality_group=='Saudi'",
+				"description": "The pension share of the new system grows every July.",
+			},
+			{
+				"fieldname": "ksa_gosi_wage",
+				"fieldtype": "Currency",
+				"label": "Wage Registered at GOSI",
+				"insert_after": "ksa_gosi_new_system",
+				"description": "Only if it is not the same as the basic salary and housing now. Empty: read from the salary.",
+			},
+			{
+				"fieldname": "ksa_gosi_column",
+				"fieldtype": "Column Break",
+				"insert_after": "ksa_gosi_wage",
+			},
+			{
+				"fieldname": "ksa_gosi_exception",
+				"fieldtype": "Check",
+				"label": "Own Rates (Exception)",
+				"insert_after": "ksa_gosi_column",
+				"description": "For a GCC citizen (rates of the home country), or an employee GOSI does not insure (0 and 0).",
+			},
+			{
+				"fieldname": "ksa_gosi_employee_rate",
+				"fieldtype": "Percent",
+				"label": "Employee %",
+				"precision": "2",
+				"insert_after": "ksa_gosi_exception",
+				"depends_on": "ksa_gosi_exception",
+			},
+			{
+				"fieldname": "ksa_gosi_employer_rate",
+				"fieldtype": "Percent",
+				"label": "Employer %",
+				"precision": "2",
+				"insert_after": "ksa_gosi_employee_rate",
+				"depends_on": "ksa_gosi_exception",
+			},
 			{
 				"fieldname": "ksa_leave_section",
 				"fieldtype": "Section Break",
 				"label": "KSA Leave",
-				"insert_after": "holiday_list",
+				"insert_after": "ksa_gosi_employer_rate",
 				"collapsible": 1,
 			},
 			{
@@ -156,6 +280,18 @@ def get_custom_fields():
 				"mandatory_depends_on": "ksa_share_by_hand",
 			},
 		],
+		"Journal Entry": [
+			{
+				"fieldname": "ksa_gosi_month",
+				"fieldtype": "Date",
+				"label": "GOSI Month",
+				"insert_after": "user_remark",
+				"read_only": 1,
+				"no_copy": 1,
+				"print_hide": 1,
+				"depends_on": "ksa_gosi_month",
+			},
+		],
 		"Leave Allocation": [
 			{
 				"fieldname": "ksa_accrual_managed",
@@ -176,6 +312,29 @@ def _custom_field_labels():
 	from frappe import _
 
 	return [
+		_("Saudi HR"),
+		_("Nationality and Documents"),
+		_("Nationality Group"),
+		_("Saudi"),
+		_("GCC Citizen"),
+		_("Non-Saudi"),
+		_("Decides the social insurance rates and whether an Iqama is followed. Filled from the ID number when it is empty."),
+		_("National ID or Iqama Number"),
+		_("Iqama Expiry"),
+		_("Work Permit Expiry"),
+		_("Medical Insurance Expiry"),
+		_("Documents"),
+		_("Social Insurance (GOSI)"),
+		_("GOSI Subscriber Number"),
+		_("New System: First Insured on or After 3 July 2024"),
+		_("The pension share of the new system grows every July."),
+		_("Wage Registered at GOSI"),
+		_("Only if it is not the same as the basic salary and housing now. Empty: read from the salary."),
+		_("Own Rates (Exception)"),
+		_("For a GCC citizen (rates of the home country), or an employee GOSI does not insure (0 and 0)."),
+		_("Employee %"),
+		_("Employer %"),
+		_("GOSI Month"),
 		_("KSA Leave"),
 		_("Exclude from KSA Leave Accrual"),
 		_("This employee gets annual leave another way (for example a Leave Policy)."),
@@ -219,6 +378,7 @@ def after_migrate():
 	ensure_advance_components()
 	mobile_setup.take_over()
 	fill_new_settings()
+	insurance_setup.after_migrate()
 	mobile_setup.after_migrate()  # saves the settings, so after the defaults are in
 	my_page_setup.after_migrate()
 

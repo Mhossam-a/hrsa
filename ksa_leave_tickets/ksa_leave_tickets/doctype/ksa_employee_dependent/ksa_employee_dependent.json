@@ -9,11 +9,12 @@
   "relation",
   "date_of_birth",
   "id_number",
+  "iqama_expiry",
   "ticket_eligible"
  ],
  "fields": [
   {
-   "columns": 3,
+   "columns": 2,
    "fieldname": "dependent_name",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -21,7 +22,7 @@
    "reqd": 1
   },
   {
-   "columns": 2,
+   "columns": 1,
    "fieldname": "relation",
    "fieldtype": "Select",
    "in_list_view": 1,
@@ -44,6 +45,13 @@
    "label": "ID / Iqama / Passport"
   },
   {
+   "fieldname": "iqama_expiry",
+   "fieldtype": "Date",
+   "label": "Iqama Expiry",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
    "columns": 1,
    "default": "1",
    "fieldname": "ticket_eligible",
@@ -55,7 +63,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-20 10:00:00.000000",
+ "modified": "2026-12-23 08:00:00",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Employee Dependent",

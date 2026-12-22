@@ -5,6 +5,7 @@ from frappe import _
 from frappe.utils import flt, fmt_money, getdate, today
 
 from ksa_leave_tickets.reporting import BLUE, ORANGE, card, chart, currency_of, good_or_bad, total
+from ksa_leave_tickets.tickets.entitlements import ALONE, FAMILY, FAMILY_ONLY
 
 REQUEST = "KSA Ticket Request"
 TRAVELLER = "KSA Ticket Request Traveller"
@@ -19,18 +20,19 @@ def execute(filters=None):
 def get_columns():
 	return [
 		{"fieldname": "name", "label": _("Request"), "fieldtype": "Link", "options": REQUEST, "width": 135},
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 150},
 		{"fieldname": "department", "label": _("Department"), "fieldtype": "Link", "options": "Department", "width": 130},
-		{"fieldname": "posting_date", "label": _("Request Date"), "fieldtype": "Date", "width": 100},
+		{"fieldname": "posting_date", "label": _("Request Date"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "settlement", "label": _("Settlement"), "fieldtype": "Data", "width": 120},
-		{"fieldname": "destination", "label": _("Destination"), "fieldtype": "Link", "options": "KSA Ticket Destination", "width": 110},
-		{"fieldname": "travellers", "label": _("Travellers"), "fieldtype": "Int", "width": 85},
-		{"fieldname": "travel_date", "label": _("Departure Date"), "fieldtype": "Date", "width": 105},
-		{"fieldname": "return_date", "label": _("Return Date"), "fieldtype": "Date", "width": 100},
+		{"fieldname": "destination", "label": _("Destination"), "fieldtype": "Link", "options": "KSA Ticket Destination", "width": 150},
+		{"fieldname": "travelling", "label": _("Who Is Travelling"), "fieldtype": "Data", "width": 130},
+		{"fieldname": "travellers", "label": _("Number of Tickets"), "fieldtype": "Int", "width": 85},
+		{"fieldname": "travel_date", "label": _("Departure Date"), "fieldtype": "Date", "width": 115},
+		{"fieldname": "return_date", "label": _("Return Date"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "leave_application", "label": _("Leave Application"), "fieldtype": "Link", "options": "Leave Application", "width": 145},
-		{"fieldname": "leave_from_date", "label": _("Leave From"), "fieldtype": "Date", "width": 95},
-		{"fieldname": "leave_to_date", "label": _("Leave To"), "fieldtype": "Date", "width": 95},
+		{"fieldname": "leave_from_date", "label": _("Leave From"), "fieldtype": "Date", "width": 115},
+		{"fieldname": "leave_to_date", "label": _("Leave To"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "leave_status", "label": _("Leave Status"), "fieldtype": "Data", "width": 120},
 		{"fieldname": "total_amount", "label": _("Fare"), "fieldtype": "Currency", "options": "currency", "width": 110},
 		{"fieldname": "actual_cost", "label": _("Actual Cost"), "fieldtype": "Currency", "options": "currency", "width": 110},
@@ -45,7 +47,7 @@ def get_columns():
 
 def get_data(filters):
 	conditions = {}
-	for key in ("company", "employee", "status", "settlement"):
+	for key in ("company", "employee", "status", "settlement", "travelling"):
 		if filters.get(key):
 			conditions[key] = filters[key]
 	if filters.status != "Cancelled":
@@ -62,7 +64,7 @@ def get_data(filters):
 		REQUEST,
 		filters=conditions,
 		fields=[
-			"name", "employee", "employee_name", "department", "posting_date", "settlement", "destination",
+			"name", "employee", "employee_name", "department", "posting_date", "settlement", "travelling", "destination",
 			"travel_date", "return_date", "leave_application", "leave_from_date", "leave_to_date",
 			"leave_exception", "exception_reason", "ticket_policy", "total_amount", "actual_cost", "status",
 			"docstatus", "ticket_number", "additional_salary", "currency",
@@ -93,12 +95,14 @@ def get_data(filters):
 	for r in rows:
 		leave = leaves.get(r.leave_application)
 		r.travellers = travellers.get(r.name, 0)
-		r.leave_status, r.leave_problem = leave_state(r, leave, policies.get(r.ticket_policy))
+		needs_leave = policies.get(r.ticket_policy) and r.travelling != FAMILY_ONLY
+		r.leave_status, r.leave_problem = leave_state(r, leave, needs_leave)
 		r.over_fare = flt(r.actual_cost) - flt(r.total_amount) if r.actual_cost else 0
-		notes = attention(r, leave, policies.get(r.ticket_policy), on)
+		notes = attention(r, leave, needs_leave, on)
 		r.attention = "; ".join(notes)
 		r.settlement_raw, r.settlement = r.settlement, _(r.settlement)
 		r.status_raw, r.status = r.status, _(r.status)
+		r.travelling_raw, r.travelling = r.travelling, _(r.travelling or "")
 		if filters.only_attention and not notes:
 			continue
 		out.append(r)
@@ -156,9 +160,14 @@ def get_summary(rows, filters):
 	approved = [r for r in rows if r.docstatus == 1]
 	cash = [r for r in approved if r.settlement_raw == "Cash in Lieu"]
 	attention_count = sum(1 for r in rows if r.attention)
+	who = lambda choice: sum(1 for r in rows if r.travelling_raw == choice)  # noqa: E731
+	family_only = who(FAMILY_ONLY)
 	currency = currency_of(rows, filters.company)
 	return [
 		card(_("Requests"), len(rows), "Int"),
+		card(_("Travelling Alone"), who(ALONE), "Int"),
+		card(_("With Family"), who(FAMILY), "Int"),
+		*([card(_("Family Only"), family_only, "Int")] if family_only else []),
 		card(_("Pending Approval"), sum(1 for r in rows if r.status_raw == "Pending Approval"), "Int", "Orange"),
 		card(_("Approved Fares"), total(approved, "total_amount", 2), "Currency", "Blue", currency),
 		card(_("Paid as Cash"), total(cash, "total_amount", 2), "Currency", "Green", currency),

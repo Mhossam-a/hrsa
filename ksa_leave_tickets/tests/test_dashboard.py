@@ -9,7 +9,8 @@ import frappe
 
 from ksa_leave_tickets import dashboard
 from ksa_leave_tickets.accrual import engine
-from ksa_leave_tickets.guide import GUIDE_DIR, get_guide
+from ksa_leave_tickets.guide import TOPICS, get_guide
+from ksa_leave_tickets.guide import topic as guide_topic
 from ksa_leave_tickets.ksa_leave_tickets.dashboard_chart_source.ksa_status_breakdown.ksa_status_breakdown import (
 	get as status_breakdown,
 )
@@ -32,7 +33,7 @@ from ksa_leave_tickets.tickets import entitlements
 
 REGISTER = "KSA Ticket Register"
 REGISTER_MODULE = "ksa_leave_tickets.ksa_leave_tickets.report.ksa_ticket_register.ksa_ticket_register"
-APP_DIR = os.path.dirname(GUIDE_DIR)
+APP_DIR = frappe.get_app_path("ksa_leave_tickets")
 
 
 def full(name, **filters):
@@ -288,27 +289,38 @@ class TestDashboardAndGuide(BaseTestCase):
 		self.assertTrue(all(label.startswith("<") for label in out["labels"]))
 
 	def test_guide_in_both_languages(self):
-		js = open(
-			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_hr_settings", "ksa_hr_settings.js")
-		).read() + open(
-			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_ticket_policy", "ksa_ticket_policy.js")
-		).read() + open(
-			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_leave_settlement", "ksa_leave_settlement.js")
-		).read()
-		wanted = set(re.findall(r'"ksa-settings-guide", "([a-z-]+)"', js))
-		self.assertEqual(wanted, {"leave-settings", "ticket-policy", "end-of-service"})
+		forms = os.path.join(APP_DIR, "ksa_leave_tickets", "doctype")
+		wanted = set()
+		for name in ("ksa_hr_settings", "ksa_ticket_policy", "ksa_leave_settlement", "ksa_employment_contract"):
+			with open(os.path.join(forms, name, f"{name}.js")) as f:
+				wanted |= set(re.findall(r'"ksa-settings-guide", "([a-z-]+)"', f.read()))
+		self.assertEqual(wanted, {"leave-settings", "ticket-policy", "end-of-service", "contract"})
 		sections = None
 		for lang in ("ar", "en"):
 			out = get_guide(lang)
 			self.assertEqual(out["lang"], lang)
-			ids = re.findall(r'<a id="([a-z-]+)"', out["html"])
-			links = set(re.findall(r'href="#([a-z-]+)"', out["html"]))
+			self.assertEqual([topic["name"] for topic in out["topics"]], list(TOPICS))
+			html = "".join(topic["html"] for topic in out["topics"])
+			ids = re.findall(r'<a id="([a-z-]+)"', html)
+			links = set(re.findall(r'href="#([a-z-]+)"', html))
+			self.assertEqual(len(ids), len(set(ids)))
 			self.assertTrue(wanted <= set(ids))
 			self.assertTrue(links <= set(ids), links - set(ids))
-			self.assertIn("<table", out["html"])
+			self.assertNotIn(".md", html)
+			shape = [(topic["name"], topic["html"].count("<h2"), topic["html"].count("<tr")) for topic in out["topics"]]
+			for topic in out["topics"]:
+				self.assertTrue(topic["title"])
+				self.assertIn("<h2", topic["html"])
 			if sections is not None:
-				self.assertEqual(ids, sections)  # both languages have the same sections
-			sections = ids
+				self.assertEqual((ids, shape), sections)  # both languages say the same
+			sections = (ids, shape)
+
+	def test_guide_names_the_fields_as_the_screen_does(self):
+		with patch.object(frappe.local, "lang", "ar"):
+			html = guide_topic("contract", "ar")["html"]
+			self.assertIn(f'<strong title="HR Manager">{frappe._("HR Manager", "ar")}</strong>', html)
+		with patch.object(frappe.local, "lang", "en"):
+			self.assertIn("<strong>HR Manager</strong>", guide_topic("contract", "ar")["html"])
 
 	def test_guide_is_for_hr(self):
 		user = "_ksa_guide_employee@example.com"

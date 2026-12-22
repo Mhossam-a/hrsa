@@ -1,7 +1,7 @@
 {
  "cards": [
   {
-   "card": "Leave Accrued This Year (Days)",
+   "card": "Employees on Leave Today",
    "doctype": "Number Card Link",
    "idx": 1,
    "parent": "KSA Leave & Tickets",
@@ -9,7 +9,7 @@
    "parenttype": "Dashboard"
   },
   {
-   "card": "Leave Liability",
+   "card": "Documents to Renew",
    "doctype": "Number Card Link",
    "idx": 2,
    "parent": "KSA Leave & Tickets",
@@ -17,7 +17,7 @@
    "parenttype": "Dashboard"
   },
   {
-   "card": "Ticket Cost This Year",
+   "card": "Contracts Ending in 60 Days",
    "doctype": "Number Card Link",
    "idx": 3,
    "parent": "KSA Leave & Tickets",
@@ -25,7 +25,7 @@
    "parenttype": "Dashboard"
   },
   {
-   "card": "Salary Paid in Advance This Year",
+   "card": "Leave Accrued This Year (Days)",
    "doctype": "Number Card Link",
    "idx": 4,
    "parent": "KSA Leave & Tickets",
@@ -33,7 +33,7 @@
    "parenttype": "Dashboard"
   },
   {
-   "card": "Available Ticket Entitlements",
+   "card": "Leave Liability",
    "doctype": "Number Card Link",
    "idx": 5,
    "parent": "KSA Leave & Tickets",
@@ -41,7 +41,7 @@
    "parenttype": "Dashboard"
   },
   {
-   "card": "Ticket Entitlements Expiring in 60 Days",
+   "card": "Ticket Cost This Year",
    "doctype": "Number Card Link",
    "idx": 6,
    "parent": "KSA Leave & Tickets",
@@ -49,7 +49,7 @@
    "parenttype": "Dashboard"
   },
   {
-   "card": "Ticket Requests Pending Approval",
+   "card": "Salary Paid in Advance This Year",
    "doctype": "Number Card Link",
    "idx": 7,
    "parent": "KSA Leave & Tickets",
@@ -57,9 +57,33 @@
    "parenttype": "Dashboard"
   },
   {
-   "card": "Ticket Requests Needing Attention",
+   "card": "Available Ticket Entitlements",
    "doctype": "Number Card Link",
    "idx": 8,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Ticket Entitlements Expiring in 60 Days",
+   "doctype": "Number Card Link",
+   "idx": 9,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Ticket Requests Pending Approval",
+   "doctype": "Number Card Link",
+   "idx": 10,
+   "parent": "KSA Leave & Tickets",
+   "parentfield": "cards",
+   "parenttype": "Dashboard"
+  },
+  {
+   "card": "Ticket Requests Needing Attention",
+   "doctype": "Number Card Link",
+   "idx": 11,
    "parent": "KSA Leave & Tickets",
    "parentfield": "cards",
    "parenttype": "Dashboard"
@@ -138,7 +162,7 @@
  "idx": 0,
  "is_default": 0,
  "is_standard": 1,
- "modified": "2026-12-21 12:30:00.000000",
+ "modified": "2026-12-22 13:30:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Leave & Tickets",

@@ -17,6 +17,9 @@ after_app_uninstall = [
 	"ksa_leave_tickets.ksa_mobile_app.setup.after_other_app_uninstall",
 ]
 
+if int(_frappe_version.split(".")[0]) >= 16:
+	app_include_css = ["/assets/ksa_leave_tickets/css/rtl_charts.css"]  # its bar charts stretch an Arabic page
+
 doctype_js = {
 	"Leave Application": "public/js/leave_application.js",
 	"Employee": "public/js/employee.js",
@@ -106,6 +109,7 @@ scheduler_events = {
 	"daily_long": [
 		"ksa_leave_tickets.accrual.engine.scheduled_run",
 		"ksa_leave_tickets.tickets.entitlements.scheduled_generate",
+		"ksa_leave_tickets.residency.alerts.run",
 		"ksa_leave_tickets.ksa_end_of_service.doctype.eosb_provision.eosb_provision.auto_create",
 	],
 }
@@ -137,7 +141,10 @@ doc_events = {
 		"on_cancel": "ksa_leave_tickets.accrual.events.on_attendance_change",
 	},
 	"Employee": {
-		"validate": "ksa_leave_tickets.accrual.events.validate_employee_categories",
+		"validate": [
+			"ksa_leave_tickets.accrual.events.validate_employee_categories",
+			"ksa_leave_tickets.insurance.employee.validate",
+		],
 		"on_update": "ksa_leave_tickets.accrual.events.on_employee_update",
 	},
 	"Journal Entry": {
@@ -155,6 +162,7 @@ doc_events = {
 		"on_trash": f"{_ADVANCE}.on_payroll_entry_trash",
 	},
 	"Salary Slip": {
+		"validate": "ksa_leave_tickets.insurance.slip.on_validate",
 		"after_insert": f"{_ADVANCE}.sync_salary_slip",
 		"on_submit": f"{_ADVANCE}.sync_salary_slip",
 		"on_cancel": f"{_ADVANCE}.sync_salary_slip",

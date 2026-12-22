@@ -83,6 +83,16 @@ def write(emp, field, value):
 	emp.set(field, value)
 
 
+def complete(emp, field, value):
+	"""A contract from before a family field was added kept shorter rows: the rest comes from the
+	employee's own row of the same person, so cancelling neither loses it nor sees it as a change."""
+	if field != "ksa_dependents":
+		return value
+	size = len(now.FAMILY_FIELDS)
+	have = {tuple(row[:2]): row for row in stored(emp, field)}
+	return [row + have.get(tuple(row[:2]), [""] * size)[len(row) :] for row in value or []]
+
+
 def set_employee(doc, emp, entry, do):
 	values = do["values"]
 	old = {field: stored(emp, field) for field in values}
@@ -234,8 +244,8 @@ def undo_employee(emp, row):
 	data = json.loads(row.undo or "{}")
 	back = False
 	for field, new in (data.get("new") or {}).items():
-		if (stored(emp, field) or None) == (new or None):
-			write(emp, field, data["old"][field])
+		if (stored(emp, field) or None) == (complete(emp, field, new) or None):
+			write(emp, field, complete(emp, field, data["old"][field]))
 			back = True
 	return back
 

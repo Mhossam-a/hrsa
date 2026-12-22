@@ -9,7 +9,8 @@ ASSIGNMENT = "Salary Structure Assignment"
 SHIFT = "Shift Assignment"
 HOLIDAYS = "Holiday List Assignment"  # HRMS v16; on v15 the list is a field of the Employee
 CATEGORIES = "ksa_leave_categories"
-FAMILY_FIELDS = ("dependent_name", "relation", "date_of_birth", "id_number", "ticket_eligible")
+FAMILY_FIELDS = ("dependent_name", "relation", "date_of_birth", "id_number", "ticket_eligible", "iqama_expiry")
+FAMILY_DATES = ("date_of_birth", "iqama_expiry")
 
 
 def assignment_on(employee, on):

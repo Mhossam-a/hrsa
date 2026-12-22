@@ -1,0 +1,6 @@
+/* Frappe 16 measures the labels of a bar chart in a hidden box 9999px to the left. On a right to left desk
+   that side scrolls, so the page became ten screens wide. The other side does not scroll. */
+html[dir="rtl"] body > div[style*="left: -9999px"][style*="visibility: hidden"] {
+	left: auto !important;
+	right: -9999px !important;
+}

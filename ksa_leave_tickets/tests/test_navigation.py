@@ -30,7 +30,7 @@ class TestNavigation(BaseTestCase):
 
 	def test_same_links_on_every_version(self):
 		self.assertEqual(links(SIDEBAR), links(OLD_SIDEBAR))
-		self.assertEqual(links(SIDEBAR)[2:], links(WORKSPACE, "links"))  # after Home and Dashboard
+		self.assertEqual(links(SIDEBAR)[3:], links(WORKSPACE, "links"))  # after Home, People Board and Dashboard
 
 	def test_every_screen_of_the_app_is_listed(self):
 		listed = {name for _type, name in links(SIDEBAR)}

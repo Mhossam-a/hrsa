@@ -204,6 +204,11 @@ class TestMyPage(BaseTestCase):
 		frappe.db.set_value("Employee", self.emp, "contract_end_date", add_days(TODAY, 40))
 		self.assertEqual(self.page()["contract"]["days_left"], 40)
 
+	def test_the_documents_that_end_first_come_first(self):
+		self.assertEqual(self.page()["documents"], [])
+		frappe.db.set_value("Employee", self.emp, {"ksa_iqama_expiry": add_days(TODAY, 100), "ksa_medical_expiry": add_days(TODAY, 20)})
+		self.assertEqual([(r["label"], r["days_left"], r["state"]) for r in self.page()["documents"]], [("Medical Insurance", 20, "Expires Soon"), ("Iqama", 100, "Valid")])
+
 	def test_the_salary_is_shown_to_its_owner_and_can_be_switched_off(self):
 		self.assertEqual(self.page()["salary"]["base"], 8000)
 		frappe.db.set_single_value(SETTINGS, "my_page_salary", 0)

@@ -4,6 +4,7 @@ frappe.query_reports["KSA Ticket Register"] = {
 		{ fieldname: "employee", label: __("Employee"), fieldtype: "Link", options: "Employee" },
 		{ fieldname: "status", label: __("Status"), fieldtype: "Select", options: "\nDraft\nPending Approval\nApproved\nIssued\nRejected\nCancelled" },
 		{ fieldname: "settlement", label: __("Settlement"), fieldtype: "Select", options: "\nCompany Booking\nCash in Lieu" },
+		{ fieldname: "travelling", label: __("Who Is Travelling"), fieldtype: "Select", options: "\nEmployee and Family\nEmployee Only\nFamily Only" },
 		{ fieldname: "from_date", label: __("Request Date From"), fieldtype: "Date", default: frappe.datetime.year_start() },
 		{ fieldname: "to_date", label: __("Request Date To"), fieldtype: "Date", default: frappe.datetime.year_end() },
 		{ fieldname: "only_attention", label: __("Only Needing Attention"), fieldtype: "Check" },

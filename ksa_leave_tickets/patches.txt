@@ -4,3 +4,4 @@ ksa_leave_tickets.patches.one_settings_screen
 [post_model_sync]
 ksa_leave_tickets.patches.leave_use_settings_defaults
 ksa_leave_tickets.patches.salary_settings_defaults
+ksa_leave_tickets.patches.ticket_people

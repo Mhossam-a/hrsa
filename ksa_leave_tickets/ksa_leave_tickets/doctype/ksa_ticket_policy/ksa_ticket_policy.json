@@ -23,6 +23,7 @@
   "covers_children",
   "max_children",
   "child_max_age",
+  "family_separately",
   "leave_section",
   "requires_leave",
   "min_leave_days",
@@ -143,6 +144,14 @@
    "label": "Child Age Limit"
   },
   {
+   "fieldname": "family_separately",
+   "fieldtype": "Check",
+   "label": "Family Can Travel Separately",
+   "default": "0",
+   "depends_on": "eval:doc.covers_spouse || doc.covers_children",
+   "description": "On: the employee can travel alone, and the family uses their tickets later in another request, until the tickets expire. Off: one request for everybody, and whoever does not travel loses the ticket."
+  },
+  {
    "fieldname": "leave_section",
    "fieldtype": "Section Break",
    "label": "Proof of Leave"
@@ -211,7 +220,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-21 11:10:00.000000",
+ "modified": "2026-12-23 08:30:00",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Ticket Policy",

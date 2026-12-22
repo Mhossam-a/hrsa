@@ -7,7 +7,7 @@ const GET = "ksa_leave_tickets.ksa_my_page.api.get";
 const TICKET = "KSA Ticket Request";
 const LEAVE = "Leave Application";
 const FIRST_ROWS = 8;
-const COLORS = { leave: "#059669", tickets: "#0284c7", contract: "#475569", salary: "#b45309", shift: "#0891b2", custody: "#ea580c" };
+const COLORS = { leave: "#059669", tickets: "#0284c7", contract: "#475569", documents: "#0f766e", salary: "#b45309", shift: "#0891b2", custody: "#ea580c" };
 const STATE_COLORS = { waiting: "#c2700a", approved: "#15803d", rejected: "#dc2626", draft: "#2563eb", cancelled: "#64748b" };
 
 const esc = (text) => frappe.utils.escape_html(String(text == null ? "" : text));
@@ -87,7 +87,7 @@ class MyPage {
 			this.box.innerHTML = `<div class="mp-list"><div class="mp-empty">${text}${choose}</div></div>`;
 			return;
 		}
-		const cards = [this.leave(), this.tickets(), this.contract(), this.salary(), this.shift(), this.custody()].filter(Boolean);
+		const cards = [this.leave(), this.tickets(), this.contract(), this.documents(), this.salary(), this.shift(), this.custody()].filter(Boolean);
 		this.box.innerHTML =
 			this.head() + this.new_requests() + this.approvals() + `<div class="mp-cards">${cards.join("")}</div><section class="mp-section mp-requests"></section>`;
 		this.draw_requests();
@@ -209,6 +209,18 @@ class MyPage {
 			${line(__("Probation Ends"), day(c.probation_end))}${line(__("Notice"), c.notice_days ? days(c.notice_days) : "")}
 			${line(__("Renewed Until"), c.renewed_until ? (/^\d{4}-/.test(c.renewed_until) ? day(c.renewed_until) : esc(c.renewed_until)) : "")}</div>`;
 		return this.card("contract", "scroll-text", __("My Contract"), body);
+	}
+
+	documents() {
+		const rows = this.data.documents || [];
+		if (!rows.length) return "";
+		const [first] = rows;
+		const left = first.days_left < 0 ? __("ended") : __("days left");
+		const name = (r) => `${r.label}${r.dependent ? ` (${r.dependent})` : ""}`; // line() escapes it
+		const body = `<div class="mp-big mp-num">${first.days_left < 0 ? day(first.expiry) : number(first.days_left)} <small>${left}</small></div>
+			<p class="mp-muted">${esc(name(first))}</p>
+			<div class="mp-lines mp-num">${rows.map((r) => line(name(r), ["Expired", "Expires Soon"].includes(r.state) ? `<b style="color:var(--${r.state === "Expired" ? "red" : "orange"}-600)">${day(r.expiry)}</b>` : day(r.expiry))).join("")}</div>`;
+		return this.card("documents", "id-card", __("My Documents"), body);
 	}
 
 	salary() {

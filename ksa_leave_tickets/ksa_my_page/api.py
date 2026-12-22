@@ -13,6 +13,7 @@ from ksa_leave_tickets.ksa_mobile_app.api import approvals, attendance, custody,
 from ksa_leave_tickets.ksa_mobile_app.api.core import _currency, _next_holidays
 from ksa_leave_tickets.ksa_mobile_app.utils import can, employee_row, get_employee, safe
 from ksa_leave_tickets.ksa_my_page import requests
+from ksa_leave_tickets.residency.documents import of_employee
 from ksa_leave_tickets.tickets.entitlements import covered, summarize
 
 HR_ROLES = ("HR Manager", "HR User", "System Manager")
@@ -40,6 +41,7 @@ def get(employee: str | None = None):
 		"leave": part("leave", lambda: leave_card(emp)),
 		"tickets": part("tickets", lambda: ticket_card(emp)),
 		"contract": part("contract", lambda: contract_card(emp)),
+		"documents": part("documents", lambda: documents_card(emp)),
 		"salary": part("salary", lambda: salary_card(emp, own)),
 		"shift": part("shift", lambda: attendance.get_shift(emp)),
 		"holidays": part("holidays", lambda: _next_holidays(emp), []),
@@ -180,6 +182,16 @@ def contract_card(emp) -> dict | None:
 		if last.name != row.name and (not last.end_date or getdate(last.end_date) > getdate(row.end_date)):
 			out["renewed_until"] = str(last.end_date) if last.end_date else _("Open-Ended")
 	return out
+
+
+def documents_card(emp) -> list:
+	"""Iqama, work permit, medical insurance and passport, the family's Iqamas too: the first to end first."""
+	doc = frappe.get_doc("Employee", emp.name)
+	rows = [r for r in of_employee(doc, family=doc.get("ksa_dependents")) if r.expiry]
+	return [
+		{"label": _(r.document), "dependent": r.dependent, "expiry": str(r.expiry), "days_left": r.days_left, "state": r.state}
+		for r in sorted(rows, key=lambda r: r.expiry)
+	]
 
 
 def salary_card(emp, own) -> dict | None:

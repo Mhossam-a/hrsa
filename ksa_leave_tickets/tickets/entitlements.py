@@ -16,6 +16,10 @@ from ksa_leave_tickets.accrual import calc
 ENTITLEMENT = "KSA Ticket Entitlement"
 REQUEST = "KSA Ticket Request"
 POLICY = "KSA Ticket Policy"
+TRAVELLER = "KSA Ticket Request Traveller"
+
+# who is travelling (Ticket Request)
+FAMILY, ALONE, FAMILY_ONLY = "Employee and Family", "Employee Only", "Family Only"
 
 
 # --------------------------------------------------------------------------- pricing
@@ -74,14 +78,27 @@ def fare_for(policy, destination: str, traveller_type: str) -> float | None:
 
 
 def summarize(travellers: list[dict]) -> str:
+	if [t["traveller_type"] for t in travellers] == ["Employee"]:
+		return _("Employee Only")
 	spouses = sum(1 for t in travellers if t["traveller_type"] == "Spouse")
 	children = sum(1 for t in travellers if t["traveller_type"] == "Child")
-	parts = [_("Employee")]
+	parts = [_("Employee")] if any(t["traveller_type"] == "Employee" for t in travellers) else []
 	if spouses:
 		parts.append(_("{0} spouse").format(spouses) if spouses == 1 else _("{0} spouses").format(spouses))
 	if children:
 		parts.append(_("{0} child").format(children) if children == 1 else _("{0} children").format(children))
 	return " + ".join(parts)
+
+
+def shown(summary: str | None) -> str:
+	"""A stored summary in the reader's language: the nightly job writes it in the site's."""
+	out = []
+	for part in (summary or "").split(" + "):
+		count, _space, word = part.partition(" ")
+		if count.isdigit() and word in ("spouse", "spouses", "child", "children"):
+			part = summarize([{"traveller_type": "Spouse" if word.startswith("spouse") else "Child"}] * int(count))
+		out.append(_(part))
+	return " + ".join(out)
 
 
 def estimate(employee, policy, destination, on: date):
@@ -97,6 +114,34 @@ def estimate(employee, policy, destination, on: date):
 		t["fare"] = fare or 0
 		amount += flt(fare)
 	return amount, travellers, sorted(set(missing))
+
+
+def person_key(traveller_type, name) -> tuple:
+	"""The same person in two requests. There is only one employee, whatever name is on the ticket."""
+	return (traveller_type, "" if traveller_type == "Employee" else (name or "").strip().casefold())
+
+
+def taken(entitlement: str, exclude: str | None = None) -> set:
+	"""The people with a ticket in a request of this entitlement that is waiting or approved."""
+	requests = frappe.get_all(
+		REQUEST,
+		filters={"entitlement": entitlement, "docstatus": ("<", 2), "status": ("!=", "Rejected"), "name": ("!=", exclude or "")},
+		pluck="name",
+	)
+	rows = frappe.get_all(
+		TRAVELLER,
+		filters={"parenttype": REQUEST, "parent": ("in", requests or [""])},
+		fields=["traveller_type", "traveller_name"],
+	)
+	return {person_key(r.traveller_type, r.traveller_name) for r in rows}
+
+
+def still_waiting(ent, policy=None, exclude: str | None = None, on: date | None = None) -> list[dict]:
+	"""The people of an entitlement who have no request yet, with their fares."""
+	policy = policy or frappe.get_cached_doc(POLICY, ent.ticket_policy)
+	people = estimate(ent.employee, policy, ent.destination, getdate(on or today()))[1]
+	gone = taken(ent.name, exclude)
+	return [p for p in people if person_key(p["traveller_type"], p["traveller_name"]) not in gone]
 
 
 # --------------------------------------------------------------------------- status
@@ -115,6 +160,16 @@ def derive_status(ent, as_of: date | None = None):
 	)
 	if requests:
 		top = requests[0]
+		if (
+			all(r.docstatus == 1 for r in requests)
+			and getdate(ent.expiry_date) >= as_of
+			and cint(frappe.get_cached_value(POLICY, ent.ticket_policy, "family_separately"))
+			and still_waiting(ent)
+		):
+			return "Available", top.name  # somebody travelled, and the others can still ask for their tickets
+		waiting = next((r for r in requests if r.docstatus == 0), None)
+		if waiting and top.docstatus == 1:
+			return "Requested", waiting.name
 		if top.docstatus == 1:
 			return ("Cashed" if top.settlement == "Cash in Lieu" else "Used"), top.name
 		return "Requested", top.name
@@ -126,8 +181,20 @@ def derive_status(ent, as_of: date | None = None):
 def refresh_status(name: str, as_of=None):
 	ent = frappe.get_doc(ENTITLEMENT, name)
 	status, request = derive_status(ent, as_of)
-	if (status, request) != (ent.status, ent.ticket_request):
-		frappe.db.set_value(ENTITLEMENT, name, {"status": status, "ticket_request": request}, update_modified=False)
+	values = {"status": status, "ticket_request": request}
+	partly = status == "Available" and bool(request)
+	if partly or (cint(ent.partly_used) and status != "Requested"):
+		# the people and the cost are those of whoever is still waiting; all of them again once it is closed
+		policy = frappe.get_cached_doc(POLICY, ent.ticket_policy)
+		people = still_waiting(ent, policy) if partly else estimate(ent.employee, policy, ent.destination, getdate(ent.due_date))[1]
+		values |= {
+			"travellers_summary": summarize(people),
+			"people": len(people),
+			"estimated_amount": sum(flt(p["fare"]) for p in people),
+			"partly_used": int(partly),
+		}
+	if any(values[k] != ent.get(k) for k in values):
+		frappe.db.set_value(ENTITLEMENT, name, values, update_modified=False)
 	return status
 
 
@@ -204,6 +271,7 @@ def create_entitlement(emp, policy, cycle_no, due: date, summary):
 			"expiry_date": expiry,
 			"destination": emp.ksa_ticket_destination,
 			"travellers_summary": summarize(travellers),
+			"people": len(travellers),
 			"estimated_amount": amount,
 			"currency": frappe.get_cached_value("Company", emp.company, "default_currency"),
 			"status": "Available",

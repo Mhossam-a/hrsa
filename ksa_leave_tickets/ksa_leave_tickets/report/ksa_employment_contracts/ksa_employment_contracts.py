@@ -41,7 +41,7 @@ def execute(filters=None):
 
 def columns(show):
 	employee = [
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 130},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},
 		{"fieldname": "department", "label": _("Department"), "fieldtype": "Link", "options": "Department", "width": 140},
 	]
@@ -56,9 +56,9 @@ def columns(show):
 		{"fieldname": "name", "label": _("Contract"), "fieldtype": "Link", "options": CONTRACT, "width": 150},
 		*employee,
 		{"fieldname": "contract_type", "label": _("Contract Type"), "fieldtype": "Data", "width": 110},
-		{"fieldname": "start_date", "label": _("From"), "fieldtype": "Date", "width": 100},
-		{"fieldname": "end_date", "label": _("To"), "fieldtype": "Date", "width": 100},
-		{"fieldname": "days_left", "label": _("Days Left"), "fieldtype": "Int", "width": 90},
+		{"fieldname": "start_date", "label": _("From"), "fieldtype": "Date", "width": 115},
+		{"fieldname": "end_date", "label": _("To"), "fieldtype": "Date", "width": 115},
+		{"fieldname": "days_left", "label": _("Days Left"), "fieldtype": "Int", "width": 115},
 		{"fieldname": "renewal_no", "label": _("Times Renewed"), "fieldtype": "Int", "width": 100},
 		{"fieldname": "probation_end", "label": _("Probation Ends On"), "fieldtype": "Date", "width": 120},
 		{"fieldname": "law", "label": _("Article 55"), "fieldtype": "Data", "width": 230},

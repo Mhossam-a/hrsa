@@ -18,7 +18,7 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},
 		{"fieldname": "month", "label": _("Month"), "fieldtype": "Data", "width": 85},
 		{"fieldname": "service_years", "label": _("Years"), "fieldtype": "Int", "width": 65, "disable_total": 1},

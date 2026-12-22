@@ -7,6 +7,8 @@ from frappe.utils import flt, today
 LIABILITY = "KSA Leave Liability"
 REGISTER = "KSA Ticket Register"
 CONTRACTS = "KSA Employment Contracts"
+PRESENCE = "KSA Presence by Department"
+DOCUMENTS = "KSA Residency and Documents"
 
 # The dashboard and the charts that are not on the workspace: listed here so their names are
 # picked up for translation (the desk shows them through __()).
@@ -80,4 +82,37 @@ def contracts_ending(filters=None):
 		"fieldtype": "Int",
 		"route": ["query-report", CONTRACTS],
 		"route_options": {"show": "Ending Soon", "days": 60, "company": company or ""},
+	}
+
+
+@frappe.whitelist()
+def on_leave_today(filters=None):
+	"""Employees away today; the click opens the board."""
+	if not _allowed(PRESENCE):
+		return {"value": None}
+	from ksa_leave_tickets.people import LEAVE
+	from ksa_leave_tickets.people.presence import on_day
+
+	return {
+		"value": sum(1 for r in on_day(company=_company()) if r.state == LEAVE),
+		"fieldtype": "Int",
+		"route": ["ksa-people-board"],
+	}
+
+
+@frappe.whitelist()
+def documents_to_renew(filters=None):
+	"""Iqamas, work permits, medical insurance and passports that ended or end soon."""
+	if not _allowed(DOCUMENTS):
+		return {"value": None}
+	from ksa_leave_tickets.residency import EXPIRED, SOON
+	from ksa_leave_tickets.residency.documents import collect, counts
+
+	company = _company()
+	n = counts(collect(company))
+	return {
+		"value": n[EXPIRED] + n[SOON],
+		"fieldtype": "Int",
+		"route": ["query-report", DOCUMENTS],
+		"route_options": {"show": "To Renew", "company": company or ""},
 	}

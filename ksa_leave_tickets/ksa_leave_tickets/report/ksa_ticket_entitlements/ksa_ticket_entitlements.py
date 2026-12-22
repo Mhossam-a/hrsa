@@ -5,6 +5,7 @@ from frappe import _
 from frappe.utils import getdate
 
 from ksa_leave_tickets.reporting import BLUE, GREEN, GREY, ORANGE, RED, card, chart, currency_of, group
+from ksa_leave_tickets.tickets.entitlements import shown
 
 STATUS_COLORS = {"Available": GREEN, "Requested": BLUE, "Used": GREY, "Cashed": ORANGE, "Expired": RED, "Cancelled": "#5e64ff"}
 
@@ -12,26 +13,29 @@ STATUS_COLORS = {"Available": GREEN, "Requested": BLUE, "Used": GREY, "Cashed": 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	columns = [
-		{"fieldname": "name", "label": _("Entitlement"), "fieldtype": "Link", "options": "KSA Ticket Entitlement", "width": 140},
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "name", "label": _("Entitlement"), "fieldtype": "Link", "options": "KSA Ticket Entitlement", "width": 150},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 160},
-		{"fieldname": "ticket_policy", "label": _("Policy"), "fieldtype": "Link", "options": "KSA Ticket Policy", "width": 130},
-		{"fieldname": "due_date", "label": _("Due"), "fieldtype": "Date", "width": 95},
-		{"fieldname": "expiry_date", "label": _("Expires"), "fieldtype": "Date", "width": 95},
-		{"fieldname": "days_left", "label": _("Days Left"), "fieldtype": "Int", "width": 80, "disable_total": 1},
-		{"fieldname": "status", "label": _("Status"), "fieldtype": "Data", "width": 90},
-		{"fieldname": "destination", "label": _("Destination"), "fieldtype": "Link", "options": "KSA Ticket Destination", "width": 120},
-		{"fieldname": "travellers_summary", "label": _("Travellers"), "fieldtype": "Data", "width": 190},
+		{"fieldname": "ticket_policy", "label": _("Policy"), "fieldtype": "Link", "options": "KSA Ticket Policy", "width": 150},
+		{"fieldname": "due_date", "label": _("Due"), "fieldtype": "Date", "width": 115},
+		{"fieldname": "expiry_date", "label": _("Expires"), "fieldtype": "Date", "width": 115},
+		{"fieldname": "days_left", "label": _("Days Left"), "fieldtype": "Int", "width": 115, "disable_total": 1},
+		{"fieldname": "status", "label": _("Status"), "fieldtype": "Select", "width": 90},
+		{"fieldname": "destination", "label": _("Destination"), "fieldtype": "Link", "options": "KSA Ticket Destination", "width": 150},
+		{"fieldname": "travellers_summary", "label": _("Tickets For"), "fieldtype": "Data", "width": 190},
+		{"fieldname": "people", "label": _("Number of Tickets"), "fieldtype": "Int", "width": 85},
 		{"fieldname": "estimated_amount", "label": _("Estimated"), "fieldtype": "Currency", "options": "currency", "width": 110},
-		{"fieldname": "ticket_request", "label": _("Request"), "fieldtype": "Link", "options": "KSA Ticket Request", "width": 130},
+		{"fieldname": "ticket_request", "label": _("Request"), "fieldtype": "Link", "options": "KSA Ticket Request", "width": 150},
 		{"fieldname": "settled_amount", "label": _("Approved Fare"), "fieldtype": "Currency", "options": "currency", "width": 115},
-		{"fieldname": "settlement", "label": _("Settlement"), "fieldtype": "Data", "width": 120},
+		{"fieldname": "settlement", "label": _("Settlement"), "fieldtype": "Select", "width": 120},
 		{"fieldname": "currency", "label": _("Currency"), "fieldtype": "Link", "options": "Currency", "hidden": 1},
 	]
 	conditions = {}
 	for key in ("company", "employee", "ticket_policy", "status"):
 		if filters.get(key):
 			conditions[key] = filters[key]
+	if filters.tickets_for:
+		conditions["people"] = (">", 1) if filters.tickets_for == "With Family" else ("<=", 1)
 	if filters.from_date:
 		conditions["due_date"] = (">=", filters.from_date)
 	if filters.to_date:
@@ -43,7 +47,7 @@ def execute(filters=None):
 		filters=conditions,
 		fields=[
 			"name", "employee", "employee_name", "ticket_policy", "due_date", "expiry_date", "status", "destination",
-			"travellers_summary", "estimated_amount", "ticket_request", "currency",
+			"travellers_summary", "people", "partly_used", "estimated_amount", "ticket_request", "currency",
 		],
 		order_by="due_date asc",
 		limit_page_length=0,
@@ -57,6 +61,9 @@ def execute(filters=None):
 			requests[req.name] = req
 	today = getdate()
 	for r in rows:
+		r.travellers_summary = shown(r.travellers_summary)
+		if r.partly_used:
+			r.travellers_summary = _("Still waiting: {0}").format(r.travellers_summary)
 		r.days_left = (getdate(r.expiry_date) - today).days if r.status in ("Available", "Requested") else None
 		req = requests.get(r.ticket_request)
 		if req:
@@ -71,6 +78,7 @@ def get_summary(rows, filters):
 	open_value = sum(r.estimated_amount or 0 for r in rows if r.status in ("Available", "Requested"))
 	return [
 		card(_("Available"), count("Available"), "Int", "Green"),
+		card(_("Available, With Family"), sum(1 for r in rows if r.status == "Available" and (r.people or 0) > 1), "Int", "Green"),
 		card(_("Requested"), count("Requested"), "Int", "Blue"),
 		card(_("Used or Cashed"), count("Used", "Cashed"), "Int", "Grey"),
 		card(_("Expired"), count("Expired"), "Int", "Red" if count("Expired") else "Grey"),
@@ -85,6 +93,5 @@ def get_chart(rows):
 		[_(k) for k in counts],
 		[(_("Entitlements"), counts.values())],
 		kind="donut",
-		fieldtype="Int",
 		colors=[STATUS_COLORS.get(k, GREY) for k in counts],
 	)

@@ -20,7 +20,7 @@ def execute(filters=None):
 	if not leave_type:
 		frappe.throw(_("Set the Annual Leave Type in KSA HR Settings or choose a Leave Type"))
 	columns = [
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},
 		{"fieldname": "department", "label": _("Department"), "fieldtype": "Link", "options": "Department", "width": 140},
 		{"fieldname": "balance", "label": _("Leave Balance (Days)"), "fieldtype": "Float", "precision": 3, "width": 140},

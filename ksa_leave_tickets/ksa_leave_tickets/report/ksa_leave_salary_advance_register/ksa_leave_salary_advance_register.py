@@ -9,15 +9,15 @@ from ksa_leave_tickets.reporting import BLUE, card, chart, currency_of, good_or_
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	columns = [
-		{"fieldname": "name", "label": _("Advance"), "fieldtype": "Link", "options": "KSA Leave Salary Advance", "width": 140},
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "name", "label": _("Advance"), "fieldtype": "Link", "options": "KSA Leave Salary Advance", "width": 150},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 160},
 		{"fieldname": "month", "label": _("Salary Month"), "fieldtype": "Data", "width": 100},
-		{"fieldname": "advance_type", "label": _("What to Pay Early"), "fieldtype": "Data", "width": 130},
+		{"fieldname": "advance_type", "label": _("What to Pay Early"), "fieldtype": "Select", "width": 130},
 		{"fieldname": "leave_application", "label": _("Leave"), "fieldtype": "Link", "options": "Leave Application", "width": 140},
-		{"fieldname": "leave_from", "label": _("Leave From"), "fieldtype": "Date", "width": 95},
-		{"fieldname": "leave_to", "label": _("Leave To"), "fieldtype": "Date", "width": 95},
-		{"fieldname": "status", "label": _("Status"), "fieldtype": "Data", "width": 150},
+		{"fieldname": "leave_from", "label": _("Leave From"), "fieldtype": "Date", "width": 115},
+		{"fieldname": "leave_to", "label": _("Leave To"), "fieldtype": "Date", "width": 115},
+		{"fieldname": "status", "label": _("Status"), "fieldtype": "Select", "width": 150},
 		{"fieldname": "payroll_entry", "label": _("Payroll Entry"), "fieldtype": "Link", "options": "Payroll Entry", "width": 150},
 		{"fieldname": "salary_slip", "label": _("Salary Slip"), "fieldtype": "Link", "options": "Salary Slip", "width": 170},
 		{"fieldname": "net_pay", "label": _("Net Pay"), "fieldtype": "Currency", "options": "currency", "width": 110},

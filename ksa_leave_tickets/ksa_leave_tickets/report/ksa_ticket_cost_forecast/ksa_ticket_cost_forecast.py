@@ -8,7 +8,7 @@ from frappe import _
 from frappe.utils import add_months, getdate, today
 
 from ksa_leave_tickets.reporting import card, currency_of
-from ksa_leave_tickets.tickets.entitlements import ENTITLEMENT, POLICY, due_dates, estimate, summarize
+from ksa_leave_tickets.tickets.entitlements import ENTITLEMENT, POLICY, due_dates, estimate, shown, summarize
 
 
 def execute(filters=None):
@@ -16,12 +16,12 @@ def execute(filters=None):
 	start = getdate(filters.from_date or today())
 	end = getdate(filters.to_date or add_months(start, 12))
 	columns = [
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 160},
-		{"fieldname": "due_date", "label": _("Due"), "fieldtype": "Date", "width": 95},
+		{"fieldname": "due_date", "label": _("Due"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "month", "label": _("Month"), "fieldtype": "Data", "width": 80},
 		{"fieldname": "source", "label": _("Source"), "fieldtype": "Data", "width": 110},
-		{"fieldname": "destination", "label": _("Destination"), "fieldtype": "Link", "options": "KSA Ticket Destination", "width": 120},
+		{"fieldname": "destination", "label": _("Destination"), "fieldtype": "Link", "options": "KSA Ticket Destination", "width": 150},
 		{"fieldname": "travellers", "label": _("Travellers"), "fieldtype": "Data", "width": 190},
 		{"fieldname": "amount", "label": _("Estimated Cost"), "fieldtype": "Currency", "options": "currency", "width": 130},
 		{"fieldname": "note", "label": _("Note"), "fieldtype": "Data", "width": 240},
@@ -50,7 +50,7 @@ def open_entitlements(filters, end):
 				"month": getdate(e.due_date).strftime("%Y-%m"),
 				"source": _(e.status),
 				"destination": e.destination,
-				"travellers": e.travellers_summary,
+				"travellers": shown(e.travellers_summary),
 				"amount": e.estimated_amount,
 				"note": _("Expires {0}").format(frappe.format(e.expiry_date, "Date")),
 				"currency": e.currency,

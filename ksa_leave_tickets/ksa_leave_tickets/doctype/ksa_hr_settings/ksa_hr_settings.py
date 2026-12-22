@@ -4,6 +4,7 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, today
 
 from ksa_leave_tickets.accrual import calc
+from ksa_leave_tickets.insurance import setup as insurance
 from ksa_leave_tickets.ksa_end_of_service import award
 from ksa_leave_tickets.ksa_end_of_service import calculation as eosb
 from ksa_leave_tickets.ksa_mobile_app import settings as mobile
@@ -64,6 +65,7 @@ class KSAHRSettings(Document):
 		self.validate_posted_history()
 		self.validate_company_accounts()
 		award.validate_rules(self)
+		insurance.validate(self)
 		if self.enabled and self.mode == "Live":
 			self.validate_live()
 

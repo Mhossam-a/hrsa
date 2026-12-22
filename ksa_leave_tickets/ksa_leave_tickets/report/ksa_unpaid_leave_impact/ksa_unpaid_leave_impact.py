@@ -12,7 +12,7 @@ from ksa_leave_tickets.reporting import ORANGE, card, chart, group, total
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	columns = [
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},
 		{"fieldname": "month", "label": _("Month"), "fieldtype": "Data", "width": 85},
 		{"fieldname": "unpaid_days", "label": _("Unpaid Days"), "fieldtype": "Float", "precision": 2, "width": 100},

@@ -1,10 +1,23 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, flt
+from frappe.utils import cint, flt, today
+
+from ksa_leave_tickets.tickets.entitlements import ENTITLEMENT, refresh_status
 
 
 class KSATicketPolicy(Document):
+	def on_update(self):
+		if self.has_value_changed("family_separately") and self.get_doc_before_save():
+			# the family of an employee who already travelled gets the tickets back, or loses them
+			frappe.clear_document_cache(self.doctype, self.name)  # the old choice would be read otherwise
+			for name in frappe.get_all(
+				ENTITLEMENT,
+				filters={"ticket_policy": self.name, "cancelled": 0, "expiry_date": (">=", today()), "ticket_request": ("is", "set")},
+				pluck="name",
+			):
+				refresh_status(name)
+
 	def validate(self):
 		if cint(self.cycle_years) < 1:
 			frappe.throw(_("Every N Years must be at least 1"))

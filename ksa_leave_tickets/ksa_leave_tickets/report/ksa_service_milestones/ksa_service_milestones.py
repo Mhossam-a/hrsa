@@ -22,11 +22,11 @@ def execute(filters=None):
 	window_to = calc.month_end(calc.add_months(on, ahead))
 
 	columns = [
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},
 		{"fieldname": "department", "label": _("Department"), "fieldtype": "Link", "options": "Department", "width": 140},
-		{"fieldname": "leave_category", "label": _("Leave Category"), "fieldtype": "Link", "options": "KSA Leave Category", "width": 130},
-		{"fieldname": "service_start", "label": _("Service Start"), "fieldtype": "Date", "width": 105},
+		{"fieldname": "leave_category", "label": _("Leave Category"), "fieldtype": "Link", "options": "KSA Leave Category", "width": 150},
+		{"fieldname": "service_start", "label": _("Service Start"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "milestone", "label": _("Higher Rate From"), "fieldtype": "Date", "width": 120},
 		{"fieldname": "days_to_go", "label": _("Days To Go"), "fieldtype": "Int", "width": 95},
 		{"fieldname": "current_days", "label": _("Days / Year Now"), "fieldtype": "Float", "width": 115},

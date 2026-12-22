@@ -41,8 +41,9 @@ def chart(labels, datasets, kind="bar", fieldtype="Float", colors=None, **extra)
 	data = {
 		"data": {"labels": list(labels), "datasets": [{"name": n, "values": [flt(v, 3) for v in vals]} for n, vals in datasets]},
 		"type": kind,
-		"fieldtype": fieldtype,
 	}
+	if kind != "donut":  # the desk writes the formatted value into the legend as HTML code
+		data["fieldtype"] = fieldtype
 	if colors:
 		data["colors"] = colors
 	data.update(extra)

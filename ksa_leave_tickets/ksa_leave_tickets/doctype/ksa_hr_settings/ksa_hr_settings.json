@@ -55,6 +55,26 @@
   "probation_alert_days",
   "column_break_contract",
   "contract_alert_email",
+  "insurance_tab",
+  "insurance_section",
+  "insurance_html",
+  "gosi_components",
+  "gosi_partial_months",
+  "column_break_gosi",
+  "gosi_deduct",
+  "gosi_component",
+  "gosi_rates_section",
+  "gosi_rates",
+  "residency_section",
+  "iqama_alert_days",
+  "work_permit_alert_days",
+  "column_break_docs1",
+  "medical_alert_days",
+  "passport_alert_days",
+  "column_break_docs2",
+  "residency_last_call_days",
+  "residency_alert_email",
+  "residency_alerted_on",
   "end_tab",
   "gratuity_section",
   "gratuity_rule",
@@ -469,6 +489,137 @@
    "default": "0",
    "permlevel": 1,
    "description": "Needs an outgoing email account."
+  },
+  {
+   "fieldname": "insurance_tab",
+   "fieldtype": "Tab Break",
+   "label": "Insurance and Residency"
+  },
+  {
+   "fieldname": "insurance_section",
+   "fieldtype": "Section Break",
+   "label": "Social Insurance (GOSI)"
+  },
+  {
+   "fieldname": "insurance_html",
+   "fieldtype": "HTML",
+   "label": "Social Insurance",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "gosi_components",
+   "fieldtype": "Table MultiSelect",
+   "label": "Insured Wage: Basic and Housing",
+   "options": "Gratuity Applicable Component",
+   "description": "The salary components counted by GOSI. Normally the basic salary and the housing allowance.",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "gosi_partial_months",
+   "fieldtype": "Select",
+   "label": "Month of Joining and Month of Leaving",
+   "options": "GOSI Rule: Joining Month in Full, Leaving Month Free\nBy Days",
+   "default": "GOSI Rule: Joining Month in Full, Leaving Month Free",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_gosi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gosi_deduct",
+   "fieldtype": "Select",
+   "label": "Employee Share in the Salary Slip",
+   "options": "Already in My Salary Structure\nAdd It Automatically",
+   "default": "Already in My Salary Structure",
+   "description": "Automatic: the share is added to every salary slip from the rates below, unless the salary structure has the component already. If your structures deduct GOSI with another component, remove it first.",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "gosi_component",
+   "fieldtype": "Link",
+   "label": "Salary Component of the Employee Share",
+   "options": "Salary Component",
+   "description": "A Deduction component. The report compares it with the calculated share.",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "gosi_rates_section",
+   "fieldtype": "Section Break",
+   "label": "Rates",
+   "collapsible": 1,
+   "description": "The row with the latest From Date counts. Add a row when GOSI changes a rate; old months keep the old rate."
+  },
+  {
+   "fieldname": "gosi_rates",
+   "fieldtype": "Table",
+   "label": "Rates",
+   "options": "KSA GOSI Rate",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "residency_section",
+   "fieldtype": "Section Break",
+   "label": "Alert Before a Document Expires (Days, 0 = Do Not Follow It)"
+  },
+  {
+   "fieldname": "iqama_alert_days",
+   "fieldtype": "Int",
+   "label": "Iqama",
+   "default": "60",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "work_permit_alert_days",
+   "fieldtype": "Int",
+   "label": "Work Permit",
+   "default": "60",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_docs1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "medical_alert_days",
+   "fieldtype": "Int",
+   "label": "Medical Insurance",
+   "default": "30",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "passport_alert_days",
+   "fieldtype": "Int",
+   "label": "Passport",
+   "default": "180",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_docs2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "residency_last_call_days",
+   "fieldtype": "Int",
+   "label": "Alert Again Before the End (Days)",
+   "default": "14",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "residency_alert_email",
+   "fieldtype": "Check",
+   "label": "Send the Alerts by Email Too",
+   "default": "0",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "residency_alerted_on",
+   "fieldtype": "Date",
+   "label": "Residency Alerts Sent On",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "permlevel": 1
   },
   {
    "fieldname": "end_tab",
@@ -1008,7 +1159,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 20:00:00.000000",
+ "modified": "2026-12-23 08:00:00",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",

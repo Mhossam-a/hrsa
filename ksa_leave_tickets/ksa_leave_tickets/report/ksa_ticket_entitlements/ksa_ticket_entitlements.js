@@ -4,6 +4,7 @@ frappe.query_reports["KSA Ticket Entitlements"] = {
 		{ fieldname: "employee", label: __("Employee"), fieldtype: "Link", options: "Employee" },
 		{ fieldname: "ticket_policy", label: __("Ticket Policy"), fieldtype: "Link", options: "KSA Ticket Policy" },
 		{ fieldname: "status", label: __("Status"), fieldtype: "Select", options: "\nAvailable\nRequested\nUsed\nCashed\nExpired\nCancelled" },
+		{ fieldname: "tickets_for", label: __("Tickets For"), fieldtype: "Select", options: ["", { value: "Employee Only", label: __("Employee Only") }, { value: "With Family", label: __("With Family") }] },
 		{ fieldname: "from_date", label: __("Due From"), fieldtype: "Date" },
 		{ fieldname: "to_date", label: __("Due To"), fieldtype: "Date" },
 	],

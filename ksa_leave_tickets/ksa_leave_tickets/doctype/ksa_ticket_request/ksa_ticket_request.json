@@ -16,6 +16,7 @@
   "ticket_policy",
   "posting_date",
   "trip_section",
+  "travelling",
   "leave_application",
   "leave_exception",
   "exception_reason",
@@ -120,6 +121,14 @@
    "fieldname": "trip_section",
    "fieldtype": "Section Break",
    "label": "Trip"
+  },
+  {
+   "fieldname": "travelling",
+   "fieldtype": "Select",
+   "label": "Who Is Travelling",
+   "options": "\nEmployee and Family\nEmployee Only\nFamily Only",
+   "in_standard_filter": 1,
+   "description": "Empty: everybody the tickets are for."
   },
   {
    "allow_on_submit": 1,
@@ -307,7 +316,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-21 11:00:00.000000",
+ "modified": "2026-12-23 08:30:00",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Ticket Request",

@@ -314,7 +314,7 @@ def merge_family(old, new):
 def plain(rows):
 	"""Comparable and storable form of the family rows."""
 	return [
-		[str(getdate(v)) if f == "date_of_birth" and v else (cint(v) if f == "ticket_eligible" else (v or "")) for f, v in ((f, r.get(f)) for f in now.FAMILY_FIELDS)]
+		[str(getdate(v)) if f in now.FAMILY_DATES and v else (cint(v) if f == "ticket_eligible" else (v or "")) for f, v in ((f, r.get(f)) for f in now.FAMILY_FIELDS)]
 		for r in rows
 	]
 

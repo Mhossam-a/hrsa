@@ -1,6 +1,8 @@
 """The employment contract: one submission sets the salary, leave category, tickets, shift and
 holiday list; a cancellation puts everything back."""
 
+import json
+
 import frappe
 from frappe.utils import add_days, add_months, get_first_day, getdate, today
 
@@ -457,6 +459,25 @@ class TestContracts(BaseTestCase):
 		with self.assertRaises(frappe.ValidationError) as e:
 			doc.cancel()
 		self.assertIn(attendance.name, str(e.exception))
+
+	def test_the_iqama_date_of_the_family_survives_a_contract(self):
+		"""Also when the contract was submitted before the date became a field of the family."""
+		emp = make_employee("2024-01-01", ksa_ticket_policy=POLICY, ksa_dependents=[dict(FAMILY[0], iqama_expiry="2027-05-01")])
+		doc = make_contract(
+			emp.name, tickets_for="Employee and Family", ticket_policy=POLICY, ticket_destination=DESTINATION, family=[dict(r) for r in FAMILY]
+		)
+		iqamas = lambda: [r.iqama_expiry and str(r.iqama_expiry) for r in frappe.get_doc("Employee", emp.name).ksa_dependents]  # noqa: E731
+		self.assertEqual(iqamas(), ["2027-05-01", None])
+		doc.reload()
+		for row in doc.changes:
+			kept = json.loads(row.undo or "{}")
+			for side in ("new", "old"):
+				if "ksa_dependents" in (kept.get(side) or {}):
+					kept[side]["ksa_dependents"] = [r[:5] for r in kept[side]["ksa_dependents"]]
+					row.db_set("undo", json.dumps(kept))
+		doc.reload()
+		doc.cancel()
+		self.assertEqual(iqamas(), ["2027-05-01"])
 
 	def test_undo_leaves_later_edits_alone(self):
 		emp = make_employee("2024-01-01", holiday_list=None)

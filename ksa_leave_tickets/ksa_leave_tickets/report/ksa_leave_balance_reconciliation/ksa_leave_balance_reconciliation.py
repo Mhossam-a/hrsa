@@ -25,12 +25,12 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
+		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 160},
 		{"fieldname": "allocation", "label": _("Leave Allocation"), "fieldtype": "Link", "options": "Leave Allocation", "width": 150},
 		{"fieldname": "kind", "label": _("Kind"), "fieldtype": "Data", "width": 110},
-		{"fieldname": "from_date", "label": _("From"), "fieldtype": "Date", "width": 95},
-		{"fieldname": "to_date", "label": _("To"), "fieldtype": "Date", "width": 95},
+		{"fieldname": "from_date", "label": _("From"), "fieldtype": "Date", "width": 115},
+		{"fieldname": "to_date", "label": _("To"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "carried", "label": _("Carried Forward"), "fieldtype": "Float", "precision": 3, "width": 110},
 		{"fieldname": "accrued", "label": _("Accrual Posted"), "fieldtype": "Float", "precision": 3, "width": 110},
 		{"fieldname": "manual", "label": _("Manual / Opening"), "fieldtype": "Float", "precision": 3, "width": 120},
@@ -150,4 +150,4 @@ def get_summary(data):
 def get_chart(data):
 	counts = group(data, "status")
 	colors = [RED if k == _("Check") else GREEN for k in counts]
-	return chart(counts.keys(), [(_("Allocations"), counts.values())], kind="donut", fieldtype="Int", colors=colors)
+	return chart(counts.keys(), [(_("Allocations"), counts.values())], kind="donut", colors=colors)

@@ -21,6 +21,14 @@ def report(name, **filters):
 	return columns, data
 
 
+def summary(name, **filters):
+	"""{label: value} of the cards above the report."""
+	module = frappe.get_module(
+		f"ksa_leave_tickets.ksa_leave_tickets.report.{frappe.scrub(name)}.{frappe.scrub(name)}"
+	)
+	return {card["label"]: card["value"] for card in module.execute(frappe._dict(filters))[4]}
+
+
 class TestReports(BaseTestCase):
 	@classmethod
 	def setUpClass(cls):

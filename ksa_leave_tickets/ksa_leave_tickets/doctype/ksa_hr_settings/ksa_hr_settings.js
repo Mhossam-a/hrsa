@@ -42,6 +42,9 @@ frappe.ui.form.on("KSA HR Settings", {
 		load_preflight(frm);
 		load_law(frm);
 		show_my_page(frm);
+		frm.set_query("gosi_components", () => ({ filters: { type: "Earning", disabled: 0 } }));
+		frm.set_query("gosi_component", () => ({ filters: { type: "Deduction", disabled: 0 } }));
+		show_insurance(frm);
 		show_rule(frm);
 		show_leaving(frm);
 		show_list(frm, "categories_html", {
@@ -73,6 +76,98 @@ frappe.ui.form.on("KSA HR Settings", {
 	start_month: load_preflight,
 	accept_existing_allocations: load_preflight,
 });
+
+// What the insurance calculation still needs, each line with the click that settles it
+const INSURANCE = "ksa_leave_tickets.insurance";
+function show_insurance(frm) {
+	const wrapper = frm.get_field("insurance_html").$wrapper;
+	frappe.call({ method: `${INSURANCE}.monthly.readiness` }).then((r) => {
+		const x = r.message;
+		const esc = frappe.utils.escape_html;
+		const edit = can_edit(frm);
+		const missing = x.groups[""] || 0;
+		const lines = [];
+		const line = (done, text, button) => lines.push({ done, text, button });
+
+		line(
+			!missing,
+			missing ? __("{0} of {1} employees have no nationality group yet.", [missing, x.employees]) : __("Every active employee has a nationality group."),
+			missing && [__("Show Them"), () => frappe.set_route("List", "Employee", { status: "Active", ksa_nationality_group: ["is", "not set"] })]
+		);
+		line(
+			x.components.length,
+			x.components.length ? __("Insured wage: {0}", [esc(x.components.join(" + "))]) : __("Choose the basic and housing components: the insured wage is their total."),
+			!x.components.length && edit && [__("Find Them for Me"), () => guess_components(frm)]
+		);
+		if (!x.component) {
+			line(
+				false,
+				__("Choose the deduction component of the employee share. Without it the report can't compare with the salary slips."),
+				edit && frappe.model.can_create("Salary Component") && [__("Create One"), () => create_gosi_component(frm)]
+			);
+		} else if (x.automatic) {
+			line(!x.structures.length, x.structures.length
+				? __("{0} is in these salary structures already: {1}. Their amount stays as it is, and the report compares it with the calculated one.", [esc(x.component), esc(x.structures.join(__(", ")))])
+				: __("{0} is added to every salary slip with the calculated amount.", [esc(x.component)]));
+			if (x.account_missing.length) {
+				line(false, __("{0} has no account for: {1}", [esc(x.component), esc(x.account_missing.join(__(", ")))]), [
+					__("Open It"),
+					() => frappe.set_route("Form", "Salary Component", x.component),
+				]);
+			}
+		} else {
+			line(x.structures.length, x.structures.length
+				? __("{0} comes from your salary structures, and the report compares it with the calculated amount.", [esc(x.component)])
+				: __("{0} is in no active salary structure, so nothing is deducted.", [esc(x.component)]));
+		}
+
+		wrapper.html(`
+			<p>${__("The app calculates the share of the employee and of the company from the rates below. The company's share is recorded from the report with one click.")}</p>
+			<ul style="list-style:none;padding:0;margin:0 0 12px">${lines
+				.map(
+					(l, i) => `<li style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border-color)">
+						<span class="indicator-pill ${l.done ? "green" : "orange"} no-indicator-dot" style="flex:none">${l.done ? __("Done") : __("Missing")}</span>
+						<span style="flex:1">${l.text}</span>${l.button ? `<button class="btn btn-default btn-xs" data-line="${i}">${l.button[0]}</button>` : ""}</li>`
+				)
+				.join("")}</ul>
+			${x.rates.length ? `<table class="table table-bordered" style="margin-bottom:12px"><thead><tr><th>${__("Rates Today")}</th><th>${__("Employee %")}</th><th>${__("Employer %")}</th><th>${__("Total %")}</th></tr></thead><tbody>${x.rates
+				.map((g) => `<tr><td>${esc(g.label)}</td><td>${g.employee}</td><td>${g.employer}</td><td>${flt(g.employee + g.employer, 2)}</td></tr>`)
+				.join("")}</tbody></table>` : ""}
+			<button class="btn btn-default btn-sm" data-report style="margin-bottom:12px">${__("Open the Monthly Report")}</button>`);
+		wrapper.find("[data-line]").on("click", (e) => lines[Number(e.currentTarget.dataset.line)].button[1]());
+		wrapper.find("[data-report]").on("click", () => frappe.set_route("query-report", "KSA Social Insurance"));
+		if (!edit || (frm.doc.gosi_rates || []).length) return;
+		$(`<button class="btn btn-default btn-sm" style="margin:0 8px 12px">${__("Fill the Published Rates")}</button>`)
+			.appendTo(wrapper)
+			.on("click", () =>
+				frappe.call({ method: `${INSURANCE}.setup.default_rates` }).then((y) => {
+					y.message.forEach((row) => frm.add_child("gosi_rates", row));
+					frm.refresh_field("gosi_rates");
+					frm.dirty();
+				})
+			);
+	});
+}
+
+function guess_components(frm) {
+	frappe.call({ method: `${INSURANCE}.monthly.guess_components` }).then((r) => {
+		if (!r.message.length) {
+			frappe.msgprint(__("No earning component has basic or housing in its name. Choose them in the field below."));
+			return;
+		}
+		r.message.forEach((salary_component) => frm.add_child("gosi_components", { salary_component }));
+		frm.refresh_field("gosi_components");
+		frm.dirty();
+		frappe.show_alert({ message: __("Filled: {0}. Check them, then save.", [r.message.join(" + ")]), indicator: "blue" });
+	});
+}
+
+function create_gosi_component(frm) {
+	frappe.call({ method: `${INSURANCE}.setup.create_component`, freeze: true }).then((r) => {
+		frm.set_value("gosi_component", r.message);
+		frappe.show_alert({ message: __("Created. Add the company's GOSI payable account on it, then save here."), indicator: "blue" });
+	});
+}
 
 function show_my_page(frm) {
 	const wrapper = frm.get_field("my_page_html").$wrapper.html(`

@@ -1,6 +1,7 @@
 """Small fixtures shared by the integration tests. Everything is created inside the test
 transaction and rolled back afterwards."""
 
+from contextlib import contextmanager
 from datetime import date
 
 import frappe
@@ -15,6 +16,16 @@ try:  # Frappe v16
 	from frappe.tests import IntegrationTestCase as BaseTestCase
 except ImportError:  # Frappe v15
 	from frappe.tests.utils import FrappeTestCase as BaseTestCase
+
+
+@contextmanager
+def as_in_production():
+	"""Frappe v15 skips ``only_for`` during tests; here the roles count."""
+	before, frappe.flags.in_test, frappe.local.flags.in_test = frappe.flags.in_test, False, False
+	try:
+		yield
+	finally:
+		frappe.flags.in_test = frappe.local.flags.in_test = before
 
 
 def ensure_company():
