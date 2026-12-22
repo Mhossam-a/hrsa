@@ -286,7 +286,7 @@ class TestDashboardAndGuide(BaseTestCase):
 
 	def test_guide_in_both_languages(self):
 		js = open(
-			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_leave_settings", "ksa_leave_settings.js")
+			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_hr_settings", "ksa_hr_settings.js")
 		).read() + open(
 			os.path.join(APP_DIR, "ksa_leave_tickets", "doctype", "ksa_ticket_policy", "ksa_ticket_policy.js")
 		).read() + open(

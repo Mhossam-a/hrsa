@@ -420,7 +420,7 @@ class EOSBProvision(Document):
 				if not (leave_prov and leave_exp):
 					frappe.throw(
 						_(
-							"Set the Leave Expense Account and Leave Provision Account for company {0} in EOSB Provision Settings"
+							"Set the Leave Expense Account and Leave Provision Account for company {0} in KSA HR Settings"
 						).format(self.company)
 					)
 				key = (e.employee, leave_prov)
@@ -495,7 +495,7 @@ class EOSBProvision(Document):
 		counter = company_accounts.get("opening_counter_account")
 		if not counter:
 			frappe.throw(
-				_("Set the Opening Counter Account for company {0} in EOSB Provision Settings (Company Accounts table)").format(
+				_("Set the Opening Counter Account for company {0} in KSA HR Settings (Company Accounts table)").format(
 					self.company
 				)
 			)
@@ -516,7 +516,7 @@ class EOSBProvision(Document):
 					continue
 				if not leave_prov:
 					frappe.throw(
-						_("Set the Leave Provision Account for company {0} in EOSB Provision Settings").format(self.company)
+						_("Set the Leave Provision Account for company {0} in KSA HR Settings").format(self.company)
 					)
 				key = (e.employee, leave_prov)
 				credits[key] = flt(credits.get(key, 0) + flt(e.total_leave_amount), 2)
@@ -586,17 +586,13 @@ def journal_entry_hash(je):
 # ---------------------------------------------------------------- scheduler
 def auto_create():
 	"""Daily: أول يوم في الشهر (أو الربع) بيعمل مخصص لكل شركة في الإعدادات بتاريخ آخر يوم في الفترة اللي فاتت."""
-	from ksa_leave_tickets.ksa_end_of_service.setup import legacy_app_installed
-
-	if legacy_app_installed():
-		return  # its own daily job does it
-	settings = frappe.get_single("EOSB Provision Settings")
-	if not settings.auto_create or not settings.gratuity_rule:
+	settings = frappe.get_single(calc.SETTINGS)
+	if settings.provision_schedule not in ("Every Month", "Every Quarter") or not settings.gratuity_rule:
 		return
 	today = getdate(nowdate())
 	if today.day != 1:
 		return
-	if settings.frequency == "Quarterly" and today.month not in (1, 4, 7, 10):
+	if settings.provision_schedule == "Every Quarter" and today.month not in (1, 4, 7, 10):
 		return
 	posting_date = get_last_day(add_days(get_first_day(today), -1))
 

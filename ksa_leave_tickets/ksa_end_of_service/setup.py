@@ -1,11 +1,12 @@
 """End of service provision: custom fields, the KSA option on Gratuity Rule, and taking over from the
 stand-alone eosb_provision app.
 
-This module is that app moved in here, with the same DocType names, so every provision, setting and
-journal entry made with it is used as it is. Its module has another name, because uninstalling an app
+This module is that app moved in here, with the same DocType names, so every provision and journal
+entry made with it is used as it is. Its settings screen is part of KSA HR Settings now
+(``merge_old_settings``). Its module has another name, because uninstalling an app
 deletes the DocTypes of its modules, and because Frappe finds the code of a DocType by its module:
 ``take_over_records`` moves the DocTypes and reports here on every migrate. While the old app is still
-installed its hooks keep running and ours stand still (``legacy_app_installed``).
+installed its Journal Entry checks keep running and ours stand still (``legacy_app_installed``).
 ``after_other_app_uninstall`` puts back the fields that its uninstaller removes."""
 
 import json
@@ -15,8 +16,14 @@ import frappe
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.modules.import_file import import_file_by_path
+from frappe.utils import cint
+
+from ksa_leave_tickets import wages
+from ksa_leave_tickets.ksa_end_of_service import calculation as calc
 
 LEGACY_APP = "eosb_provision"
+OLD_SETTINGS = "EOSB Provision Settings"
+ACCOUNTS = "EOSB Company Account"
 APP = "ksa_leave_tickets"
 MODULE = "KSA End of Service"
 KSA_RULES_KEY = "ksa_gratuity_rules_with_ksa_method"
@@ -36,16 +43,17 @@ def legacy_app_installed():
 
 @frappe.whitelist()
 def legacy_status():
-	"""Shown on EOSB Provision Settings while the stand-alone app is still installed."""
+	"""Shown on KSA HR Settings while the stand-alone app is still installed."""
 	if not legacy_app_installed():
 		return None
 	return _(
-		"The separate eosb_provision app is still installed. Its screens are now part of this app and use the same data. After a backup, uninstall eosb_provision from the site: the provisions, settings and journal entries stay."
+		"The separate eosb_provision app is still installed. Its screens are now part of this app and use the same data, and its settings are on this screen. After a backup, uninstall eosb_provision from the site: the provisions, settings and journal entries stay."
 	)
 
 
 def after_migrate():
 	take_over_records()
+	merge_old_settings()
 	make_custom_fields()
 	add_ksa_work_experience_option()
 	migrate_legacy_component_accounts()
@@ -60,6 +68,78 @@ def take_over_records():
 			name = json.loads(path.read_text(encoding="utf-8"))["name"]
 			if frappe.db.get_value(doctype, name, "module") != MODULE:
 				import_file_by_path(str(path), force=True)
+
+
+def _saved(doctype):
+	return dict(frappe.db.sql("select field, value from `tabSingles` where doctype = %s", (doctype,)))
+
+
+def merge_old_settings():
+	"""Moves EOSB Provision Settings into KSA HR Settings, with the choices that keep the same amounts.
+	Runs on every migrate, because the old app may be on the site before or after this one."""
+	old = _saved(OLD_SETTINGS)
+	if old.get("gratuity_rule") and not _saved(calc.SETTINGS).get("gratuity_rule"):
+		for field, value in converted(old).items():
+			frappe.db.set_single_value(calc.SETTINGS, field, value)
+		merge_month_days(cint(old.get("days_in_month")))
+		frappe.db.sql(
+			f"update `tab{ACCOUNTS}` set parent = %(new)s, parenttype = %(new)s where parenttype = %(old)s",
+			{"new": calc.SETTINGS, "old": OLD_SETTINGS},
+		)
+		clear_old_settings()
+	elif old.get("gratuity_rule") and cint(old.get("auto_create")):
+		# filled in again on the old screen: the provision must not be created twice
+		frappe.db.set_single_value(OLD_SETTINGS, "auto_create", 0)
+	if not legacy_app_installed():
+		if frappe.db.exists("DocType", OLD_SETTINGS):
+			frappe.delete_doc("DocType", OLD_SETTINGS, force=True, ignore_permissions=True)
+		clear_old_settings()
+	frappe.clear_document_cache(calc.SETTINGS, calc.SETTINGS)
+
+
+def clear_old_settings():
+	frappe.db.delete("Singles", {"doctype": OLD_SETTINGS})
+	frappe.db.delete(ACCOUNTS, {"parenttype": OLD_SETTINGS})
+	frappe.clear_document_cache(OLD_SETTINGS, OLD_SETTINGS)
+
+
+def converted(old):
+	"""The values of the old screen as fields of the new one. What the old app did without asking (every
+	unpaid day deducted, posted leave balance only) is written down as such."""
+	new = {
+		field: old[field]
+		for field in ("gratuity_rule", "earnings_source", "slab_calculation", "relieving_date_handling", "opening_mode")
+		if old.get(field)
+	}
+	new["submit_journal_entry"] = cint(old.get("submit_journal_entry"))
+	new["book_per_employee"] = 1 if old.get("book_per_employee") is None else cint(old["book_per_employee"])
+	new["use_ksa_leave"] = cint(old.get("use_ksa_leave"))
+	# the first versions had one leave checkbox
+	posted = calc.LEAVE_POST if cint(old.get("include_leave_provision")) else calc.LEAVE_OFF
+	new["leave_provision_mode"] = old.get("leave_provision_mode") or posted
+	if not cint(old.get("deduct_unpaid_days")):
+		new["service_unpaid_days"] = calc.NO_DEDUCTION
+	else:
+		by_law = old.get("unpaid_days_method") == calc.ARTICLE_116
+		new["service_unpaid_days"] = calc.ARTICLE_116 if by_law else calc.ALL_UNPAID
+	every = "Every Quarter" if old.get("frequency") == "Quarterly" else "Every Month"
+	new["provision_schedule"] = every if cint(old.get("auto_create")) else "By Hand"
+	return new
+
+
+def merge_month_days(old):
+	"""Both screens had the days a month is divided by. A number HR chose wins over the default 30, and a
+	difference is written in the comments of the settings, because it changes a day's wage."""
+	now = wages.days_in_month()
+	if not old or old == now:
+		return
+	used = old if now == wages.MONTH_DAYS else now
+	frappe.db.set_single_value(calc.SETTINGS, "wage_days_in_month", used)
+	note = _(
+		"Days in a Month was {0} for the end of service provision and {1} for leave. It is one setting now: {2} is used for both. Please check it.",
+		lang=frappe.db.get_single_value("System Settings", "language"),  # migrate itself runs in English
+	)
+	frappe.get_doc(calc.SETTINGS).add_comment("Comment", note.format(old, now, used))
 
 
 def remember_ksa_rules(doc=None, method=None):
@@ -79,6 +159,7 @@ def after_other_app_uninstall(app_name):
 		return
 	rules = json.loads(frappe.db.get_default(KSA_RULES_KEY) or "[]")
 	take_over_records()
+	merge_old_settings()
 	make_custom_fields()
 	add_ksa_work_experience_option()
 	for rule in rules:

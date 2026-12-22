@@ -12,7 +12,6 @@ from ksa_leave_tickets.ksa_end_of_service import calculation as calc
 from ksa_leave_tickets.ksa_end_of_service import setup
 from ksa_leave_tickets.ksa_end_of_service.saudi_rule import create_saudi_rule
 from ksa_leave_tickets.tests.utils import (
-	ANNUAL,
 	BASIC,
 	COMPANY,
 	BaseTestCase,
@@ -28,7 +27,7 @@ from ksa_leave_tickets.tests.utils import (
 RULE = "_KSA Article 84"
 HOUSING = "_KSA Housing"
 STRUCTURE = "_KSA Basic And Housing"
-SETTINGS = "EOSB Provision Settings"
+SETTINGS = "KSA HR Settings"
 
 
 def account(name, root_type, account_type=""):
@@ -93,11 +92,10 @@ class EOSBCase(BaseTestCase):
 				"gratuity_rule": RULE,
 				"earnings_source": "Salary Structure Assignment",
 				"slab_calculation": "Sum of all previous slabs",
-				"deduct_unpaid_days": 1,
-				"unpaid_days_method": calc.ARTICLE_116,
+				"service_unpaid_days": calc.ARTICLE_116,
 				"leave_provision_mode": "Calculate and post",
 				"use_ksa_leave": 1,
-				"days_in_month": 30,
+				"wage_days_in_month": 30,
 				"submit_journal_entry": 1,
 				"book_per_employee": 1,
 				"opening_mode": "Record only",
@@ -159,9 +157,9 @@ class TestLinksToLeave(EOSBCase):
 		emp = self.employee("2024-01-01")
 		make_leave(emp.name, "2026-02-01", "2026-03-02")  # 30 days without pay
 		self.assertEqual(self.compute(emp, "2026-05-31").unpaid_days, 10)
-		frappe.db.set_single_value(SETTINGS, "unpaid_days_method", "As in HRMS Gratuity")
+		frappe.db.set_single_value(SETTINGS, "service_unpaid_days", calc.ALL_UNPAID)
 		self.assertEqual(self.compute(emp, "2026-05-31").unpaid_days, 30)
-		frappe.db.set_single_value(SETTINGS, "deduct_unpaid_days", 0)
+		frappe.db.set_single_value(SETTINGS, "service_unpaid_days", calc.NO_DEDUCTION)
 		self.assertEqual(self.compute(emp, "2026-05-31").unpaid_days, 0)
 
 	def test_one_wage_for_leave_and_end_of_service(self):
@@ -170,6 +168,12 @@ class TestLinksToLeave(EOSBCase):
 		amount, currency, source = wages.monthly_wage(emp.name, "2026-05-31", wages.COMPONENTS)
 		self.assertEqual((amount, currency), (10000, "SAR"))
 		self.assertIn(HOUSING, source)
+
+	def test_one_number_of_days_in_a_month(self):
+		emp = self.employee("2015-01-01")
+		engine.run_accrual(as_of="2026-05-05", employees=[emp.name], commit=False)
+		frappe.db.set_single_value(SETTINGS, "wage_days_in_month", 25)
+		self.assertEqual(self.compute(emp, "2026-05-31").total_leave_amount, 5000)  # 12.5 x 10,000 / 25
 
 
 class TestProvision(EOSBCase):
@@ -228,19 +232,143 @@ class TestTakeOver(EOSBCase):
 			fields.assert_called_once()
 		self.assertEqual(frappe.db.get_value("Gratuity Rule", RULE, setup.RULE_METHOD_FIELD), setup.KSA_OPTION)
 
-	def test_no_double_work_while_the_old_app_is_there(self):
+	def test_journal_entry_checks_are_left_to_the_old_app(self):
 		from ksa_leave_tickets.ksa_end_of_service import events
-		from ksa_leave_tickets.ksa_end_of_service.doctype.eosb_provision import eosb_provision
 
 		with patch.object(events, "legacy_app_installed", return_value=True):
 			self.assertIsNone(events._provision(frappe._dict(eosb_provision="ANY")))
-		frappe.db.set_single_value(SETTINGS, "auto_create", 1)
-		with (
-			patch.object(setup, "legacy_app_installed", return_value=True),
-			patch.object(eosb_provision, "nowdate", return_value="2026-06-01") as today,
-		):
-			eosb_provision.auto_create()
-			today.assert_not_called()
+
+
+OLD = setup.OLD_SETTINGS
+
+
+class TestOldSettings(EOSBCase):
+	"""EOSB Provision Settings (the old app's screen) moves into KSA HR Settings."""
+
+	def old_screen(self, **values):
+		"""As it is in the database of a site that used the old app and never set the new screen."""
+		frappe.db.delete("Singles", {"doctype": ("in", (OLD, SETTINGS)), "field": ("in", list(setup.converted({})) + ["gratuity_rule"])})
+		frappe.db.sql(
+			"update `tabEOSB Company Account` set parent = %(old)s, parenttype = %(old)s where parenttype = %(new)s",
+			{"old": OLD, "new": SETTINGS},
+		)
+		for field, value in {"gratuity_rule": RULE, "leave_provision_mode": "Calculate only", **values}.items():
+			frappe.db.sql("insert into tabSingles (doctype, field, value) values (%s, %s, %s)", (OLD, field, value))
+		frappe.clear_document_cache(SETTINGS, SETTINGS)
+
+	def merge(self, legacy=True):
+		with patch.object(setup, "legacy_app_installed", return_value=legacy):
+			setup.merge_old_settings()
+		return frappe.get_doc(SETTINGS)
+
+	def test_choices_and_accounts_move(self):
+		self.old_screen(
+			earnings_source="Last Salary Slip",
+			slab_calculation="As per Gratuity Rule",
+			deduct_unpaid_days=1,
+			submit_journal_entry=1,
+			book_per_employee=0,
+			auto_create=1,
+			frequency="Quarterly",
+		)
+		new = self.merge()
+		self.assertEqual((new.gratuity_rule, new.earnings_source), (RULE, "Last Salary Slip"))
+		self.assertEqual((new.slab_calculation, new.leave_provision_mode), ("As per Gratuity Rule", "Calculate only"))
+		self.assertEqual((new.submit_journal_entry, new.book_per_employee, new.use_ksa_leave), (1, 0, 0))
+		self.assertEqual((new.service_unpaid_days, new.provision_schedule), (calc.ALL_UNPAID, "Every Quarter"))
+		self.assertEqual([r.company for r in new.company_accounts], [COMPANY])
+		self.assertEqual(new.company_accounts[0].leave_expense_account, self.accounts["leave_expense_account"])
+		new.save()  # valid as it is
+		self.assertEqual(setup._saved(OLD), {})
+
+	def test_what_the_old_app_did_without_asking(self):
+		self.old_screen(include_leave_provision=1, leave_provision_mode=None)
+		new = self.merge()
+		self.assertEqual(new.leave_provision_mode, "Calculate and post")
+		self.assertEqual((new.service_unpaid_days, new.provision_schedule), (calc.NO_DEDUCTION, "By Hand"))
+		self.assertEqual(new.book_per_employee, 1)
+		self.old_screen(deduct_unpaid_days=1, unpaid_days_method=calc.ARTICLE_116, use_ksa_leave=1)
+		new = self.merge()
+		self.assertEqual((new.service_unpaid_days, new.use_ksa_leave), (calc.ARTICLE_116, 1))
+
+	def test_same_amounts_after_the_move(self):
+		emp = self.employee("2024-01-01")
+		make_leave(emp.name, "2026-02-01", "2026-03-02")
+		frappe.db.set_single_value(SETTINGS, "service_unpaid_days", calc.ALL_UNPAID)
+		frappe.db.set_single_value(SETTINGS, "use_ksa_leave", 0)
+		before = self.compute(emp, "2026-05-31")
+		self.old_screen(deduct_unpaid_days=1, leave_provision_mode="Calculate and post", days_in_month=30)
+		self.merge()
+		self.assertEqual(self.compute(emp, "2026-05-31"), before)
+
+	def test_days_in_a_month(self):
+		def days(new, old):
+			frappe.db.delete("Comment", {"reference_doctype": SETTINGS})
+			frappe.db.set_single_value(SETTINGS, "wage_days_in_month", new)
+			self.old_screen(days_in_month=old)
+			doc = self.merge()
+			return doc.wage_days_in_month, frappe.db.count("Comment", {"reference_doctype": SETTINGS})
+
+		self.assertEqual(days(30, 30), (30, 0))
+		self.assertEqual(days(30, 26), (26, 1))  # HR's number wins over the default, and is noted
+		self.assertEqual(days(28, 26), (28, 1))
+
+	def test_moved_once(self):
+		self.old_screen()
+		self.merge()
+		frappe.db.set_single_value(SETTINGS, "provision_schedule", "Every Month")
+		frappe.db.sql("insert into tabSingles (doctype, field, value) values (%s, 'gratuity_rule', 'X'), (%s, 'auto_create', 1)", (OLD, OLD))
+		new = self.merge()  # typed again on the old screen: ignored, and it creates nothing
+		self.assertEqual((new.gratuity_rule, new.provision_schedule), (RULE, "Every Month"))
+		self.assertEqual(setup._saved(OLD)["auto_create"], "0")
+		self.merge(legacy=False)
+		self.assertEqual(setup._saved(OLD), {})
+
+
+class TestSettingsScreen(EOSBCase):
+	def test_accounts_manager_edits_only_the_end_of_service(self):
+		user = "ksa.accounts@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{"doctype": "User", "email": user, "first_name": "Accounts", "send_welcome_email": 0, "roles": [{"role": "Accounts Manager"}]}
+			).insert(ignore_permissions=True)
+		frappe.set_user(user)
+		try:
+			doc = frappe.get_doc(SETTINGS)
+			doc.update({"book_per_employee": 0, "days_before_threshold": 10, "leave_payout_component": BASIC})
+			doc.save()
+		finally:
+			frappe.set_user("Administrator")
+		doc = frappe.get_doc(SETTINGS)
+		self.assertEqual((doc.book_per_employee, doc.days_before_threshold), (0, 21))
+		self.assertNotEqual(doc.leave_payout_component, BASIC)
+
+	def test_new_settings_get_their_defaults_and_cleared_ones_stay(self):
+		from ksa_leave_tickets.setup.install import fill_new_settings
+
+		frappe.db.delete("Singles", {"doctype": SETTINGS, "field": "service_unpaid_days"})
+		frappe.db.set_single_value(SETTINGS, "recheck_months", 0)
+		fill_new_settings()
+		doc = frappe.get_doc(SETTINGS)
+		self.assertEqual((doc.service_unpaid_days, doc.recheck_months), (calc.ARTICLE_116, 0))
+
+	def test_provision_is_created_on_its_schedule(self):
+		from ksa_leave_tickets.ksa_end_of_service.doctype.eosb_provision import eosb_provision
+
+		def made(schedule, day):
+			frappe.db.set_single_value(SETTINGS, "provision_schedule", schedule)
+			with (
+				patch.object(eosb_provision, "nowdate", return_value=day),
+				patch.object(eosb_provision.frappe, "log_error") as skipped,  # reached: no opening provision yet
+			):
+				eosb_provision.auto_create()
+			return skipped.called
+
+		self.assertFalse(made("By Hand", "2026-06-01"))
+		self.assertTrue(made("Every Month", "2026-06-01"))
+		self.assertFalse(made("Every Month", "2026-06-02"))
+		self.assertFalse(made("Every Quarter", "2026-06-01"))
+		self.assertTrue(made("Every Quarter", "2026-07-01"))
 
 
 class TestLaw(BaseTestCase):
@@ -254,11 +382,22 @@ class TestLaw(BaseTestCase):
 
 	def test_settings_screen_rows(self):
 		ensure_basics()
-		configure(unpaid_method="Article 116", article_116_days=20, wage_days_in_month=30)
+		plain = {"wage_days_in_month": 30, "gratuity_rule": None, "service_unpaid_days": "Labor Law Article 116"}
+		configure(unpaid_method="Article 116", article_116_days=20, **plain)
 		out = ksa_law.compare_settings()
 		self.assertEqual({r["state"] for r in out["rows"]}, {ksa_law.LAW})
 		configure(unpaid_method="Proportional")
-		self.assertEqual([r["state"] for r in ksa_law.compare_settings()["rows"]], ["law", "less", "law"])
-		meta = frappe.get_meta("KSA Leave Settings")
+		self.assertEqual([r["state"] for r in ksa_law.compare_settings()["rows"]], ["law", "less", "law", "law"])
+		meta = frappe.get_meta("KSA HR Settings")
 		for field, value in out["defaults"].items():
 			self.assertEqual(str(meta.get_field(field).default), str(value), field)
+
+	def test_the_award_against_article_84(self):
+		def state(slabs, based_on="Sum of all previous slabs", min_years=0):
+			return ksa_law.award_state(slabs, based_on, min_years)
+
+		self.assertEqual(state(ksa_law.ARTICLE_84), ksa_law.LAW)
+		self.assertEqual(state([(0, 0, 1)]), ksa_law.BETTER)  # a month from the first year
+		self.assertEqual(state([(0, 5, 0.5), (5, 0, 0.75)]), ksa_law.LESS)
+		self.assertEqual(state(ksa_law.ARTICLE_84, min_years=2), ksa_law.LESS)
+		self.assertEqual(state(ksa_law.ARTICLE_84, "Current Slab"), ksa_law.BETTER)  # a month for every year after 5

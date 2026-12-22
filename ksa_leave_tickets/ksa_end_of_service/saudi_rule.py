@@ -4,12 +4,7 @@ import frappe
 from frappe import _
 
 from ksa_leave_tickets.ksa_end_of_service.setup import KSA_OPTION
-
-SLABS = (
-	# from year, to year (0 = no limit), months of wage per year
-	(0, 5, 0.5),
-	(5, 0, 1),
-)
+from ksa_leave_tickets.ksa_law import ARTICLE_84
 
 
 @frappe.whitelist()
@@ -33,7 +28,7 @@ def create_saudi_rule(components, rule_name="KSA Labor Law - Article 84"):
 			"minimum_year_for_gratuity": 0,
 			"applicable_earnings_component": [{"salary_component": c} for c in dict.fromkeys(components)],
 			"gratuity_rule_slabs": [
-				{"from_year": start, "to_year": end, "fraction_of_applicable_earnings": months} for start, end, months in SLABS
+				{"from_year": start, "to_year": end, "fraction_of_applicable_earnings": months} for start, end, months in ARTICLE_84
 			],
 		}
 	)

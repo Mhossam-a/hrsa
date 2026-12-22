@@ -198,7 +198,7 @@ class TestLeaveDaysOnly(BaseTestCase):
 		from ksa_leave_tickets.setup.install import ensure_advance_components
 
 		ensure_advance_components()
-		self.settings = frappe.get_doc("KSA Leave Settings")
+		self.settings = frappe.get_doc("KSA HR Settings")
 		for c in (self.settings.advance_earning_component, self.settings.advance_recovery_component):
 			component_account(c)
 		self.emp = make_employee("2024-01-01")
@@ -285,8 +285,8 @@ class TestLeaveDaysOnly(BaseTestCase):
 
 	def set_rules(self, **values):
 		for field, value in values.items():
-			frappe.db.set_single_value("KSA Leave Settings", field, value)
-		frappe.clear_document_cache("KSA Leave Settings", "KSA Leave Settings")
+			frappe.db.set_single_value("KSA HR Settings", field, value)
+		frappe.clear_document_cache("KSA HR Settings", "KSA HR Settings")
 
 	def test_payday_decides_the_plan(self):
 		self.set_rules(payday=10)  # away on 10 December, not on 10 November

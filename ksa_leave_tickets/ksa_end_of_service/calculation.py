@@ -3,14 +3,14 @@
 """
 حسبة مخصص نهاية الخدمة ورصيد الإجازات (نظام العمل السعودي - المادة 84).
 
-كل الإعدادات من الـ Gratuity Rule اللي في EOSB Provision Settings:
+كل الإعدادات من الـ Gratuity Rule اللي في KSA HR Settings (تاب End of Service):
   - المكونات      : applicable_earnings_component   (الأجر = مجموعها من الـ Salary Structure Assignment أو آخر Salary Slip)
   - الشرائح       : gratuity_rule_slabs             (نفس خوارزمية HRMS Gratuity)
   - عدد الأيام    : total_working_days_per_year     (للطرق العادية)
   - أقل مدة       : minimum_year_for_gratuity
   - طريقة السنين  : work_experience_calculation_function
-  - أنواع الإجازات: custom_applicable_leave_type    (لو موجود)، وإلا نوع الإجازة السنوية من KSA Leave Settings
-                    لو «Use the KSA Annual Leave Balance» متعلّم (وساعتها بيتضاف كمان الاستحقاق اللي لسه ماترحّلش)
+  - أنواع الإجازات: custom_applicable_leave_type    (لو موجود)، وإلا نوع الإجازة السنوية من KSA HR Settings
+                    لو «Use the Saudi Annual Leave Balance» متعلّم (وساعتها بيتضاف كمان الاستحقاق اللي لسه ماترحّلش)
 
 KSA Labor Law: المدة = سنين + شهور/12 + أيام/360 (الشهر 30 يوم، ويوم التعيين محسوب)،
 وأجزاء السنة بتتحسب بنسبتها (المادة 84).
@@ -21,6 +21,9 @@ from dateutil.relativedelta import relativedelta
 from frappe import _
 from frappe.utils import add_days, cint, date_diff, flt, getdate
 
+from ksa_leave_tickets import wages
+
+SETTINGS = "KSA HR Settings"
 KSA_METHOD = "KSA Labor Law"
 EXCLUDE_RELIEVING = "Exclude once Relieving Date is set"
 INCLUDE_UNTIL_RELIEVING = "Include until Relieving Date"
@@ -29,6 +32,8 @@ SOURCE_SSA = "Salary Structure Assignment"
 SOURCE_SLIP = "Last Salary Slip"
 AS_PER_RULE = "As per Gratuity Rule"
 ARTICLE_116 = "Labor Law Article 116"
+ALL_UNPAID = "All Unpaid Days"
+NO_DEDUCTION = "Do Not Deduct"
 LEAVE_OFF = "Disabled"
 LEAVE_CALC = "Calculate only"
 LEAVE_POST = "Calculate and post"
@@ -38,9 +43,9 @@ OPENING_POST = "Post entry"
 
 # ------------------------------------------------------------------ settings / rule
 def get_settings():
-	settings = frappe.get_single("EOSB Provision Settings")
+	settings = frappe.get_single(SETTINGS)
 	if not settings.gratuity_rule:
-		frappe.throw(_("Select a Gratuity Rule in EOSB Provision Settings first"))
+		frappe.throw(_("Select a Gratuity Rule in KSA HR Settings first"))
 	return settings
 
 
@@ -53,11 +58,9 @@ def get_company_accounts(settings, company):
 
 def leave_mode(settings):
 	"""Disabled: مفيش إجازات. Calculate only: بتتحسب وبتظهر في الشاشة والتقرير من غير قيد.
-	Calculate and post: بتتحسب وبتدخل القيد. لو الخيار الجديد فاضي (إعدادات قديمة) بنقرا الـ checkbox القديم."""
+	Calculate and post: بتتحسب وبتدخل القيد."""
 	mode = settings.get("leave_provision_mode")
-	if mode in (LEAVE_OFF, LEAVE_CALC, LEAVE_POST):
-		return mode
-	return LEAVE_POST if settings.get("include_leave_provision") else LEAVE_OFF
+	return mode if mode in (LEAVE_CALC, LEAVE_POST) else LEAVE_OFF
 
 
 def book_per_employee(settings):
@@ -73,10 +76,10 @@ def opening_mode(settings):
 
 
 def ksa_leave_type(settings):
-	"""نوع الإجازة السنوية من KSA Leave Settings، لو الإعدادات طالبة رصيد الإجازة السعودي."""
+	"""نوع الإجازة السنوية من KSA HR Settings، لو الإعدادات طالبة رصيد الإجازة السعودي."""
 	if not cint(settings.get("use_ksa_leave")):
 		return None
-	return frappe.db.get_single_value("KSA Leave Settings", "annual_leave_type")
+	return settings.get("annual_leave_type")
 
 
 def load_rule(rule_name, settings=None):
@@ -583,7 +586,7 @@ def get_earnings(employees, calc_dates, components, company, as_of, source=None)
 
 def get_article_116_days(employees, calc_dates):
 	"""الأيام اللي بتوقف العقد حسب المادة 116: اللي بعد أول 20 يوم من كل إجازة بدون أجر
-	(عدد الأيام من KSA Leave Settings). بنفس دالة استحقاق الإجازات عشان الاتنين يطلعوا رقم واحد."""
+	(عدد الأيام من KSA HR Settings). بنفس دالة استحقاق الإجازات عشان الاتنين يطلعوا رقم واحد."""
 	from ksa_leave_tickets.accrual import calc as leave_calc
 	from ksa_leave_tickets.accrual.engine import get_settings as get_leave_settings
 	from ksa_leave_tickets.accrual.engine import get_unpaid_days as leave_unpaid_days
@@ -697,7 +700,7 @@ def get_component_accounts(component, company, company_accounts):
 
 	frappe.throw(
 		_(
-			"Component {0} has no EOSB provision accounts for company {1}. Add them in the EOSB Provision Accounts table of the Salary Component, or set default accounts in EOSB Provision Settings"
+			"Component {0} has no EOSB provision accounts for company {1}. Add them in the EOSB Provision Accounts table of the Salary Component, or set default accounts in KSA HR Settings"
 		).format(frappe.bold(component), frappe.bold(company))
 	)
 
@@ -722,13 +725,14 @@ def compute_employees(
 		emp_ids, calc_dates, rule.components, company, as_of, settings.get("earnings_source")
 	)
 	unpaid = {}
-	if settings.deduct_unpaid_days:
-		by_law = settings.get("unpaid_days_method") == ARTICLE_116
-		unpaid = (get_article_116_days if by_law else get_unpaid_days)(emp_ids, calc_dates)
+	if settings.get("service_unpaid_days") == ARTICLE_116:
+		unpaid = get_article_116_days(emp_ids, calc_dates)
+	elif settings.get("service_unpaid_days") == ALL_UNPAID:
+		unpaid = get_unpaid_days(emp_ids, calc_dates)
 	leaves = {}
 	if leave_mode(settings) != LEAVE_OFF:
 		leaves = get_leave_balances([e for e in emp_ids if e in salaries], rule.leave_types, calc_dates, ksa_leave_type(settings))
-	days_in_month = flt(settings.days_in_month) or 30
+	days_in_month = wages.days_in_month()
 
 	rows, skipped, account_cache = [], [], {}
 	skipped_reasons = {}

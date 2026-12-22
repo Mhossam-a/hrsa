@@ -2,7 +2,7 @@
 
 An employee's categories live in the Annual Leave Category table on the Employee (category + From
 Date). The accrual uses, for each day, the last row starting on or before it; before the first row,
-or with no rows, it uses the days in KSA Leave Settings (the Labor Law default, 21 then 30).
+or with no rows, it uses the days in KSA HR Settings (the Labor Law default, 21 then 30).
 """
 
 import frappe

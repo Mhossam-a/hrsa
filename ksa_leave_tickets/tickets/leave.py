@@ -14,8 +14,8 @@ ACTIVE_LEAVE = ("Open", "Approved")
 
 
 def ticket_leave_types():
-	"""The leave types that can carry a ticket: the annual type of KSA Leave Settings, or any paid type."""
-	annual = frappe.db.get_single_value("KSA Leave Settings", "annual_leave_type")
+	"""The leave types that can carry a ticket: the annual type of KSA HR Settings, or any paid type."""
+	annual = frappe.db.get_single_value("KSA HR Settings", "annual_leave_type")
 	if annual:
 		return [annual]
 	return frappe.get_all("Leave Type", filters={"is_lwp": 0, "is_compensatory": 0}, pluck="name")

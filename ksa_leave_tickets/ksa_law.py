@@ -1,6 +1,6 @@
 """The Saudi Labor Law numbers the app starts from, in one place.
 
-They are defaults, not limits: every one of them is a field HR can change. KSA Leave Settings shows
+They are defaults, not limits: every one of them is a field HR can change. KSA HR Settings shows
 how the current values compare with these, and can put them back in one click."""
 
 import frappe
@@ -12,6 +12,8 @@ ANNUAL_DAYS_LONG = 30
 LONG_SERVICE_YEARS = 5
 UNPAID_ALLOWANCE = 20  # Article 116: days of each unpaid leave that don't suspend the contract
 MONTH_DAYS = 30  # daily wage = monthly wage / 30
+# Article 84: from year, to year (0 = no limit), months of wage for each year
+ARTICLE_84 = ((0, 5, 0.5), (5, 0, 1))
 
 DEFAULTS = {
 	"days_before_threshold": ANNUAL_DAYS,
@@ -20,6 +22,7 @@ DEFAULTS = {
 	"unpaid_method": "Article 116",
 	"article_116_days": UNPAID_ALLOWANCE,
 	"wage_days_in_month": MONTH_DAYS,
+	"service_unpaid_days": "Labor Law Article 116",
 }
 
 LAW, BETTER, LESS = "law", "better", "less"
@@ -49,10 +52,61 @@ def unpaid_state(method, allowance):
 	return LAW if allowance == UNPAID_ALLOWANCE else (BETTER if allowance > UNPAID_ALLOWANCE else LESS)
 
 
+def service_unpaid_state(method, allowance):
+	"""Article 116 for the length of service: fewer days taken off are better for the employee."""
+	if method == "Do Not Deduct":
+		return BETTER
+	return unpaid_state("Article 116", allowance) if method == "Labor Law Article 116" else LESS
+
+
+def award_state(slabs, based_on, min_years):
+	"""The months of wage a rule gives, against Article 84, at a few lengths of service."""
+	from ksa_leave_tickets.ksa_end_of_service.calculation import AS_PER_RULE, SUM_OF_SLABS, get_weighted_days
+
+	def months(years, slabs, based_on, min_years):
+		rule = frappe._dict(
+			slabs=[frappe._dict(from_year=a, to_year=b or 9999, fraction=f) for a, b, f in slabs],
+			based_on=based_on,
+			min_years=min_years,
+		)
+		return flt(get_weighted_days(years * 360, 360, years, rule, AS_PER_RULE)[0] / 360, 4)
+
+	points = (0.5, 1, 3, 5, 7, 10, 25)
+	mine = [months(y, slabs, based_on, min_years) for y in points]
+	law = [months(y, ARTICLE_84, SUM_OF_SLABS, 0) for y in points]
+	if any(a < b for a, b in zip(mine, law, strict=True)):
+		return LESS
+	return LAW if mine == law else BETTER
+
+
+def award_row(settings):
+	from ksa_leave_tickets.ksa_end_of_service.calculation import AS_PER_RULE, SUM_OF_SLABS
+
+	if not settings.get("gratuity_rule"):
+		return []
+	rule = frappe.get_doc("Gratuity Rule", settings.gratuity_rule)
+	slabs = [(flt(s.from_year), flt(s.to_year), flt(s.fraction_of_applicable_earnings)) for s in rule.gratuity_rule_slabs]
+	if not slabs:
+		return []
+	as_rule = settings.slab_calculation == AS_PER_RULE
+	based_on = (rule.calculate_gratuity_amount_based_on if as_rule else None) or SUM_OF_SLABS
+	law = _("Half a month's wage for each of the first 5 years, then a month's wage")
+	state = award_state(slabs, based_on, flt(rule.minimum_year_for_gratuity))
+	now = " · ".join(
+		(_("years {0} to {1}: {2} month").format(f"{a:g}", f"{b:g}", f"{f:g}") if b else _("after {0} years: {1} month").format(f"{a:g}", f"{f:g}"))
+		for a, b, f in slabs
+	)
+	return [
+		{"rule": _("End of service award (Article 84)"), "now": law if state == LAW else now, "law": law, "state": state, "in_rule": 1}
+	]
+
+
 def compare(settings):
 	"""Rows for the settings screen: what is set now, what the law says, and which is better."""
 	month = cint(settings.get("wage_days_in_month")) or MONTH_DAYS
-	return [
+	first_days = _("The first {0} days of each leave still count")
+	service = settings.get("service_unpaid_days") or "Labor Law Article 116"
+	rows = [
 		{
 			"rule": _("Annual leave (Article 109)"),
 			"now": _("{0} days, then {1} after {2} years").format(
@@ -66,12 +120,20 @@ def compare(settings):
 			),
 		},
 		{
-			"rule": _("Unpaid leave (Article 116)"),
-			"now": _("The first {0} days of each leave still count").format(cint(settings.article_116_days))
+			"rule": _("Unpaid leave and the annual leave (Article 116)"),
+			"now": first_days.format(cint(settings.article_116_days))
 			if settings.unpaid_method == "Article 116"
 			else _(settings.unpaid_method),
 			"law": _("The first {0} days of each leave still count, unless agreed otherwise").format(UNPAID_ALLOWANCE),
 			"state": unpaid_state(settings.unpaid_method, settings.article_116_days),
+		},
+		{
+			"rule": _("Unpaid leave and the length of service (Article 116)"),
+			"now": first_days.format(cint(settings.article_116_days))
+			if service == "Labor Law Article 116"
+			else _(service),
+			"law": first_days.format(UNPAID_ALLOWANCE),
+			"state": service_unpaid_state(service, settings.article_116_days),
 		},
 		{
 			"rule": _("Daily wage"),
@@ -80,12 +142,13 @@ def compare(settings):
 			"state": LAW if month == MONTH_DAYS else (BETTER if month < MONTH_DAYS else LESS),
 		},
 	]
+	return rows + award_row(settings)
 
 
 @frappe.whitelist()
 def compare_settings():
-	frappe.has_permission("KSA Leave Settings", "read", throw=True)
-	rows = compare(frappe.get_single("KSA Leave Settings"))
+	frappe.has_permission("KSA HR Settings", "read", throw=True)
+	rows = compare(frappe.get_single("KSA HR Settings"))
 	for row in rows:
 		row["state_label"] = str(STATE_LABELS[row["state"]])
 	return {"rows": rows, "defaults": DEFAULTS}

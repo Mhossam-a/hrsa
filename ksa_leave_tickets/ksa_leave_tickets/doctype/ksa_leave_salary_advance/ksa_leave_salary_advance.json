@@ -254,7 +254,7 @@
    "fieldtype": "Currency",
    "label": "Monthly Wage",
    "options": "currency",
-   "description": "From the Salary Structure Assignment (or the last salary slip, as in KSA Leave Settings). You can change it before submitting."
+   "description": "From the Salary Structure Assignment (or the last salary slip, as in KSA HR Settings). You can change it before submitting."
   },
   {
    "fieldname": "daily_wage",

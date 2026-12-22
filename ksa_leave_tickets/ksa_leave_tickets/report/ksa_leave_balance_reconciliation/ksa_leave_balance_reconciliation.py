@@ -18,7 +18,7 @@ def execute(filters=None):
 	settings = get_settings()
 	leave_type = filters.leave_type or settings.annual_leave_type
 	if not leave_type:
-		frappe.throw(_("Set the Annual Leave Type in KSA Leave Settings or choose a Leave Type"))
+		frappe.throw(_("Set the Annual Leave Type in KSA HR Settings or choose a Leave Type"))
 	data = get_data(filters, leave_type)
 	return get_columns(), data, None, get_chart(data), get_summary(data)
 

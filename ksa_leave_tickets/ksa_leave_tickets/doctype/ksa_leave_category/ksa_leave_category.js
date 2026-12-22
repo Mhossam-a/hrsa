@@ -6,7 +6,7 @@ frappe.ui.form.on("KSA Leave Category", {
 		frm.layout.show_message(); // refresh runs again after save: clear before adding the hint
 		frm.set_intro(
 			__(
-				"Employees without a category get the days in KSA Leave Settings (Labor Law: 21, then 30 after 5 years). Add this category to an employee in the Annual Leave Category table on the Employee, with the date it starts."
+				"Employees without a category get the days in KSA HR Settings (Labor Law: 21, then 30 after 5 years). Add this category to an employee in the Annual Leave Category table on the Employee, with the date it starts."
 			),
 			"blue"
 		);

@@ -16,6 +16,7 @@ doctype_js = {
 	"Leave Application": "public/js/leave_application.js",
 	"Employee": "public/js/employee.js",
 	"Salary Component": "public/js/salary_component.js",
+	"EOSB Provision Settings": "public/js/eosb_provision_settings.js",
 }
 
 # Navigation. v15: the workspace is a page under HR. v16: a "KSA HR" entry inside Frappe HR

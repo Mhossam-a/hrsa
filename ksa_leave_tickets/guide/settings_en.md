@@ -1,6 +1,6 @@
 # Settings Guide — KSA HR
 
-This guide explains every setting in the app: what it means, the suggested value and when to change it. The same guide is inside the system on the **Settings Guide** page, with a button on KSA Leave Settings and on every Ticket Policy.
+This guide explains every setting in the app: what it means, the suggested value and when to change it. The same guide is inside the system on the **Settings Guide** page, with a button on KSA HR Settings and on every Ticket Policy.
 
 **Where are the screens?** Inside HR:
 
@@ -8,10 +8,21 @@ This guide explains every setting in the app: what it means, the suggested value
 - **ERPNext 15:** in the sidebar, open the arrow next to **HR**; **KSA HR** is under it.
 - They are also in the **Connections** of the Employee and Leave Application forms.
 
+**What do you work with?** The menu follows how often you need things:
+
+| Group | What is in it | When you open it |
+|---|---|---|
+| **Leave and Tickets** | Leave Application, Ticket Request, Salary in Advance | Every day |
+| **End of Service** | The monthly provision, the award, the leave settlement | Every month, and when an employee leaves |
+| **Setup** | **Every setting on one screen**, and this guide | The first time, and when a rule changes |
+| **Rules and Lists** (folded) | Gratuity Rule, leave categories, ticket policies, destinations | The first time; also reached from the settings screen |
+| **Automatic Records** (folded) | Accrual log, leave allocations, ticket entitlements | Only to review: the system makes them |
+| **Reports** (folded) | The reports | |
+
 **Contents**
 
 1. [Before you start: HRMS setup](#hrms)
-2. [KSA Leave Settings](#leave-settings)
+2. [KSA HR Settings](#leave-settings)
 3. [Employee record](#employee)
 4. [Ticket destinations](#destinations)
 5. [KSA Ticket Policy](#ticket-policy)
@@ -31,13 +42,13 @@ This guide explains every setting in the app: what it means, the suggested value
 |---|---|---|
 | 1 | Annual leave type and unpaid leave type | Leave Type |
 | 2 | Monthly salary structure assigned to employees | Salary Structure / Assignment |
-| 3 | Leave settings in **Preview** mode | KSA Leave Settings |
+| 3 | Leave settings in **Preview** mode | KSA HR Settings |
 | 4 | Opening balances (if any) | Leave Allocation |
-| 5 | Review the pre-flight list and the accrual statement, then switch to **Live** | KSA Leave Settings |
+| 5 | Review the pre-flight list and the accrual statement, then switch to **Live** | KSA HR Settings |
 | 6 | Destinations | KSA Ticket Destination |
 | 7 | Ticket policy and fares | KSA Ticket Policy |
 | 8 | Policy, destination and dependents on each employee | Employee |
-| 9 | The Saudi Gratuity Rule and the provision accounts | EOSB Provision Settings |
+| 9 | The Saudi Gratuity Rule and the provision accounts | KSA HR Settings, End of Service tab |
 | 10 | Make sure the scheduler is running | System Settings / bench |
 
 ---
@@ -85,23 +96,21 @@ The app builds on the standard HRMS screens, so these must be right first.
 
 <a id="leave-settings"></a>
 
-## 2. KSA Leave Settings
+## 2. KSA HR Settings
 
-The form has 5 tabs: **Annual Leave**, **Unpaid Leave and Conditions**, **Salary**, **End of Service** and **Advanced**. The defaults are the Saudi Labor Law numbers; you can change every one of them.
+**One** screen for every setting: leave, salary, tickets and end of service. The defaults are the Saudi Labor Law numbers; you can change every one of them.
 
-<a id="law"></a>
-
-### Compared With the Saudi Labor Law
-
-A table on the first tab shows each rule: your value, the law's value and the result:
-
-| Result | Meaning |
+| Tab | What is in it |
 |---|---|
-| **As in the law** (green) | The same as the law |
-| **Better for the employee** (blue) | Gives the employee more than the law, which is allowed |
-| **Less than the law** (orange) | Below the law; review it with your legal adviser |
+| **Annual Leave** | The accrual, days per year, minimum service and leave categories |
+| **Unpaid Leave** | What unpaid leave does to the annual leave and to the length of service |
+| **Salary** | The wage, days in a month and salary in advance |
+| **Travel Tickets** | Your ticket policies, with a button to add one |
+| **End of Service** | The Gratuity Rule, the monthly provision, accounts and the leave payout |
+| **Labor Law Check** | Your values next to the law's |
+| **Advanced** | Things that rarely change |
 
-**Use the Labor Law Values** puts the Saudi values back (21 / 30 / 5 years, Article 116 with 20 days, a 30-day month). Nothing is kept until you save. The table only compares; it doesn't block any value.
+**HR Manager** edits every tab. **Accounts Manager** edits the End of Service tab and can only read the others.
 
 ### Accrual
 
@@ -136,11 +145,22 @@ Years of service count from **KSA Service Start Date** on the employee, or the *
 
 These numbers are the **default** for everyone. For a group whose contract differs (for example 30 days from the first year), create a **leave category** (next section) instead of changing them here.
 
+### Minimum service before annual leave
+
+| Field | Meaning | Default |
+|---|---|---|
+| **Minimum Service Before Annual Leave (Months)** | An annual leave can start only after this many months from the **KSA Service Start Date** (or the Date of Joining). 0 = no limit | 0 |
+
+- **Example:** joined 15-03-2026 and the setting is 3. A leave starting on 10-06-2026 is refused with the message "Annual leave can start from 15-06-2026"; a leave from 15-06-2026 is accepted.
+- The rule applies to the annual leave type only, and also to requests from the ESS Hub mobile app.
+- **HR Manager** (and System Manager) gets a warning instead of an error, for an agreed exception. The approver can then approve it even without the HR Manager role. Changing the start date checks the rule again.
+- It works even when the accrual is off. Days still accrue from the first month; only **using** them waits.
+
 <a id="categories"></a>
 
 ### Annual leave categories (KSA Leave Category)
 
-A small form for each group of employees whose days differ from the law. Employees with no category get the settings' days (21, then 30 after 5 years).
+A small form for each group of employees whose days differ from the law. The categories are listed on the **Annual Leave** tab, with a button to add one. Employees with no category get the settings' days (21, then 30 after 5 years).
 
 | Field | Meaning |
 |---|---|
@@ -172,13 +192,15 @@ A small form for each group of employees whose days differ from the law. Employe
 
 The **KSA Service Milestones** report reads each employee's category: employees with the same days every year don't appear, and a category with its own threshold shows that threshold.
 
-### Unpaid Leave
+### Unpaid Leave tab
+
+**Effect on annual leave:**
 
 | Field | Meaning |
 |---|---|
 | **Unpaid Days Method** | How unpaid leave reduces the accrual (examples below) |
 | **Ignore First N Unpaid Days per Month** | Threshold method only: the first N unpaid days of a month are not counted |
-| **Days of Each Unpaid Leave That Still Accrue** | Article 116 method only (default 20): the first N days of each unpaid leave still accrue |
+| **Days of Each Unpaid Leave That Still Accrue** | Article 116 (default 20): the first N days of each unpaid leave still accrue. The end of service uses the same number |
 | **Count Partially Paid Leave** | Partially paid leave reduces the accrual by its unpaid share. Half pay = half an unpaid day for each day |
 | **Count Absent Attendance as Unpaid** | Submitted Attendance marked Absent counts as an unpaid day; Half Day without a leave type counts as half |
 
@@ -203,16 +225,13 @@ A month that is entirely unpaid gives **zero** with every method, except Article
 
 > New installations start with **Article 116**, the closest to the law. A site that was already set up keeps its method. Use the one in your company's work regulations.
 
-### Using Annual Leave
+**Effect on end of service (Unpaid Days Taken Off the Service):** the unpaid days taken out of the length of service when the award is calculated:
 
-| Field | Meaning | Default |
-|---|---|---|
-| **Minimum Service Before Annual Leave (Months)** | An annual leave can start only after this many months from the **KSA Service Start Date** (or the Date of Joining). 0 = no limit | 0 |
-
-- **Example:** joined 15-03-2026 and the setting is 3. A leave starting on 10-06-2026 is refused with the message "Annual leave can start from 15-06-2026"; a leave from 15-06-2026 is accepted.
-- The rule applies to the annual leave type only, and also to requests from the ESS Hub mobile app.
-- **HR Manager** (and System Manager) gets a warning instead of an error, for an agreed exception. The approver can then approve it even without the HR Manager role. Changing the start date checks the rule again.
-- It works even when the accrual is off. Days still accrue from the first month; only **using** them waits.
+| Choice | Meaning |
+|---|---|
+| **Labor Law Article 116** (default) | Only the days beyond the first 20 of each unpaid leave |
+| **All Unpaid Days** | Every unpaid day, as the HRMS Gratuity form counts them |
+| **Do Not Deduct** | Nothing: every day counts as service |
 
 <a id="wage"></a>
 
@@ -221,7 +240,7 @@ A month that is entirely unpaid gives **zero** with every method, except Article
 | Field | Meaning | Default |
 |---|---|---|
 | **Monthly Wage Comes From** | Where the leave settlement, the salary paid early and the leave liability take the monthly wage from. **Salary Structure Assignment Base**, **Last Salary Slip Gross**, **Gratuity Rule Components** (the earnings in the Gratuity Rule, such as basic and housing: the same wage as the end of service), or **Manual** | Salary Structure Assignment Base |
-| **Days in a Month** | Daily wage = monthly wage ÷ this number | 30 |
+| **Days in a Month** | Daily wage = monthly wage ÷ this number, **everywhere**: leave liability, salary in advance, the settlement and the end of service provision | 30 |
 | **Create It** | How the salary in advance is made: **By Hand** with HR's button, **When the Employee Asks** on approval if the employee ticked "Pay My Salary in Advance", or **Every Annual Leave** on approval of every annual leave | By Hand |
 | **Only for Leaves of at Least (Days)** | Shorter leaves are not made automatically; the button stays. 0 = any length | 0 |
 | **Payday (Day of the Month)** | An employee away on this day gets the whole month early; one who is back before it gets the leave days only. 0 = last day of the month | 0 |
@@ -229,13 +248,31 @@ A month that is entirely unpaid gives **zero** with every method, except Article
 
 If the automatic advance fails (for example a component has no account), **the leave is still approved**. The reason is shown and kept as a comment on the leave, and you can make the advance with the button.
 
+### Travel Tickets tab
+
+Lists your ticket policies (every how many years, and the company), with a button to add one. The policy itself is explained in [section 5](#ticket-policy).
+
 ### End of Service tab
+
+Everything about the award, its provision and their accounts, explained in [section 10](#eosb).
 
 | Field | Meaning |
 |---|---|
-| **Leave Payout Salary Component** | An **Earning** (for example "Leave Encashment"). KSA Leave Settlement pays the unused balance with it as an Additional Salary |
+| **Leave Payout Salary Component** | An **Earning** (for example "Leave Encashment"). KSA Leave Settlement pays the unused balance with it as an Additional Salary. See [section 9](#end-of-service) |
 
-Below it are links to the provision settings and the Gratuity Rule. The settlement is explained in [section 9](#end-of-service), the award and its provision in [section 10](#eosb).
+<a id="law"></a>
+
+### Labor Law Check tab
+
+A table shows each rule (annual leave, unpaid leave, the daily wage and the end of service award): your value, the law's value and the result:
+
+| Result | Meaning |
+|---|---|
+| **As in the law** (green) | The same as the law |
+| **Better for the employee** (blue) | Gives the employee more than the law, which is allowed |
+| **Less than the law** (orange) | Below the law; review it with your legal adviser |
+
+**Use the Labor Law Values** puts the Saudi values back (21 / 30 / 5 years, Article 116 with 20 days for the leave and the end of service, a 30-day month). Nothing is kept until you save. The award row is read from the **Gratuity Rule**, so change it there. The table only compares; it doesn't block any value.
 
 ### Advanced tab: monthly run
 
@@ -501,7 +538,7 @@ This is not a loan or an Employee Advance. It is the employee's own salary, paid
 
 The dialog follows **Payday** in the settings (default: the last day of the month): Whole Month for a month whose payday falls inside the leave, Leave Days Only for a month the employee returns in before payday. You can change it.
 
-To have it made without the button, use **Create It** on the **Salary** tab of KSA Leave Settings ([explained here](#wage)).
+To have it made without the button, use **Create It** on the **Salary** tab of KSA HR Settings ([explained here](#wage)).
 
 **Example:** wage 9,000; leave 15-11 to 14-12, back on 15-12 (14 leave days in December).
 
@@ -519,10 +556,10 @@ To have it made without the button, use **Create It** on the **Salary** tab of K
 | **What to Pay Early** | Whole Month or Leave Days Only |
 | **Payroll Posting Date** | Posting date (Whole Month only) |
 | **Payment Account** | Bank or cash account (optional, Whole Month only) |
-| **Monthly Wage** | Leave Days Only: from the Salary Structure Assignment (or the last salary slip, as in KSA Leave Settings). Editable before submitting |
+| **Monthly Wage** | Leave Days Only: from the Salary Structure Assignment (or the last salary slip, as in KSA HR Settings). Editable before submitting |
 | **Amount Paid Early** | Leave days × wage ÷ 30 |
 
-**One-time setup for Leave Days Only:** the app creates two salary components, **Leave Days Paid Early** (earning) and **Leave Days Paid Early Recovery** (deduction), and sets them in KSA Leave Settings. Open each and add the same account for your company under **Accounts**. Use an asset account such as **Employee Advances**, so each month's salary cost stays in its month.
+**One-time setup for Leave Days Only:** the app creates two salary components, **Leave Days Paid Early** (earning) and **Leave Days Paid Early Recovery** (deduction), and sets them in KSA HR Settings. Open each and add the same account for your company under **Accounts**. Use an asset account such as **Employee Advances**, so each month's salary cost stays in its month.
 
 **Double-payment guards:**
 
@@ -582,29 +619,35 @@ May 2.5 + June 2.5 × 15 ÷ 30 = 1.25, so 3.75 days not posted yet. Days to pay 
 
 ## 10. End-of-service award and its provision (EOSB Provision)
 
-This was the separate **eosb_provision** app; it is now part of this one, with **the same screens and the same data**. There are two parts:
+This was the separate **eosb_provision** app; it is now part of this one, with **the same documents and the same data**. Its settings are a tab of the one settings screen. There are two parts:
 
 - **The award itself (Gratuity):** the standard HRMS form when an employee leaves, calculated from a **Gratuity Rule**.
 - **The monthly provision (EOSB Provision):** every month, what each employee has earned so far (end of service and unused leave), with a journal entry for the difference from last month only.
 
 **First-time setup:**
 
-1. Open **EOSB Provision Settings** and click **Create Saudi Gratuity Rule**. Choose the earnings that are part of the wage (basic, housing and every fixed allowance). It creates a Gratuity Rule as in Article 84: half a month for each of the first 5 years, a full month for each year after them, parts of a year in proportion.
+1. Open **KSA HR Settings**, tab **End of Service**, and click **Create Saudi Gratuity Rule**. Choose the earnings that are part of the wage (basic, housing and every fixed allowance). It creates a Gratuity Rule as in Article 84: half a month for each of the first 5 years, a full month for each year after them, parts of a year in proportion.
 2. In **Company Accounts**, add a row per company: expense and provision accounts, plus the leave accounts if you book the leave provision.
-3. Save. Create an **EOSB Provision** dated the end of the month, click **Get Employees**, review and submit. Or switch on automatic creation in the settings.
+3. Save. Create an **EOSB Provision** dated the end of the month, click **Get Employees**, review and submit. Or set **Create the Provision** to **Every Month** and it is made for you.
 4. If a provision is already booked in your accounts, start with an **Opening** document, so the next month books only the difference.
 
 **Example:** exactly 7 years of service and a wage of 10,000. Due = 5 × 5,000 + 2 × 10,000 = **45,000**. The next month's entry is only 10,000 ÷ 12 = **833.33**.
 
 | Setting | Meaning |
 |---|---|
-| **Gratuity Rule** | The components, the slabs and how years are counted |
-| **Salary Source** | Salary Structure Assignment or the last salary slip |
-| **Slab Calculation** | The sum of the slabs (Saudi), or as the rule says |
-| **Deduct Absent / Leave Without Pay Days** | Takes unpaid days out of the service period |
-| **Unpaid Days to Deduct** | **Labor Law Article 116**: only the days beyond the first 20 of each unpaid leave. **As in HRMS Gratuity**: every unpaid day |
-| **Leave Balance Provision** | Off, calculate only, or calculate and post |
-| **Use the KSA Annual Leave Balance** | Takes the leave type from KSA Leave Settings and adds the days earned up to the provision date that are not posted yet. Without it, the current month's days are booked a month late |
+| **Gratuity Rule** | The main setting. Its earnings are **the wage**, and its slabs are the months for each year. The screen shows what the rule says next to it; change it on the rule itself |
+| **Read the Earnings From** | The amounts of those earnings: Salary Structure Assignment or the last salary slip |
+| **Slab Calculation** | Shown only when the rule says **Current Slab**: the sum of the slabs (Saudi), or as the rule says |
+| **Create the Provision** | **By Hand**, or **Every Month** or **Every Quarter** by itself on the first day of the new period. An opening provision must exist first |
+| **Employees with Relieving Date** | Once an employee has a relieving date: out of the provision at once, or kept until that date |
+| **Unused Leave in the Provision** | Off, calculate only, or calculate and post |
+| **Use the Saudi Annual Leave Balance** | Takes the leave type from the Annual Leave tab and adds the days earned up to the provision date that are not posted yet. Without it, the current month's days are booked a month late |
+| **Company Accounts** | A row per company with its accounts. A salary component can have its own accounts on the Salary Component form |
+| **Journal Entry Options** (folded) | Submit the entry automatically, one line per employee or grouped, and the opening provision with or without an entry |
+
+The unpaid days taken off the service are on the **Unpaid Leave** tab and the days in a month on the **Salary** tab: one number for everything.
+
+**Want the leave paid on the same wage as the end of service?** On the Salary tab, set **Monthly Wage Comes From** to **Gratuity Rule Components**. The rule's earnings are then the wage everywhere.
 
 **Guards:** a provision's journal entry can't be cancelled or changed on its own; cancel the EOSB Provision and it cancels its entry. A provision can't be dated before the last one.
 
@@ -617,13 +660,25 @@ This was the separate **eosb_provision** app; it is now part of this one, with *
 **The order matters:** update hrsa first, then remove the old app.
 
 1. Take a **backup** of the site.
-2. Update **ksa_leave_tickets** and **migrate**. Provisions, settings and journal entries stay as they are, and the screens now belong to this app.
-3. Open an old provision and check it. EOSB Provision Settings shows a notice while the old app is still there.
+2. Update **ksa_leave_tickets** and **migrate**. Provisions and journal entries stay as they are, and the values of **EOSB Provision Settings** move by themselves to the End of Service tab.
+3. Open an old provision and the End of Service tab and check them. The settings screen shows a notice while the old app is still there.
 4. Remove the old app from the site: `bench --site <site> uninstall-app eosb_provision` (or on Frappe Cloud: the site, Apps, Uninstall).
 
 **If you remove the old app before updating hrsa, Frappe deletes the provision tables.** You would have to restore the backup.
 
-Your amounts don't change by themselves: a site that used the old app stays on **As in HRMS Gratuity**, without the KSA leave balance, until you change them.
+Your amounts don't change by themselves: a site that used the old app keeps its choices, without the Saudi leave balance, until you change them.
+
+**One exception:** the days in a month were two numbers (one for the provision, one for leave) and are one now. If they differed, the number you had changed by hand is used, and a comment under the settings screen gives both so you can check it.
+
+**Where things went:**
+
+| In EOSB Provision Settings | In KSA HR Settings |
+|---|---|
+| Deduct Unpaid Days + Unpaid Days to Deduct | **Unpaid Days Taken Off the Service** (Unpaid Leave tab) |
+| Days in Month | **Days in a Month** (Salary tab) |
+| Auto Create + Frequency | **Create the Provision** (End of Service tab) |
+| Gratuity Rule Details | The table next to Gratuity Rule |
+| Everything else | The same meaning, on the End of Service tab |
 
 ---
 

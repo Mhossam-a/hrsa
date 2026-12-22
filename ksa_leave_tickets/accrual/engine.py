@@ -34,7 +34,7 @@ from frappe.utils import add_days, cint, flt, getdate, now_datetime, today
 
 from ksa_leave_tickets.accrual import calc
 
-SETTINGS = "KSA Leave Settings"
+SETTINGS = "KSA HR Settings"
 LOG = "KSA Leave Accrual Log"
 MANAGED_FIELD = "ksa_accrual_managed"
 MIN_DELTA = 0.001
@@ -641,7 +641,7 @@ def post_delta(emp, settings, res, delta, entry_type, summary):
 		if not target.get(MANAGED_FIELD) and not settings.accept_existing_allocations:
 			return skip(
 				_(
-					"Allocation {0} was made by hand. Check it, then tick 'Add accrual to existing manual allocations' in KSA Leave Settings."
+					"Allocation {0} was made by hand. Check it, then tick 'Add accrual to existing manual allocations' in KSA HR Settings."
 				).format(target.name)
 			)
 

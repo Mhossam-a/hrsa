@@ -34,7 +34,7 @@ def get_custom_fields():
 				"label": "Annual Leave Category",
 				"options": "KSA Leave Category History",
 				"insert_after": "ksa_service_start_date",
-				"description": "Annual leave days from each From Date. Empty: the days in KSA Leave Settings (21, then 30 after 5 years). When the category changes, add a new row instead of editing the old one.",
+				"description": "Annual leave days from each From Date. Empty: the days in KSA HR Settings (21, then 30 after 5 years). When the category changes, add a new row instead of editing the old one.",
 			},
 			{
 				"fieldname": "ksa_ticket_section",
@@ -102,7 +102,7 @@ def _custom_field_labels():
 		_("Counts the years for the 30-day rate. Leave empty to use the Date of Joining."),
 		_("Annual Leave Category"),
 		_(
-			"Annual leave days from each From Date. Empty: the days in KSA Leave Settings (21, then 30 after 5 years). When the category changes, add a new row instead of editing the old one."
+			"Annual leave days from each From Date. Empty: the days in KSA HR Settings (21, then 30 after 5 years). When the category changes, add a new row instead of editing the old one."
 		),
 		_("KSA Travel Tickets"),
 		_("Ticket Destination"),
@@ -111,6 +111,7 @@ def _custom_field_labels():
 		_("Pay My Salary in Advance"),
 		_("Ask HR to pay this month's salary before the leave starts."),
 		_("Managed by KSA Accrual"),
+		_("KSA Labor Law"),
 	]
 
 
@@ -125,8 +126,20 @@ def after_migrate():
 	eosb_setup.after_migrate()
 	ensure_ticket_workflow()
 	ensure_advance_components()
+	fill_new_settings()
 
 
+def fill_new_settings():
+	"""Frappe applies the defaults of a settings screen only the first time it is saved, so a setting
+	added later would stay empty. A value HR cleared has a row in Singles and stays cleared."""
+	saved = set(frappe.db.sql_list("select field from `tabSingles` where doctype = %s", (SETTINGS,)))
+	for df in frappe.get_meta(SETTINGS).fields:
+		if df.default and df.fieldname not in saved:
+			frappe.db.set_single_value(SETTINGS, df.fieldname, df.default)
+	frappe.clear_document_cache(SETTINGS, SETTINGS)
+
+
+SETTINGS = "KSA HR Settings"
 WORKSPACE = "KSA Leave Tickets"
 
 
@@ -147,11 +160,11 @@ ADVANCE_COMPONENTS = (
 
 def ensure_advance_components():
 	"""Salary in advance, Leave Days Only: two plain components (not prorated, not taxed), set in
-	KSA Leave Settings unless HR already chose others. HR adds the account on each."""
+	KSA HR Settings unless HR already chose others. HR adds the account on each."""
 	if not frappe.db.exists("DocType", "Salary Component"):
 		return
 	for field, name, abbr, kind in ADVANCE_COMPONENTS:
-		if frappe.db.get_single_value("KSA Leave Settings", field):
+		if frappe.db.get_single_value(SETTINGS, field):
 			continue
 		if not frappe.db.exists("Salary Component", name):
 			if frappe.db.exists("Salary Component", {"salary_component_abbr": abbr}):
@@ -167,7 +180,7 @@ def ensure_advance_components():
 					"description": "KSA Leave & Tickets: leave days of the next month paid early with the annual leave.",
 				}
 			).insert(ignore_permissions=True)
-		frappe.db.set_single_value("KSA Leave Settings", field, name)
+		frappe.db.set_single_value(SETTINGS, field, name)
 
 
 WORKFLOW = "KSA Ticket Request Approval"

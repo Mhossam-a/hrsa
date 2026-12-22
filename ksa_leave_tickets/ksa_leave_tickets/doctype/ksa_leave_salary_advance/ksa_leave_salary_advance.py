@@ -24,7 +24,7 @@ from ksa_leave_tickets.wages import days_in_month, default_basis, monthly_wage
 ACTIVE = ("Draft", "Payroll Entry Created", "Salary Slip Created", "Salary Slip Submitted", "Additional Salary Created")
 WHOLE_MONTH = "Whole Month"
 LEAVE_DAYS = "Leave Days Only"
-SETTINGS = "KSA Leave Settings"
+SETTINGS = "KSA HR Settings"
 
 
 class KSALeaveSalaryAdvance(Document):
@@ -149,7 +149,7 @@ class KSALeaveSalaryAdvance(Document):
 				)
 		for component, kind in self.components():
 			if not component:
-				frappe.throw(_("Set the Leave Days Only salary components in KSA Leave Settings."))
+				frappe.throw(_("Set the Leave Days Only salary components in KSA HR Settings."))
 			if frappe.db.get_value("Salary Component", component, "type") != kind:
 				frappe.throw(_("Salary Component {0} must be of type {1}.").format(component, _(kind)))
 			if not frappe.db.exists("Salary Component Account", {"parent": component, "company": self.company}):
@@ -411,7 +411,7 @@ def sync_salary_slip(doc, method=None):
 
 
 def payday(month):
-	"""The day salaries are paid in ``month`` (KSA Leave Settings; 0 or a day past the end = last day)."""
+	"""The day salaries are paid in ``month`` (KSA HR Settings; 0 or a day past the end = last day)."""
 	last = calc.month_end(month)
 	day = cint(frappe.db.get_single_value(SETTINGS, "payday"))
 	return last if day <= 0 or day >= last.day else last.replace(day=day)
@@ -459,7 +459,7 @@ def make_advance(leave, month, advance_type, by_rule=False):
 			"advance_type": advance_type or WHOLE_MONTH,
 		}
 	)
-	if by_rule:  # KSA Leave Settings asked for it; the leave approver may have no payroll access
+	if by_rule:  # KSA HR Settings asked for it; the leave approver may have no payroll access
 		doc.flags.ignore_permissions = True
 	doc.insert()
 	doc.submit()

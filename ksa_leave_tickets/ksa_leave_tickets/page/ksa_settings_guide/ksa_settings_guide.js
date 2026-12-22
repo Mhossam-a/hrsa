@@ -20,7 +20,7 @@ class KSASettingsGuide {
 		this.$body = $(`<div class="ksa-guide frappe-card" style="padding: var(--padding-xl); max-width: 980px; margin: 0 auto;"></div>`)
 			.appendTo(page.main);
 		this.lang_button = page.set_secondary_action("", () => this.load(this.lang === "ar" ? "en" : "ar"));
-		page.add_inner_button(__("KSA Leave Settings"), () => frappe.set_route("Form", "KSA Leave Settings"));
+		page.add_inner_button(__("KSA HR Settings"), () => frappe.set_route("Form", "KSA HR Settings"));
 		page.add_inner_button(__("KSA Ticket Policy"), () => frappe.set_route("List", "KSA Ticket Policy"));
 		// in-page links (#section) scroll here; Frappe's router would treat them as routes
 		this.$body.on("click", "a[href^='#']", (e) => {

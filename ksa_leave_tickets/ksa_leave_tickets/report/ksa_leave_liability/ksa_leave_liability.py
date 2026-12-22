@@ -1,6 +1,6 @@
 """Money value of the unused annual-leave balance on a date (for the accountant's provision).
 
-Daily wage = monthly wage / days in a month. Both the wage and the days come from KSA Leave Settings
+Daily wage = monthly wage / days in a month. Both the wage and the days come from KSA HR Settings
 (tab Salary) unless a filter says otherwise."""
 
 import frappe
@@ -18,7 +18,7 @@ def execute(filters=None):
 	settings = get_settings()
 	leave_type = filters.leave_type or settings.annual_leave_type
 	if not leave_type:
-		frappe.throw(_("Set the Annual Leave Type in KSA Leave Settings or choose a Leave Type"))
+		frappe.throw(_("Set the Annual Leave Type in KSA HR Settings or choose a Leave Type"))
 	columns = [
 		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},

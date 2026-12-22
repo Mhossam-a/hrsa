@@ -147,7 +147,7 @@
    "label": "Wage and Amount"
   },
   {
-   "description": "Empty = the Settlement Wage Basis in KSA Leave Settings.",
+   "description": "Empty = the Settlement Wage Basis in KSA HR Settings.",
    "fieldname": "wage_basis",
    "fieldtype": "Select",
    "label": "Wage Basis",
@@ -204,7 +204,7 @@
    "label": "Payment"
   },
   {
-   "description": "An Earning. Default from KSA Leave Settings.",
+   "description": "An Earning. Default from KSA HR Settings.",
    "fieldname": "salary_component",
    "fieldtype": "Link",
    "label": "Salary Component",

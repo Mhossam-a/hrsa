@@ -1,7 +1,7 @@
 """Rules for using annual leave (earning it is in engine.py).
 
 * Minimum service: an annual leave can start only N months after the service start
-  (KSA Leave Settings > Using Annual Leave). HR Managers get a warning instead, for exceptions.
+  (KSA HR Settings > Using Annual Leave). HR Managers get a warning instead, for exceptions.
 * After an end-of-service settlement is submitted the balance has been paid in cash, so a new
   annual leave for that employee would be paid twice.
 """
@@ -10,7 +10,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_months, cint, getdate
 
-SETTINGS = "KSA Leave Settings"
+SETTINGS = "KSA HR Settings"
 OVERRIDE_ROLES = ("HR Manager", "System Manager")
 
 

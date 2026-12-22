@@ -2,7 +2,7 @@
 end-of-service payout.
 
 Where it comes from and the days a month is divided by (30, the Labor Law's usual month) are set in
-KSA Leave Settings, tab Salary."""
+KSA HR Settings, tab Salary."""
 
 import frappe
 from frappe import _
@@ -14,7 +14,7 @@ ASSIGNMENT = "Salary Structure Assignment Base"
 SLIP = "Last Salary Slip Gross"
 COMPONENTS = "Gratuity Rule Components"
 MANUAL = "Manual"
-SETTINGS = "KSA Leave Settings"
+SETTINGS = "KSA HR Settings"
 
 
 def days_in_month():
@@ -59,9 +59,9 @@ def components_wage(employee, on):
 	the same way as the EOSB provision, so leave and end of service are paid on one wage."""
 	from ksa_leave_tickets.ksa_end_of_service import calculation as eosb
 
-	settings = frappe.get_single("EOSB Provision Settings")
+	settings = frappe.get_single(SETTINGS)
 	if not settings.gratuity_rule:
-		return 0, None, _("No Gratuity Rule in EOSB Provision Settings")
+		return 0, None, _("No Gratuity Rule in KSA HR Settings")
 	company = frappe.db.get_value("Employee", employee, "company")
 	components = frappe.get_all(
 		"Gratuity Applicable Component", filters={"parent": settings.gratuity_rule}, pluck="salary_component"

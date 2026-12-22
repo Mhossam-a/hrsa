@@ -4,9 +4,18 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, today
 
 from ksa_leave_tickets.accrual import calc
+from ksa_leave_tickets.ksa_end_of_service import calculation as eosb
+
+ACCOUNT_FIELDS = (
+	"default_expense_account",
+	"default_provision_account",
+	"leave_expense_account",
+	"leave_provision_account",
+	"opening_counter_account",
+)
 
 
-class KSALeaveSettings(Document):
+class KSAHRSettings(Document):
 	def validate(self):
 		if self.start_month:
 			self.start_month = calc.month_start(getdate(self.start_month))
@@ -24,7 +33,8 @@ class KSALeaveSettings(Document):
 			frappe.throw(_("Recheck Last N Months must be between 0 and 24"))
 		if self.unpaid_method == calc.THRESHOLD and flt(self.unpaid_threshold_days) < 0:
 			frappe.throw(_("Unpaid days threshold can't be negative"))
-		if self.unpaid_method == calc.ARTICLE_116 and not 0 <= flt(self.article_116_days) <= 366:
+		uses_116 = self.unpaid_method == calc.ARTICLE_116 or self.service_unpaid_days == eosb.ARTICLE_116
+		if uses_116 and not 0 <= flt(self.article_116_days) <= 366:
 			frappe.throw(_("Days of each unpaid leave that still accrue must be between 0 and 366"))
 		if not 0 <= cint(self.min_service_months) <= 120:
 			frappe.throw(_("Minimum service before annual leave must be between 0 and 120 months"))
@@ -42,6 +52,7 @@ class KSALeaveSettings(Document):
 
 		self.validate_leave_type()
 		self.validate_posted_history()
+		self.validate_company_accounts()
 		if self.enabled and self.mode == "Live":
 			self.validate_live()
 
@@ -77,6 +88,44 @@ class KSALeaveSettings(Document):
 					"Days were already posted to {0}. Changing the leave type now would split the balance in two. Cancel those allocations first, or keep the leave type."
 				).format(frappe.bold(before.annual_leave_type))
 			)
+
+	def validate_company_accounts(self):
+		leave_post = eosb.leave_mode(self) == eosb.LEAVE_POST
+		opening_post = eosb.opening_mode(self) == eosb.OPENING_POST
+		seen = set()
+		for row in self.company_accounts or []:
+			if row.company in seen:
+				frappe.throw(_("Row {0}: company {1} is listed more than once").format(row.idx, row.company))
+			seen.add(row.company)
+
+			for field in ACCOUNT_FIELDS:
+				account = row.get(field)
+				if not account:
+					continue
+				info = frappe.db.get_value("Account", account, ["company", "is_group"], as_dict=True)
+				if not info or info.company != row.company:
+					frappe.throw(_("Row {0}: account {1} does not belong to company {2}").format(row.idx, account, row.company))
+				if info.is_group:
+					frappe.throw(_("Row {0}: account {1} is a group account").format(row.idx, account))
+
+			if bool(row.default_expense_account) != bool(row.default_provision_account):
+				frappe.throw(
+					_("Row {0}: set both the default EOSB expense account and the default EOSB provision account, or neither").format(
+						row.idx
+					)
+				)
+			if leave_post and not (row.leave_expense_account and row.leave_provision_account):
+				frappe.throw(
+					_("Row {0}: Leave Expense Account and Leave Provision Account are required because leave is set to Calculate and post").format(
+						row.idx
+					)
+				)
+			if opening_post and not row.opening_counter_account:
+				frappe.throw(
+					_("Row {0}: Opening Counter Account is required because the opening provision is set to Post entry").format(
+						row.idx
+					)
+				)
 
 	def validate_live(self):
 		before = self.get_doc_before_save()

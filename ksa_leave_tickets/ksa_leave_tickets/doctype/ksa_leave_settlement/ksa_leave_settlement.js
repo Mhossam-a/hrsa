@@ -7,7 +7,7 @@ frappe.ui.form.on("KSA Leave Settlement", {
 		if (!frm.is_new()) return;
 		// show the defaults from the settings before the first save (the server fills them too)
 		frappe.db
-			.get_value("KSA Leave Settings", "KSA Leave Settings", ["leave_payout_component", "settlement_wage_basis"])
+			.get_value("KSA HR Settings", "KSA HR Settings", ["leave_payout_component", "settlement_wage_basis"])
 			.then((r) => {
 				const s = r.message || {};
 				if (!frm.doc.salary_component && s.leave_payout_component) {

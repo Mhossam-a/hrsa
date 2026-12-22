@@ -25,7 +25,7 @@ class KSALeaveSettlement(Document):
 		emp = self.load_employee()
 		self.leave_type = settings.annual_leave_type or self.leave_type
 		if not self.leave_type:
-			frappe.throw(_("Set the Annual Leave Type in KSA Leave Settings first"))
+			frappe.throw(_("Set the Annual Leave Type in KSA HR Settings first"))
 		self.salary_component = self.salary_component or settings.leave_payout_component
 		self.wage_basis = self.wage_basis or settings.settlement_wage_basis or ASSIGNMENT
 		self.payroll_date = self.payroll_date or self.relieving_date
@@ -47,7 +47,7 @@ class KSALeaveSettlement(Document):
 		if flt(self.amount) <= 0:
 			frappe.throw(_("The amount is zero. Check the monthly wage."))
 		if not self.salary_component:
-			frappe.throw(_("Choose the Salary Component (or set it in KSA Leave Settings)"))
+			frappe.throw(_("Choose the Salary Component (or set it in KSA HR Settings)"))
 
 	def on_submit(self):
 		self.db_set("additional_salary", self.make_additional_salary())

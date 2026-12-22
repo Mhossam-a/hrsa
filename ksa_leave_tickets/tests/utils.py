@@ -133,13 +133,13 @@ def configure(**values):
 	# The settings are one shared document. On a site that already posts accrual to another
 	# leave type, the "don't switch leave type after posting" guard would refuse the test
 	# setup, so switch it directly first. The test transaction is rolled back afterwards.
-	frappe.db.set_single_value("KSA Leave Settings", "annual_leave_type", data["annual_leave_type"])
-	frappe.clear_document_cache("KSA Leave Settings", "KSA Leave Settings")
-	settings = frappe.get_doc("KSA Leave Settings")
+	frappe.db.set_single_value("KSA HR Settings", "annual_leave_type", data["annual_leave_type"])
+	frappe.clear_document_cache("KSA HR Settings", "KSA HR Settings")
+	settings = frappe.get_doc("KSA HR Settings")
 	settings.update(data)
 	settings.flags.ignore_permissions = True
 	settings.save()
-	frappe.clear_document_cache("KSA Leave Settings", "KSA Leave Settings")
+	frappe.clear_document_cache("KSA HR Settings", "KSA HR Settings")
 	return settings
 
 
