@@ -54,6 +54,26 @@ class TestNavigation(BaseTestCase):
 
 			self.assertIn("KSA HR", [e["title"] for e in resolve_app_dock("hrms")])
 
+	def test_my_page_has_its_own_entry(self):
+		new, old = "ksa_my_page/sidebar/my_page/my_page.json", "workspace_sidebar/my_page.json"
+		self.assertEqual(links(new), links(old))
+		self.assertEqual(links(new)[0], ("Workspace", "My Page"))
+		for link_type, name in links(new):
+			self.assertTrue(frappe.db.exists(link_type, name), f"{link_type} {name}")
+		if frappe.db.exists("DocType", "Dock"):
+			from frappe.desk.doctype.dock.dock import resolve_app_dock
+
+			self.assertIn("My Page", [e["title"] for e in resolve_app_dock("hrms")])
+
+	def test_my_page_does_not_take_the_hr_screens_from_their_own_menus(self):
+		if not frappe.db.exists("DocType", "Dock"):
+			return
+		from frappe.boot import get_bootinfo
+
+		shells = get_bootinfo().canonical_shell
+		found = {name: shells["DocType"].get(name) for _type, name in links("ksa_my_page/sidebar/my_page/my_page.json")[1:]}
+		self.assertNotIn("My Page", found.values(), found)
+
 	def test_workspace_is_under_hr_where_there_is_one(self):
 		frappe.db.set_value("Workspace", install.WORKSPACE, "parent_page", "HR")
 		install.place_workspace()

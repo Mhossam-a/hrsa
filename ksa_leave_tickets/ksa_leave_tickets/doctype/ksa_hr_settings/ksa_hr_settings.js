@@ -41,6 +41,7 @@ frappe.ui.form.on("KSA HR Settings", {
 		);
 		load_preflight(frm);
 		load_law(frm);
+		show_my_page(frm);
 		show_rule(frm);
 		show_leaving(frm);
 		show_list(frm, "categories_html", {
@@ -72,6 +73,14 @@ frappe.ui.form.on("KSA HR Settings", {
 	start_month: load_preflight,
 	accept_existing_allocations: load_preflight,
 });
+
+function show_my_page(frm) {
+	const wrapper = frm.get_field("my_page_html").$wrapper.html(`
+		<p>${__("One desk page for each employee: leave balance, tickets, contract, salary, shift, the requests they can make and where each request stands. HR can open the page of any employee.")}</p>
+		<p>${__("The types of request are the screens of the Mobile App tab that allow creating, so one list serves both.")}</p>
+		<button class="btn btn-default btn-sm" style="margin-bottom:12px">${__("Open My Page")}</button>`);
+	wrapper.find("button").on("click", () => frappe.set_route("my-page"));
+}
 
 // how the values compare with the Labor Law, and one click to go back to it
 function load_law(frm) {

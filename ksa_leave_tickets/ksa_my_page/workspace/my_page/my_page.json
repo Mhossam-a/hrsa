@@ -1,0 +1,44 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"mypage0001\", \"type\": \"custom_block\", \"data\": {\"custom_block_name\": \"KSA My Page\", \"col\": 12}}]",
+ "creation": "2026-12-22 20:00:00",
+ "custom_blocks": [
+  {
+   "custom_block_name": "KSA My Page",
+   "label": "KSA My Page"
+  }
+ ],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "users",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "My Page",
+ "links": [],
+ "modified": "2026-12-22 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA My Page",
+ "name": "My Page",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "Employee"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "HR Manager"
+  }
+ ],
+ "sequence_id": 0.5,
+ "shortcuts": [],
+ "title": "My Page"
+}

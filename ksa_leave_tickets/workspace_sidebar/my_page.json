@@ -1,0 +1,113 @@
+{
+ "app": "ksa_leave_tickets",
+ "header_icon": "user-round",
+ "module": "KSA My Page",
+ "name": "My Page",
+ "standard": 1,
+ "title": "My Page",
+ "creation": "2026-12-22 20:00:00",
+ "modified": "2026-12-22 22:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "docstatus": 0,
+ "idx": 0,
+ "doctype": "Workspace Sidebar",
+ "items": [
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "user-round",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "My Page",
+   "link_to": "My Page",
+   "link_type": "Workspace",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "tree-palm",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Leave Application",
+   "link_to": "Leave Application",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "plane",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "KSA Ticket Request",
+   "link_to": "KSA Ticket Request",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "ticket",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "KSA Ticket Entitlement",
+   "link_to": "KSA Ticket Entitlement",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "wallet",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Salary Slip",
+   "link_to": "Salary Slip",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "receipt",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Expense Claim",
+   "link_to": "Expense Claim",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "hand-coins",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Employee Advance",
+   "link_to": "Employee Advance",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "smartphone",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Mobile App",
+   "link_type": "URL",
+   "show_arrow": 0,
+   "type": "Link",
+   "url": "/ess"
+  }
+ ]
+}

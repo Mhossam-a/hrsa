@@ -36,7 +36,8 @@ This guide explains every setting in the app: what it means, the suggested value
 12. [Dashboard and reports](#dashboard)
 13. [Roles](#roles)
 14. [Mobile app](#mobile)
-15. [Common problems](#faq)
+15. [My Page: a page for each employee](#my-page)
+16. [Common problems](#faq)
 
 **First-time setup order (checklist):**
 
@@ -110,6 +111,7 @@ The app builds on the standard HRMS screens, so these must be right first.
 | **Salary** | The wage, days in a month and salary in advance |
 | **Travel Tickets** | Your ticket policies, with a button to add one |
 | **End of Service** | The Gratuity Rule, the monthly provision, accounts and the leave payout |
+| **My Page** | The employee's page: whether it opens after sign-in and shows the salary ([explained](#my-page)) |
 | **Mobile App** | The app link, its look, check-in and the screens it shows ([explained](#mobile)) |
 | **Labor Law Check** | Your values next to the law's |
 | **Advanced** | Things that rarely change |
@@ -977,9 +979,49 @@ On version 16 the ESS Hub icon on the apps screen goes away with the old app. Th
 
 ---
 
+<a id="my-page"></a>
+
+## 15. My Page: a page for each employee
+
+One page on the desk with everything about the employee. It is close to what the mobile app shows, for people who work on a computer.
+
+**Where is it?** On version 16: inside **Frappe HR**, the **My Page** icon in the side rail, above **KSA HR**. On version 15: the first line of the side menu. The address is `/desk/my-page` on 16 and `/app/my-page` on 15.
+
+### What it shows
+
+| Part | Shows |
+|---|---|
+| **New Request** | A button for each type of request the employee may make, in groups: leave, attendance and travel, money, and others. The request opens with the employee filled in |
+| **Leave Balance** | Left, used and waiting for approval, the yearly entitlement, and the next leave |
+| **Travel Tickets** | The ticket ready to request and how long it is valid, or the date of the next one, and which family members it covers. Shown when the employee has a ticket policy |
+| **My Contract** | From and to, days left, end of probation, notice, and until when it was renewed |
+| **Salary** | The basic salary and the last salary slip, hidden until the eye is clicked |
+| **Shift and Holidays** | The shift and the next public holidays |
+| **Custody and Advances** | Assets held and advances not settled yet |
+| **My Requests** | Every request of every type: its state and who has it now. Filter by state and by type |
+| **Waiting for Your Approval** | For a manager who has something to approve |
+
+### Settings (My Page tab)
+
+| Setting | Meaning | Suggested |
+|---|---|---|
+| **Open My Page After Sign-in** | Employees land on their page. Only for users whose roles are Employee (or approver of leave or expenses) and who have no Default Workspace or Default App. HR and accounting land where they always did | On |
+| **Show the Salary** | The employee sees the salary card | On |
+| **Hide Salary Amounts Until Tapped** (Mobile App tab) | Hides the amounts until the eye is clicked. One setting for the mobile app and this page | On |
+
+**Where do the types of request come from?** From the **Screens** table in the Mobile App tab: every DocType screen with **Allow Create** is shown here with its name, icon, color and **Group**. Add or switch off a request there, and it changes in both places.
+
+### HR can see anybody's page
+
+The **Employee Page** button on the Employee, or **Another Employee** at the top of the page. An ordinary employee can't open somebody else's page.
+
+**Note:** when an HR User is linked to an Employee record that has **Create User Permission** ticked, ERPNext limits them to their own record in the whole system, and so on this page. Remove their User Permission to let them see the others.
+
+---
+
 <a id="faq"></a>
 
-## 15. Common problems
+## 16. Common problems
 
 | Problem | Cause | Fix |
 |---|---|---|

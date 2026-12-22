@@ -84,6 +84,10 @@
   "opening_mode",
   "settlement_section",
   "leave_payout_component",
+  "my_page_tab",
+  "my_page_html",
+  "my_page_after_login",
+  "my_page_salary",
   "mobile_tab",
   "mobile_section",
   "mobile_html",
@@ -293,7 +297,7 @@
   },
   {
    "default": "0",
-   "description": "Partially paid leave types reduce accrual by their unpaid share (1 \u2212 fraction of daily salary).",
+   "description": "Partially paid leave types reduce accrual by their unpaid share (1 − fraction of daily salary).",
    "fieldname": "count_partial_pay_leave",
    "fieldtype": "Check",
    "label": "Count Partially Paid Leave",
@@ -649,6 +653,32 @@
    "permlevel": 1
   },
   {
+   "fieldname": "my_page_tab",
+   "fieldtype": "Tab Break",
+   "label": "My Page"
+  },
+  {
+   "fieldname": "my_page_html",
+   "fieldtype": "HTML",
+   "label": "My Page"
+  },
+  {
+   "default": "1",
+   "description": "For employees who have no other work in the system and chose no start page of their own.",
+   "fieldname": "my_page_after_login",
+   "fieldtype": "Check",
+   "label": "Open My Page After Sign-in",
+   "permlevel": 1
+  },
+  {
+   "default": "1",
+   "description": "What employees see of their own: the basic salary and the last salary slip.",
+   "fieldname": "my_page_salary",
+   "fieldtype": "Check",
+   "label": "Show the Salary",
+   "permlevel": 1
+  },
+  {
    "fieldname": "mobile_tab",
    "fieldtype": "Tab Break",
    "label": "Mobile App"
@@ -978,7 +1008,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 19:00:00.000000",
+ "modified": "2026-12-22 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",

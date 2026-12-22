@@ -17,6 +17,7 @@ Payroll Entry, Additional Salary) and never replaces them.
 | الجزء | الوظيفة |
 |---|---|
 | عقد الموظف في شاشة واحدة | **KSA Employment Contract**: تواريخ العقد، والراتب، وفئة الإجازات، وتذاكر الموظف وعائلته، والوردية، وقائمة العطل. لما تعتمده بيتعملوا كلهم مرة واحدة على شاشات HRMS العادية، وجدول قبل الاعتماد بيوريك إيه اللي هيتغير. تجديد وتعديل شروط بزرار، وتنبيه قبل نهاية العقد، والإلغاء بيرجّع كل حاجة. |
+| صفحة لكل موظف | **صفحتي**: الموظف بيدخل يلاقي رصيد إجازاته وتذاكره وعقده وراتبه وورديته، وأزرار لكل طلب متقسمة فئات، وكل طلباته وعند مين دلوقتي. والـ HR يفتح صفحة أي موظف. |
 | استحقاق الإجازة السنوية | يضيف للموظف كل شهر 21 يوم ÷ 12 (1.75)، أو 30 ÷ 12 (2.5) بعد 5 سنين خدمة. الإجازة بدون راتب توقف الاستحقاق بنسبة أيامها. الأيام بتنزل على **Leave Allocation** العادي في HRMS، فرصيد الإجازة وطلب الإجازة وتقارير HRMS كلها شغالة زي ما هي. |
 | تذاكر السفر | سياسة تذاكر (كل سنة أو كل سنتين)، وسعر تذكرة لكل وجهة ولكل نوع مسافر (الموظف، الزوجة، الطفل). استحقاق التذكرة بيتولّد تلقائي في ميعاده، والتذكرة (أو بدلها النقدي) بتتصرف مع إجازة سنوية فعلية ومعتمدة. الموظف يقدّم طلب و HR تعتمده. |
 | صرف الراتب مقدماً مع الإجازة | من طلب إجازة معتمد، HR تدوس زرار واحد فيتعمل **Payroll Entry** للموظف ده لوحده عن الشهر المطلوب، ومسير الرواتب العادي للشركة يتخطاه في الشهر ده. ولو راجع قبل يوم الصرف، «أيام الإجازة بس» بتضيف أجر أيام الإجازة على راتب الشهر اللي قبله وتخصمه من راتب الشهر ده. |
@@ -63,6 +64,15 @@ bench --site <site> uninstall-app eosb_provision
 - الجدول اللي تحت بيوريك كل حاجة هتتغير قبل ما تعتمد. **HR User** بيجهّز، و **HR Manager** بيعتمد.
 - لو حصل خطأ مفيش حاجة بتتعمل خالص، والإلغاء بيرجّع كل حاجة. وبيترفض لو فيه قسيمة راتب أو حضور متسجلين على العقد.
 - [الشرح الكامل](ksa_leave_tickets/guide/settings_ar.md#contract)
+
+### صفحتي: صفحة لكل موظف
+
+<img src="docs/screenshots/my-page-ar.png" width="560">
+
+- الموظف اللي مالوش شغل تاني على النظام بيدخل عليها على طول. وتقدر تقفل ده من تاب **صفحتي** في الإعدادات.
+- أنواع الطلبات وفئاتها هي نفس جدول الشاشات في تاب **Mobile App**، فقائمة واحدة للاتنين.
+- الموظف بيشوف بياناته هو بس. الـ HR عنده زرار **صفحة الموظف** في ملف أي موظف.
+- [الشرح الكامل](ksa_leave_tickets/guide/settings_ar.md#my-page)
 
 ### تطبيق الموبايل
 
@@ -241,7 +251,8 @@ bench --site <site> uninstall-app eosb_provision
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 277 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
+- 301 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
+- **صفحتي:** في المتصفح بالعربي على 15 و 16: الدخول عليها بعد تسجيل الدخول، والطلب الجديد باسم الموظف، والتحديث بعد الرجوع، والفلترة بالحالة والنوع، وإظهار الراتب، وفتحها من الـ HR لموظف تاني، والإعدادات، وعلى شاشة موبايل بالوضع الداكن. ورفض إن موظف يفتح صفحة غيره متأكد منه باختبار آلي.
 - **عقد الموظف:** في المتصفح بالعربي على 15 و 16: عقد جديد بالراتب والإجازات والتذاكر للعائلة والوردية والعطل، والاعتماد، والتجديد، وتعديل الشروط، والإلغاء، وHR User بيجهّز ومش بيقدر يعتمد، والتقرير، والإعدادات. ونص المواد 51 و 53 و 54 و 55 و 56 و 75 من [موقع الوزارة](https://www.hrsd.gov.sa/node/5576001).
 - **دمج eosb_provision:** جربنا مواقع عليها التطبيق القديم ومخصص متقيّد (15 بالترتيبين، و 16). حدّثنا hrsa وبعدها شلنا القديم: المخصص وقيده والإعدادات وقاعدة المكافأة فضلوا، والشهر اللي بعده قيّد الفرق بس.
 - **دمج ess_hub:** جربنا مواقع 15 و 16 عليها التطبيق القديم متظبط بأسماء وألوان وترتيب شاشات وشكل طلبات، وبترتيبين التثبيت. بعد التحديث وبعد شيل القديم: كل قيمة وكل شاشة زي ما كانت. وموبايل كان فاتح التطبيق القديم وقت التحديث كمّل شغل، وأول ما اتفتح تاني خد النسخة الجديدة.
@@ -283,6 +294,7 @@ bench --site <site> uninstall-app eosb_provision
 | Part | What it does |
 |---|---|
 | The employment contract on one screen | **KSA Employment Contract**: contract dates, salary, leave category, tickets for the employee and family, shift and holiday list. Submitting creates all of them at once on the usual HRMS screens, after a table that shows what will change. Renewing and changing terms take one button, HR is alerted before a contract ends, and cancelling puts everything back. |
+| A page for each employee | **My Page**: employees land on their leave balance, tickets, contract, salary and shift, a button for each request in groups, and all their requests with who has each one now. HR can open anybody's page. |
 | Annual leave accrual | Adds 21/12 (1.75) days a month, or 30/12 (2.5) after 5 years of service. Unpaid leave stops accrual for its share of the month. Days land on standard HRMS **Leave Allocations**, so balances, Leave Applications and HRMS reports keep working as they are. |
 | Travel tickets | Ticket policy (every 1 or 2 years) with a fare per destination and traveller type. Entitlements are generated on schedule; a ticket (or its cash) is given with an actual, approved annual leave. The employee requests and HR approves. |
 | Salary in advance | From an approved leave, HR clicks one button and gets a single-employee **Payroll Entry** for that month; the company's regular payroll skips the employee for that month. For a month the employee returns in, **Leave Days Only** adds the leave days' pay to the previous month's salary and takes it back from that month's. |
@@ -327,6 +339,13 @@ bench --site <site> uninstall-app eosb_provision
 - The table at the bottom shows every change before you submit. An **HR User** prepares it and an **HR Manager** submits it.
 - If anything fails, nothing is created. Cancelling puts everything back, and is refused once a salary slip or attendance depends on the contract.
 - [Full explanation](ksa_leave_tickets/guide/settings_en.md#contract)
+
+### My Page: a page for each employee
+
+- Employees without other work in the system land on it. Switch this off in the **My Page** tab of the settings.
+- The types of request and their groups are the Screens table of the **Mobile App** tab, so one list serves both.
+- Employees see only their own data. HR has an **Employee Page** button on every Employee.
+- [Full explanation](ksa_leave_tickets/guide/settings_en.md#my-page)
 
 ### Mobile app
 
@@ -451,7 +470,8 @@ These are the 32 rows in the Arabic table above:
 ### Verified / not verified
 
 **Verified:**
-- 277 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
+- 301 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
+- **My Page:** in the browser in Arabic on 15 and 16: landing on it after sign-in, a new request with the employee filled in, fresh data after coming back, filters by state and type, showing the salary, HR opening another employee, the settings, and a phone-size dark screen. That an employee can't open somebody else's page is checked by an automated test.
 - **Employment contract:** in the browser in Arabic on 15 and 16: a new contract with salary, leave, family tickets, shift and holidays, submitting, renewing, changing terms and cancelling, an HR User who prepares but can't submit, the report and the settings. Articles 51, 53, 54, 55, 56 and 75 were read on the [ministry's site](https://www.hrsd.gov.sa/node/5576001).
 - **Taking over from eosb_provision:** tried on sites with the old app and a booked provision (15 with both install orders, and 16). After updating hrsa and removing the old app, the provision, its journal entry, the settings and the Gratuity Rule were still there, and the next month booked only the difference.
 - **Taking over from ess_hub:** tried on sites on 15 and 16 with the old app set up with its own names, colors, screen order and request layouts, in both install orders. After updating and after removing the old app, every value and every screen was the same. A phone that had the old app open during the update kept working, and got the new version the next time it was opened.

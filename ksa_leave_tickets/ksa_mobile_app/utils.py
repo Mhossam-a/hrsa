@@ -129,6 +129,12 @@ def only_hr_admin():
 
 
 # --------------------------------------------------------------------- employee
+def employee_row(filters) -> dict | None:
+	meta = frappe.get_meta("Employee")
+	fields = [f for f in _EMP_FIELDS if f == "name" or meta.has_field(f)]
+	return frappe.db.get_value("Employee", filters, fields, as_dict=True)
+
+
 def get_employee(user: str | None = None) -> dict | None:
 	"""Active Employee linked to ``user`` (default: session user), memoised per request."""
 	user = user or frappe.session.user
@@ -139,9 +145,7 @@ def get_employee(user: str | None = None) -> dict | None:
 	if user in cache:
 		return cache[user]
 
-	meta = frappe.get_meta("Employee")
-	fields = [f for f in _EMP_FIELDS if f == "name" or meta.has_field(f)]
-	row = frappe.db.get_value("Employee", {"user_id": user, "status": "Active"}, fields, as_dict=True)
+	row = employee_row({"user_id": user, "status": "Active"})
 	cache[user] = row or None
 	return cache[user]
 
@@ -208,7 +212,7 @@ def translate(text, lang: str | None):
 
 
 # ---------------------------------------------------------------------- modules
-def _row_visible(row, roles: set) -> bool:
+def row_visible(row, roles: set) -> bool:
 	if not cint(row.enabled):
 		return False
 	if row.allowed_role and row.allowed_role not in roles:
@@ -224,7 +228,7 @@ def get_visible_modules(settings=None) -> list[dict]:
 	out = []
 
 	for row in s.modules:
-		if not _row_visible(row, roles):
+		if not row_visible(row, roles):
 			continue
 
 		item = {
@@ -278,7 +282,7 @@ def engine_config(doctype: str) -> dict | None:
 	roles = set(frappe.get_roles())
 
 	for row in s.modules:
-		if not _row_visible(row, roles):
+		if not row_visible(row, roles):
 			continue
 		if row.module_type == "DocType" and row.reference_doctype == doctype:
 			return {
@@ -290,7 +294,7 @@ def engine_config(doctype: str) -> dict | None:
 			}
 
 	for row in s.modules:
-		if not _row_visible(row, roles) or row.module_type != "Built-in":
+		if not row_visible(row, roles) or row.module_type != "Built-in":
 			continue
 		spec = BUILTINS.get(row.builtin_key) or {}
 		if doctype in spec.get("derived", {}):

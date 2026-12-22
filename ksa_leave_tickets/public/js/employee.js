@@ -16,6 +16,17 @@ frappe.ui.form.on("Employee", {
 	},
 });
 
+// The employee's own page (leave, tickets, contract, requests), as HR sees it
+frappe.ui.form.on("Employee", {
+	refresh(frm) {
+		if (frm.is_new() || frm.doc.status !== "Active" || !frappe.user.has_role(["HR Manager", "HR User", "System Manager"])) return;
+		frm.add_custom_button(__("Employee Page"), () => {
+			frappe.ksa_my_page_of = frm.doc.name;
+			frappe.set_route("my-page");
+		});
+	},
+});
+
 // End-of-service leave settlement (Labor Law Article 111): shown once a relieving date is set.
 frappe.ui.form.on("Employee", {
 	refresh(frm) {

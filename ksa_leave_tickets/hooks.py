@@ -32,8 +32,12 @@ override_doctype_class = {"Gratuity": "ksa_leave_tickets.ksa_end_of_service.awar
 
 # Navigation. v15: the workspace is a page under HR. v16: a "KSA HR" entry inside Frappe HR
 # (desktop_icon/ and workspace_sidebar/ before 16.50, dock/ and the module's sidebar/ after it).
-# The other two modules have no sidebar of their own; their screens are in the KSA HR one.
+# KSA My Page has its own entry. The other two modules have no sidebar of their own; their screens are in the KSA HR one.
 code_only_modules = {"KSA End of Service": ["KSA Leave Tickets"], "KSA Mobile App": ["KSA Leave Tickets"]}
+
+# My Page: an employee without other work in the desk lands on it (KSA HR Settings, My Page tab)
+on_session_creation = "ksa_leave_tickets.ksa_my_page.setup.on_session_creation"
+boot_session = "ksa_leave_tickets.ksa_my_page.setup.boot_session"
 
 # The mobile app: /ess (shell, manifest, service worker), without any www files.
 page_renderer = ["ksa_leave_tickets.ksa_mobile_app.renderer.ESSPageRenderer"]

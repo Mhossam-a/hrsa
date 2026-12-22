@@ -3,6 +3,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 from ksa_leave_tickets.ksa_end_of_service import setup as eosb_setup
 from ksa_leave_tickets.ksa_mobile_app import setup as mobile_setup
+from ksa_leave_tickets.ksa_my_page import setup as my_page_setup
 
 
 def get_custom_fields():
@@ -219,6 +220,7 @@ def after_migrate():
 	mobile_setup.take_over()
 	fill_new_settings()
 	mobile_setup.after_migrate()  # saves the settings, so after the defaults are in
+	my_page_setup.after_migrate()
 
 
 def fill_new_settings():
@@ -348,6 +350,7 @@ def ensure_ticket_workflow():
 def before_uninstall():
 	eosb_setup.before_uninstall()
 	mobile_setup.before_uninstall()
+	my_page_setup.before_uninstall()
 	for doctype, fields in get_custom_fields().items():
 		for field in fields:
 			name = frappe.db.get_value("Custom Field", {"dt": doctype, "fieldname": field["fieldname"]})
