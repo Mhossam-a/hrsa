@@ -1,7 +1,7 @@
 """Money value of the unused annual-leave balance on a date (for the accountant's provision).
 
-Daily wage = monthly wage / divisor (30 by default). The monthly wage comes from the latest
-Salary Structure Assignment base, or from the gross pay of the latest submitted Salary Slip."""
+Daily wage = monthly wage / days in a month. Both the wage and the days come from KSA Leave Settings
+(tab Salary) unless a filter says otherwise."""
 
 import frappe
 from frappe import _
@@ -9,7 +9,7 @@ from frappe.utils import cint, flt, getdate, today
 
 from ksa_leave_tickets.accrual.engine import get_settings
 from ksa_leave_tickets.reporting import BLUE, card, chart, currency_of, good_or_bad, total
-from ksa_leave_tickets.wages import ASSIGNMENT, DAYS_IN_MONTH
+from ksa_leave_tickets.wages import days_in_month, default_basis
 from ksa_leave_tickets.wages import monthly_wage as wage
 
 
@@ -38,8 +38,8 @@ def get_data(filters, leave_type):
 	from hrms.hr.doctype.leave_application.leave_application import get_leave_balance_on
 
 	on = getdate(filters.as_on or today())
-	divisor = cint(filters.divisor) or DAYS_IN_MONTH
-	basis = filters.wage_basis or ASSIGNMENT
+	divisor = cint(filters.divisor) or days_in_month()
+	basis = filters.wage_basis or default_basis()
 	conditions = {"status": "Active", "date_of_joining": ("<=", on)}
 	if filters.company:
 		conditions["company"] = filters.company

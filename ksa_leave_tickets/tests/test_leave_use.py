@@ -3,7 +3,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import flt
+from frappe.utils import flt, format_date
 
 from ksa_leave_tickets.accrual import engine
 from ksa_leave_tickets.ksa_leave_tickets.report.ksa_leave_liability.ksa_leave_liability import get_data
@@ -138,7 +138,7 @@ class TestLeaveSettlement(LeaveUseCase):
 		self.assertEqual((doc.monthly_wage, doc.daily_wage, doc.amount), (9000, 300, 4125))
 		self.assertEqual((str(doc.payroll_date), doc.salary_component), ("2026-06-15", PAYOUT))
 		self.assertIn("2026-05: +2.5", doc.breakdown)
-		self.assertIn("Balance on 15-06-2026", doc.breakdown.replace("/", "-"))
+		self.assertIn(f"Balance on {format_date('2026-06-15')}", doc.breakdown)
 
 		doc.submit()
 		add = frappe.get_doc("Additional Salary", doc.additional_salary)

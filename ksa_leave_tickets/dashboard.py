@@ -37,8 +37,8 @@ def leave_liability(filters=None):
 	if not _allowed(LIABILITY):
 		return {"value": None}
 	company = _company()
-	if not company:
-		return {"value": 0, "fieldtype": "Currency"}
+	if not company or not frappe.db.get_single_value("KSA Leave Settings", "annual_leave_type"):
+		return {"value": 0, "fieldtype": "Currency"}  # not set up yet
 	key = f"ksa_leave_liability:{company}:{today()}"
 	value = frappe.cache.get_value(key)
 	if value is None:

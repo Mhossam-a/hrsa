@@ -1,6 +1,8 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from ksa_leave_tickets.ksa_end_of_service import setup as eosb_setup
+
 
 def get_custom_fields():
 	return {
@@ -119,8 +121,22 @@ def after_install():
 def after_migrate():
 	create_custom_fields(get_custom_fields(), ignore_validate=True, update=True)
 	frappe.clear_cache(doctype="Employee")
+	place_workspace()
+	eosb_setup.after_migrate()
 	ensure_ticket_workflow()
 	ensure_advance_components()
+
+
+WORKSPACE = "KSA Leave Tickets"
+
+
+def place_workspace():
+	"""The workspace ships as a page under HR. v16 has no HR workspace (KSA HR is an entry of the
+	Frappe HR app there), and a page under a missing parent would not be listed."""
+	parent = frappe.db.get_value("Workspace", WORKSPACE, "parent_page")
+	if parent and not frappe.db.exists("Workspace", parent):
+		frappe.db.set_value("Workspace", WORKSPACE, "parent_page", "")
+		frappe.clear_cache()
 
 
 ADVANCE_COMPONENTS = (
@@ -221,6 +237,7 @@ def ensure_ticket_workflow():
 
 
 def before_uninstall():
+	eosb_setup.before_uninstall()
 	for doctype, fields in get_custom_fields().items():
 		for field in fields:
 			name = frappe.db.get_value("Custom Field", {"dt": doctype, "fieldname": field["fieldname"]})

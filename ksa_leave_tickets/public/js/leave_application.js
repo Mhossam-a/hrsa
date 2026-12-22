@@ -18,7 +18,7 @@ frappe.ui.form.on("Leave Application", {
 			}
 			const can = frappe.user.has_role("HR Manager") || frappe.user.has_role("System Manager");
 			if (can && frm.doc.docstatus === 1 && frm.doc.status === "Approved") {
-				frm.add_custom_button(__("Pay Salary in Advance"), () => pay_in_advance(frm, rows));
+				frm.add_custom_button(__("Pay Salary in Advance"), () => pay_in_advance(frm));
 			}
 		});
 	},
@@ -49,32 +49,13 @@ function show_tickets(frm) {
 	});
 }
 
-function leave_months(from, to) {
-	const out = [];
-	let d = frappe.datetime.str_to_obj(from);
-	d = new Date(d.getFullYear(), d.getMonth(), 1);
-	const end = frappe.datetime.str_to_obj(to);
-	while (d <= end) {
-		out.push(frappe.datetime.obj_to_str(d));
-		d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
-	}
-	return out;
-}
-
-function pay_in_advance(frm, existing) {
-	const taken = new Set(existing.filter((a) => a.status !== "Cancelled" && a.status !== "Payroll Cancelled").map((a) => a.start_date));
-	const months = leave_months(frm.doc.from_date, frm.doc.to_date).filter((m) => !taken.has(m));
-	if (!months.length) {
-		frappe.msgprint(__("Every month of this leave already has a salary advance."));
-		return;
-	}
-	const previews = months.map((m) =>
-		frappe
-			.call({ method: `${KSA_ADVANCE}.preview_leave_days`, args: { leave_application: frm.doc.name, month: m } })
-			.then((r) => r.message)
-			.catch(() => null)
-	);
-	Promise.all(previews).then((info) => {
+function pay_in_advance(frm) {
+	frappe.call({ method: `${KSA_ADVANCE}.get_plan`, args: { leave_application: frm.doc.name } }).then((r) => {
+		const plan = r.message || [];
+		if (!plan.length) {
+			frappe.msgprint(__("Every month of this leave already has a salary advance."));
+			return;
+		}
 		const fields = [
 			{
 				fieldname: "help",
@@ -84,24 +65,22 @@ function pay_in_advance(frm, existing) {
 				)}</p>`,
 			},
 		];
-		months.forEach((m, i) => {
-			const first = frappe.datetime.str_to_obj(m);
-			const end = new Date(first.getFullYear(), first.getMonth() + 1, 0); // payday: last day of the month
-			const away_on_payday = frappe.datetime.str_to_obj(frm.doc.to_date) >= end;
-			const p = info[i];
+		plan.forEach((p, i) => {
 			fields.push({
 				fieldname: `m${i}`,
 				fieldtype: "Select",
-				label: __("Salary of {0}", [m.slice(0, 7)]),
+				label: __("Salary of {0}", [p.month.slice(0, 7)]),
 				options: [
 					{ value: "Whole Month", label: __("Whole Month") },
 					{ value: "Leave Days Only", label: __("Leave Days Only") },
 					{ value: "", label: __("Don't Pay Early") },
 				],
-				default: away_on_payday || i === 0 ? "Whole Month" : "Leave Days Only",
-				description: p
-					? __("Leave Days Only: {0} days = {1}, added to the salary of {2}", [p.days, format_currency(p.amount, p.currency), p.paid_with.slice(0, 7)])
-					: "",
+				default: p.advance_type,
+				description: __("Leave Days Only: {0} days = {1}, added to the salary of {2}", [
+					p.days,
+					format_currency(p.amount, p.currency),
+					p.paid_with.slice(0, 7),
+				]),
 			});
 		});
 		const d = new frappe.ui.Dialog({
@@ -109,21 +88,26 @@ function pay_in_advance(frm, existing) {
 			fields,
 			primary_action_label: __("Create"),
 			primary_action(values) {
-				const plan = months.map((m, i) => ({ month: m, advance_type: values[`m${i}`] || "" })).filter((r) => r.advance_type);
-				if (!plan.length) {
+				const chosen = plan
+					.map((p, i) => ({ month: p.month, advance_type: values[`m${i}`] || "" }))
+					.filter((row) => row.advance_type);
+				if (!chosen.length) {
 					d.hide();
 					return;
 				}
 				frappe
-					.call({ method: `${KSA_ADVANCE}.create_for_leave`, args: { leave_application: frm.doc.name, plan }, freeze: true })
-					.then((r) => {
+					.call({ method: `${KSA_ADVANCE}.create_for_leave`, args: { leave_application: frm.doc.name, plan: chosen }, freeze: true })
+					.then((res) => {
 						d.hide();
-						const made = r.message || [];
-						const lines = made.map((a) =>
-							a.payroll_entry
-								? __("{0}: Payroll Entry {1}. Continue there: Create Salary Slips, then Submit.", [a.month.slice(0, 7), a.payroll_entry])
-								: __("{0}: {1} added to the previous month's salary and taken back from this month.", [a.month.slice(0, 7), format_currency(a.amount, a.currency)])
-						);
+						const lines = (res.message || []).map((a) => {
+							const month = a.month.slice(0, 7);
+							if (!a.payroll_entry) {
+								const amount = format_currency(a.amount, a.currency);
+								return __("{0}: {1} added to the previous month's salary and taken back from this month.", [month, amount]);
+							}
+							const entry = frappe.utils.get_form_link("Payroll Entry", a.payroll_entry, true);
+							return __("{0}: Payroll Entry {1}. Continue there: Create Salary Slips, then Submit.", [month, entry]);
+						});
 						frappe.msgprint({ title: __("Salary in Advance"), message: lines.join("<br>"), indicator: "green" });
 						frm.reload_doc();
 					});

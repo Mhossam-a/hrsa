@@ -19,15 +19,58 @@ frappe.ui.form.on("KSA Leave Settings", {
 		const mode = frm.doc.enabled ? frm.doc.mode : __("Disabled");
 		frm.dashboard.clear_headline();
 		frm.dashboard.set_headline_alert(
-			`<div>${__("Mode")}: <b>${__(mode)}</b>${frm.doc.last_run_summary ? " · " + frappe.utils.escape_html(frm.doc.last_run_summary) : ""}</div>`,
+			`<div>${__("Mode")}: <b>${__(mode)}</b>${
+				frm.doc.last_run_on ? ` · ${__("Last run: {0}", [frappe.datetime.str_to_user(frm.doc.last_run_on)])}` : ""
+			}</div>`,
 			frm.doc.mode === "Live" && frm.doc.enabled ? "green" : "orange"
 		);
 		load_preflight(frm);
+		load_law(frm);
+		show_end_of_service(frm);
 	},
 	annual_leave_type: load_preflight,
 	start_month: load_preflight,
 	accept_existing_allocations: load_preflight,
 });
+
+// how the values compare with the Labor Law, and one click to go back to it
+function load_law(frm) {
+	const wrapper = frm.get_field("law_html").$wrapper;
+	frappe.call({ method: "ksa_leave_tickets.ksa_law.compare_settings" }).then((r) => {
+		const { rows, defaults } = r.message;
+		const color = { law: "green", better: "blue", less: "orange" };
+		const cell = (t) => frappe.utils.escape_html(t);
+		wrapper.html(`
+			<table class="table table-bordered" style="margin-bottom:10px"><thead><tr>
+				<th>${__("Rule")}</th><th>${__("Now")}</th><th>${__("Labor Law")}</th><th style="width:1%"></th>
+			</tr></thead><tbody>${rows
+				.map(
+					(x) => `<tr><td>${cell(x.rule)}</td><td>${cell(x.now)}</td><td>${cell(x.law)}</td>
+						<td><span class="indicator-pill ${color[x.state]}" style="white-space:nowrap">${cell(x.state_label)}</span></td></tr>`
+				)
+				.join("")}</tbody></table>`);
+		if (!frm.perm[0] || !frm.perm[0].write || rows.every((x) => x.state === "law")) return;
+		$(`<button class="btn btn-default btn-sm">${__("Use the Labor Law Values")}</button>`)
+			.appendTo(wrapper)
+			.on("click", () => {
+				frm.set_value(defaults).then(() =>
+					frappe.show_alert({ message: __("Labor Law values filled in. Save to keep them."), indicator: "blue" })
+				);
+			});
+	});
+}
+
+function show_end_of_service(frm) {
+	const link = (route, label, text) =>
+		`<div style="padding:8px 0;border-bottom:1px solid var(--border-color)">
+			<a href="/app/${route}" style="font-weight:600">${label}</a><div class="text-muted small">${text}</div></div>`;
+	frm.get_field("end_html").$wrapper.html(
+		link("eosb-provision-settings", __("EOSB Provision Settings"), __("Gratuity Rule, accounts and the monthly provision entry.")) +
+			link("gratuity-rule", __("Gratuity Rule"), __("Which salary components count, and the fraction for each year of service.")) +
+			link("eosb-provision", __("EOSB Provision"), __("The provision of each month: end of service and unused leave per employee.")) +
+			link("ksa-leave-settlement", __("KSA Leave Settlement"), __("Pays the unused annual leave with the last salary."))
+	);
+}
 
 function run(frm) {
 	frappe.confirm(

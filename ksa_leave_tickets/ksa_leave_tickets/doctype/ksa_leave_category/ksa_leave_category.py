@@ -10,12 +10,10 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, today
 
+from ksa_leave_tickets import ksa_law
 from ksa_leave_tickets.accrual import calc
 from ksa_leave_tickets.accrual.engine import CATEGORY_FIELD, CATEGORY_HISTORY, get_settings, get_timelines
 
-LAW_DAYS = 21
-LAW_DAYS_AFTER = 30
-LAW_YEARS = 5
 DAY_FIELDS = ("days_before_threshold", "days_after_threshold", "threshold_years", "same_days_every_year")
 
 
@@ -34,12 +32,12 @@ class KSALeaveCategory(Document):
 	def warn_below_law(self):
 		"""Labor Law Article 109: at least 21 days, and 30 after 5 continuous years. A contract may
 		give more, never less, so this is a warning (for an approved exception), not a block."""
-		after_five = flt(self.days_after_threshold) if cint(self.threshold_years) <= LAW_YEARS else flt(self.days_before_threshold)
-		if flt(self.days_before_threshold) < LAW_DAYS or after_five < LAW_DAYS_AFTER:
+		state = ksa_law.yearly_days_state(self.days_before_threshold, self.days_after_threshold, self.threshold_years)
+		if state == ksa_law.LESS:
 			frappe.msgprint(
 				_(
 					"Below Labor Law Article 109 (at least {0} days a year, and {1} days after {2} years of service). Use this category only for a case you can justify."
-				).format(LAW_DAYS, LAW_DAYS_AFTER, LAW_YEARS),
+				).format(ksa_law.ANNUAL_DAYS, ksa_law.ANNUAL_DAYS_LONG, ksa_law.LONG_SERVICE_YEARS),
 				title=_("Below the Labor Law minimum"),
 				indicator="orange",
 			)

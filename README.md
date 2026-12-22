@@ -1,6 +1,6 @@
-# KSA Leave & Tickets
+# KSA HR
 
-Saudi annual leave accrual, travel tickets and salary-in-advance on top of ERPNext HRMS.
+Saudi annual leave accrual, travel tickets, salary in advance and end of service on top of ERPNext HRMS.
 It adds to the standard HRMS screens (Leave Type, Leave Allocation, Leave Application,
 Payroll Entry, Additional Salary) and never replaces them.
 
@@ -23,7 +23,9 @@ Payroll Entry, Additional Salary) and never replaces them.
 | أقل مدة خدمة قبل الإجازة السنوية | إعداد بالشهور (الافتراضي 0 = مفيش حد). الإجازة السنوية قبل المدة دي بتترفض، وHR Manager بيطلعله تنبيه بس عشان الاستثناءات. |
 | طريقة المادة 116 | طريقة رابعة للإجازة بدون راتب: أول 20 يوم من كل إجازة بدون راتب بيفضلوا يستحقوا، واللي بعدهم بس بيوقف الاستحقاق. |
 | فئات الإجازة السنوية | شاشة **KSA Leave Category** لكل مجموعة أيامها مختلفة: مثلاً 30 يوم من أول يوم، أو 25 وبعد 3 سنين 35. الموظف بياخد الفئة من تاريخ معين (جدول في ملفه أو زرار **Assign to Employees** لمجموعة)، والترقية سطر جديد بتاريخها. اللي مالوش فئة بياخد أرقام القانون من الإعدادات. |
-| 9 تقارير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، وسجل صرف الراتب مقدماً. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
+| مكافأة نهاية الخدمة ومخصصها (المادة 84) | **EOSB Provision**: كل شهر بيحسب المستحق لكل موظف (نهاية الخدمة ورصيد الإجازة) ويقيّد الفرق بس. ده تطبيق **eosb_provision** القديم، بنفس الشاشات والبيانات. وزرار **Create Saudi Gratuity Rule** بيعمل القاعدة السعودية بخطوة واحدة. |
+| كل القواعد من الإعدادات | الأيام والسنين والمادة 116 وعدد أيام الشهر ويوم صرف الراتب ومصدر الأجر، وإن الراتب المقدم يتعمل بزرار أو لوحده عند الموافقة. القيم الافتراضية هي نظام العمل السعودي، وجدول في الإعدادات بيقارن قيمك بيه وزرار يرجّعها. |
+| 11 تقرير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، سجل صرف الراتب مقدماً، رصيد مخصص نهاية الخدمة، وفحص تعيين الرواتب. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
 | لوحة متابعة | 8 كروت أرقام و 7 رسومات في الـ Workspace وفي لوحة **KSA Leave & Tickets**. |
 | دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، بتشرح كل إعداد ومعناه والقيمة المقترحة، وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
 
@@ -36,8 +38,16 @@ bench --site <site> migrate
 ```
 
 - اسم الـ repo **hrsa**، بس اسم التطبيق جوه Frappe **ksa_leave_tickets**. bench بيعرف الاسم لوحده من `pyproject.toml`، فأمر install-app بيكون بـ `ksa_leave_tickets`.
-- محتاج ERPNext و HRMS على الإصدار 15.
-- بعد التثبيت هتلاقي Workspace اسمه **KSA Leave Tickets**، فيه الكروت والرسومات والاختصارات.
+- بيشتغل على ERPNext و HRMS الإصدار 15 و 16.
+- **الشاشات فين؟** جوه الموارد البشرية باسم **KSA HR** (الموارد البشرية السعودية). في الإصدار 16: افتح **Frappe HR** وهتلاقيه آخر أيقونة في الشريط الجانبي. في الإصدار 15: في القايمة الجانبية، افتح السهم جنب **HR**.
+
+**لو عندك تطبيق `eosb_provision` القديم:** خد Backup، وحدّث hrsa واعمل migrate **الأول**، وبعدها شيل القديم:
+
+```bash
+bench --site <site> uninstall-app eosb_provision
+```
+
+المخصصات والإعدادات والقيود بتفضل زي ما هي. **لو شلت القديم قبل تحديث hrsa، Frappe هيمسح جداول المخصصات.** التفاصيل في [الدليل](ksa_leave_tickets/guide/settings_ar.md#old-eosb-app).
 
 ### الإعداد خطوة بخطوة
 
@@ -65,7 +75,7 @@ bench --site <site> migrate
 | Mode | Preview في الأول | بيحسب ويسجّل في السجل من غير ما يلمس الأرصدة. راجع، وبعدين حوّله Live |
 | Minimum Service Before Annual Leave (Months) | 0 | مثلاً 3: الإجازة السنوية ماتبدأش قبل 3 شهور من بداية الخدمة |
 | Leave Payout Salary Component | بند Earning | البند اللي التسوية بتصرف بيه الرصيد في نهاية الخدمة |
-| Settlement Wage Basis | Salary Structure Assignment Base | منين الراتب الشهري بتاع التسوية (أو Last Salary Slip Gross، أو Manual) |
+| Monthly Wage Comes From | Salary Structure Assignment Base | الأجر الشهري للتسوية والراتب المقدم والالتزام (أو Last Salary Slip Gross، أو Gratuity Rule Components، أو Manual) |
 
 تحت الإعدادات فيه جدول **Pre-flight** بيوريك أي حاجة ممكن تعمل ازدواج: Leave Policy Assignment، أو Allocations يدوية، أو أنواع Earned Leave.
 
@@ -187,17 +197,23 @@ bench --site <site> migrate
 | 24 | رسم الطلبات والاستحقاقات حسب الحالة بيكتب الحالات بالإنجليزي | رسومات Group By في Frappe بتعرض القيمة زي ما هي من غير ترجمة | مصدر رسم صغير (KSA Status Breakdown) بيرجّع الحالات مترجمة ومن غير الملغي (اتلقت في تجربة المتصفح) |
 | 25 | كلمة Liability في تقرير الالتزام اتترجمت "الخصوم" | ترجمة ERPNext المحاسبية للكلمة دي | اتغيرت لـ "Liability Amount" = قيمة الالتزام |
 | 26 | شاشة التسوية مش راضية تتحفظ ("حقول مفقودة") | مكوّن الراتب وتاريخ الصرف كانوا إجباريين، وFrappe بيفحص الإجباري في المتصفح قبل ما السيرفر يملاهم من الإعدادات | مابقوش إجباريين في الشاشة. السيرفر بيملاهم، والشاشة بتعرضهم من الإعدادات أول ما تفتح، والـ Submit بيترفض من غير مكوّن راتب (اتلقت في تجربة المتصفح) |
-| 27 | إعداد Settlement Wage Basis كان بيتجاهل | Frappe بيدّي أي حقل Select أول اختيار فيه في المستند الجديد (في السيرفر والمتصفح) | أول اختيار بقى فاضي، فالقيمة بتيجي من الإعدادات (اتلقت في اختبار) |
+| 27 | إعداد مصدر الأجر (Settlement Wage Basis وقتها) كان بيتجاهل | Frappe بيدّي أي حقل Select أول اختيار فيه في المستند الجديد (في السيرفر والمتصفح) | أول اختيار بقى فاضي، فالقيمة بتيجي من الإعدادات (اتلقت في اختبار) |
 | 28 | الحقول الجديدة في الإعدادات فاضية على المواقع القديمة | Frappe مش بيحط القيم الافتراضية في مستند Single متحفظ قبل كده. وحقل المادة 116 الفاضي كان هيتحفظ صفر، يعني ولا يوم مسموح | Patch بيملا القيم الافتراضية مرة واحدة وقت migrate (20 يوم، 0 شهور) |
 | 29 | المعتمد ماقدرش يعتمد إجازة HR سمحت بيها كاستثناء من أقل مدة خدمة | التواريخ جاية من الشاشة كنص، والنسخة المتحفظة فيها تاريخ، فالمقارنة كانت دايماً بتقول "اتغير" | المقارنة بقت بالتاريخ (اتلقت في اختبار) |
 | 30 | سطر الإجمالي في كل التقارير مكتوب "الاجمالي غير شامل الضريبة" | ترجمة Frappe العربية لكلمة Total | ترجمتنا بقت "الإجمالي"، وده بيصلّحها في باقي الشاشات كمان لمستخدم العربي (اتلقت في تجربة المتصفح) |
 | 31 | شرح التسوية كان بيقول "الرصيد في 15-01-2027" والرصيد فعلاً متاخد يوم 31-12-2026 | لما مفيش Allocation بيغطي يوم الخروج، بناخد آخر يوم في آخر Allocation، بس السطر كان بيكتب يوم الخروج | السطر بيكتب التاريخ اللي اتاخد بيه الرصيد فعلاً (اتلقت في تجربة المتصفح) |
 | 32 | "Amount" اتترجمت "كمية"، و"Payroll Date" اتترجمت "جدول الرواتب" | ترجمات Frappe/HRMS العامة | الأسماء بقت "Settlement Amount" (مبلغ التسوية) و"Payout Payroll Date" (تاريخ الصرف في الرواتب) و"Wage and Amount" (الأجر والمبلغ) |
+| 33 | الشاشات مش ظاهرة جوه الموارد البشرية | الـ Workspace كان صفحة لوحدها في 15 من غير صفحة أم، و 16 مابقاش بيعرض الـ Workspace غير لو التطبيق مضاف لقائمة Frappe HR | في 15 بقى تحت HR، وفي 16 بقى أيقونة KSA HR جوه Frappe HR |
+| 34 | رسم الطلبات حسب الحالة بيطلع خطأ على 16 | Frappe 16 بيرفض `count(name) as n` في الاستعلام | العدّ بقى في الكود (اتلقت في اختبارات 16) |
+| 35 | كارت التزام الإجازات بيطلع خطأ على موقع جديد | التقرير بيرفض يشتغل قبل ما نوع الإجازة يتحدد | الكارت بيعرض صفر لحد ما الإعدادات تكمل |
+| 36 | بعد شيل eosb_provision من الموقع، كود التطبيق القديم كان ممكن يفضل شغال | Frappe بيلاقي كود المستند من اسم الـ Module، والاسم كان واحد في التطبيقين | الـ Module بقى اسمه KSA End of Service، والمستندات بتتنقل له مع كل migrate |
 
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 125 اختبار آلي ناجحين على Frappe 15 و ERPNext 15 و HRMS 15، وعلى موقع فيه بيانات حقيقية. منهم 16 لإثبات الإجازة، و 17 للوحة والتقارير والدليل، و 20 للإعدادات الثلاثة الجديدة (المادة 116، وأقل مدة خدمة، وتسوية نهاية الخدمة).
+- 171 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
+- **دمج eosb_provision:** جربنا مواقع عليها التطبيق القديم ومخصص متقيّد (15 بالترتيبين، و 16). حدّثنا hrsa وبعدها شلنا القديم: المخصص وقيده والإعدادات وقاعدة المكافأة فضلوا، والشهر اللي بعده قيّد الفرق بس.
+- في المتصفح بالعربي على 15 و 16: KSA HR جوه الموارد البشرية، وتابات الإعدادات، وجدول المقارنة بالنظام وزراره، وزرار إنشاء القاعدة السعودية، وصفحة الدليل.
 - تجربة بالمتصفح لكل الشاشات والتقارير الثمانية من غير أي خطأ JavaScript.
 - التشغيل الحقيقي: Run Now من خلال الـ worker، و Explain، وطلب تذكرة لحد الاعتماد، وصرف مقدم لحد Submit كشف الراتب.
 - ESS Hub على الموبايل بموظف عادي: الرصيد، وسجل الاستحقاق، والاستحقاقات، وتقديم طلب تذكرة وإرساله للاعتماد.
@@ -217,8 +233,9 @@ bench --site <site> migrate
 
 **لسه ماتأكدش:**
 - **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة وفي التسوية. وكمان تطبيقنا للمادة 116: العدّ لكل إجازة، والطلبات اللي ورا بعض من غير يوم فاصل إجازة واحدة، وعلى Leave Without Pay بس. لازم مراجعة من مستشار أو من سياسة شركتك.
-- **مكافأة نهاية الخدمة** مش جزء من التطبيق. التسوية بتصرف رصيد الإجازة بس.
-- **Frappe 16:** مفيش بيئة v16 هنا.
+- **الاستقالة (المادة 85) ومكافأة العقد المنتهي:** المخصص بيحسب المكافأة كاملة. نسبة التلت والتلتين عند الاستقالة لسه بتتعمل بإيدك في شاشة Gratuity.
+- **الكروت والرسومات على Frappe 16:** اتحسبت صح في الاختبارات، بس ماشفناهاش مرسومة لأن أداة بناء رسومات Frappe 16 ماكانتش متاحة في بيئة التجربة (نفس الشيء لكروت HRMS نفسها).
+- **الإصدارات الأولى من 16 (قبل 16.50):** ملفات القائمة الخاصة بيها موجودة، بس ماتجربتش.
 - **قيود المحاسبة:** Bank Entry وقيود GL بتاعة المسير.
 - **الأداء مع عدد كبير من الموظفين.**
 
@@ -237,7 +254,9 @@ bench --site <site> migrate
 | Minimum service before annual leave | A setting in months (default 0 = no limit). An earlier annual leave is refused; HR Managers get a warning, for exceptions. |
 | Article 116 method | A fourth unpaid-leave method: the first 20 days of each unpaid leave still accrue; only the days beyond them stop the accrual. |
 | Annual leave categories | A **KSA Leave Category** for each group with different days, for example 30 days from day one, or 25 then 35 after 3 years. An employee gets a category from a date (a table on the employee, or **Assign to Employees** for a group); a promotion is a new dated row. Employees without one get the law's days from the settings. |
-| 9 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register. Each has summary numbers on top and a chart. |
+| End-of-service award and provision (Article 84) | **EOSB Provision** calculates each month what every employee has earned (end of service and unused leave) and books only the difference. This is the former **eosb_provision** app, with the same screens and data. **Create Saudi Gratuity Rule** sets up the Saudi rule in one step. |
+| Every rule is a setting | Days, years, Article 116, days in a month, payday, where the wage comes from, and whether the salary in advance is made by a button or on approval. The defaults are the Saudi Labor Law; a table in the settings compares your values with it, and a button puts them back. |
+| 11 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register, EOSB provision balance, salary assignment check. Each has summary numbers on top and a chart. |
 | Dashboard | 8 number cards and 7 charts on the workspace and on the **KSA Leave & Tickets** dashboard. |
 | Settings guide | An in-app **Settings Guide** page in Arabic and English that explains every setting, with a button on the settings form and on each ticket policy. |
 
@@ -250,8 +269,16 @@ bench --site <site> migrate
 ```
 
 - The repository is **hrsa**; the Frappe app inside it is **ksa_leave_tickets**. bench reads the app name from `pyproject.toml`, so install-app uses `ksa_leave_tickets`.
-- Requires ERPNext and HRMS version 15.
-- A **KSA Leave Tickets** workspace is added, with the cards, charts and shortcuts.
+- Works with ERPNext and HRMS versions 15 and 16.
+- **Where are the screens?** Inside HR, as **KSA HR**. On version 16, open **Frappe HR**: it is the last icon on the side rail. On version 15, open the arrow next to **HR** in the sidebar.
+
+**If you have the old `eosb_provision` app:** take a backup, update hrsa and migrate **first**, then remove the old app:
+
+```bash
+bench --site <site> uninstall-app eosb_provision
+```
+
+Provisions, settings and journal entries stay as they are. **If you remove the old app before updating hrsa, Frappe deletes the provision tables.** Details are in the [guide](ksa_leave_tickets/guide/settings_en.md#old-eosb-app).
 
 ### Setup
 
@@ -352,17 +379,23 @@ These are the 32 rows in the Arabic table above:
 24. The status charts showed English statuses on an Arabic desk: Frappe's Group By charts don't translate values. A small chart source (KSA Status Breakdown) returns translated statuses. Found in the browser.
 25. "Liability" was translated with ERPNext's accounting word "الخصوم" (liabilities). The label is now "Liability Amount".
 26. The settlement form wouldn't save ("Missing fields"): Salary Component and the payroll date were required, and Frappe checks required fields in the browser before the server can fill them from the settings. They are no longer required in the form; the server fills them, the form shows the defaults on load, and submit is refused without a component. Found in the browser.
-27. The Settlement Wage Basis setting was ignored: Frappe gives a new Select field its first option, on the server and in the browser. The first option is now empty, so the setting applies. Found by a test.
+27. The wage basis setting (then Settlement Wage Basis) was ignored: Frappe gives a new Select field its first option, on the server and in the browser. The first option is now empty, so the setting applies. Found by a test.
 28. The new settings were empty on existing sites: Frappe doesn't apply defaults to a Single document that was already saved, and an empty Article 116 field would save as 0 (no free days). A patch fills the defaults once on migrate.
 29. An approver couldn't approve a leave that HR had accepted as a minimum-service exception: the form sends dates as text and the saved copy has date objects, so they always looked changed. They are compared as dates now. Found by a test.
 30. Every report's total row said "الاجمالي غير شامل الضريبة" (total excluding tax), Frappe's Arabic for "Total". This app translates it "الإجمالي", which also fixes it on other screens for Arabic users. Found in the browser.
 31. The settlement said "balance on 15-01-2027" while the balance came from 31-12-2026 (no allocation covered the relieving date yet). It now shows the date actually used. Found in the browser.
 32. "Amount" was translated "كمية" (quantity) and "Payroll Date" "جدول الرواتب" (payroll table) by the core files. The labels are now Settlement Amount, Payout Payroll Date and Wage and Amount.
+33. The screens didn't show inside HR: on 15 the workspace had no parent page, and 16 lists only what an app adds to Frappe HR's menu. It is now under HR on 15 and a KSA HR entry inside Frappe HR on 16.
+34. The tickets-by-status chart failed on 16, which refuses `count(name) as n` in a query. The counting moved to the code (found by the tests on 16).
+35. The Leave Liability card showed an error on a new site before a leave type was chosen. It shows zero until the settings are filled in.
+36. After removing eosb_provision, its code could still run: Frappe finds a document's code by its module name, and both apps used the same name. The module is now KSA End of Service, and the documents move to it on every migrate.
 
 ### Verified / not verified
 
 **Verified:**
-- 125 automated tests pass on Frappe/ERPNext/HRMS 15, on a site with live data (16 for the leave rule, 17 for the dashboard, reports and guide, 20 for Article 116, minimum service and the leave settlement).
+- 171 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
+- **Taking over from eosb_provision:** tried on sites with the old app and a booked provision (15 with both install orders, and 16). After updating hrsa and removing the old app, the provision, its journal entry, the settings and the Gratuity Rule were still there, and the next month booked only the difference.
+- In the browser in Arabic on 15 and 16: KSA HR inside HR, the settings tabs, the Labor Law comparison and its button, creating the Saudi Gratuity Rule, and the guide page.
 - A browser pass over every screen and all 8 reports found no JavaScript errors.
 - These were run end to end in the browser: Run Now through the background worker, Explain, the ticket request through approval, and the salary advance through salary slip submission.
 - ESS Hub on a phone as a regular employee: balance, accrual log, entitlements, and a ticket request created and sent for approval.
@@ -382,8 +415,9 @@ These are the 32 rows in the Arabic table above:
 
 **Not verified:**
 - Saudi legal interpretation: Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay and the settlement, and our reading of Article 116 (counted per leave, back-to-back applications are one leave, Leave Without Pay only).
-- The end-of-service award is not part of the app; the settlement pays the leave balance only.
-- Frappe/HRMS 16.
+- Resignation (Article 85): the provision counts the full award. The one-third and two-thirds shares are still entered by hand on the Gratuity form.
+- Number cards and charts as drawn on Frappe 16: the tests compute them, but Frappe 16's chart build tool was not available in the test environment, so they were not seen drawn (the same for HRMS's own cards).
+- The first releases of 16 (before 16.50): their menu files are included but were not tried.
 - Payroll accounting (bank entry, GL).
 - Performance at scale.
 

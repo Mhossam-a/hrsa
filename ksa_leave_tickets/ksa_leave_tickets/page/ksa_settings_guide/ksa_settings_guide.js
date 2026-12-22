@@ -53,14 +53,16 @@ class KSASettingsGuide {
 	}
 
 	scroll_to(id) {
-		const el = this.$body.find(`[id="${CSS.escape(id)}"]`);
-		if (el.length) frappe.utils.scroll_to(el, true, 70);
+		// v15 scrolls the window, v16 a panel inside it; the browser finds the right one
+		const el = this.$body.find(`[id="${CSS.escape(id)}"]`)[0];
+		if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 	}
 
 	add_style() {
 		if (document.getElementById("ksa-guide-style")) return;
 		$(`<style id="ksa-guide-style">
 			.ksa-guide { line-height: 1.7; text-align: start; }
+			.ksa-guide a[id] { scroll-margin-top: 90px; }
 			.ksa-guide th, .ksa-guide td { text-align: start; }
 			.ksa-guide[dir="ltr"] ul, .ksa-guide[dir="ltr"] ol { padding-left: 1.5em; padding-right: 0; }
 			.ksa-guide h1 { font-size: var(--text-2xl); margin-bottom: var(--margin-md); }

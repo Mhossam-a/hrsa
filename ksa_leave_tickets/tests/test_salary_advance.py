@@ -5,7 +5,7 @@ import frappe
 from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_leave_salary_advance import (
 	create_for_leave,
 	create_from_leave,
-	preview_leave_days,
+	get_plan,
 )
 from ksa_leave_tickets.tests.utils import (
 	ANNUAL,
@@ -214,7 +214,9 @@ class TestLeaveDaysOnly(BaseTestCase):
 		return create_for_leave(self.leave.name, [{"month": m, "advance_type": t} for m, t in rows])
 
 	def test_whole_november_and_december_leave_days(self):
-		self.assertEqual(preview_leave_days(self.leave.name, "2026-12-01")["amount"], 4200)
+		plan = get_plan(self.leave.name)
+		self.assertEqual([(p["month"], p["advance_type"]) for p in plan], [("2026-11-01", "Whole Month"), ("2026-12-01", "Leave Days Only")])
+		self.assertEqual((plan[1]["days"], plan[1]["amount"], plan[1]["paid_with"]), (14, 4200, "2026-11-01"))
 		made = self.plan(("2026-12-01", "Leave Days Only"), ("2026-11-01", "Whole Month"))
 		self.assertEqual([m["advance_type"] for m in made], ["Whole Month", "Leave Days Only"])  # earliest first
 		dec = frappe.get_doc(ADV, made[1]["advance"])
@@ -280,3 +282,69 @@ class TestLeaveDaysOnly(BaseTestCase):
 		comp.save()
 		with self.assertRaises(frappe.ValidationError):
 			create_from_leave(self.leave.name, "2026-12-01", "Leave Days Only")
+
+	def set_rules(self, **values):
+		for field, value in values.items():
+			frappe.db.set_single_value("KSA Leave Settings", field, value)
+		frappe.clear_document_cache("KSA Leave Settings", "KSA Leave Settings")
+
+	def test_payday_decides_the_plan(self):
+		self.set_rules(payday=10)  # away on 10 December, not on 10 November
+		self.assertEqual([p["advance_type"] for p in get_plan(self.leave.name)], ["Leave Days Only", "Whole Month"])
+		self.set_rules(payday=31)  # past the end of November: its last day
+		self.assertEqual([p["payday"] for p in get_plan(self.leave.name)], ["2026-11-30", "2026-12-31"])
+
+	def test_plan_leaves_out_months_already_advanced(self):
+		self.plan(("2026-11-01", "Whole Month"))
+		self.assertEqual([p["month"] for p in get_plan(self.leave.name)], ["2026-12-01"])
+
+	def test_days_in_month_setting(self):
+		self.set_rules(wage_days_in_month=28)
+		self.assertEqual(get_plan(self.leave.name)[1]["amount"], 4500)  # 9000 x 14 / 28
+
+	# ------------------------------------------------------------- made when the leave is approved
+
+	def approve(self, from_date="2026-09-01", to_date="2026-09-20", leave_type=ANNUAL, asks=0):
+		if frappe.db.get_value("Leave Application", self.leave.name, "docstatus") == 1:
+			frappe.get_doc("Leave Application", self.leave.name).cancel()  # gives its days back
+		doc = frappe.get_doc(
+			{
+				"doctype": "Leave Application",
+				"employee": self.emp.name,
+				"leave_type": leave_type,
+				"from_date": from_date,
+				"to_date": to_date,
+				"posting_date": from_date,
+				"company": COMPANY,
+				"status": "Approved",
+				"ksa_pay_salary_in_advance": asks,
+			}
+		).insert()
+		doc.submit()
+		return doc, frappe.get_all(ADV, filters={"leave_application": doc.name}, fields=["advance_type", "amount", "docstatus"])
+
+	def test_by_hand_makes_nothing(self):
+		self.set_rules(advance_on_approval="By Hand")
+		self.assertEqual(self.approve(asks=1)[1], [])
+
+	def test_made_when_the_employee_asks(self):
+		self.set_rules(advance_on_approval="When the Employee Asks")
+		self.assertEqual(self.approve("2026-07-01", "2026-07-03")[1], [])
+		made = self.approve(asks=1)[1]  # back before payday: 20 days x 300
+		self.assertEqual([(m.advance_type, m.amount, m.docstatus) for m in made], [("Leave Days Only", 6000, 1)])
+
+	def test_every_annual_leave_from_a_length(self):
+		self.set_rules(advance_on_approval="Every Annual Leave", advance_min_leave_days=10, annual_leave_type=ANNUAL)
+		self.assertEqual(self.approve("2026-07-01", "2026-07-03")[1], [])
+		self.assertEqual(self.approve("2026-08-01", "2026-08-20", leave_type=LWP)[1], [])
+		self.assertEqual(len(self.approve()[1]), 1)
+
+	def test_a_problem_does_not_stop_the_approval(self):
+		self.set_rules(
+			advance_on_approval="Every Annual Leave", advance_recovery_component=None, annual_leave_type=ANNUAL
+		)
+		leave, made = self.approve()
+		self.assertEqual((leave.docstatus, made), (1, []))
+		self.assertTrue(
+			frappe.db.exists("Comment", {"reference_name": leave.name, "content": ("like", "%salary in advance was not created%")})
+		)

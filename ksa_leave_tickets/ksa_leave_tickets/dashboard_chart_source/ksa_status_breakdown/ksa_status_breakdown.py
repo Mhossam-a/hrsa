@@ -3,6 +3,8 @@
 A "Group By" Dashboard Chart shows the raw status values (English on an Arabic desk), so the two
 status charts use this source. The chart's Document Type says which DocType to count."""
 
+from collections import Counter
+
 import frappe
 from frappe import _
 
@@ -24,9 +26,8 @@ def get(chart_name=None, chart=None, filters=None, **kwargs):
 	conditions = {"docstatus": ("<", 2)}  # cancelled requests are not counted
 	if filters.get("company"):
 		conditions["company"] = filters["company"]
-	counts = dict(
-		frappe.get_list(doctype, filters=conditions, fields=["status", "count(name) as n"], group_by="status", as_list=True)
-	)
+	# counted here: v15 and v16 write a count() in a permission-aware query differently
+	counts = Counter(frappe.get_list(doctype, filters=conditions, pluck="status"))
 	statuses = [s for s in STATUSES[doctype] if counts.get(s)]
 	return {
 		"labels": [_(s) for s in statuses],

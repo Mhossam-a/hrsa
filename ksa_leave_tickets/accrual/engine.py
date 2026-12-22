@@ -857,6 +857,57 @@ def ensure_current_allocation(emp, settings, as_of, summary):
 		frappe.log_error(title=f"KSA leave accrual: new-year allocation for {emp.name}", message=error)
 
 
+# --------------------------------------------------------------------------- earned, not posted yet
+
+
+def is_live_for(emp, settings, leave_type):
+	return bool(
+		settings.enabled
+		and settings.mode == "Live"
+		and settings.start_month
+		and settings.annual_leave_type == leave_type
+		and not emp.ksa_exclude_from_accrual
+		and (not settings.company or settings.company == emp.company)
+	)
+
+
+def unposted_accrual(emp, settings, leave_type, until):
+	"""(days, lines): accrual up to ``until`` minus what the log has posted. ``emp`` needs name,
+	company, date_of_joining, relieving_date and the two KSA fields."""
+	if not is_live_for(emp, settings, leave_type):
+		return 0.0, []
+	joining = getdate(emp.date_of_joining)
+	until = getdate(until)
+	relieving = min(until, getdate(emp.relieving_date)) if emp.relieving_date else until
+	first = max(settings.start_month, calc.month_start(joining))
+	last = calc.month_start(relieving)
+	if first > last:
+		return 0.0, []
+	excused = {}
+	unpaid = get_unpaid_days([emp.name], first, calc.month_end(last), settings, excused=excused).get(emp.name, {})
+	posted = posted_totals(emp.name, leave_type)
+	timeline = get_timeline(emp.name)
+	total, lines = 0.0, []
+	for month in calc.iter_months(first, last):
+		res = calc.accrue_month(
+			month,
+			joining_date=joining,
+			service_start=getdate(emp.ksa_service_start_date) if emp.ksa_service_start_date else joining,
+			relieving_date=relieving,
+			unpaid=unpaid,
+			rules=settings.rules,
+			excused=excused.get(emp.name),
+			timeline=timeline,
+		)
+		done = posted[month].total if month in posted else 0
+		delta = flt(res.accrued - done, calc.PRECISION)
+		if abs(delta) < MIN_DELTA:
+			continue
+		total += delta
+		lines.append(f"{month:%Y-%m}: {delta:+g} ({res.breakdown})")
+	return flt(total, calc.PRECISION), lines
+
+
 # --------------------------------------------------------------------------- pre-flight
 
 

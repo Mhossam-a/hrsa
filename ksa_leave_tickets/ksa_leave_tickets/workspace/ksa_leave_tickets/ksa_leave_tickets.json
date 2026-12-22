@@ -17,14 +17,14 @@
    "label": "Ticket Cost Forecast"
   }
  ],
- "content": "[{\"id\": \"f252e6b438\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>KSA Leave &amp; Tickets</b></span>\", \"col\": 12}}, {\"id\": \"65269e0d37\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Leave Accrued This Year (Days)\", \"col\": 3}}, {\"id\": \"0ca6a3a450\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Leave Liability\", \"col\": 3}}, {\"id\": \"d2128b2f33\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Ticket Cost This Year\", \"col\": 3}}, {\"id\": \"18892f902b\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Salary Paid in Advance This Year\", \"col\": 3}}, {\"id\": \"955d9dc9f8\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Available Ticket Entitlements\", \"col\": 3}}, {\"id\": \"e80ed90475\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Ticket Entitlements Expiring in 60 Days\", \"col\": 3}}, {\"id\": \"3681e74ef5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Ticket Requests Pending Approval\", \"col\": 3}}, {\"id\": \"16099950d8\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Ticket Requests Needing Attention\", \"col\": 3}}, {\"id\": \"6b6f03675a\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"3d11e20b8f\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\", \"col\": 12}}, {\"id\": \"8d1738f7d9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Leave Settings\", \"col\": 3}}, {\"id\": \"0f6cad4a26\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Ticket Request\", \"col\": 3}}, {\"id\": \"90d3ac94af\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Leave Salary Advance\", \"col\": 3}}, {\"id\": \"f21fb17c23\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Ticket Register\", \"col\": 3}}, {\"id\": \"a139263059\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Leave Balance Reconciliation\", \"col\": 3}}, {\"id\": \"95a09f76b5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Leave & Tickets Dashboard\", \"col\": 3}}, {\"id\": \"0ff29d0da9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings Guide\", \"col\": 3}}, {\"id\": \"9593bd04cf\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"0c658cda14\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Monthly Leave Accrual (Days)\", \"col\": 6}}, {\"id\": \"38f9ebdacc\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Ticket Cost by Month\", \"col\": 6}}, {\"id\": \"8e0becd7b0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Ticket Requests by Status\", \"col\": 6}}, {\"id\": \"22dbc496cb\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Ticket Cost Forecast\", \"col\": 6}}, {\"id\": \"6b4a23d596\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"8a24ede6a4\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\", \"col\": 12}}, {\"id\": \"921e27a1c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Annual Leave Accrual\", \"col\": 4}}, {\"id\": \"8f4ef8aa38\", \"type\": \"card\", \"data\": {\"card_name\": \"Travel Tickets\", \"col\": 4}}, {\"id\": \"aed0eda82f\", \"type\": \"card\", \"data\": {\"card_name\": \"Salary in Advance\", \"col\": 4}}, {\"id\": \"1a2e44158b\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}, {\"id\": \"9294e3bf91\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}]",
+ "content": "[{\"id\": \"c12f7bffb1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\", \"col\": 12}}, {\"id\": \"75afd6193d\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Ticket Request\", \"col\": 3}}, {\"id\": \"085894e0b6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Leave Salary Advance\", \"col\": 3}}, {\"id\": \"c4dd4d90f7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"EOSB Provision\", \"col\": 3}}, {\"id\": \"1f08103882\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"KSA Leave Settings\", \"col\": 3}}, {\"id\": \"b9574e25c7\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"6e210e89a1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Leave Accrued This Year (Days)\", \"col\": 3}}, {\"id\": \"6522b5e2ed\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Leave Liability\", \"col\": 3}}, {\"id\": \"528ec355af\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Salary Paid in Advance This Year\", \"col\": 3}}, {\"id\": \"fc1ee2fbe2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Ticket Cost This Year\", \"col\": 3}}, {\"id\": \"ce3cb07d5c\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Ticket Requests Pending Approval\", \"col\": 3}}, {\"id\": \"195c0f17f9\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Ticket Requests Needing Attention\", \"col\": 3}}, {\"id\": \"f1e2d46a1f\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Available Ticket Entitlements\", \"col\": 3}}, {\"id\": \"acea3eec09\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Ticket Entitlements Expiring in 60 Days\", \"col\": 3}}, {\"id\": \"db5d39050d\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"22cbe8887d\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\", \"col\": 12}}, {\"id\": \"d3fd000ef3\", \"type\": \"card\", \"data\": {\"card_name\": \"Annual Leave\", \"col\": 4}}, {\"id\": \"45063fcb18\", \"type\": \"card\", \"data\": {\"card_name\": \"Travel Tickets\", \"col\": 4}}, {\"id\": \"1773cec5e5\", \"type\": \"card\", \"data\": {\"card_name\": \"Salary in Advance\", \"col\": 4}}, {\"id\": \"12289e5719\", \"type\": \"card\", \"data\": {\"card_name\": \"End of Service\", \"col\": 4}}, {\"id\": \"0a38ab2b13\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}, {\"id\": \"e1277de380\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"fd72ae7ac5\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"313eb75bf8\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Monthly Leave Accrual (Days)\", \"col\": 6}}, {\"id\": \"ef3ad1e725\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Ticket Cost by Month\", \"col\": 6}}, {\"id\": \"236ea9d937\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Ticket Requests by Status\", \"col\": 6}}, {\"id\": \"c983f199f7\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Ticket Cost Forecast\", \"col\": 6}}]",
  "creation": "2026-12-20 10:00:00",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
  "for_user": "",
  "hide_custom": 0,
- "icon": "calendar",
+ "icon": "hr",
  "idx": 0,
  "indicator_color": "",
  "is_hidden": 0,
@@ -33,8 +33,8 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Annual Leave Accrual",
-   "link_count": 6,
+   "label": "Annual Leave",
+   "link_count": 4,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -42,20 +42,9 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "KSA Leave Settings",
+   "label": "Leave Application",
    "link_count": 0,
-   "link_to": "KSA Leave Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "KSA Leave Category",
-   "link_count": 0,
-   "link_to": "KSA Leave Category",
+   "link_to": "Leave Application",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -75,31 +64,20 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
+   "label": "KSA Leave Category",
+   "link_count": 0,
+   "link_to": "KSA Leave Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Leave Allocation",
    "link_count": 0,
    "link_to": "Leave Allocation",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Leave Application",
-   "link_count": 0,
-   "link_to": "Leave Application",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "KSA Leave Settlement",
-   "link_count": 0,
-   "link_to": "KSA Leave Settlement",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -189,10 +167,84 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Setup",
-   "link_count": 5,
+   "label": "End of Service",
+   "link_count": 4,
    "onboard": 0,
    "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "EOSB Provision",
+   "link_count": 0,
+   "link_to": "EOSB Provision",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Leave Settlement",
+   "link_count": 0,
+   "link_to": "KSA Leave Settlement",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Gratuity",
+   "link_count": 0,
+   "link_to": "Gratuity",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Gratuity Rule",
+   "link_count": 0,
+   "link_to": "Gratuity Rule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Leave Settings",
+   "link_count": 0,
+   "link_to": "KSA Leave Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "EOSB Provision Settings",
+   "link_count": 0,
+   "link_to": "EOSB Provision Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   },
   {
    "dependencies": "",
@@ -206,54 +258,10 @@
    "type": "Link"
   },
   {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Employee",
-   "link_count": 0,
-   "link_to": "Employee",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Leave Type",
-   "link_count": 0,
-   "link_to": "Leave Type",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Salary Component",
-   "link_count": 0,
-   "link_to": "Salary Component",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Payroll Settings",
-   "link_count": 0,
-   "link_to": "Payroll Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
    "hidden": 0,
    "is_query_report": 0,
    "label": "Reports",
-   "link_count": 9,
+   "link_count": 11,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -283,9 +291,9 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 1,
-   "label": "KSA Unpaid Leave Impact",
+   "label": "KSA Leave Liability",
    "link_count": 0,
-   "link_to": "KSA Unpaid Leave Impact",
+   "link_to": "KSA Leave Liability",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -294,9 +302,9 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 1,
-   "label": "KSA Leave Liability",
+   "label": "KSA Unpaid Leave Impact",
    "link_count": 0,
-   "link_to": "KSA Leave Liability",
+   "link_to": "KSA Unpaid Leave Impact",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -355,48 +363,70 @@
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "EOSB Provision Balance",
+   "link_count": 0,
+   "link_to": "EOSB Provision Balance",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Employee Salary Assignment Check",
+   "link_count": 0,
+   "link_to": "Employee Salary Assignment Check",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-12-21 10:00:00.000000",
+ "modified": "2026-12-22 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Leave Tickets",
  "number_cards": [
   {
-   "number_card_name": "Leave Accrued This Year (Days)",
-   "label": "Leave Accrued This Year (Days)"
+   "label": "Leave Accrued This Year (Days)",
+   "number_card_name": "Leave Accrued This Year (Days)"
   },
   {
-   "number_card_name": "Leave Liability",
-   "label": "Leave Liability"
+   "label": "Leave Liability",
+   "number_card_name": "Leave Liability"
   },
   {
-   "number_card_name": "Ticket Cost This Year",
-   "label": "Ticket Cost This Year"
+   "label": "Salary Paid in Advance This Year",
+   "number_card_name": "Salary Paid in Advance This Year"
   },
   {
-   "number_card_name": "Salary Paid in Advance This Year",
-   "label": "Salary Paid in Advance This Year"
+   "label": "Ticket Cost This Year",
+   "number_card_name": "Ticket Cost This Year"
   },
   {
-   "number_card_name": "Available Ticket Entitlements",
-   "label": "Available Ticket Entitlements"
+   "label": "Ticket Requests Pending Approval",
+   "number_card_name": "Ticket Requests Pending Approval"
   },
   {
-   "number_card_name": "Ticket Entitlements Expiring in 60 Days",
-   "label": "Ticket Entitlements Expiring in 60 Days"
+   "label": "Ticket Requests Needing Attention",
+   "number_card_name": "Ticket Requests Needing Attention"
   },
   {
-   "number_card_name": "Ticket Requests Pending Approval",
-   "label": "Ticket Requests Pending Approval"
+   "label": "Available Ticket Entitlements",
+   "number_card_name": "Available Ticket Entitlements"
   },
   {
-   "number_card_name": "Ticket Requests Needing Attention",
-   "label": "Ticket Requests Needing Attention"
+   "label": "Ticket Entitlements Expiring in 60 Days",
+   "number_card_name": "Ticket Entitlements Expiring in 60 Days"
   }
  ],
  "owner": "Administrator",
- "parent_page": "",
+ "parent_page": "HR",
  "public": 1,
  "quick_lists": [],
  "roles": [
@@ -412,13 +442,6 @@
  ],
  "sequence_id": 30.0,
  "shortcuts": [
-  {
-   "color": "Blue",
-   "doc_view": "",
-   "label": "KSA Leave Settings",
-   "link_to": "KSA Leave Settings",
-   "type": "DocType"
-  },
   {
    "color": "Green",
    "doc_view": "",
@@ -436,31 +459,17 @@
   {
    "color": "Purple",
    "doc_view": "",
-   "label": "KSA Ticket Register",
-   "link_to": "KSA Ticket Register",
-   "type": "Report"
+   "label": "EOSB Provision",
+   "link_to": "EOSB Provision",
+   "type": "DocType"
   },
   {
-   "color": "Red",
+   "color": "Blue",
    "doc_view": "",
-   "label": "KSA Leave Balance Reconciliation",
-   "link_to": "KSA Leave Balance Reconciliation",
-   "type": "Report"
-  },
-  {
-   "color": "Cyan",
-   "doc_view": "",
-   "label": "KSA Leave & Tickets Dashboard",
-   "link_to": "KSA Leave & Tickets",
-   "type": "Dashboard"
-  },
-  {
-   "color": "Grey",
-   "doc_view": "",
-   "label": "Settings Guide",
-   "link_to": "ksa-settings-guide",
-   "type": "Page"
+   "label": "KSA Leave Settings",
+   "link_to": "KSA Leave Settings",
+   "type": "DocType"
   }
  ],
- "title": "KSA Leave Tickets"
+ "title": "KSA HR"
 }

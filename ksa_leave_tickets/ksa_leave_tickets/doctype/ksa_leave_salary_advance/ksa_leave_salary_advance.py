@@ -6,7 +6,7 @@ Two ways, chosen per month in "What to Pay Early":
   calendar month. HR then runs it like any payroll: Create Salary Slips, Submit Salary Slip, Make
   Bank Entry. The company's regular payroll for that month skips the employee.
 * Leave Days Only (Labor Law Article 109: the leave is paid in advance): only the leave days of
-  this month are paid early. Leave days × monthly wage ÷ 30 is added to the previous month's
+  this month are paid early. Leave days × monthly wage ÷ days in a month (30) is added to the previous month's
   salary slip and taken back from this month's slip, both as standard Additional Salary. The
   regular payroll still pays this month, minus what was paid early.
 
@@ -16,10 +16,10 @@ or calculate wrong."""
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, getdate
+from frappe.utils import cint, flt, getdate
 
 from ksa_leave_tickets.accrual import calc
-from ksa_leave_tickets.wages import ASSIGNMENT, DAYS_IN_MONTH, MANUAL, monthly_wage
+from ksa_leave_tickets.wages import days_in_month, default_basis, monthly_wage
 
 ACTIVE = ("Draft", "Payroll Entry Created", "Salary Slip Created", "Salary Slip Submitted", "Additional Salary Created")
 WHOLE_MONTH = "Whole Month"
@@ -112,12 +112,12 @@ class KSALeaveSalaryAdvance(Document):
 	def set_leave_days_amount(self):
 		first = max(getdate(self._leave.from_date), self.start_date)
 		last = min(getdate(self._leave.to_date), self.end_date)
-		self.leave_days = min((last - first).days + 1, DAYS_IN_MONTH)
+		month = days_in_month()
+		self.leave_days = min((last - first).days + 1, month)
 		if not flt(self.monthly_wage):
-			basis = frappe.db.get_single_value(SETTINGS, "settlement_wage_basis") or ASSIGNMENT
-			self.monthly_wage = monthly_wage(self.employee, self.start_date, ASSIGNMENT if basis == MANUAL else basis)[0]
-		self.daily_wage = flt(flt(self.monthly_wage) / DAYS_IN_MONTH, 2)
-		self.amount = flt(flt(self.monthly_wage) * flt(self.leave_days) / DAYS_IN_MONTH, 2)
+			self.monthly_wage = monthly_wage(self.employee, self.start_date, default_basis())[0]
+		self.daily_wage = flt(flt(self.monthly_wage) / month, 2)
+		self.amount = flt(flt(self.monthly_wage) * flt(self.leave_days) / month, 2)
 		self.paid_with_month = calc.add_months(self.start_date, -1)
 
 	def validate_leave_days(self):
@@ -407,11 +407,49 @@ def sync_salary_slip(doc, method=None):
 	frappe.db.set_value("KSA Leave Salary Advance", name, values, update_modified=False)
 
 
-@frappe.whitelist()
-def create_from_leave(leave_application, month, advance_type=WHOLE_MONTH):
-	"""Make and submit one advance; returns the Payroll Entry (Whole Month) or the amount."""
-	frappe.only_for(("HR Manager", "System Manager"))
-	leave = frappe.get_doc("Leave Application", leave_application)
+# --------------------------------------------------------------------------- from the Leave Application
+
+
+def payday(month):
+	"""The day salaries are paid in ``month`` (KSA Leave Settings; 0 or a day past the end = last day)."""
+	last = calc.month_end(month)
+	day = cint(frappe.db.get_single_value(SETTINGS, "payday"))
+	return last if day <= 0 or day >= last.day else last.replace(day=day)
+
+
+def default_type(leave, month):
+	"""Away on payday: the whole month. Back before it: only the leave days, unless the salary they
+	would be added to is already paid."""
+	if getdate(leave.from_date) <= payday(month) <= getdate(leave.to_date):
+		return WHOLE_MONTH
+	previous = calc.add_months(month, -1)
+	paid = frappe.db.exists(
+		"Salary Slip",
+		{
+			"employee": leave.employee,
+			"docstatus": 1,
+			"start_date": ("<=", calc.month_end(previous)),
+			"end_date": (">=", previous),
+		},
+	)
+	return WHOLE_MONTH if paid else LEAVE_DAYS
+
+
+def default_plan(leave):
+	"""[{month, advance_type}] for every month of the leave that has no advance yet."""
+	taken = {
+		getdate(d)
+		for d in frappe.get_all(
+			"KSA Leave Salary Advance",
+			filters={"leave_application": leave.name, "docstatus": 1, "status": ("in", ACTIVE)},
+			pluck="start_date",
+		)
+	}
+	months = calc.iter_months(calc.month_start(getdate(leave.from_date)), calc.month_start(getdate(leave.to_date)))
+	return [{"month": m, "advance_type": default_type(leave, m)} for m in months if m not in taken]
+
+
+def make_advance(leave, month, advance_type, by_rule=False):
 	doc = frappe.get_doc(
 		{
 			"doctype": "KSA Leave Salary Advance",
@@ -421,6 +459,8 @@ def create_from_leave(leave_application, month, advance_type=WHOLE_MONTH):
 			"advance_type": advance_type or WHOLE_MONTH,
 		}
 	)
+	if by_rule:  # KSA Leave Settings asked for it; the leave approver may have no payroll access
+		doc.flags.ignore_permissions = True
 	doc.insert()
 	doc.submit()
 	return {
@@ -433,37 +473,94 @@ def create_from_leave(leave_application, month, advance_type=WHOLE_MONTH):
 	}
 
 
-@frappe.whitelist()
-def create_for_leave(leave_application, plan):
-	"""Button on the Leave Application: ``plan`` is [{month, advance_type}], one row per month.
-	All rows are made in one go, earliest month first; if one fails, none is kept."""
-	frappe.only_for(("HR Manager", "System Manager"))
-	rows = [r for r in frappe.parse_json(plan) or [] if r.get("advance_type") in (WHOLE_MONTH, LEAVE_DAYS)]
+def make_plan(leave, plan, by_rule=False):
+	"""Every row in one go, earliest month first; if one fails, none is kept."""
+	rows = [r for r in plan if r.get("advance_type") in (WHOLE_MONTH, LEAVE_DAYS)]
 	rows.sort(key=lambda r: getdate(r["month"]))
-	return [create_from_leave(leave_application, r["month"], r["advance_type"]) for r in rows]
+	return [make_advance(leave, r["month"], r["advance_type"], by_rule) for r in rows]
+
+
+BY_HAND = "By Hand"
+ON_REQUEST = "When the Employee Asks"
+EVERY_LEAVE = "Every Annual Leave"
+
+
+def on_leave_approved(doc, method=None):
+	"""Leave Application on_submit: make the advance without anyone pressing the button, when KSA
+	Leave Settings says so. A problem never stops the approval; HR gets the reason and the button."""
+	if doc.status != "Approved":
+		return
+	settings = frappe.get_cached_doc(SETTINGS)
+	rule = settings.advance_on_approval or BY_HAND
+	if rule == ON_REQUEST:
+		wanted = cint(doc.get("ksa_pay_salary_in_advance"))
+	elif rule == EVERY_LEAVE:
+		wanted = cint(doc.get("ksa_pay_salary_in_advance")) or doc.leave_type == settings.annual_leave_type
+	else:
+		wanted = False
+	days = (getdate(doc.to_date) - getdate(doc.from_date)).days + 1
+	if not wanted or days < cint(settings.advance_min_leave_days):
+		return
+	if frappe.db.get_value("Leave Type", doc.leave_type, "is_lwp"):
+		return
+	messages = list(frappe.local.message_log)
+	frappe.db.savepoint("ksa_advance")
+	try:
+		made = make_plan(doc, default_plan(doc), by_rule=True)
+	except frappe.ValidationError as e:
+		frappe.db.rollback(save_point="ksa_advance")
+		reason = frappe.utils.strip_html(str(e)) or type(e).__name__
+		frappe.local.message_log = messages  # the reason is shown below, not as a red error
+		text = _("The salary in advance was not created: {0}").format(reason)
+		doc.add_comment("Info", text)
+		frappe.msgprint(text, title=_("Pay Salary in Advance"), indicator="orange")
+		return
+	if made:
+		months = ", ".join("{} ({})".format(r["month"][:7], _(r.get("advance_type"))) for r in made)
+		frappe.msgprint(
+			_("Salary in advance created: {0}").format(months),
+			indicator="green",
+			alert=True,
+		)
 
 
 @frappe.whitelist()
-def preview_leave_days(leave_application, month):
-	"""Amount Leave Days Only would pay for ``month``, for the dialog."""
+def get_plan(leave_application):
+	"""For the dialog: each month still open, what would normally be chosen, and what Leave Days Only pays."""
 	frappe.only_for(("HR Manager", "System Manager"))
 	leave = frappe.get_doc("Leave Application", leave_application)
-	doc = frappe.get_doc(
-		{
-			"doctype": "KSA Leave Salary Advance",
-			"employee": leave.employee,
-			"company": leave.company,
-			"leave_application": leave.name,
-			"payroll_month": month,
-			"advance_type": LEAVE_DAYS,
-		}
-	)
-	doc.start_date = calc.month_start(getdate(month))
-	doc.end_date = calc.month_end(doc.start_date)
-	doc._leave = leave
-	doc.set_leave_days_amount()
-	currency = frappe.get_cached_value("Company", leave.company, "default_currency")
-	return {"days": doc.leave_days, "amount": doc.amount, "currency": currency, "paid_with": str(doc.paid_with_month)}
+	out = []
+	for row in default_plan(leave):
+		doc = frappe.new_doc("KSA Leave Salary Advance")
+		doc.update({"employee": leave.employee, "company": leave.company, "leave_application": leave.name})
+		doc.start_date, doc.end_date, doc._leave = row["month"], calc.month_end(row["month"]), leave
+		doc.set_leave_days_amount()
+		out.append(
+			{
+				"month": str(row["month"]),
+				"advance_type": row["advance_type"],
+				"payday": str(payday(row["month"])),
+				"days": doc.leave_days,
+				"amount": doc.amount,
+				"currency": frappe.get_cached_value("Company", leave.company, "default_currency"),
+				"paid_with": str(doc.paid_with_month),
+			}
+		)
+	return out
+
+
+@frappe.whitelist()
+def create_from_leave(leave_application, month, advance_type=WHOLE_MONTH):
+	"""One advance; returns the Payroll Entry (Whole Month) or the amount."""
+	frappe.only_for(("HR Manager", "System Manager"))
+	return make_advance(frappe.get_doc("Leave Application", leave_application), month, advance_type)
+
+
+@frappe.whitelist()
+def create_for_leave(leave_application, plan):
+	"""Button on the Leave Application: ``plan`` is [{month, advance_type}], one row per month."""
+	frappe.only_for(("HR Manager", "System Manager"))
+	return make_plan(frappe.get_doc("Leave Application", leave_application), frappe.parse_json(plan) or [])
 
 
 @frappe.whitelist()

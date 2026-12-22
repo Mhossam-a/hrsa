@@ -1,7 +1,7 @@
 app_name = "ksa_leave_tickets"
-app_title = "KSA Leave & Tickets"
+app_title = "KSA HR"
 app_publisher = "Mhossam-a"
-app_description = "Saudi annual leave accrual, travel tickets and leave salary advance on top of ERPNext HRMS"
+app_description = "Saudi HR on top of ERPNext HRMS: annual leave accrual, travel tickets, salary in advance, end of service provision"
 app_email = "noreply@example.com"
 app_license = "mit"
 
@@ -10,16 +10,30 @@ required_apps = ["frappe/erpnext", "frappe/hrms"]
 after_install = "ksa_leave_tickets.setup.install.after_install"
 after_migrate = "ksa_leave_tickets.setup.install.after_migrate"
 before_uninstall = "ksa_leave_tickets.setup.install.before_uninstall"
+after_app_uninstall = "ksa_leave_tickets.ksa_end_of_service.setup.after_other_app_uninstall"
 
 doctype_js = {
 	"Leave Application": "public/js/leave_application.js",
 	"Employee": "public/js/employee.js",
+	"Salary Component": "public/js/salary_component.js",
+}
+
+# Navigation. v15: the workspace is a page under HR. v16: a "KSA HR" entry inside Frappe HR
+# (desktop_icon/ and workspace_sidebar/ before 16.50, dock/ and the module's sidebar/ after it).
+# The KSA End of Service module has no sidebar of its own; its screens are in the KSA HR one.
+code_only_modules = {"KSA End of Service": ["KSA Leave Tickets"]}
+
+# the app's documents in the Connections of the HRMS forms
+override_doctype_dashboards = {
+	"Employee": "ksa_leave_tickets.connections.employee",
+	"Leave Application": "ksa_leave_tickets.connections.leave_application",
 }
 
 scheduler_events = {
 	"daily_long": [
 		"ksa_leave_tickets.accrual.engine.scheduled_run",
 		"ksa_leave_tickets.tickets.entitlements.scheduled_generate",
+		"ksa_leave_tickets.ksa_end_of_service.doctype.eosb_provision.eosb_provision.auto_create",
 	],
 }
 
@@ -34,6 +48,7 @@ doc_events = {
 		"on_submit": [
 			"ksa_leave_tickets.accrual.events.on_leave_application_change",
 			"ksa_leave_tickets.tickets.leave.on_leave_submit",
+			f"{_ADVANCE}.on_leave_approved",
 		],
 		"on_cancel": [
 			"ksa_leave_tickets.accrual.events.on_leave_application_change",
@@ -47,6 +62,15 @@ doc_events = {
 	"Employee": {
 		"validate": "ksa_leave_tickets.accrual.events.validate_employee_categories",
 		"on_update": "ksa_leave_tickets.accrual.events.on_employee_update",
+	},
+	"Journal Entry": {
+		"validate": "ksa_leave_tickets.ksa_end_of_service.events.journal_entry_validate",
+		"on_submit": "ksa_leave_tickets.ksa_end_of_service.events.journal_entry_on_submit",
+		"before_cancel": "ksa_leave_tickets.ksa_end_of_service.events.journal_entry_before_cancel",
+		"on_trash": "ksa_leave_tickets.ksa_end_of_service.events.journal_entry_on_trash",
+	},
+	"Gratuity Rule": {
+		"on_update": "ksa_leave_tickets.ksa_end_of_service.setup.remember_ksa_rules",
 	},
 	"Payroll Entry": {
 		"validate": f"{_ADVANCE}.remove_advanced_employees",

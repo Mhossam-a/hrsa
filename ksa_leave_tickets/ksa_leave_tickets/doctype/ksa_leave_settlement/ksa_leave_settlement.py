@@ -15,9 +15,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, get_link_to_form, getdate, today
 
-from ksa_leave_tickets.accrual import calc
-from ksa_leave_tickets.accrual.engine import MIN_DELTA, get_settings, get_timeline, get_unpaid_days, posted_totals
-from ksa_leave_tickets.wages import ASSIGNMENT, DAYS_IN_MONTH, MANUAL, monthly_wage
+from ksa_leave_tickets.accrual.engine import get_settings, is_live_for, unposted_accrual
+from ksa_leave_tickets.wages import ASSIGNMENT, MANUAL, days_in_month, monthly_wage
 
 
 class KSALeaveSettlement(Document):
@@ -140,7 +139,7 @@ class KSALeaveSettlement(Document):
 	def calculate_days(self, emp, settings):
 		relieving = getdate(self.relieving_date)
 		balance, balance_date, note = balance_on(self.employee, self.leave_type, relieving)
-		pending, lines = unposted_accrual(emp, settings, self.leave_type)
+		pending, lines = unposted_accrual(emp, settings, self.leave_type, relieving)
 		self.posted_balance = balance
 		self.pending_days = pending
 		self.days_to_pay = flt(balance + pending, 3)
@@ -167,7 +166,7 @@ class KSALeaveSettlement(Document):
 		else:
 			amount, _currency, source = monthly_wage(self.employee, self.relieving_date, self.wage_basis)
 			self.monthly_wage, self.wage_source = amount, source
-		self.daily_wage = flt(flt(self.monthly_wage) / DAYS_IN_MONTH, 2)
+		self.daily_wage = flt(flt(self.monthly_wage) / days_in_month(), 2)
 		self.amount = flt(max(flt(self.days_to_pay), 0) * self.daily_wage, 2)
 
 	def make_additional_salary(self):
@@ -208,49 +207,3 @@ def balance_on(employee, leave_type, on):
 	return balance, getdate(last[0]), _("No allocation covers the relieving date, so the balance on {0} (end of the last allocation) is used.").format(
 		frappe.format(last[0], "Date")
 	)
-
-
-def is_live_for(emp, settings, leave_type):
-	return bool(
-		settings.enabled
-		and settings.mode == "Live"
-		and settings.start_month
-		and settings.annual_leave_type == leave_type
-		and not emp.ksa_exclude_from_accrual
-		and (not settings.company or settings.company == emp.company)
-	)
-
-
-def unposted_accrual(emp, settings, leave_type):
-	"""(days, lines): accrual up to the relieving date minus what the log has posted."""
-	if not is_live_for(emp, settings, leave_type):
-		return 0.0, []
-	joining = getdate(emp.date_of_joining)
-	relieving = getdate(emp.relieving_date)
-	first = max(settings.start_month, calc.month_start(joining))
-	last = calc.month_start(relieving)
-	if first > last:
-		return 0.0, []
-	excused = {}
-	unpaid = get_unpaid_days([emp.name], first, calc.month_end(last), settings, excused=excused).get(emp.name, {})
-	posted = posted_totals(emp.name, leave_type)
-	timeline = get_timeline(emp.name)
-	total, lines = 0.0, []
-	for month in calc.iter_months(first, last):
-		res = calc.accrue_month(
-			month,
-			joining_date=joining,
-			service_start=getdate(emp.ksa_service_start_date) if emp.ksa_service_start_date else joining,
-			relieving_date=relieving,
-			unpaid=unpaid,
-			rules=settings.rules,
-			excused=excused.get(emp.name),
-			timeline=timeline,
-		)
-		done = posted[month].total if month in posted else 0
-		delta = flt(res.accrued - done, calc.PRECISION)
-		if abs(delta) < MIN_DELTA:
-			continue
-		total += delta
-		lines.append(f"{month:%Y-%m}: {delta:+g} ({res.breakdown})")
-	return flt(total, calc.PRECISION), lines

@@ -18,6 +18,8 @@ except ImportError:  # Frappe v15
 
 
 def ensure_company():
+	if not frappe.db.exists("Gender", "Male"):  # a site that never ran the setup wizard
+		frappe.get_doc({"doctype": "Gender", "gender": "Male"}).insert(ignore_permissions=True)
 	if not frappe.db.exists("Company", COMPANY):
 		frappe.get_doc(
 			{
@@ -41,6 +43,20 @@ def ensure_company():
 			}
 		).insert(ignore_permissions=True)
 	frappe.db.set_value("Company", COMPANY, "default_holiday_list", HOLIDAYS)
+	if frappe.db.exists("DocType", "Holiday List Assignment") and not frappe.db.exists(
+		"Holiday List Assignment", {"assigned_to": COMPANY, "docstatus": 1}
+	):  # HRMS v16
+		frappe.get_doc(
+			{
+				"doctype": "Holiday List Assignment",
+				"applicable_for": "Company",
+				"assigned_to": COMPANY,
+				"holiday_list": HOLIDAYS,
+				"from_date": "2024-01-01",
+			}
+		).insert(ignore_permissions=True).submit()
+		payable = frappe.db.get_value("Company", COMPANY, "default_payroll_payable_account")
+		frappe.db.set_value("Account", payable, "account_type", "Payable")  # v16 payroll insists on it
 
 
 def ensure_leave_type(name, **values):

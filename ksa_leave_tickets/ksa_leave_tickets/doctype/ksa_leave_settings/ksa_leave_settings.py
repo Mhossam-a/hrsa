@@ -28,6 +28,13 @@ class KSALeaveSettings(Document):
 			frappe.throw(_("Days of each unpaid leave that still accrue must be between 0 and 366"))
 		if not 0 <= cint(self.min_service_months) <= 120:
 			frappe.throw(_("Minimum service before annual leave must be between 0 and 120 months"))
+		if not 1 <= cint(self.wage_days_in_month or 30) <= 31:
+			frappe.throw(_("Days in a Month must be between 1 and 31"))
+		self.wage_days_in_month = cint(self.wage_days_in_month) or 30
+		if not 0 <= cint(self.payday) <= 31:
+			frappe.throw(_("Payday must be a day of the month, or 0 for the last day"))
+		if cint(self.advance_min_leave_days) < 0:
+			frappe.throw(_("Only for Leaves of at Least (Days) can't be negative"))
 		if self.leave_payout_component and (
 			frappe.db.get_value("Salary Component", self.leave_payout_component, "type") != "Earning"
 		):

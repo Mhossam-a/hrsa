@@ -1,7 +1,7 @@
 [project]
 name = "ksa_leave_tickets"
 authors = [{ name = "Mhossam-a" }]
-description = "Saudi annual leave accrual, travel tickets and leave salary advance on top of ERPNext HRMS"
+description = "Saudi HR on top of ERPNext HRMS: annual leave accrual, travel tickets, salary in advance, end of service provision"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
