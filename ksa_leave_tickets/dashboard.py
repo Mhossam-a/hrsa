@@ -6,6 +6,7 @@ from frappe.utils import flt, today
 
 LIABILITY = "KSA Leave Liability"
 REGISTER = "KSA Ticket Register"
+CONTRACTS = "KSA Employment Contracts"
 
 # The dashboard and the charts that are not on the workspace: listed here so their names are
 # picked up for translation (the desk shows them through __()).
@@ -64,4 +65,19 @@ def tickets_needing_attention(filters=None):
 		"fieldtype": "Int",
 		"route": ["query-report", REGISTER],
 		"route_options": {"only_attention": 1, "from_date": "", "to_date": ""},
+	}
+
+
+@frappe.whitelist()
+def contracts_ending(filters=None):
+	"""Fixed-term contracts that end within 60 days and nobody renewed yet."""
+	if not _allowed(CONTRACTS):
+		return {"value": None}
+	company = _company()
+	columns, rows, *_rest = _run(CONTRACTS, {"show": "Ending Soon", "days": 60, "company": company})
+	return {
+		"value": len(rows),
+		"fieldtype": "Int",
+		"route": ["query-report", CONTRACTS],
+		"route_options": {"show": "Ending Soon", "days": 60, "company": company or ""},
 	}

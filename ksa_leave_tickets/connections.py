@@ -14,6 +14,7 @@ def employee(data):
 		data,
 		_("KSA HR"),
 		[
+			"KSA Employment Contract",
 			"KSA Leave Accrual Log",
 			"KSA Leave Salary Advance",
 			"KSA Ticket Entitlement",

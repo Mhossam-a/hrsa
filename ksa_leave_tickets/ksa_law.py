@@ -12,6 +12,11 @@ ANNUAL_DAYS_LONG = 30
 LONG_SERVICE_YEARS = 5
 UNPAID_ALLOWANCE = 20  # Article 116: days of each unpaid leave that don't suspend the contract
 MONTH_DAYS = 30  # daily wage = monthly wage / 30
+# the contract: probation (53), when a fixed term becomes open-ended (55), notice (75)
+PROBATION_DAYS = 180
+FIXED_TERM_RENEWALS = 3
+FIXED_TERM_YEARS = 4
+NOTICE_BY_COMPANY, NOTICE_BY_EMPLOYEE = 60, 30
 # Article 84: from year, to year (0 = no limit), months of wage for each year
 ARTICLE_84 = ((0, 5, 0.5), (5, 0, 1))
 # Article 85, resignation: service, years, share of the award (%)

@@ -16,6 +16,7 @@ Payroll Entry, Additional Salary) and never replaces them.
 
 | الجزء | الوظيفة |
 |---|---|
+| عقد الموظف في شاشة واحدة | **KSA Employment Contract**: تواريخ العقد، والراتب، وفئة الإجازات، وتذاكر الموظف وعائلته، والوردية، وقائمة العطل. لما تعتمده بيتعملوا كلهم مرة واحدة على شاشات HRMS العادية، وجدول قبل الاعتماد بيوريك إيه اللي هيتغير. تجديد وتعديل شروط بزرار، وتنبيه قبل نهاية العقد، والإلغاء بيرجّع كل حاجة. |
 | استحقاق الإجازة السنوية | يضيف للموظف كل شهر 21 يوم ÷ 12 (1.75)، أو 30 ÷ 12 (2.5) بعد 5 سنين خدمة. الإجازة بدون راتب توقف الاستحقاق بنسبة أيامها. الأيام بتنزل على **Leave Allocation** العادي في HRMS، فرصيد الإجازة وطلب الإجازة وتقارير HRMS كلها شغالة زي ما هي. |
 | تذاكر السفر | سياسة تذاكر (كل سنة أو كل سنتين)، وسعر تذكرة لكل وجهة ولكل نوع مسافر (الموظف، الزوجة، الطفل). استحقاق التذكرة بيتولّد تلقائي في ميعاده، والتذكرة (أو بدلها النقدي) بتتصرف مع إجازة سنوية فعلية ومعتمدة. الموظف يقدّم طلب و HR تعتمده. |
 | صرف الراتب مقدماً مع الإجازة | من طلب إجازة معتمد، HR تدوس زرار واحد فيتعمل **Payroll Entry** للموظف ده لوحده عن الشهر المطلوب، ومسير الرواتب العادي للشركة يتخطاه في الشهر ده. ولو راجع قبل يوم الصرف، «أيام الإجازة بس» بتضيف أجر أيام الإجازة على راتب الشهر اللي قبله وتخصمه من راتب الشهر ده. |
@@ -27,7 +28,7 @@ Payroll Entry, Additional Salary) and never replaces them.
 | المكافأة حسب سبب ترك العمل (المواد 80 و 85 و 87) | إعداد مقفول لحد ما تشغّله. الأسباب والنسب جدولين تعدّلهم، والـ HR بيختار السبب في شاشة Gratuity، وفيه استثناء لـ HR Manager بسبب مكتوب. |
 | تطبيق الموبايل للموظفين | على **`https://موقعك/ess`**، بالعربي والإنجليزي، وبيتثبت من المتصفح: حضور وانصراف، إجازات، تذاكر، كشوف راتب، عهد، موافقات، وأي DocType تختاره. ده تطبيق **ess_hub** القديم، وإعداداته بقت تاب في شاشة الإعدادات الواحدة. |
 | شاشة إعدادات واحدة | **KSA HR Settings** فيها كل حاجة في تابات: الإجازة السنوية، الإجازة بدون راتب، الراتب، التذاكر، نهاية الخدمة، تطبيق الموبايل، والمقارنة بالنظام. الأيام والسنين والمادة 116 وعدد أيام الشهر ويوم صرف الراتب ومصدر الأجر، وإن الراتب المقدم يتعمل بزرار أو لوحده عند الموافقة. القيم الافتراضية هي نظام العمل السعودي، وجدول في الإعدادات بيقارن قيمك بيه وزرار يرجّعها. |
-| 11 تقرير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، سجل صرف الراتب مقدماً، رصيد مخصص نهاية الخدمة، وفحص تعيين الرواتب. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
+| 12 تقرير | العقود، كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، سجل صرف الراتب مقدماً، رصيد مخصص نهاية الخدمة، وفحص تعيين الرواتب. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
 | لوحة متابعة | 8 كروت أرقام و 7 رسومات في الـ Workspace وفي لوحة **KSA Leave & Tickets**. |
 | دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، بتشرح كل إعداد ومعناه والقيمة المقترحة، وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
 
@@ -53,6 +54,15 @@ bench --site <site> uninstall-app eosb_provision
 - البيانات والإعدادات بتتنقل لوحدها: شاشات الموبايل وألوانه وشكل الطلبات، والمخصصات وقيودها.
 - الموظفين مش هيعملوا حاجة: نفس الرابط `/ess` ونفس الأيقونة على الموبايل.
 - **لو شلت القديم قبل تحديث hrsa، Frappe هيمسح جداوله.** التفاصيل في الدليل: [ess_hub](ksa_leave_tickets/guide/settings_ar.md#old-ess-app) و [eosb_provision](ksa_leave_tickets/guide/settings_ar.md#old-eosb-app).
+
+### عقد الموظف: كل حاجة في شاشة واحدة
+
+<img src="docs/screenshots/contract-ar.png" width="560">
+
+- زرار **العقد** في ملف الموظف، أو **KSA HR** ثم **العقود**. الخانات بتيجي مليانة باللي عند الموظف دلوقتي، وانت بتغيّر المختلف بس.
+- الجدول اللي تحت بيوريك كل حاجة هتتغير قبل ما تعتمد. **HR User** بيجهّز، و **HR Manager** بيعتمد.
+- لو حصل خطأ مفيش حاجة بتتعمل خالص، والإلغاء بيرجّع كل حاجة. وبيترفض لو فيه قسيمة راتب أو حضور متسجلين على العقد.
+- [الشرح الكامل](ksa_leave_tickets/guide/settings_ar.md#contract)
 
 ### تطبيق الموبايل
 
@@ -156,6 +166,7 @@ bench --site <site> uninstall-app eosb_provision
 
 | التقرير | بيجاوب على |
 |---|---|
+| KSA Employment Contracts | مين عقده قرب يخلص، ومين خلص وماتجددش، ومين مالوش عقد متسجل |
 | KSA Leave Accrual Statement | كل موظف استحق كام في كل شهر، وليه |
 | KSA Leave Balance Reconciliation | هل اللي في السجل مطابق للي في Leave Allocation؟ أي فرق بيظهر |
 | KSA Unpaid Leave Impact | كام يوم استحقاق ضاع بسبب الإجازة بدون راتب |
@@ -176,7 +187,7 @@ bench --site <site> uninstall-app eosb_provision
 | Leave Liability | قيمة أرصدة الإجازات بالريال (HR Manager بس، وبيتحدّث كل ساعة) |
 | Ticket Cost This Year | أسعار التذاكر المعتمدة السنة دي |
 | Salary Paid in Advance This Year | الرواتب المصروفة مقدماً |
-| Available Ticket Entitlements | الاستحقاقات المتاحة |
+| Contracts Ending in 60 Days | عقود قربت تخلص ولسه ماتجددتش |
 | Ticket Entitlements Expiring in 60 Days | الاستحقاقات اللي هتنتهي قريب |
 | Ticket Requests Pending Approval | طلبات مستنية HR |
 | Ticket Requests Needing Attention | طلبات فيها مشكلة (بيفتح سجل التذاكر على اللي محتاج متابعة) |
@@ -230,7 +241,8 @@ bench --site <site> uninstall-app eosb_provision
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 242 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
+- 277 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
+- **عقد الموظف:** في المتصفح بالعربي على 15 و 16: عقد جديد بالراتب والإجازات والتذاكر للعائلة والوردية والعطل، والاعتماد، والتجديد، وتعديل الشروط، والإلغاء، وHR User بيجهّز ومش بيقدر يعتمد، والتقرير، والإعدادات. ونص المواد 51 و 53 و 54 و 55 و 56 و 75 من [موقع الوزارة](https://www.hrsd.gov.sa/node/5576001).
 - **دمج eosb_provision:** جربنا مواقع عليها التطبيق القديم ومخصص متقيّد (15 بالترتيبين، و 16). حدّثنا hrsa وبعدها شلنا القديم: المخصص وقيده والإعدادات وقاعدة المكافأة فضلوا، والشهر اللي بعده قيّد الفرق بس.
 - **دمج ess_hub:** جربنا مواقع 15 و 16 عليها التطبيق القديم متظبط بأسماء وألوان وترتيب شاشات وشكل طلبات، وبترتيبين التثبيت. بعد التحديث وبعد شيل القديم: كل قيمة وكل شاشة زي ما كانت. وموبايل كان فاتح التطبيق القديم وقت التحديث كمّل شغل، وأول ما اتفتح تاني خد النسخة الجديدة.
 - **دمج شاشتين الإعدادات:** حدّثنا مواقع 15 و 16 من النسخة اللي قبلها وعليها إعدادات مخصص محفوظة. المبالغ قبل وبعد التحديث نفس الأرقام، ومفيش قيمة ضاعت.
@@ -254,6 +266,7 @@ bench --site <site> uninstall-app eosb_provision
 - **ملاحظة:** في Console المتصفح ممكن يظهر خطأ `removeChild` من مكتبة الرسومات بتاعة Frappe (frappe-charts) لما الرسم يتغير مقاسه وهو بيترسم أول مرة. ده بيحصل مع أي رسم وبالإنجليزي كمان، والرسم بيظهر سليم. مش من التطبيق.
 
 **لسه ماتأكدش:**
+- **المادة 37 (غير السعوديين):** التنبيهات بتشير ليها بس، ونصها ماقدرناش نوصله. وإيميل تنبيه العقد ماتجربش بحساب بريد حقيقي.
 - **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة وفي التسوية. وكمان تطبيقنا للمادة 116: العدّ لكل إجازة، والطلبات اللي ورا بعض من غير يوم فاصل إجازة واحدة، وعلى Leave Without Pay بس. لازم مراجعة من مستشار أو من سياسة شركتك.
 - **المخصص بعد الاستقالة:** المخصص بيحسب المكافأة كاملة. لو الموظف خد أقل (حسب سبب ترك العمل)، الفرق بيفضل في حساب المخصص لحد ما المحاسب يقفله بقيد يومية.
 - **الكروت والرسومات على Frappe 16:** اتحسبت صح في الاختبارات، بس ماشفناهاش مرسومة لأن أداة بناء رسومات Frappe 16 ماكانتش متاحة في بيئة التجربة (نفس الشيء لكروت HRMS نفسها).
@@ -269,6 +282,7 @@ bench --site <site> uninstall-app eosb_provision
 
 | Part | What it does |
 |---|---|
+| The employment contract on one screen | **KSA Employment Contract**: contract dates, salary, leave category, tickets for the employee and family, shift and holiday list. Submitting creates all of them at once on the usual HRMS screens, after a table that shows what will change. Renewing and changing terms take one button, HR is alerted before a contract ends, and cancelling puts everything back. |
 | Annual leave accrual | Adds 21/12 (1.75) days a month, or 30/12 (2.5) after 5 years of service. Unpaid leave stops accrual for its share of the month. Days land on standard HRMS **Leave Allocations**, so balances, Leave Applications and HRMS reports keep working as they are. |
 | Travel tickets | Ticket policy (every 1 or 2 years) with a fare per destination and traveller type. Entitlements are generated on schedule; a ticket (or its cash) is given with an actual, approved annual leave. The employee requests and HR approves. |
 | Salary in advance | From an approved leave, HR clicks one button and gets a single-employee **Payroll Entry** for that month; the company's regular payroll skips the employee for that month. For a month the employee returns in, **Leave Days Only** adds the leave days' pay to the previous month's salary and takes it back from that month's. |
@@ -280,7 +294,7 @@ bench --site <site> uninstall-app eosb_provision
 | Award by the reason for leaving (Articles 80, 85 and 87) | A setting that is off until you switch it on. The reasons and shares are two tables you edit, HR chooses the reason on the Gratuity, and an HR Manager can make an exception with a written reason. |
 | Employee mobile app | At **`https://your-site/ess`**, in Arabic and English, installed from the browser: check-in, leave, tickets, payslips, custody, approvals and any DocType you choose. This is the former **ess_hub** app; its settings are a tab in the one settings screen. |
 | One settings screen | **KSA HR Settings** has everything in tabs: annual leave, unpaid leave, salary, tickets, end of service, the mobile app and the Labor Law check. Days, years, Article 116, days in a month, payday, where the wage comes from, and whether the salary in advance is made by a button or on approval. The defaults are the Saudi Labor Law; a table in the settings compares your values with it, and a button puts them back. |
-| 11 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register, EOSB provision balance, salary assignment check. Each has summary numbers on top and a chart. |
+| 12 reports | Employment contracts, accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register, EOSB provision balance, salary assignment check. Each has summary numbers on top and a chart. |
 | Dashboard | 8 number cards and 7 charts on the workspace and on the **KSA Leave & Tickets** dashboard. |
 | Settings guide | An in-app **Settings Guide** page in Arabic and English that explains every setting, with a button on the settings form and on each ticket policy. |
 
@@ -306,6 +320,13 @@ bench --site <site> uninstall-app eosb_provision
 - Data and settings move by themselves: the mobile screens, colors and request layouts, and the provisions with their journal entries.
 - Employees do nothing: same `/ess` link and same icon on the phone.
 - **If you remove an old app before updating hrsa, Frappe deletes its tables.** Details in the guide: [ess_hub](ksa_leave_tickets/guide/settings_en.md#old-ess-app) and [eosb_provision](ksa_leave_tickets/guide/settings_en.md#old-eosb-app).
+
+### Employment contract: everything on one screen
+
+- The **Contract** button on the Employee, or **KSA HR** then **Contracts**. The fields are filled with what the employee has now; change only what is different.
+- The table at the bottom shows every change before you submit. An **HR User** prepares it and an **HR Manager** submits it.
+- If anything fails, nothing is created. Cancelling puts everything back, and is refused once a salary slip or attendance depends on the contract.
+- [Full explanation](ksa_leave_tickets/guide/settings_en.md#contract)
 
 ### Mobile app
 
@@ -367,7 +388,7 @@ What other systems and companies do (researched 2026-12-21):
 
 ### Dashboard and reports
 
-- **Number cards:** leave accrued this year, leave liability (HR Manager only, refreshed hourly), ticket cost this year, salary paid in advance, available entitlements, entitlements expiring in 60 days, requests pending approval, and requests needing attention.
+- **Number cards:** leave accrued this year, leave liability (HR Manager only, refreshed hourly), ticket cost this year, salary paid in advance, contracts ending in 60 days, entitlements expiring in 60 days, requests pending approval, and requests needing attention.
 - **Charts:** monthly accrual, ticket cost by month, requests by status, cost forecast, unpaid days by month, entitlements by status, liability by department.
 - **KSA Ticket Register** (new): every ticket request with its leave, booking and cost. Its **Needs Attention** column flags:
   - a leave that was cancelled, rejected or deleted;
@@ -430,7 +451,8 @@ These are the 32 rows in the Arabic table above:
 ### Verified / not verified
 
 **Verified:**
-- 242 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
+- 277 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
+- **Employment contract:** in the browser in Arabic on 15 and 16: a new contract with salary, leave, family tickets, shift and holidays, submitting, renewing, changing terms and cancelling, an HR User who prepares but can't submit, the report and the settings. Articles 51, 53, 54, 55, 56 and 75 were read on the [ministry's site](https://www.hrsd.gov.sa/node/5576001).
 - **Taking over from eosb_provision:** tried on sites with the old app and a booked provision (15 with both install orders, and 16). After updating hrsa and removing the old app, the provision, its journal entry, the settings and the Gratuity Rule were still there, and the next month booked only the difference.
 - **Taking over from ess_hub:** tried on sites on 15 and 16 with the old app set up with its own names, colors, screen order and request layouts, in both install orders. After updating and after removing the old app, every value and every screen was the same. A phone that had the old app open during the update kept working, and got the new version the next time it was opened.
 - **Merging the two settings screens:** sites on 15 and 16 were updated from the previous version with saved provision settings. The amounts before and after were the same and no value was lost.
@@ -454,6 +476,7 @@ These are the 32 rows in the Arabic table above:
 - **Note:** the browser console can show a `removeChild` error from Frappe's chart library (frappe-charts) when a chart is resized during its first draw. It happens with any chart and in English too, and the chart still draws correctly. It doesn't come from this app.
 
 **Not verified:**
+- Article 37 (non-Saudi employees): the reminders only refer to it, and we could not get its text. The contract alert email was not tried with a real email account.
 - Saudi legal interpretation: Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay and the settlement, and our reading of Article 116 (counted per leave, back-to-back applications are one leave, Leave Without Pay only).
 - The provision after a resignation: it counts the full award. When the employee gets less (by the reason for leaving), the difference stays in the provision account until your accountant closes it with a journal entry.
 - Number cards and charts as drawn on Frappe 16: the tests compute them, but Frappe 16's chart build tool was not available in the test environment, so they were not seen drawn (the same for HRMS's own cards).

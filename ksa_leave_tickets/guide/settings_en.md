@@ -12,6 +12,7 @@ This guide explains every setting in the app: what it means, the suggested value
 
 | Group | What is in it | When you open it |
 |---|---|---|
+| **Contracts** | The employment contract (salary, leave, tickets, shift and holidays at once) and its report | A new employee, a renewal, or new terms |
 | **Leave and Tickets** | Leave Application, Ticket Request, Salary in Advance | Every day |
 | **End of Service** | The monthly provision, the award, the leave settlement | Every month, and when an employee leaves |
 | **Setup** | **Every setting on one screen**, and this guide | The first time, and when a rule changes |
@@ -23,18 +24,19 @@ This guide explains every setting in the app: what it means, the suggested value
 
 1. [Before you start: HRMS setup](#hrms)
 2. [KSA HR Settings](#leave-settings)
-3. [Employee record](#employee)
-4. [Ticket destinations](#destinations)
-5. [KSA Ticket Policy](#ticket-policy)
-6. [Ticket entitlement](#entitlement)
-7. [Ticket request: from request to payment](#ticket-request)
-8. [Salary in advance](#salary-advance)
-9. [End of service: leave settlement](#end-of-service)
-10. [End-of-service award and its provision](#eosb)
-11. [Dashboard and reports](#dashboard)
-12. [Roles](#roles)
-13. [Mobile app](#mobile)
-14. [Common problems](#faq)
+3. [Employment contract: everything at once](#contract)
+4. [Employee record](#employee)
+5. [Ticket destinations](#destinations)
+6. [KSA Ticket Policy](#ticket-policy)
+7. [Ticket entitlement](#entitlement)
+8. [Ticket request: from request to payment](#ticket-request)
+9. [Salary in advance](#salary-advance)
+10. [End of service: leave settlement](#end-of-service)
+11. [End-of-service award and its provision](#eosb)
+12. [Dashboard and reports](#dashboard)
+13. [Roles](#roles)
+14. [Mobile app](#mobile)
+15. [Common problems](#faq)
 
 **First-time setup order (checklist):**
 
@@ -47,7 +49,7 @@ This guide explains every setting in the app: what it means, the suggested value
 | 5 | Review the pre-flight list and the accrual statement, then switch to **Live** | KSA HR Settings |
 | 6 | Destinations | KSA Ticket Destination |
 | 7 | Ticket policy and fares | KSA Ticket Policy |
-| 8 | Policy, destination and dependents on each employee | Employee |
+| 8 | A contract for each employee: salary, leave category, tickets and shift | KSA Employment Contract |
 | 9 | The Saudi Gratuity Rule and the provision accounts | KSA HR Settings, End of Service tab |
 | 10 | Check the screens shown on phones and send employees the link | KSA HR Settings, Mobile App tab |
 | 11 | Make sure the scheduler is running | System Settings / bench |
@@ -246,21 +248,25 @@ A month that is entirely unpaid gives **zero** with every method, except Article
 | **Create It** | How the salary in advance is made: **By Hand** with HR's button, **When the Employee Asks** on approval if the employee ticked "Pay My Salary in Advance", or **Every Annual Leave** on approval of every annual leave | By Hand |
 | **Only for Leaves of at Least (Days)** | Shorter leaves are not made automatically; the button stays. 0 = any length | 0 |
 | **Payday (Day of the Month)** | An employee away on this day gets the whole month early; one who is back before it gets the leave days only. 0 = last day of the month | 0 |
-| **Leave Days Only: Salary Components** | Two components created for you (earning and deduction), explained in [section 8](#salary-advance) | |
+| **Leave Days Only: Salary Components** | Two components created for you (earning and deduction), explained in [section 9](#salary-advance) | |
 
 If the automatic advance fails (for example a component has no account), **the leave is still approved**. The reason is shown and kept as a comment on the leave, and you can make the advance with the button.
 
 ### Travel Tickets tab
 
-Lists your ticket policies (every how many years, and the company), with a button to add one. The policy itself is explained in [section 5](#ticket-policy).
+Lists your ticket policies (every how many years, and the company), with a button to add one. The policy itself is explained in [section 6](#ticket-policy).
+
+### Contracts tab
+
+The alerts before a contract and before a probation ends, explained in [section 3](#contract).
 
 ### End of Service tab
 
-Everything about the award, its provision and their accounts, explained in [section 10](#eosb).
+Everything about the award, its provision and their accounts, explained in [section 11](#eosb).
 
 | Field | Meaning |
 |---|---|
-| **Leave Payout Salary Component** | An **Earning** (for example "Leave Encashment"). KSA Leave Settlement pays the unused balance with it as an Additional Salary. See [section 9](#end-of-service) |
+| **Leave Payout Salary Component** | An **Earning** (for example "Leave Encashment"). KSA Leave Settlement pays the unused balance with it as an Additional Salary. See [section 10](#end-of-service) |
 
 <a id="law"></a>
 
@@ -311,9 +317,97 @@ You can't switch to **Live** while there are errors; the message says what is mi
 
 ---
 
+<a id="contract"></a>
+
+## 3. Employment contract (KSA Employment Contract)
+
+One screen instead of five or six: write the employee's terms once and, when you **submit** the contract, the system creates the usual HRMS records. Payroll, leave and attendance work on them as before.
+
+**Where is it?** The **Contract** button on the Employee, or in the menu: **KSA HR**, then **Contracts**.
+
+| In the contract | What the submission does |
+|---|---|
+| **From / To**, notice and probation | Contract End Date, Notice (days) and Confirmation Date on the Employee |
+| **Salary Structure** and basic salary | A new Salary Structure Assignment |
+| **Leave Category** | A new row in the employee's leave categories from the Apply From date |
+| **Tickets For**: Employee and Family, Employee Only, or No Tickets | Ticket policy, destination and family table on the Employee |
+| **Shift** | A new Shift Assignment; the old one ends the day before |
+| **Holiday List** | ERPNext 16: a Holiday List Assignment. ERPNext 15: the Holiday List field of the Employee |
+
+### Making a contract
+
+1. Choose the employee. The fields are filled with what the employee has **now**. For a new employee with an **Employee Grade**, the salary comes from the grade.
+2. Enter the dates of the contract and change only what is different. **A part you leave empty is not touched.**
+3. Check the **What This Contract Changes** table below: the value now, the new one, from when, and what happens. Red lines must be fixed before submitting; orange ones are for your information.
+4. Save. An **HR User** prepares the contract and an **HR Manager** submits it.
+
+If anything fails during the submission, nothing is created at all. After it, the same table shows each record that was made, with its link.
+
+### Apply From
+
+The date on which the salary, leave, shift and holidays start.
+
+- **A new employee:** the first day of the contract.
+- **An existing employee whose contract you record for the first time:** today, so the past doesn't change.
+- **Salary:** use the first day of a month. HRMS calculates the **whole** month on the last assignment that starts before the month ends, so a change on the 15th changes the whole month.
+- **A date in the future:** the salary, leave category and shift (and the holiday list on 16) are created at once with their date. The tickets (and the holiday list on 15) are Employee fields without a date, so they stay **Waiting** and the system applies them on their day.
+
+### Renew and Change Terms
+
+From a submitted contract:
+
+- **Renew:** a new contract that starts after the old one ends, just as long, with all the current terms. Change what you want and submit.
+- **Change Terms:** the same contract and dates with other terms from a date, for example a raise or another shift. The first of next month by default.
+
+A renewal **doesn't restart the service** (Article 56): leave and the end-of-service award go on from the date of joining.
+
+### Cancelling
+
+Cancelling a contract puts back everything it changed. It is refused, with the reason, in two cases:
+
+- A **Salary Slip** was submitted on that salary.
+- **Attendance or a check-in** is recorded on that shift.
+
+In both cases use **Change Terms** from a new date. If somebody changed a value by hand after the contract, cancelling leaves it alone (**Left As Is**).
+
+### Labor Law reminders
+
+These only inform; they don't stop the submission:
+
+| Article | When it appears |
+|---|---|
+| **53** | A probation longer than 180 days |
+| **54** | A probation in a renewal |
+| **55** | A fixed term renewed 3 times in a row, or terms that reach 4 years, whichever is less: if the work goes on, the contract becomes open-ended. Non-Saudi employees follow Article 37 |
+| **75** | Notice shorter than 60 days in an open-ended contract |
+
+For Article 55 on an existing employee, enter **First Contract Started On** and **Times Renewed** in the first contract you record. After that they are calculated.
+
+### Before a contract ends
+
+In **KSA HR Settings, Contracts tab**:
+
+| Setting | Meaning | Suggested |
+|---|---|---|
+| **Contract End (Days Before)** | An alert to every HR Manager this many days before a fixed term ends. Once per contract, and not when it is already renewed | 60 |
+| **Probation End (Days Before)** | The same before a probation ends | 14 |
+| **Send the Alerts by Email Too** | Also sends the alert by email. Needs an outgoing email account | Your choice |
+
+**The end of a contract doesn't stop the salary or the leave by itself.** If the employee is leaving, set the **Relieving Date** on the Employee.
+
+### Recording the contracts of current employees
+
+1. Open the **KSA Employment Contracts** report and choose **Employees Without a Contract**.
+2. Open each employee and press **Contract**: everything the employee has is filled in, and you only enter the contract dates.
+3. Check the table: every line except the contract end date should say **No change**. Submit.
+
+This screen is for the system only; it doesn't document the contract with any government body. The number of the documented contract and the signed copy have fields at the bottom.
+
+---
+
 <a id="employee"></a>
 
-## 3. Employee record
+## 4. Employee record
 
 The app adds two sections to Employee.
 
@@ -347,7 +441,7 @@ The app adds two sections to Employee.
 
 <a id="destinations"></a>
 
-## 4. Ticket destinations (KSA Ticket Destination)
+## 5. Ticket destinations (KSA Ticket Destination)
 
 | Field | Meaning |
 |---|---|
@@ -362,7 +456,7 @@ The destination goes on the employee; its price goes in the policy's fares table
 
 <a id="ticket-policy"></a>
 
-## 5. KSA Ticket Policy
+## 6. KSA Ticket Policy
 
 You can have several policies, for example "Staff — Yearly", "Managers — Yearly Business" and "Workers — Every 2 Years".
 
@@ -446,7 +540,7 @@ A fixed **round-trip** fare for each:
 
 <a id="entitlement"></a>
 
-## 6. Ticket entitlement (KSA Ticket Entitlement)
+## 7. Ticket entitlement (KSA Ticket Entitlement)
 
 Created every night for every **Active** employee with a policy, on the due date (the joining anniversary every N years).
 
@@ -467,7 +561,7 @@ Created every night for every **Active** employee with a policy, on the due date
 
 <a id="ticket-request"></a>
 
-## 7. Ticket request: from request to payment
+## 8. Ticket request: from request to payment
 
 ### Workflow
 
@@ -523,7 +617,7 @@ If the leave is cancelled and amended, the ticket moves to the new leave by itse
 
 <a id="salary-advance"></a>
 
-## 8. Salary in advance (KSA Leave Salary Advance)
+## 9. Salary in advance (KSA Leave Salary Advance)
 
 This is not a loan or an Employee Advance. It is the employee's own salary, paid before its usual date because of the leave. Article 109 says the leave is "paid in advance".
 
@@ -578,9 +672,9 @@ To have it made without the button, use **Create It** on the **Salary** tab of K
 
 <a id="end-of-service"></a>
 
-## 9. End of service: leave settlement (KSA Leave Settlement)
+## 10. End of service: leave settlement (KSA Leave Settlement)
 
-Article 109 doesn't allow paying cash instead of leave while the employee is working. **Article 111** says that when the service ends, the employee is paid the wage of the leave days earned and not used, including the share of the last year. The settlement does exactly that, and nothing else (the end-of-service award is in [section 10](#eosb)).
+Article 109 doesn't allow paying cash instead of leave while the employee is working. **Article 111** says that when the service ends, the employee is paid the wage of the leave days earned and not used, including the share of the last year. The settlement does exactly that, and nothing else (the end-of-service award is in [section 11](#eosb)).
 
 **Steps:**
 
@@ -619,7 +713,7 @@ May 2.5 + June 2.5 × 15 ÷ 30 = 1.25, so 3.75 days not posted yet. Days to pay 
 
 <a id="eosb"></a>
 
-## 10. End-of-service award and its provision (EOSB Provision)
+## 11. End-of-service award and its provision (EOSB Provision)
 
 This was the separate **eosb_provision** app; it is now part of this one, with **the same documents and the same data**. Its settings are a tab of the one settings screen. There are two parts:
 
@@ -733,7 +827,7 @@ Your amounts don't change by themselves: a site that used the old app keeps its 
 
 <a id="dashboard"></a>
 
-## 11. Dashboard and reports
+## 12. Dashboard and reports
 
 ### Number cards on the workspace
 
@@ -743,7 +837,7 @@ Your amounts don't change by themselves: a site that used the old app keeps its 
 | Leave Liability | Value of leave balances for your company (refreshed every hour). HR Manager only because it uses salaries; other roles see N/A | Leave Liability report |
 | Ticket Cost This Year | Fares of approved tickets this year | Ticket requests Approved or Issued |
 | Salary Paid in Advance This Year | Net pay paid in advance | Salary advances (Salary Slip Submitted) |
-| Available Ticket Entitlements | Entitlements ready to request | Entitlements |
+| Contracts Ending in 60 Days | Fixed-term contracts about to end and not renewed yet | KSA Employment Contracts report |
 | Ticket Entitlements Expiring in 60 Days | Entitlements about to expire; remind the employees | Entitlements |
 | Ticket Requests Pending Approval | Waiting for HR | Requests |
 | Ticket Requests Needing Attention | Requests with a problem (reasons below) | Ticket Register |
@@ -760,6 +854,7 @@ Each report has summary numbers on top and a chart.
 
 | Report | Answers | Summary |
 |---|---|---|
+| **KSA Employment Contracts** | Whose contract ends soon, whose ended without a renewal, and who has no contract recorded | Running, ending, ended, in probation, without a contract |
 | **KSA Leave Accrual Statement** | What each employee accrued each month, and why | Employees, entitlement, posted, not posted, unpaid days |
 | **KSA Leave Balance Reconciliation** | Does the log match the Leave Allocations? | Allocations, need checking, balance |
 | **KSA Unpaid Leave Impact** | Days lost to unpaid leave | Unpaid days, days not accrued |
@@ -785,12 +880,12 @@ Each report has summary numbers on top and a chart.
 
 <a id="roles"></a>
 
-## 12. Roles
+## 13. Roles
 
 | Role | Can |
 |---|---|
-| **HR Manager** | All settings and policies, approve and reject tickets, salary in advance, leave settlements, exceptions (including the minimum service) |
-| **HR User** | Read settings, policies and leave settlements, create requests and destinations, set an exception. Can't approve |
+| **HR Manager** | All settings and policies, submit and cancel contracts, approve and reject tickets, salary in advance, leave settlements, exceptions (including the minimum service) |
+| **HR User** | Prepare contracts (without submitting), read settings, policies and leave settlements, create requests and destinations, set an exception. Can't approve |
 | **Employee** | Create own ticket requests and send them for approval; see own entitlements and accrual log |
 
 **Finance:** the reports read HRMS records (Leave Allocation, Salary Slip) and ticket requests, and the Accounts Manager role alone has no access to them in HRMS. If an accountant needs the cost and liability reports, give them the **HR User** role, or add **Read** and **Report** permission on those DocTypes in **Role Permissions Manager**.
@@ -799,7 +894,7 @@ Each report has summary numbers on top and a chart.
 
 <a id="mobile"></a>
 
-## 13. Mobile app (Mobile App tab)
+## 14. Mobile app (Mobile App tab)
 
 The mobile app (ESS Hub) is now **part of this app**: there is nothing else to install, and its settings are a tab in KSA HR Settings. The link is the same: **`https://your-site/ess`**
 
@@ -884,7 +979,7 @@ On version 16 the ESS Hub icon on the apps screen goes away with the old app. Th
 
 <a id="faq"></a>
 
-## 14. Common problems
+## 15. Common problems
 
 | Problem | Cause | Fix |
 |---|---|---|

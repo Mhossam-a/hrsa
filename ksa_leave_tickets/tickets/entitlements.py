@@ -27,13 +27,19 @@ def age_on(dob, on: date) -> int | None:
 
 def eligible_dependents(employee: str, policy, on: date) -> list[dict]:
 	"""Dependents the policy covers on ``on``, in the order they were entered."""
-	out, spouses, children = [], 0, 0
-	for dep in frappe.get_all(
+	rows = frappe.get_all(
 		"KSA Employee Dependent",
 		filters={"parent": employee, "parenttype": "Employee", "parentfield": "ksa_dependents"},
 		fields=["dependent_name", "relation", "date_of_birth", "id_number", "ticket_eligible"],
 		order_by="idx",
-	):
+	)
+	return covered(rows, policy, on)
+
+
+def covered(rows, policy, on: date) -> list[dict]:
+	"""The family members in ``rows`` that ``policy`` gives a ticket on ``on``."""
+	out, spouses, children = [], 0, 0
+	for dep in rows:
 		if not dep.ticket_eligible:
 			continue
 		if dep.relation == "Spouse" and policy.covers_spouse and spouses < cint(policy.max_spouses):
@@ -218,6 +224,9 @@ def expiry_date(due: date, months) -> date:
 
 
 def scheduled_generate():
+	from ksa_leave_tickets.contracts import daily
+
+	daily.run()  # first: a contract can give a ticket policy that starts today
 	generate(commit=True)
 
 

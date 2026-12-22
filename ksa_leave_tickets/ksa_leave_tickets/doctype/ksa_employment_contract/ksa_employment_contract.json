@@ -1,0 +1,535 @@
+{
+ "actions": [],
+ "autoname": "KCON-.YYYY.-.#####",
+ "creation": "2026-12-22 20:00:00.000000",
+ "description": "One screen for an employee's terms: contract dates, salary, annual leave, tickets for the family, shift and holidays. Submitting creates the HRMS records; cancelling undoes them.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "company",
+  "department",
+  "designation",
+  "column_break_1",
+  "contract_action",
+  "previous_contract",
+  "date_of_joining",
+  "status",
+  "period_section",
+  "contract_type",
+  "start_date",
+  "end_date",
+  "effective_from",
+  "column_break_2",
+  "probation_days",
+  "probation_end",
+  "notice_days",
+  "column_break_3",
+  "first_contract_start",
+  "renewal_no",
+  "salary_section",
+  "salary_structure",
+  "income_tax_slab",
+  "column_break_4",
+  "base",
+  "column_break_5",
+  "variable",
+  "currency",
+  "needs_tax_slab",
+  "leave_section",
+  "leave_category",
+  "column_break_6",
+  "leave_html",
+  "tickets_section",
+  "tickets_for",
+  "column_break_7",
+  "ticket_policy",
+  "column_break_8",
+  "ticket_destination",
+  "family_section",
+  "family",
+  "work_section",
+  "shift_type",
+  "shift_location",
+  "column_break_9",
+  "holiday_list",
+  "result_section",
+  "result_html",
+  "changes",
+  "waiting_from",
+  "more_section",
+  "contract_number",
+  "signed_copy",
+  "column_break_10",
+  "notes",
+  "end_alert_on",
+  "probation_alert_on",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.designation",
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "label": "Designation",
+   "options": "Designation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "New Contract",
+   "fieldname": "contract_action",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "This Contract Is",
+   "options": "New Contract\nRenewal\nChange of Terms",
+   "reqd": 1
+  },
+  {
+   "depends_on": "previous_contract",
+   "fieldname": "previous_contract",
+   "fieldtype": "Link",
+   "label": "Previous Contract",
+   "options": "KSA Employment Contract",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.date_of_joining",
+   "fieldname": "date_of_joining",
+   "fieldtype": "Date",
+   "label": "Date of Joining",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "depends_on": "eval:doc.docstatus",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nNot Started\nActive\nEnded\nReplaced\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "period_section",
+   "fieldtype": "Section Break",
+   "label": "Contract"
+  },
+  {
+   "default": "Fixed Term",
+   "fieldname": "contract_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Contract Type",
+   "options": "Fixed Term\nOpen-Ended",
+   "reqd": 1
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.contract_type == 'Fixed Term'",
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "To",
+   "mandatory_depends_on": "eval:doc.contract_type == 'Fixed Term'",
+   "search_index": 1
+  },
+  {
+   "description": "Salary, leave, shift and holidays start on this date. For a new employee it is the first day of the contract.",
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Apply From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Leave 0 for none. The Labor Law allows up to 180 days (Article 53).",
+   "fieldname": "probation_days",
+   "fieldtype": "Int",
+   "label": "Probation (Days)",
+   "non_negative": 1
+  },
+  {
+   "depends_on": "probation_days",
+   "fieldname": "probation_end",
+   "fieldtype": "Date",
+   "label": "Probation Ends On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notice_days",
+   "fieldtype": "Int",
+   "label": "Notice (Days)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "With the renewals, it shows when a fixed-term contract becomes open-ended (Article 55).",
+   "fieldname": "first_contract_start",
+   "fieldtype": "Date",
+   "label": "First Contract Started On",
+   "read_only_depends_on": "eval:doc.contract_action != 'New Contract'"
+  },
+  {
+   "fieldname": "renewal_no",
+   "fieldtype": "Int",
+   "label": "Times Renewed",
+   "non_negative": 1,
+   "read_only_depends_on": "eval:doc.contract_action != 'New Contract'"
+  },
+  {
+   "fieldname": "salary_section",
+   "fieldtype": "Section Break",
+   "label": "Salary"
+  },
+  {
+   "fieldname": "salary_structure",
+   "fieldtype": "Link",
+   "label": "Salary Structure",
+   "options": "Salary Structure"
+  },
+  {
+   "depends_on": "needs_tax_slab",
+   "fieldname": "income_tax_slab",
+   "fieldtype": "Link",
+   "label": "Income Tax Slab",
+   "options": "Income Tax Slab"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "salary_structure",
+   "fieldname": "base",
+   "fieldtype": "Currency",
+   "label": "Basic Salary (Base)",
+   "non_negative": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "salary_structure",
+   "fieldname": "variable",
+   "fieldtype": "Currency",
+   "label": "Variable",
+   "non_negative": 1,
+   "options": "currency"
+  },
+  {
+   "fetch_from": "salary_structure.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "needs_tax_slab",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Needs a Tax Slab",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "leave_section",
+   "fieldtype": "Section Break",
+   "label": "Annual Leave"
+  },
+  {
+   "fieldname": "leave_category",
+   "fieldtype": "Link",
+   "label": "Leave Category",
+   "options": "KSA Leave Category"
+  },
+  {
+   "fieldname": "column_break_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "leave_html",
+   "fieldtype": "HTML",
+   "label": "Leave Days"
+  },
+  {
+   "fieldname": "tickets_section",
+   "fieldtype": "Section Break",
+   "label": "Travel Tickets"
+  },
+  {
+   "fieldname": "tickets_for",
+   "fieldtype": "Select",
+   "label": "Tickets For",
+   "options": "\nEmployee and Family\nEmployee Only\nNo Tickets"
+  },
+  {
+   "fieldname": "column_break_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:['Employee Only', 'Employee and Family'].includes(doc.tickets_for)",
+   "fieldname": "ticket_policy",
+   "fieldtype": "Link",
+   "label": "Ticket Policy",
+   "mandatory_depends_on": "eval:['Employee Only', 'Employee and Family'].includes(doc.tickets_for)",
+   "options": "KSA Ticket Policy"
+  },
+  {
+   "fieldname": "column_break_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:['Employee Only', 'Employee and Family'].includes(doc.tickets_for)",
+   "fieldname": "ticket_destination",
+   "fieldtype": "Link",
+   "label": "Ticket Destination",
+   "options": "KSA Ticket Destination"
+  },
+  {
+   "depends_on": "eval:doc.tickets_for == 'Employee and Family'",
+   "fieldname": "family_section",
+   "fieldtype": "Section Break",
+   "hide_border": 1
+  },
+  {
+   "fieldname": "family",
+   "fieldtype": "Table",
+   "label": "Family",
+   "options": "KSA Employee Dependent"
+  },
+  {
+   "fieldname": "work_section",
+   "fieldtype": "Section Break",
+   "label": "Shift and Holidays"
+  },
+  {
+   "description": "For a fixed shift. If the shifts change from week to week, leave it empty.",
+   "fieldname": "shift_type",
+   "fieldtype": "Link",
+   "label": "Shift",
+   "options": "Shift Type"
+  },
+  {
+   "depends_on": "shift_type",
+   "fieldname": "shift_location",
+   "fieldtype": "Link",
+   "label": "Shift Location",
+   "options": "Shift Location"
+  },
+  {
+   "fieldname": "column_break_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Only if it is different from the company's list.",
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "What This Contract Changes"
+  },
+  {
+   "fieldname": "result_html",
+   "fieldtype": "HTML",
+   "label": "What This Contract Changes"
+  },
+  {
+   "fieldname": "changes",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Changes",
+   "no_copy": 1,
+   "options": "KSA Contract Change",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "waiting_from",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Waiting From",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "more_section",
+   "fieldtype": "Section Break",
+   "label": "Contract Copy and Notes"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "The number of the documented contract, if any.",
+   "fieldname": "contract_number",
+   "fieldtype": "Data",
+   "label": "Contract Number",
+   "no_copy": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "signed_copy",
+   "fieldtype": "Attach",
+   "label": "Signed Copy",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "end_alert_on",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "End Alert Sent On",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "probation_alert_on",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Probation Alert Sent On",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "KSA Employment Contract",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-22 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Employment Contract",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "employee_name,start_date,end_date,status",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "employee_name",
+ "track_changes": 1
+}

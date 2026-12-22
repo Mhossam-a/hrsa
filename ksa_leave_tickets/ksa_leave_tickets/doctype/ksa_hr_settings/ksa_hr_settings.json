@@ -49,6 +49,12 @@
   "ticket_tab",
   "ticket_section",
   "tickets_html",
+  "contract_tab",
+  "contract_section",
+  "contract_alert_days",
+  "probation_alert_days",
+  "column_break_contract",
+  "contract_alert_email",
   "end_tab",
   "gratuity_section",
   "gratuity_rule",
@@ -287,7 +293,7 @@
   },
   {
    "default": "0",
-   "description": "Partially paid leave types reduce accrual by their unpaid share (1 − fraction of daily salary).",
+   "description": "Partially paid leave types reduce accrual by their unpaid share (1 \u2212 fraction of daily salary).",
    "fieldname": "count_partial_pay_leave",
    "fieldtype": "Check",
    "label": "Count Partially Paid Leave",
@@ -419,6 +425,46 @@
    "fieldname": "tickets_html",
    "fieldtype": "HTML",
    "label": "Ticket Policies"
+  },
+  {
+   "fieldname": "contract_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contracts"
+  },
+  {
+   "fieldname": "contract_section",
+   "fieldtype": "Section Break",
+   "label": "Alerts Before the End"
+  },
+  {
+   "fieldname": "contract_alert_days",
+   "fieldtype": "Int",
+   "label": "Contract End (Days Before)",
+   "default": "60",
+   "non_negative": 1,
+   "permlevel": 1,
+   "description": "HR managers get an alert once, this many days before a fixed-term contract ends. 0 = no alert."
+  },
+  {
+   "fieldname": "probation_alert_days",
+   "fieldtype": "Int",
+   "label": "Probation End (Days Before)",
+   "default": "14",
+   "non_negative": 1,
+   "permlevel": 1,
+   "description": "The same before a probation ends. 0 = no alert."
+  },
+  {
+   "fieldname": "column_break_contract",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contract_alert_email",
+   "fieldtype": "Check",
+   "label": "Send the Alerts by Email Too",
+   "default": "0",
+   "permlevel": 1,
+   "description": "Needs an outgoing email account."
   },
   {
    "fieldname": "end_tab",
@@ -932,7 +978,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 18:00:00.000000",
+ "modified": "2026-12-22 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",

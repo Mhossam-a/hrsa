@@ -1,0 +1,94 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 20:00:00.000000",
+ "description": "What one contract changed on the employee, and how to undo it.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "part",
+  "item",
+  "old_text",
+  "new_text",
+  "from_date",
+  "result",
+  "reference_doctype",
+  "reference_name",
+  "undo"
+ ],
+ "fields": [
+  {
+   "fieldname": "part",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Part"
+  },
+  {
+   "columns": 2,
+   "fieldname": "item",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Item"
+  },
+  {
+   "columns": 2,
+   "fieldname": "old_text",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Before"
+  },
+  {
+   "columns": 3,
+   "fieldname": "new_text",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "After"
+  },
+  {
+   "columns": 1,
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From"
+  },
+  {
+   "columns": 1,
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Result",
+   "options": "Done\nWaiting\nUndone\nLeft As Is"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Data",
+   "label": "Document Type"
+  },
+  {
+   "columns": 1,
+   "fieldname": "reference_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Document"
+  },
+  {
+   "fieldname": "undo",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Undo",
+   "options": "JSON"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-22 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Contract Change",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
