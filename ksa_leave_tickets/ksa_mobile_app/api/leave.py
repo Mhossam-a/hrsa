@@ -1,0 +1,189 @@
+"""Leave balances, live day-count preview and application."""
+
+import frappe
+from frappe import _
+from frappe.utils import cint, flt, getdate, nowdate
+
+from ksa_leave_tickets.ksa_mobile_app.utils import can, doctype_exists, installed, require_employee
+
+LEAVE = "Leave Application"
+
+
+def existing_fields(doctype: str, wanted: list[str]) -> list[str]:
+	meta = frappe.get_meta(doctype)
+	return [f for f in wanted if f == "name" or meta.has_field(f) or f in ("creation", "modified")]
+
+
+def balances(emp, on_date=None) -> list[dict]:
+	"""Per leave type allocation summary, straight from HRMS' own calculation."""
+	if not installed("hrms") or not can(LEAVE, "read"):
+		return []
+	from hrms.hr.doctype.leave_application.leave_application import get_leave_details
+
+	details = get_leave_details(emp.name, on_date or nowdate())
+	out = []
+	for leave_type, v in (details.get("leave_allocation") or {}).items():
+		out.append(
+			{
+				"leave_type": leave_type,
+				"total": flt(v.get("total_leaves")),
+				"used": flt(v.get("leaves_taken")),
+				"pending": flt(v.get("leaves_pending_approval")),
+				"remaining": flt(v.get("remaining_leaves")),
+				"expired": flt(v.get("expired_leaves")),
+			}
+		)
+	return out
+
+
+def approver_details(emp) -> dict:
+	try:
+		from hrms.api import get_leave_approval_details
+
+		d = get_leave_approval_details(emp.name)
+		return {
+			"leave_approver": d.get("leave_approver"),
+			"leave_approver_name": d.get("leave_approver_name"),
+			"department_approvers": d.get("department_approvers") or [],
+			"is_mandatory": bool(cint(d.get("is_mandatory"))),
+		}
+	except Exception:
+		approver = emp.get("leave_approver")
+		return {
+			"leave_approver": approver,
+			"leave_approver_name": frappe.db.get_value("User", approver, "full_name") if approver else None,
+			"department_approvers": [],
+			"is_mandatory": False,
+		}
+
+
+@frappe.whitelist()
+def overview():
+	emp = require_employee()
+	bal = balances(emp)
+	balance_map = {b["leave_type"]: b for b in bal}
+
+	types = set(balance_map)
+	if doctype_exists("Leave Type"):
+		types |= set(frappe.get_all("Leave Type", filters={"is_lwp": 1}, pluck="name"))
+
+	type_info = []
+	if types:
+		fields = existing_fields(
+			"Leave Type",
+			["name", "is_lwp", "allow_negative", "include_holiday", "max_continuous_days_allowed", "is_compensatory"],
+		)
+		for t in frappe.get_all("Leave Type", filters={"name": ["in", list(types)]}, fields=fields):
+			t["remaining"] = balance_map.get(t.name, {}).get("remaining")
+			type_info.append(t)
+		type_info.sort(key=lambda t: (cint(t.get("is_lwp")), t["name"]))
+
+	history = []
+	if can(LEAVE, "read"):
+		history = frappe.get_list(
+			LEAVE,
+			filters={"employee": emp.name, "docstatus": ["<", 2]},
+			fields=existing_fields(
+				LEAVE,
+				[
+					"name",
+					"leave_type",
+					"from_date",
+					"to_date",
+					"total_leave_days",
+					"status",
+					"docstatus",
+					"description",
+					"half_day",
+					"posting_date",
+					"leave_approver_name",
+					"modified",
+				],
+			),
+			order_by="modified desc",
+			limit_page_length=40,
+		)
+
+	return {
+		"balances": bal,
+		"leave_types": type_info,
+		"approver": approver_details(emp),
+		"history": history,
+		"can_create": can(LEAVE, "create"),
+	}
+
+
+@frappe.whitelist()
+def preview(leave_type, from_date, to_date, half_day=0, half_day_date=None, exclude=None):
+	"""Days a request would consume + balance afterwards + overlaps (live form feedback).
+
+	``exclude`` is the request being edited, so it does not overlap with itself."""
+	emp = require_employee()
+	if not (leave_type and from_date and to_date):
+		return {}
+	if getdate(to_date) < getdate(from_date):
+		return {"error": _("To Date cannot be before From Date")}
+
+	days = 0.0
+	remaining = None
+	if installed("hrms"):
+		from hrms.hr.doctype.leave_application.leave_application import (
+			get_leave_balance_on,
+			get_number_of_leave_days,
+		)
+
+		days = flt(
+			get_number_of_leave_days(
+				emp.name, leave_type, from_date, to_date, cint(half_day), half_day_date or None
+			)
+		)
+		if not cint(frappe.db.get_value("Leave Type", leave_type, "is_lwp")):
+			remaining = flt(
+				get_leave_balance_on(
+					emp.name, leave_type, from_date, consider_all_leaves_in_the_allocation_period=True
+				)
+			)
+
+	overlap = frappe.db.sql(
+		"""select name from `tabLeave Application`
+		where employee = %s and docstatus < 2 and status in ('Open', 'Approved')
+		and from_date <= %s and to_date >= %s and name != %s limit 1""",
+		(emp.name, to_date, from_date, exclude or ""),
+	)
+
+	allow_negative = cint(frappe.db.get_value("Leave Type", leave_type, "allow_negative"))
+	return {
+		"days": days,
+		"remaining": remaining,
+		"after": None if remaining is None else remaining - days,
+		"sufficient": remaining is None or allow_negative or remaining >= days,
+		"overlap": overlap[0][0] if overlap else None,
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def apply(leave_type, from_date, to_date, description="", half_day=0, half_day_date=None, leave_approver=None):
+	emp = require_employee()
+	approver = leave_approver or approver_details(emp).get("leave_approver")
+
+	doc = frappe.new_doc(LEAVE)
+	doc.employee = emp.name
+	doc.leave_type = leave_type
+	doc.from_date = from_date
+	doc.to_date = to_date
+	doc.description = description or ""
+	doc.half_day = cint(half_day)
+	if cint(half_day) and half_day_date:
+		doc.half_day_date = half_day_date
+	doc.leave_approver = approver
+	doc.posting_date = nowdate()
+	doc.status = "Open"
+	doc.insert()
+
+	return {
+		"name": doc.name,
+		"status": doc.status,
+		"total_leave_days": doc.total_leave_days,
+		"leave_approver_name": doc.get("leave_approver_name")
+		or (frappe.db.get_value("User", approver, "full_name") if approver else None),
+	}

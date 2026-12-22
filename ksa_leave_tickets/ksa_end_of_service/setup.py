@@ -2,29 +2,25 @@
 stand-alone eosb_provision app.
 
 This module is that app moved in here, with the same DocType names, so every provision and journal
-entry made with it is used as it is. Its settings screen is part of KSA HR Settings now
-(``merge_old_settings``). Its module has another name, because uninstalling an app
-deletes the DocTypes of its modules, and because Frappe finds the code of a DocType by its module:
-``take_over_records`` moves the DocTypes and reports here on every migrate. While the old app is still
+entry made with it is used as it is (see setup/takeover.py). Its settings screen is part of
+KSA HR Settings now (``merge_old_settings``). While the old app is still
 installed its Journal Entry checks keep running and ours stand still (``legacy_app_installed``).
 ``after_other_app_uninstall`` puts back the fields that its uninstaller removes."""
 
 import json
-from pathlib import Path
 
 import frappe
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-from frappe.modules.import_file import import_file_by_path
 from frappe.utils import cint
 
 from ksa_leave_tickets import wages
 from ksa_leave_tickets.ksa_end_of_service import calculation as calc
+from ksa_leave_tickets.setup import takeover
 
 LEGACY_APP = "eosb_provision"
 OLD_SETTINGS = "EOSB Provision Settings"
 ACCOUNTS = "EOSB Company Account"
-APP = "ksa_leave_tickets"
 MODULE = "KSA End of Service"
 KSA_RULES_KEY = "ksa_gratuity_rules_with_ksa_method"
 LEGACY_EXPENSE = "custom_gratuity_expense_account"
@@ -38,12 +34,10 @@ KSA_OPTION = "KSA Labor Law"
 
 
 def legacy_app_installed():
-	return LEGACY_APP in frappe.get_installed_apps()
+	return takeover.is_installed(LEGACY_APP)
 
 
-@frappe.whitelist()
 def legacy_status():
-	"""Shown on KSA HR Settings while the stand-alone app is still installed."""
 	if not legacy_app_installed():
 		return None
 	return _(
@@ -52,7 +46,7 @@ def legacy_status():
 
 
 def after_migrate():
-	take_over_records()
+	takeover.take_over_records(MODULE)
 	merge_old_settings()
 	make_custom_fields()
 	add_ksa_work_experience_option()
@@ -60,25 +54,11 @@ def after_migrate():
 	remember_ksa_rules()
 
 
-def take_over_records():
-	"""The module's DocTypes and reports belong to this app, also when the old app was synced after it."""
-	folder = Path(frappe.get_app_path(APP, frappe.scrub(MODULE)))
-	for doctype, kind in (("DocType", "doctype"), ("Report", "report")):
-		for path in sorted((folder / kind).glob("*/*.json")):
-			name = json.loads(path.read_text(encoding="utf-8"))["name"]
-			if frappe.db.get_value(doctype, name, "module") != MODULE:
-				import_file_by_path(str(path), force=True)
-
-
-def _saved(doctype):
-	return dict(frappe.db.sql("select field, value from `tabSingles` where doctype = %s", (doctype,)))
-
-
 def merge_old_settings():
 	"""Moves EOSB Provision Settings into KSA HR Settings, with the choices that keep the same amounts.
 	Runs on every migrate, because the old app may be on the site before or after this one."""
-	old = _saved(OLD_SETTINGS)
-	if old.get("gratuity_rule") and not _saved(calc.SETTINGS).get("gratuity_rule"):
+	old = takeover.saved_values(OLD_SETTINGS)
+	if old.get("gratuity_rule") and not takeover.saved_values(calc.SETTINGS).get("gratuity_rule"):
 		for field, value in converted(old).items():
 			frappe.db.set_single_value(calc.SETTINGS, field, value)
 		merge_month_days(cint(old.get("days_in_month")))
@@ -86,21 +66,13 @@ def merge_old_settings():
 			f"update `tab{ACCOUNTS}` set parent = %(new)s, parenttype = %(new)s where parenttype = %(old)s",
 			{"new": calc.SETTINGS, "old": OLD_SETTINGS},
 		)
-		clear_old_settings()
+		takeover.clear_settings(OLD_SETTINGS, [ACCOUNTS])
 	elif old.get("gratuity_rule") and cint(old.get("auto_create")):
 		# filled in again on the old screen: the provision must not be created twice
 		frappe.db.set_single_value(OLD_SETTINGS, "auto_create", 0)
 	if not legacy_app_installed():
-		if frappe.db.exists("DocType", OLD_SETTINGS):
-			frappe.delete_doc("DocType", OLD_SETTINGS, force=True, ignore_permissions=True)
-		clear_old_settings()
+		takeover.drop_settings(OLD_SETTINGS, [ACCOUNTS])
 	frappe.clear_document_cache(calc.SETTINGS, calc.SETTINGS)
-
-
-def clear_old_settings():
-	frappe.db.delete("Singles", {"doctype": OLD_SETTINGS})
-	frappe.db.delete(ACCOUNTS, {"parenttype": OLD_SETTINGS})
-	frappe.clear_document_cache(OLD_SETTINGS, OLD_SETTINGS)
 
 
 def converted(old):
@@ -158,7 +130,7 @@ def after_other_app_uninstall(app_name):
 	if app_name != LEGACY_APP:
 		return
 	rules = json.loads(frappe.db.get_default(KSA_RULES_KEY) or "[]")
-	take_over_records()
+	takeover.take_over_records(MODULE)
 	merge_old_settings()
 	make_custom_fields()
 	add_ksa_work_experience_option()

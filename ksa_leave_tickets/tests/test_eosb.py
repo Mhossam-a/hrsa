@@ -11,6 +11,7 @@ from ksa_leave_tickets.accrual import engine
 from ksa_leave_tickets.ksa_end_of_service import award, setup
 from ksa_leave_tickets.ksa_end_of_service import calculation as calc
 from ksa_leave_tickets.ksa_end_of_service.saudi_rule import create_saudi_rule
+from ksa_leave_tickets.setup import takeover
 from ksa_leave_tickets.tests.utils import (
 	BASIC,
 	COMPANY,
@@ -358,12 +359,12 @@ class TestTakeOver(EOSBCase):
 	"""Sites that had the stand-alone eosb_provision app."""
 
 	def test_doctypes_are_moved_to_this_app(self):
-		with patch.object(setup, "import_file_by_path") as import_file:
-			setup.take_over_records()
+		with patch.object(takeover, "import_file_by_path") as import_file:
+			takeover.take_over_records(setup.MODULE)
 			import_file.assert_not_called()  # already here
 			frappe.db.set_value("DocType", "EOSB Provision", "module", "HR")  # as after a sync of the old app
 			frappe.db.set_value("Report", "EOSB Provision Balance", "module", "HR")
-			setup.take_over_records()
+			takeover.take_over_records(setup.MODULE)
 		files = [call.args[0].rsplit("/", 1)[1] for call in import_file.call_args_list]
 		self.assertEqual(files, ["eosb_provision.json", "eosb_provision_balance.json"])
 
@@ -429,7 +430,7 @@ class TestOldSettings(EOSBCase):
 		self.assertEqual([r.company for r in new.company_accounts], [COMPANY])
 		self.assertEqual(new.company_accounts[0].leave_expense_account, self.accounts["leave_expense_account"])
 		new.save()  # valid as it is
-		self.assertEqual(setup._saved(OLD), {})
+		self.assertEqual(takeover.saved_values(OLD), {})
 
 	def test_what_the_old_app_did_without_asking(self):
 		self.old_screen(include_leave_provision=1, leave_provision_mode=None)
@@ -470,9 +471,9 @@ class TestOldSettings(EOSBCase):
 		frappe.db.sql("insert into tabSingles (doctype, field, value) values (%s, 'gratuity_rule', 'X'), (%s, 'auto_create', 1)", (OLD, OLD))
 		new = self.merge()  # typed again on the old screen: ignored, and it creates nothing
 		self.assertEqual((new.gratuity_rule, new.provision_schedule), (RULE, "Every Month"))
-		self.assertEqual(setup._saved(OLD)["auto_create"], "0")
+		self.assertEqual(takeover.saved_values(OLD)["auto_create"], "0")
 		self.merge(legacy=False)
-		self.assertEqual(setup._saved(OLD), {})
+		self.assertEqual(takeover.saved_values(OLD), {})
 
 
 class TestSettingsScreen(EOSBCase):

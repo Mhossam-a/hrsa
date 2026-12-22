@@ -1,7 +1,9 @@
+from frappe import __version__ as _frappe_version
+
 app_name = "ksa_leave_tickets"
 app_title = "KSA HR"
 app_publisher = "Mhossam-a"
-app_description = "Saudi HR on top of ERPNext HRMS: annual leave accrual, travel tickets, salary in advance, end of service provision"
+app_description = "Saudi HR on top of ERPNext HRMS: annual leave accrual, travel tickets, salary in advance, end of service, and an employee mobile app"
 app_email = "noreply@example.com"
 app_license = "mit"
 
@@ -10,14 +12,19 @@ required_apps = ["frappe/erpnext", "frappe/hrms"]
 after_install = "ksa_leave_tickets.setup.install.after_install"
 after_migrate = "ksa_leave_tickets.setup.install.after_migrate"
 before_uninstall = "ksa_leave_tickets.setup.install.before_uninstall"
-after_app_uninstall = "ksa_leave_tickets.ksa_end_of_service.setup.after_other_app_uninstall"
+after_app_uninstall = [
+	"ksa_leave_tickets.ksa_end_of_service.setup.after_other_app_uninstall",
+	"ksa_leave_tickets.ksa_mobile_app.setup.after_other_app_uninstall",
+]
 
 doctype_js = {
 	"Leave Application": "public/js/leave_application.js",
 	"Employee": "public/js/employee.js",
 	"Salary Component": "public/js/salary_component.js",
 	"Gratuity": "public/js/gratuity.js",
-	"EOSB Provision Settings": "public/js/eosb_provision_settings.js",
+	"KSA HR Settings": "public/js/mobile_settings.js",
+	"EOSB Provision Settings": "public/js/moved_settings.js",
+	"ESS Hub Settings": "public/js/moved_settings.js",
 }
 
 # the years of the Saudi rule and the award by reason for leaving (KSA HR Settings)
@@ -25,8 +32,65 @@ override_doctype_class = {"Gratuity": "ksa_leave_tickets.ksa_end_of_service.awar
 
 # Navigation. v15: the workspace is a page under HR. v16: a "KSA HR" entry inside Frappe HR
 # (desktop_icon/ and workspace_sidebar/ before 16.50, dock/ and the module's sidebar/ after it).
-# The KSA End of Service module has no sidebar of its own; its screens are in the KSA HR one.
-code_only_modules = {"KSA End of Service": ["KSA Leave Tickets"]}
+# The other two modules have no sidebar of their own; their screens are in the KSA HR one.
+code_only_modules = {"KSA End of Service": ["KSA Leave Tickets"], "KSA Mobile App": ["KSA Leave Tickets"]}
+
+# The mobile app: /ess (shell, manifest, service worker), without any www files.
+page_renderer = ["ksa_leave_tickets.ksa_mobile_app.renderer.ESSPageRenderer"]
+
+# v15 shows it on the apps page. On v16 this app is an entry of Frappe HR and has no slot of its own,
+# and a route outside the desk would only send every user to the apps page after login; there the
+# KSA HR menu opens it.
+if _frappe_version.split(".")[0] == "15":
+	add_to_apps_screen = [
+		{
+			"name": app_name,
+			"logo": "/assets/ksa_leave_tickets/mobile/icons/icon-192.png",
+			"title": "Mobile App",
+			"route": "/ess",
+		}
+	]
+
+# The mobile app was the stand-alone ess_hub app. Phones that still have its page open, and its page
+# while it is still installed, call these names.
+override_whitelisted_methods = {
+	f"ess_hub.api.{method}": f"ksa_leave_tickets.ksa_mobile_app.api.{method}"
+	for method in (
+		"admin.get_config",
+		"admin.save_config",
+		"admin.form_fields",
+		"admin.discover",
+		"admin.add_doctypes",
+		"admin.restore_defaults",
+		"approvals.pending",
+		"approvals.count",
+		"approvals.act",
+		"attendance.state",
+		"attendance.checkin",
+		"attendance.month",
+		"attendance.holidays",
+		"core.public_boot",
+		"core.bootstrap",
+		"core.dashboard",
+		"core.notifications",
+		"core.mark_notification_read",
+		"core.profile",
+		"custody.overview",
+		"engine.meta",
+		"engine.records",
+		"engine.get",
+		"engine.save",
+		"engine.action",
+		"engine.add_comment",
+		"engine.remove_attachment",
+		"engine.link_search",
+		"leave.overview",
+		"leave.preview",
+		"leave.apply",
+		"payroll.slips",
+		"payroll.slip",
+	)
+}
 
 # the app's documents in the Connections of the HRMS forms
 override_doctype_dashboards = {
@@ -45,6 +109,10 @@ scheduler_events = {
 _ADVANCE = "ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_leave_salary_advance"
 
 doc_events = {
+	"DocType": {
+		"after_insert": "ksa_leave_tickets.ksa_mobile_app.discovery.on_doctype_created",
+		"on_trash": "ksa_leave_tickets.ksa_mobile_app.discovery.on_doctype_trashed",
+	},
 	"Leave Allocation": {
 		"on_cancel": "ksa_leave_tickets.accrual.events.on_allocation_cancel",
 	},
@@ -108,7 +176,8 @@ has_permission = {
 # deletion of its draft Payroll Entry (it is marked Payroll Cancelled)
 ignore_links_on_delete = ["KSA Leave Accrual Log", "KSA Leave Salary Advance"]
 
-# shown in the ESS Hub mobile app when it is installed (ignored otherwise)
+# in the mobile app; any other app can publish its own DocTypes with the same hook (see
+# ksa_mobile_app.setup.publish_hook_doctypes)
 ess_hub_doctypes = [
 	{
 		"doctype": "KSA Leave Accrual Log",

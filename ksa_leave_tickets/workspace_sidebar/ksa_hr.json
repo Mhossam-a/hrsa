@@ -3,7 +3,7 @@
  "creation": "2026-12-22 10:00:00",
  "docstatus": 0,
  "idx": 0,
- "modified": "2026-12-22 13:00:00.000000",
+ "modified": "2026-12-22 18:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "doctype": "Workspace Sidebar",
@@ -32,6 +32,19 @@
    "link_type": "Dashboard",
    "show_arrow": 0,
    "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "smartphone",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Mobile App",
+   "link_type": "URL",
+   "show_arrow": 0,
+   "type": "Link",
+   "url": "/ess",
+   "open_in_new_tab": 1
   },
   {
    "child": 0,
@@ -217,6 +230,18 @@
    "keep_closed": 0,
    "label": "KSA Ticket Destination",
    "link_to": "KSA Ticket Destination",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "layout-list",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Request Forms in the App",
+   "link_to": "ESS Hub Form Layout",
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link"

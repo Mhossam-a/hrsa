@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>__ESS_TITLE__</title>
+		<meta name="theme-color" content="__ESS_THEME_COLOR__" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-title" content="__ESS_TITLE__" />
+		<link rel="manifest" href="/ess/manifest.webmanifest" />
+		<link rel="icon" type="image/png" sizes="192x192" href="/assets/ksa_leave_tickets/mobile/icons/icon-192.png" />
+		<link rel="apple-touch-icon" href="/assets/ksa_leave_tickets/mobile/icons/apple-touch-icon.png" />
+		<script>
+			// Set language / direction / theme before first paint to avoid a flash.
+			try {
+				var d = document.documentElement
+				var lang = localStorage.getItem("ess.lang")
+				if (!lang) lang = (navigator.language || "en").slice(0, 2) === "ar" ? "ar" : "en"
+				d.lang = lang
+				d.dir = lang === "ar" ? "rtl" : "ltr"
+				var mode = localStorage.getItem("ess.theme") || "auto"
+				var dark = mode === "dark" || (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)
+				d.dataset.theme = dark ? "dark" : "light"
+			} catch (e) {}
+		</script>
+	</head>
+	<body>
+		<div id="app"></div>
+		<script type="application/json" id="ess-boot">__ESS_BOOT__</script>
+		<script type="module" src="/src/main.js"></script>
+	</body>
+</html>

@@ -20,7 +20,7 @@ def load(path):
 
 
 def links(path, key="items"):
-	return [(r["link_type"], r["link_to"]) for r in load(path)[key] if r["type"] == "Link"]
+	return [(r["link_type"], r["link_to"]) for r in load(path)[key] if r["type"] == "Link" and r["link_type"] != "URL"]
 
 
 class TestNavigation(BaseTestCase):
@@ -34,10 +34,17 @@ class TestNavigation(BaseTestCase):
 
 	def test_every_screen_of_the_app_is_listed(self):
 		listed = {name for _type, name in links(SIDEBAR)}
-		modules = ("KSA Leave Tickets", "KSA End of Service")
+		modules = ("KSA Leave Tickets", "KSA End of Service", "KSA Mobile App")
 		screens = frappe.get_all("DocType", filters={"module": ("in", modules), "istable": 0}, pluck="name")
 		screens += frappe.get_all("Report", filters={"module": ("in", modules)}, pluck="name")
 		self.assertEqual(set(screens) - listed, set())
+
+	def test_the_mobile_app_opens_from_the_menu(self):
+		for path in (SIDEBAR, OLD_SIDEBAR):
+			self.assertEqual([r["url"] for r in load(path)["items"] if r.get("link_type") == "URL"], ["/ess"])
+		self.assertEqual([r["url"] for r in load(WORKSPACE)["shortcuts"] if r["type"] == "URL"], ["/ess"])
+		on_apps_page = frappe.get_hooks("add_to_apps_screen", app_name="ksa_leave_tickets")
+		self.assertEqual(bool(on_apps_page), frappe.__version__.startswith("15"))
 
 	def test_inside_frappe_hr_on_v16(self):
 		self.assertEqual(load("dock/ksa_leave_tickets/ksa_leave_tickets.json")["mount_on"], "hrms")

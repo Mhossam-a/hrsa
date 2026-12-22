@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:reference_doctype",
+ "creation": "2026-10-25 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "reference_doctype",
+  "column_break_parts",
+  "show_timeline",
+  "show_comments",
+  "show_attachments",
+  "fields_section",
+  "form_fields"
+ ],
+ "fields": [
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "DocType",
+   "options": "DocType",
+   "reqd": 1,
+   "set_only_once": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_parts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_timeline",
+   "fieldtype": "Check",
+   "label": "Show Activity Timeline"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_comments",
+   "fieldtype": "Check",
+   "label": "Show Comments"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_attachments",
+   "fieldtype": "Check",
+   "label": "Show Attachments"
+  },
+  {
+   "description": "Use <b>Load Fields</b> to list every field of the DocType, then hide, rename or highlight what you need (up to 6 highlights). Hiding is cosmetic: who may read a field is still decided by Frappe permissions.",
+   "fieldname": "fields_section",
+   "fieldtype": "Section Break",
+   "label": "Fields"
+  },
+  {
+   "fieldname": "form_fields",
+   "fieldtype": "Table",
+   "label": "Fields",
+   "options": "ESS Hub Form Field"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-22 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Mobile App",
+ "name": "ESS Hub Form Layout",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

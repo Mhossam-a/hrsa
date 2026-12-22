@@ -1,0 +1,180 @@
+{
+ "actions": [],
+ "creation": "2026-10-19 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "module_type",
+  "builtin_key",
+  "reference_doctype",
+  "label",
+  "label_ar",
+  "column_break_look",
+  "icon",
+  "color",
+  "group_name",
+  "show_on_home",
+  "allowed_role",
+  "section_behaviour",
+  "list_scope",
+  "employee_field",
+  "list_fields",
+  "column_break_perm",
+  "allow_create",
+  "allow_edit",
+  "auto_added"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "default": "DocType",
+   "fieldname": "module_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Built-in\nDocType",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.module_type==\"Built-in\"",
+   "fieldname": "builtin_key",
+   "fieldtype": "Select",
+   "label": "Built-in Screen",
+   "mandatory_depends_on": "eval:doc.module_type==\"Built-in\"",
+   "options": "\nattendance\nleave\npayslips\ncustody\napprovals\nholidays"
+  },
+  {
+   "depends_on": "eval:doc.module_type==\"DocType\"",
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "DocType",
+   "mandatory_depends_on": "eval:doc.module_type==\"DocType\"",
+   "options": "DocType",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Name (English)",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "label_ar",
+   "fieldtype": "Data",
+   "label": "Name (Arabic)",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "column_break_look",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Pick an icon from the list (they are the ones the app ships with).",
+   "fieldname": "icon",
+   "fieldtype": "Autocomplete",
+   "label": "Icon",
+   "options": "calendar-check\ntree-palm\nwallet\npackage\nstamp\nparty-popper\nreceipt\nhand-coins\nuser-check\nrepeat\nplane\ncalendar-plus\nlife-buoy\nfile-text\nclock\ngraduation-cap\nmessage-square\nshopping-cart\nfile-input\nbriefcase\nbuilding-2\nusers\nlaptop\nsmartphone\ncar\nheart\nstar\ngift\naward\nbanknote\ncredit-card\npiggy-bank\nlandmark\ncalculator\nclipboard-list\nclipboard-check\nfile-signature\nfile-check\nfiles\nfolder\nmail\nphone\nmap-pin\nglobe\nwrench\nhammer\nsettings\nshield\nkey\nlock\nbell\nbookmark\ncamera\ncoffee\nutensils\nstethoscope\npill\nbaby\nbus\ntrain\nfuel\ntruck\nboxes\narchive\ntag\nflag\ntarget\ntrending-up\nzap\nsun\nmoon\ncloud\numbrella\nhome\ncalendar-days\ntimer\nsunrise\nheart-pulse\nmessage-square-warning\nscroll-text\nbadge-check\ncontact\nid-card\nbuilding\nlayers\nsmile\nmegaphone\nrocket\nlightbulb\nhandshake\nbed\nsyringe\nshopping-bag\nmonitor\nprinter\nheadphones\ncoins\nscale\ngavel\nbook-open\nwallet-cards\nhand-heart\ncircle-dollar-sign\nhourglass\nimage"
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Color",
+   "label": "Color"
+  },
+  {
+   "default": "Other",
+   "fieldname": "group_name",
+   "fieldtype": "Select",
+   "label": "Group",
+   "options": "Main\nRequests\nFinance\nAssets\nHR\nOther",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "default": "0",
+   "fieldname": "show_on_home",
+   "fieldtype": "Check",
+   "label": "Pin on Home",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "description": "Optional. Only users with this role will see the module (on top of normal permissions).",
+   "fieldname": "allowed_role",
+   "fieldtype": "Link",
+   "label": "Only for Role",
+   "options": "Role"
+  },
+  {
+   "depends_on": "eval:doc.module_type==\"DocType\"",
+   "fieldname": "section_behaviour",
+   "fieldtype": "Section Break",
+   "label": "DocType Behaviour"
+  },
+  {
+   "default": "Mine",
+   "description": "Mine = only records of the logged-in employee. All permitted = everything Frappe permissions allow.",
+   "fieldname": "list_scope",
+   "fieldtype": "Select",
+   "label": "List Scope",
+   "options": "Mine\nAll permitted"
+  },
+  {
+   "description": "Link field to Employee. Leave empty to auto-detect.",
+   "fieldname": "employee_field",
+   "fieldtype": "Data",
+   "label": "Employee Field"
+  },
+  {
+   "description": "Comma separated fieldnames shown on list cards. Leave empty to use the list-view columns of the DocType.",
+   "fieldname": "list_fields",
+   "fieldtype": "Small Text",
+   "label": "List Fields"
+  },
+  {
+   "fieldname": "column_break_perm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "allow_create",
+   "fieldtype": "Check",
+   "label": "Allow Create"
+  },
+  {
+   "default": "1",
+   "fieldname": "allow_edit",
+   "fieldtype": "Check",
+   "label": "Allow Edit"
+  },
+  {
+   "default": "0",
+   "fieldname": "auto_added",
+   "fieldtype": "Check",
+   "label": "Auto Added",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-22 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Mobile App",
+ "name": "ESS Hub Module",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

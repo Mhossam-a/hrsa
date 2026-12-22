@@ -1,6 +1,6 @@
 # KSA HR
 
-Saudi annual leave accrual, travel tickets, salary in advance and end of service on top of ERPNext HRMS.
+Saudi annual leave accrual, travel tickets, salary in advance, end of service and an employee mobile app (`/ess`) on top of ERPNext HRMS.
 It adds to the standard HRMS screens (Leave Type, Leave Allocation, Leave Application,
 Payroll Entry, Additional Salary) and never replaces them.
 
@@ -25,7 +25,8 @@ Payroll Entry, Additional Salary) and never replaces them.
 | فئات الإجازة السنوية | شاشة **KSA Leave Category** لكل مجموعة أيامها مختلفة: مثلاً 30 يوم من أول يوم، أو 25 وبعد 3 سنين 35. الموظف بياخد الفئة من تاريخ معين (جدول في ملفه أو زرار **Assign to Employees** لمجموعة)، والترقية سطر جديد بتاريخها. اللي مالوش فئة بياخد أرقام القانون من الإعدادات. |
 | مكافأة نهاية الخدمة ومخصصها (المادة 84) | **EOSB Provision**: كل شهر بيحسب المستحق لكل موظف (نهاية الخدمة ورصيد الإجازة) ويقيّد الفرق بس. ده تطبيق **eosb_provision** القديم، بنفس المستندات والبيانات، وإعداداته بقت تاب في شاشة الإعدادات الواحدة. وزرار **Create Saudi Gratuity Rule** بيعمل القاعدة السعودية بخطوة واحدة. |
 | المكافأة حسب سبب ترك العمل (المواد 80 و 85 و 87) | إعداد مقفول لحد ما تشغّله. الأسباب والنسب جدولين تعدّلهم، والـ HR بيختار السبب في شاشة Gratuity، وفيه استثناء لـ HR Manager بسبب مكتوب. |
-| شاشة إعدادات واحدة | **KSA HR Settings** فيها كل حاجة في تابات: الإجازة السنوية، الإجازة بدون راتب، الراتب، التذاكر، نهاية الخدمة، والمقارنة بالنظام. الأيام والسنين والمادة 116 وعدد أيام الشهر ويوم صرف الراتب ومصدر الأجر، وإن الراتب المقدم يتعمل بزرار أو لوحده عند الموافقة. القيم الافتراضية هي نظام العمل السعودي، وجدول في الإعدادات بيقارن قيمك بيه وزرار يرجّعها. |
+| تطبيق الموبايل للموظفين | على **`https://موقعك/ess`**، بالعربي والإنجليزي، وبيتثبت من المتصفح: حضور وانصراف، إجازات، تذاكر، كشوف راتب، عهد، موافقات، وأي DocType تختاره. ده تطبيق **ess_hub** القديم، وإعداداته بقت تاب في شاشة الإعدادات الواحدة. |
+| شاشة إعدادات واحدة | **KSA HR Settings** فيها كل حاجة في تابات: الإجازة السنوية، الإجازة بدون راتب، الراتب، التذاكر، نهاية الخدمة، تطبيق الموبايل، والمقارنة بالنظام. الأيام والسنين والمادة 116 وعدد أيام الشهر ويوم صرف الراتب ومصدر الأجر، وإن الراتب المقدم يتعمل بزرار أو لوحده عند الموافقة. القيم الافتراضية هي نظام العمل السعودي، وجدول في الإعدادات بيقارن قيمك بيه وزرار يرجّعها. |
 | 11 تقرير | كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، سجل صرف الراتب مقدماً، رصيد مخصص نهاية الخدمة، وفحص تعيين الرواتب. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
 | لوحة متابعة | 8 كروت أرقام و 7 رسومات في الـ Workspace وفي لوحة **KSA Leave & Tickets**. |
 | دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، بتشرح كل إعداد ومعناه والقيمة المقترحة، وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
@@ -42,13 +43,24 @@ bench --site <site> migrate
 - بيشتغل على ERPNext و HRMS الإصدار 15 و 16.
 - **الشاشات فين؟** جوه الموارد البشرية باسم **KSA HR** (الموارد البشرية السعودية). في الإصدار 16: افتح **Frappe HR** وهتلاقيه آخر أيقونة في الشريط الجانبي. في الإصدار 15: في القايمة الجانبية، افتح السهم جنب **HR**.
 
-**لو عندك تطبيق `eosb_provision` القديم:** خد Backup، وحدّث hrsa واعمل migrate **الأول**، وبعدها شيل القديم:
+**لو عندك `ess_hub` أو `eosb_provision` القديم:** الاتنين بقوا جوه التطبيق ده. خد Backup، وحدّث hrsa واعمل migrate **الأول**، وبعدها شيل القديم:
 
 ```bash
+bench --site <site> uninstall-app ess_hub
 bench --site <site> uninstall-app eosb_provision
 ```
 
-المخصصات والقيود بتفضل زي ما هي، وقيم EOSB Provision Settings بتتنقل لوحدها لـ KSA HR Settings. **لو شلت القديم قبل تحديث hrsa، Frappe هيمسح جداول المخصصات.** التفاصيل في [الدليل](ksa_leave_tickets/guide/settings_ar.md#old-eosb-app).
+- البيانات والإعدادات بتتنقل لوحدها: شاشات الموبايل وألوانه وشكل الطلبات، والمخصصات وقيودها.
+- الموظفين مش هيعملوا حاجة: نفس الرابط `/ess` ونفس الأيقونة على الموبايل.
+- **لو شلت القديم قبل تحديث hrsa، Frappe هيمسح جداوله.** التفاصيل في الدليل: [ess_hub](ksa_leave_tickets/guide/settings_ar.md#old-ess-app) و [eosb_provision](ksa_leave_tickets/guide/settings_ar.md#old-eosb-app).
+
+### تطبيق الموبايل
+
+| الرئيسية | الإجازات | تقديم إجازة | الحضور |
+|:--:|:--:|:--:|:--:|
+| <img src="docs/screenshots/home-ar.png" width="200"> | <img src="docs/screenshots/leave-ar.png" width="200"> | <img src="docs/screenshots/leave-apply-ar.png" width="200"> | <img src="docs/screenshots/attendance-ar.png" width="200"> |
+
+الموظف يفتح `https://موقعك/ess` من الموبايل، وبعدها **حسابي** ثم **تثبيت التطبيق**. محتاج HTTPS، ومستخدم مربوط بملف الموظف (User ID). [شرح إعدادات الموبايل](ksa_leave_tickets/guide/settings_ar.md#mobile)
 
 ### الإعداد خطوة بخطوة
 
@@ -192,7 +204,7 @@ bench --site <site> uninstall-app eosb_provision
 | 15 | إلغاء الصرف المقدم بعد Submit المسير | الفحص كان في `on_cancel` بعد ما الحالة اتكتبت | الفحص اتنقل لـ `before_cancel` |
 | 16 | طلب التذكرة من الاستحقاق مش بيتحفظ من الشاشة | Destination إجباري وكان بيتملا من السيرفر بس | بيتملا من الاستحقاق في الشاشة نفسها (اتلقت في تجربة المتصفح) |
 | 17 | سطر الإجمالي في التقارير بيجمع السنين والمعدلات | Frappe بيجمع أي عمود رقمي | الأعمدة دي مستثناة من الإجمالي (اتلقت في تجربة المتصفح) |
-| 18 | طلب التذكرة من الموبايل (ESS Hub) محتاج الموظف يختار الاستحقاق والوجهة بنفسه | الموبايل مش بيشغّل سكربتات Desk | السيرفر بيختار أقدم استحقاق متاح ووجهته، والموظف بيكتب تاريخ السفر بس |
+| 18 | طلب التذكرة من الموبايل محتاج الموظف يختار الاستحقاق والوجهة بنفسه | الموبايل مش بيشغّل سكربتات Desk | السيرفر بيختار أقدم استحقاق متاح ووجهته، والموظف بيكتب تاريخ السفر بس |
 | 19 | زرار Request Ticket في الإجازة كان بيفتح الطلب من غير الإجازة | الحقل كان No Copy، وFrappe بيتجاهل الحقول دي في القيم اللي بتتبعت للشاشة الجديدة | اتشال No Copy، والتكرار ممنوع من السيرفر (تذكرة واحدة لكل إجازة). اتلقت في تجربة المتصفح |
 | 20 | إلغاء الإجازة لتعديل تواريخها هيترفض لو عليها تذكرة معتمدة | Frappe بيرفض إلغاء مستند مربوط بمستند Submitted | الإلغاء مسموح للتذكرة بس، والتذكرة بتنتقل للإجازة المعدّلة (اتعمل في التصميم واتغطّى باختبار) |
 | 21 | لوحة KSA Leave & Tickets ماكانتش بتظهر بعد migrate | ملف الـ Dashboard كان في فولدر `dashboard/`، وFrappe بيدوّر في `<module>_dashboard/` | الملف اتنقل للفولدر الصح |
@@ -218,14 +230,15 @@ bench --site <site> uninstall-app eosb_provision
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 192 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
+- 242 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
 - **دمج eosb_provision:** جربنا مواقع عليها التطبيق القديم ومخصص متقيّد (15 بالترتيبين، و 16). حدّثنا hrsa وبعدها شلنا القديم: المخصص وقيده والإعدادات وقاعدة المكافأة فضلوا، والشهر اللي بعده قيّد الفرق بس.
+- **دمج ess_hub:** جربنا مواقع 15 و 16 عليها التطبيق القديم متظبط بأسماء وألوان وترتيب شاشات وشكل طلبات، وبترتيبين التثبيت. بعد التحديث وبعد شيل القديم: كل قيمة وكل شاشة زي ما كانت. وموبايل كان فاتح التطبيق القديم وقت التحديث كمّل شغل، وأول ما اتفتح تاني خد النسخة الجديدة.
 - **دمج شاشتين الإعدادات:** حدّثنا مواقع 15 و 16 من النسخة اللي قبلها وعليها إعدادات مخصص محفوظة. المبالغ قبل وبعد التحديث نفس الأرقام، ومفيش قيمة ضاعت.
 - **المكافأة حسب سبب ترك العمل:** في المتصفح بالعربي على 15 و 16: تشغيل الإعداد وملء الجدولين، واختيار السبب، والحفظ، والاستثناء، وقفل الإعداد تاني. ونص المواد 80 و 81 و 84 و 85 و 87 من [موقع وزارة الموارد البشرية](https://www.hrsd.gov.sa/node/5576001).
 - في المتصفح بالعربي على 15 و 16: KSA HR جوه الموارد البشرية، وتابات الإعدادات، وجدول المقارنة بالنظام وزراره، وزرار إنشاء القاعدة السعودية، وصفحة الدليل.
 - تجربة بالمتصفح لكل الشاشات والتقارير الثمانية من غير أي خطأ JavaScript.
 - التشغيل الحقيقي: Run Now من خلال الـ worker، و Explain، وطلب تذكرة لحد الاعتماد، وصرف مقدم لحد Submit كشف الراتب.
-- ESS Hub على الموبايل بموظف عادي: الرصيد، وسجل الاستحقاق، والاستحقاقات، وتقديم طلب تذكرة وإرساله للاعتماد.
+- تطبيق الموبايل بموظف عادي: الرصيد، وسجل الاستحقاق، والاستحقاقات، وتقديم طلب تذكرة وإرساله للاعتماد.
 - شاشات Desk بالعربي من اليمين للشمال لمستخدم لغته عربي (ملف `locale/ar.po`).
 - إثبات الإجازة في المتصفح من أول لآخر خطوة:
   - HR ماقدرتش تعتمد تذكرة قديمة من غير إجازة، والرسالة ظهرت بالعربي.
@@ -265,7 +278,8 @@ bench --site <site> uninstall-app eosb_provision
 | Annual leave categories | A **KSA Leave Category** for each group with different days, for example 30 days from day one, or 25 then 35 after 3 years. An employee gets a category from a date (a table on the employee, or **Assign to Employees** for a group); a promotion is a new dated row. Employees without one get the law's days from the settings. |
 | End-of-service award and provision (Article 84) | **EOSB Provision** calculates each month what every employee has earned (end of service and unused leave) and books only the difference. This is the former **eosb_provision** app, with the same documents and data; its settings are a tab of the one settings screen. **Create Saudi Gratuity Rule** sets up the Saudi rule in one step. |
 | Award by the reason for leaving (Articles 80, 85 and 87) | A setting that is off until you switch it on. The reasons and shares are two tables you edit, HR chooses the reason on the Gratuity, and an HR Manager can make an exception with a written reason. |
-| One settings screen | **KSA HR Settings** has everything in tabs: annual leave, unpaid leave, salary, tickets, end of service and the Labor Law check. Days, years, Article 116, days in a month, payday, where the wage comes from, and whether the salary in advance is made by a button or on approval. The defaults are the Saudi Labor Law; a table in the settings compares your values with it, and a button puts them back. |
+| Employee mobile app | At **`https://your-site/ess`**, in Arabic and English, installed from the browser: check-in, leave, tickets, payslips, custody, approvals and any DocType you choose. This is the former **ess_hub** app; its settings are a tab in the one settings screen. |
+| One settings screen | **KSA HR Settings** has everything in tabs: annual leave, unpaid leave, salary, tickets, end of service, the mobile app and the Labor Law check. Days, years, Article 116, days in a month, payday, where the wage comes from, and whether the salary in advance is made by a button or on approval. The defaults are the Saudi Labor Law; a table in the settings compares your values with it, and a button puts them back. |
 | 11 reports | Accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register, EOSB provision balance, salary assignment check. Each has summary numbers on top and a chart. |
 | Dashboard | 8 number cards and 7 charts on the workspace and on the **KSA Leave & Tickets** dashboard. |
 | Settings guide | An in-app **Settings Guide** page in Arabic and English that explains every setting, with a button on the settings form and on each ticket policy. |
@@ -282,13 +296,22 @@ bench --site <site> migrate
 - Works with ERPNext and HRMS versions 15 and 16.
 - **Where are the screens?** Inside HR, as **KSA HR**. On version 16, open **Frappe HR**: it is the last icon on the side rail. On version 15, open the arrow next to **HR** in the sidebar.
 
-**If you have the old `eosb_provision` app:** take a backup, update hrsa and migrate **first**, then remove the old app:
+**If you have the old `ess_hub` or `eosb_provision` app:** both are now inside this app. Take a backup, update hrsa and migrate **first**, then remove the old apps:
 
 ```bash
+bench --site <site> uninstall-app ess_hub
 bench --site <site> uninstall-app eosb_provision
 ```
 
-Provisions and journal entries stay as they are, and the values of EOSB Provision Settings move by themselves to KSA HR Settings. **If you remove the old app before updating hrsa, Frappe deletes the provision tables.** Details are in the [guide](ksa_leave_tickets/guide/settings_en.md#old-eosb-app).
+- Data and settings move by themselves: the mobile screens, colors and request layouts, and the provisions with their journal entries.
+- Employees do nothing: same `/ess` link and same icon on the phone.
+- **If you remove an old app before updating hrsa, Frappe deletes its tables.** Details in the guide: [ess_hub](ksa_leave_tickets/guide/settings_en.md#old-ess-app) and [eosb_provision](ksa_leave_tickets/guide/settings_en.md#old-eosb-app).
+
+### Mobile app
+
+Employees open `https://your-site/ess` on the phone, then **Profile** and **Install the app**. It needs HTTPS and a user linked to the Employee record (User ID). [Mobile settings](ksa_leave_tickets/guide/settings_en.md#mobile)
+
+The built app is in the repository, so installing does not need Node. To change it, see [frontend/README.md](frontend/README.md).
 
 ### Setup
 
@@ -381,7 +404,7 @@ These are the 32 rows in the Arabic table above:
 15. Cancel guard placement.
 16. Ticket request Destination not filled in the form.
 17. Report totals summing years and rates.
-18. Ticket requests from the ESS Hub mobile app needing the entitlement and destination picked by hand (the server now picks them).
+18. Ticket requests from the mobile app needing the entitlement and destination picked by hand (the server now picks them).
 19. **Request Ticket** on the leave opened the request without the leave: the field was No Copy, which Frappe drops from prefilled values. No Copy was removed; duplicates are stopped by the one-ticket-per-leave check.
 20. Cancelling a leave to amend its dates would be refused while an approved ticket links to it. The cancel is allowed for the ticket link only, and the ticket moves to the amended leave.
 21. The dashboard wasn't imported on migrate: its file was in `dashboard/`, but Frappe reads `<module>_dashboard/`. Moved.
@@ -407,14 +430,15 @@ These are the 32 rows in the Arabic table above:
 ### Verified / not verified
 
 **Verified:**
-- 192 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
+- 242 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
 - **Taking over from eosb_provision:** tried on sites with the old app and a booked provision (15 with both install orders, and 16). After updating hrsa and removing the old app, the provision, its journal entry, the settings and the Gratuity Rule were still there, and the next month booked only the difference.
+- **Taking over from ess_hub:** tried on sites on 15 and 16 with the old app set up with its own names, colors, screen order and request layouts, in both install orders. After updating and after removing the old app, every value and every screen was the same. A phone that had the old app open during the update kept working, and got the new version the next time it was opened.
 - **Merging the two settings screens:** sites on 15 and 16 were updated from the previous version with saved provision settings. The amounts before and after were the same and no value was lost.
 - **Award by the reason for leaving:** in the browser in Arabic on 15 and 16: switching it on, filling the tables, choosing a reason, saving, the exception, and switching it off again. Articles 80, 81, 84, 85 and 87 were read on the [ministry's site](https://www.hrsd.gov.sa/node/5576001).
 - In the browser in Arabic on 15 and 16: KSA HR inside HR, the settings tabs, the Labor Law comparison and its button, creating the Saudi Gratuity Rule, and the guide page.
 - A browser pass over every screen and all 8 reports found no JavaScript errors.
 - These were run end to end in the browser: Run Now through the background worker, Explain, the ticket request through approval, and the salary advance through salary slip submission.
-- ESS Hub on a phone as a regular employee: balance, accrual log, entitlements, and a ticket request created and sent for approval.
+- The mobile app as a regular employee: balance, accrual log, entitlements, and a ticket request created and sent for approval.
 - Desk screens in Arabic (right to left) for a user whose language is Arabic (`locale/ar.po`).
 - The leave rule end to end in the browser:
   - Approving an old request without a leave was refused, with the message in Arabic.

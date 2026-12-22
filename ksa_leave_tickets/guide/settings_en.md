@@ -8,14 +8,14 @@ This guide explains every setting in the app: what it means, the suggested value
 - **ERPNext 15:** in the sidebar, open the arrow next to **HR**; **KSA HR** is under it.
 - They are also in the **Connections** of the Employee and Leave Application forms.
 
-**What do you work with?** The menu follows how often you need things:
+**What do you work with?** The menu follows how often you need things. **Mobile App** at its top opens the employee app.
 
 | Group | What is in it | When you open it |
 |---|---|---|
 | **Leave and Tickets** | Leave Application, Ticket Request, Salary in Advance | Every day |
 | **End of Service** | The monthly provision, the award, the leave settlement | Every month, and when an employee leaves |
 | **Setup** | **Every setting on one screen**, and this guide | The first time, and when a rule changes |
-| **Rules and Lists** (folded) | Gratuity Rule, leave categories, ticket policies, destinations | The first time; also reached from the settings screen |
+| **Rules and Lists** (folded) | Gratuity Rule, leave categories, ticket policies, destinations, and how requests look on phones | The first time; also reached from the settings screen |
 | **Automatic Records** (folded) | Accrual log, leave allocations, ticket entitlements | Only to review: the system makes them |
 | **Reports** (folded) | The reports | |
 
@@ -33,7 +33,7 @@ This guide explains every setting in the app: what it means, the suggested value
 10. [End-of-service award and its provision](#eosb)
 11. [Dashboard and reports](#dashboard)
 12. [Roles](#roles)
-13. [ESS Hub mobile app](#mobile)
+13. [Mobile app](#mobile)
 14. [Common problems](#faq)
 
 **First-time setup order (checklist):**
@@ -49,7 +49,8 @@ This guide explains every setting in the app: what it means, the suggested value
 | 7 | Ticket policy and fares | KSA Ticket Policy |
 | 8 | Policy, destination and dependents on each employee | Employee |
 | 9 | The Saudi Gratuity Rule and the provision accounts | KSA HR Settings, End of Service tab |
-| 10 | Make sure the scheduler is running | System Settings / bench |
+| 10 | Check the screens shown on phones and send employees the link | KSA HR Settings, Mobile App tab |
+| 11 | Make sure the scheduler is running | System Settings / bench |
 
 ---
 
@@ -98,7 +99,7 @@ The app builds on the standard HRMS screens, so these must be right first.
 
 ## 2. KSA HR Settings
 
-**One** screen for every setting: leave, salary, tickets and end of service. The defaults are the Saudi Labor Law numbers; you can change every one of them.
+**One** screen for every setting: leave, salary, tickets, end of service and the mobile app. The defaults are the Saudi Labor Law numbers; you can change every one of them.
 
 | Tab | What is in it |
 |---|---|
@@ -107,6 +108,7 @@ The app builds on the standard HRMS screens, so these must be right first.
 | **Salary** | The wage, days in a month and salary in advance |
 | **Travel Tickets** | Your ticket policies, with a button to add one |
 | **End of Service** | The Gratuity Rule, the monthly provision, accounts and the leave payout |
+| **Mobile App** | The app link, its look, check-in and the screens it shows ([explained](#mobile)) |
 | **Labor Law Check** | Your values next to the law's |
 | **Advanced** | Things that rarely change |
 
@@ -152,7 +154,7 @@ These numbers are the **default** for everyone. For a group whose contract diffe
 | **Minimum Service Before Annual Leave (Months)** | An annual leave can start only after this many months from the **KSA Service Start Date** (or the Date of Joining). 0 = no limit | 0 |
 
 - **Example:** joined 15-03-2026 and the setting is 3. A leave starting on 10-06-2026 is refused with the message "Annual leave can start from 15-06-2026"; a leave from 15-06-2026 is accepted.
-- The rule applies to the annual leave type only, and also to requests from the ESS Hub mobile app.
+- The rule applies to the annual leave type only, and also to requests from the mobile app.
 - **HR Manager** (and System Manager) gets a warning instead of an error, for an agreed exception. The approver can then approve it even without the HR Manager role. Changing the start date checks the rule again.
 - It works even when the accrual is off. Days still accrue from the first month; only **using** them waits.
 
@@ -797,14 +799,86 @@ Each report has summary numbers on top and a chart.
 
 <a id="mobile"></a>
 
-## 13. ESS Hub mobile app
+## 13. Mobile app (Mobile App tab)
 
-With ESS Hub installed, employees can on their phone:
+The mobile app (ESS Hub) is now **part of this app**: there is nothing else to install, and its settings are a tab in KSA HR Settings. The link is the same: **`https://your-site/ess`**
 
-- See their leave balance and monthly accrual log.
-- Apply for annual leave.
+### How an employee starts
+
+1. The employee has a **User**, set in **User ID** on the Employee record.
+2. They open the link on the phone and log in. The link and a copy button are at the top of the tab.
+3. **Profile**, then **Install the app**. It puts an icon on the phone like any other app.
+
+The site must use **HTTPS** for installing and for the location to work.
+
+### What employees can do
+
+- Check in and out, and see their attendance month.
+- See their leave balance and monthly accrual log, and apply for leave.
 - Request a ticket with only a departure date; the server picks the entitlement, destination and leave.
-- Follow the request's status.
+- See payslips, custody and holidays, and file any other request you show.
+- Managers approve or reject from the **Inbox**.
+
+Employees see only what their permissions allow. The app never gives extra access.
+
+### Settings
+
+Only an **HR Manager** can change this tab. The same settings are inside the app (**Profile**, then **App control center**); a change in one place shows in the other.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| **App Name / Logo / App Color** | ESS Hub, teal | How the app looks for everyone |
+| **Tile Style** | Unified | Every icon in the app color. **Colorful** = each screen keeps its own color |
+| **Allow Check-in from the App** | On | Switch it off if attendance comes only from a device |
+| **Require Location** | Off | No check-in without a location |
+| **Enable Geofence** | Off | Check-in only at the workplace: latitude, longitude and radius (200 m) |
+| **Allow Outside Geofence** | Off | Accepts a check-in from outside, but flags it |
+| **Minimum Seconds Between Two Check-ins** | 30 | Protects against double taps |
+| **Forgotten Check-out After (hours)** | 16 | After that the button goes back to Check-in |
+| **Show Colleague Birthdays & Anniversaries** | Off | Name, photo and day only |
+| **Always Show Own Custody** | On | Employees see the assets in their custody |
+| **Hide Salary Amounts Until Tapped** | On | Amounts are hidden until tapped |
+| **Home Screen** | All on | Parts of the home screen: switch each one on or off |
+| **Add New DocTypes Automatically** | Off | A new DocType you create on screen appears in the app by itself |
+
+### The screens employees see
+
+The **Screens** table at the end of the tab. Drag to reorder, and open a row to change:
+
+- **Enabled**: shown or not. **Pin on Home**: kept on the home screen.
+- Arabic and English name, icon, color and group.
+- **Only for Role**: shown to one role only.
+- **List Scope**: **Mine** is the employee's own records, **All permitted** is everything their permissions allow.
+- **Allow Create / Allow Edit**.
+
+To add a request, press **Add DocTypes to the App** and choose. **Put Back the Recommended Screens** adds back what is missing without changing the rest.
+
+### How each request looks (fields)
+
+Press **Change How a Request Looks**, or open **Request Forms in the App** from the menu. Choose the document and save, press **Load Fields**, then for each field:
+
+- **Visibility**: automatic, shown or hidden.
+- **Show at the Top**: shown large at the top (up to 6 fields).
+- Another name in Arabic or English.
+
+Hiding only changes the look. Who may read a field is decided by the system's permissions.
+
+<a id="old-ess-app"></a>
+
+### If the old ess_hub app is installed
+
+**The order matters:** update hrsa first, then remove the old app.
+
+1. Take a **backup** of the site.
+2. Update **ksa_leave_tickets** and **migrate**. Everything you set in **ESS Hub Settings** moves by itself to the Mobile App tab: name, colors, logo, geofence and the order of the screens. Request layouts stay as they are.
+3. Open the tab and check it. A notice tells you the old app is still there.
+4. Remove the old app from the site: `bench --site <site> uninstall-app ess_hub` (or on Frappe Cloud: the site, then Apps, then Uninstall).
+
+Employees do nothing: same link, same icon, and the app updates itself when it is opened.
+
+**If you remove the old app before updating hrsa, Frappe deletes the app's settings and the order of its screens.** Leaves, attendance and requests are not affected.
+
+On version 16 the ESS Hub icon on the apps screen goes away with the old app. The link is now **Mobile App** in the KSA HR menu.
 
 ---
 
@@ -829,6 +903,8 @@ With ESS Hub installed, employees can on their phone:
 | "Annual leave can start from …" | Minimum Service Before Annual Leave in the settings | Wait for the date, or an HR Manager saves it as an exception |
 | "Set the Relieving Date … first" on a settlement | The settlement counts days up to the relieving date | Set the relieving date on the employee |
 | "was paid in cash by …" on a leave | A leave settlement is submitted for the employee | Cancel the settlement if the leave must be taken, then make it again |
+| The phone says "No active Employee record is linked to your user" | The user is not linked to an employee | Set the user in User ID on the Employee record |
+| An employee does not see a screen on the phone | It is off in the Screens table, or for another role, or the employee may not read that document | Check the row, then Role Permissions Manager |
 | A settlement's days look wrong | Leaves or unpaid days changed after it was saved | Save the draft again (it recalculates), or cancel and amend a submitted one |
 
 > **Legal note:** the defaults (21 and 30 days, 5 years) follow Article 109 of the Saudi Labor Law; the leave settlement follows Article 111, and the Article 116 method its 20 days. The annual ticket is a contractual right under your contract or work regulations. Check with your legal adviser or regulations before going live.

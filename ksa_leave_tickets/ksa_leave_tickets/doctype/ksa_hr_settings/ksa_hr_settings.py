@@ -6,6 +6,7 @@ from frappe.utils import cint, flt, getdate, today
 from ksa_leave_tickets.accrual import calc
 from ksa_leave_tickets.ksa_end_of_service import award
 from ksa_leave_tickets.ksa_end_of_service import calculation as eosb
+from ksa_leave_tickets.ksa_mobile_app import settings as mobile
 
 ACCOUNT_FIELDS = (
 	"default_expense_account",
@@ -18,6 +19,14 @@ ACCOUNT_FIELDS = (
 
 class KSAHRSettings(Document):
 	def validate(self):
+		mobile.validate(self)
+		if not self.flags.mobile_only:
+			self.validate_hr_rules()
+
+	def on_update(self):
+		frappe.local.ess_hub_layouts = {}  # per-request cache of the mobile forms
+
+	def validate_hr_rules(self):
 		if self.start_month:
 			self.start_month = calc.month_start(getdate(self.start_month))
 		elif self.enabled:

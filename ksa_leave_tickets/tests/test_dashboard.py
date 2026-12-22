@@ -246,6 +246,9 @@ class TestDashboardAndGuide(BaseTestCase):
 			elif b["type"] == "shortcut":
 				self.assertIn(b["data"]["shortcut_name"], [s["label"] for s in ws["shortcuts"]])
 		for s in ws["shortcuts"]:
+			if s["type"] == "URL":
+				self.assertEqual((s["label"], s["url"]), ("Mobile App", "/ess"))
+				continue
 			doctype = {"DocType": "DocType", "Report": "Report", "Page": "Page", "Dashboard": "Dashboard"}[s["type"]]
 			self.assertTrue(frappe.db.exists(doctype, s["link_to"]), s)
 		for link in ws["links"]:

@@ -58,8 +58,8 @@ frappe.ui.form.on("KSA HR Settings", {
 			empty: __("No ticket policy yet. A policy says who gets a ticket, how often, for which family members and the fares."),
 			text: (x) => [__("Every {0} years", [x.cycle_years]), x.company, x.disabled ? __("Disabled") : ""].filter(Boolean).join(" · "),
 		});
-		frappe.call({ method: `${EOSB}.setup.legacy_status` }).then((r) => {
-			if (r.message) frm.dashboard.add_comment(r.message, "orange", true);
+		frappe.call({ method: "ksa_leave_tickets.setup.takeover.legacy_status" }).then((r) => {
+			(r.message || []).forEach((text) => frm.dashboard.add_comment(text, "orange", true));
 		});
 	},
 	gratuity_rule: show_rule,
@@ -293,6 +293,11 @@ function explain() {
 
 function load_preflight(frm) {
 	const wrapper = frm.get_field("preflight_html").$wrapper;
+	// the accountant opens this screen for the end of service tab; these checks are for HR
+	if (!["HR Manager", "System Manager"].some((role) => frappe.user.has_role(role))) {
+		wrapper.empty();
+		return;
+	}
 	if (!frm.doc.annual_leave_type) {
 		wrapper.html(`<p class="text-muted">${__("Choose the annual leave type to see the checks.")}</p>`);
 		return;

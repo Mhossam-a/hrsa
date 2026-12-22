@@ -1,7 +1,7 @@
 {
  "actions": [],
  "creation": "2026-12-20 10:00:00.000000",
- "description": "Saudi HR settings in one screen: annual leave, unpaid leave, salary, tickets and end of service",
+ "description": "Saudi HR settings in one screen: annual leave, unpaid leave, salary, tickets, end of service and the mobile app",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -78,6 +78,44 @@
   "opening_mode",
   "settlement_section",
   "leave_payout_component",
+  "mobile_tab",
+  "mobile_section",
+  "mobile_html",
+  "branding_section",
+  "app_title",
+  "app_title_ar",
+  "logo",
+  "column_break_brand",
+  "primary_color",
+  "accent_color",
+  "tile_style",
+  "default_theme",
+  "default_language",
+  "checkin_section",
+  "enable_checkin",
+  "require_location",
+  "enable_geofence",
+  "allow_outside_geofence",
+  "column_break_checkin",
+  "office_latitude",
+  "office_longitude",
+  "geofence_radius",
+  "min_gap_seconds",
+  "stale_in_hours",
+  "privacy_section",
+  "show_colleague_events",
+  "custody_ignore_permissions",
+  "mask_amounts_by_default",
+  "home_section",
+  "home_show_checkin",
+  "home_show_stats",
+  "home_show_quick_access",
+  "column_break_home",
+  "home_show_events",
+  "home_show_recent",
+  "modules_section",
+  "auto_add_new_doctypes",
+  "modules",
   "law_tab",
   "law_section",
   "law_html",
@@ -565,6 +603,261 @@
    "permlevel": 1
   },
   {
+   "fieldname": "mobile_tab",
+   "fieldtype": "Tab Break",
+   "label": "Mobile App"
+  },
+  {
+   "fieldname": "mobile_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "mobile_html",
+   "fieldtype": "HTML",
+   "label": "Mobile App"
+  },
+  {
+   "fieldname": "branding_section",
+   "fieldtype": "Section Break",
+   "label": "Look"
+  },
+  {
+   "default": "ESS Hub",
+   "fieldname": "app_title",
+   "fieldtype": "Data",
+   "label": "App Name",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "app_title_ar",
+   "fieldtype": "Data",
+   "label": "App Name (Arabic)",
+   "description": "Shown when the app is in Arabic.",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_brand",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "#0F766E",
+   "fieldname": "primary_color",
+   "fieldtype": "Color",
+   "label": "App Color",
+   "permlevel": 1
+  },
+  {
+   "default": "#D9480F",
+   "fieldname": "accent_color",
+   "fieldtype": "Color",
+   "label": "Second Color",
+   "permlevel": 1
+  },
+  {
+   "default": "Unified",
+   "description": "Unified: every tile uses the brand color (calm, professional). Colorful: each module keeps its own color.",
+   "fieldname": "tile_style",
+   "fieldtype": "Select",
+   "label": "Tile Style",
+   "options": "Unified\nColorful",
+   "permlevel": 1
+  },
+  {
+   "default": "Auto",
+   "fieldname": "default_theme",
+   "fieldtype": "Select",
+   "label": "Light or Dark",
+   "options": "Auto\nLight\nDark",
+   "permlevel": 1
+  },
+  {
+   "default": "Auto",
+   "description": "Auto follows the language of the phone. Users can always switch inside the app.",
+   "fieldname": "default_language",
+   "fieldtype": "Select",
+   "label": "Default Language",
+   "options": "Auto\nEnglish\nArabic",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "checkin_section",
+   "fieldtype": "Section Break",
+   "label": "Check-in / Check-out"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_checkin",
+   "fieldtype": "Check",
+   "label": "Allow Check-in from the App",
+   "permlevel": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "require_location",
+   "fieldtype": "Check",
+   "label": "Require Location",
+   "permlevel": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_geofence",
+   "fieldtype": "Check",
+   "label": "Enable Geofence",
+   "permlevel": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "enable_geofence",
+   "description": "If checked, check-ins outside the radius are accepted but flagged in the Device ID.",
+   "fieldname": "allow_outside_geofence",
+   "fieldtype": "Check",
+   "label": "Allow Outside Geofence",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_checkin",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "enable_geofence",
+   "fieldname": "office_latitude",
+   "fieldtype": "Float",
+   "label": "Workplace Latitude",
+   "precision": "9",
+   "permlevel": 1
+  },
+  {
+   "depends_on": "enable_geofence",
+   "fieldname": "office_longitude",
+   "fieldtype": "Float",
+   "label": "Workplace Longitude",
+   "precision": "9",
+   "permlevel": 1
+  },
+  {
+   "default": "200",
+   "depends_on": "enable_geofence",
+   "fieldname": "geofence_radius",
+   "fieldtype": "Int",
+   "label": "Geofence Radius (meters)",
+   "permlevel": 1
+  },
+  {
+   "default": "30",
+   "description": "Protects against double taps.",
+   "fieldname": "min_gap_seconds",
+   "fieldtype": "Int",
+   "label": "Minimum Seconds Between Two Check-ins",
+   "permlevel": 1
+  },
+  {
+   "default": "16",
+   "description": "An open check-in older than this is treated as a forgotten check-out, so the next action becomes Check-in.",
+   "fieldname": "stale_in_hours",
+   "fieldtype": "Int",
+   "label": "Forgotten Check-out After (hours)",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "privacy_section",
+   "fieldtype": "Section Break",
+   "label": "Privacy"
+  },
+  {
+   "default": "0",
+   "description": "Shows birthdays and work anniversaries of colleagues (name, photo and day only) even to employees without read access to Employee.",
+   "fieldname": "show_colleague_events",
+   "fieldtype": "Check",
+   "label": "Show Colleague Birthdays & Anniversaries",
+   "permlevel": 1
+  },
+  {
+   "default": "1",
+   "description": "Employees always see assets where they are the custodian, even if their role has no read permission on Asset.",
+   "fieldname": "custody_ignore_permissions",
+   "fieldtype": "Check",
+   "label": "Always Show Own Custody",
+   "permlevel": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "mask_amounts_by_default",
+   "fieldtype": "Check",
+   "label": "Hide Salary Amounts Until Tapped",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "home_section",
+   "fieldtype": "Section Break",
+   "label": "Home Screen"
+  },
+  {
+   "default": "1",
+   "fieldname": "home_show_checkin",
+   "fieldtype": "Check",
+   "label": "Check-in Card",
+   "permlevel": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "home_show_stats",
+   "fieldtype": "Check",
+   "label": "Summary Tiles (leave balance, approvals, payslip, custody)",
+   "permlevel": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "home_show_quick_access",
+   "fieldtype": "Check",
+   "label": "Quick Access (pinned modules)",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_home",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "home_show_events",
+   "fieldtype": "Check",
+   "label": "Upcoming (holidays, birthdays, anniversaries)",
+   "permlevel": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "home_show_recent",
+   "fieldtype": "Check",
+   "label": "Recent Requests",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "modules_section",
+   "fieldtype": "Section Break",
+   "label": "Screens in the App"
+  },
+  {
+   "default": "0",
+   "description": "When a new custom DocType is created, publish it to the app automatically.",
+   "fieldname": "auto_add_new_doctypes",
+   "fieldtype": "Check",
+   "label": "Add New DocTypes Automatically",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "modules",
+   "fieldtype": "Table",
+   "label": "Screens",
+   "options": "ESS Hub Module",
+   "description": "What employees see in the app and in which order. A screen shows only to people whose role may read it.",
+   "permlevel": 1
+  },
+  {
    "fieldname": "law_tab",
    "fieldtype": "Tab Break",
    "label": "Labor Law Check"
@@ -639,7 +932,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 14:00:00.000000",
+ "modified": "2026-12-22 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",
