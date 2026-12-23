@@ -444,7 +444,7 @@ msgstr "التخصيص {0} منتهٍ بالفعل؛ الفترة مُغلقة"
 #: ksa_leave_tickets/accrual/engine.py:737
 #, python-brace-format
 msgid "Allocation {0} was made by hand. Check it, then tick 'Add accrual to existing manual allocations' in KSA HR Settings."
-msgstr "التخصيص {0} أُنشئ يدوياً. راجعه، ثم فعّل 'إضافة الاستحقاق إلى التخصيصات اليدوية الموجودة' في إعدادات الموارد البشرية السعودية."
+msgstr "التخصيص {0} أُنشئ يدوياً. راجعه، ثم فعّل 'إضافة الاستحقاق إلى التخصيصات اليدوية الموجودة' في إعدادات الموارد البشرية."
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:143
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:153
@@ -537,7 +537,7 @@ msgstr "المبلغ المدفوع مقدماً"
 #. Settlement'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:207
 msgid "An Earning. Default from KSA HR Settings."
-msgstr "بند استحقاق (Earning). القيمة الافتراضية من إعدادات الموارد البشرية السعودية."
+msgstr "بند استحقاق (Earning). القيمة الافتراضية من إعدادات الموارد البشرية."
 
 #. Description of a DocType
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:5
@@ -1275,7 +1275,7 @@ msgstr "اختر شريحة ضريبة الدخل: هيكل الراتب فيه 
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.py:50
 msgid "Choose the Salary Component (or set it in KSA HR Settings)"
-msgstr "اختر مكوّن الراتب (أو حدّده في إعدادات الموارد البشرية السعودية)"
+msgstr "اختر مكوّن الراتب (أو حدّده في إعدادات الموارد البشرية)"
 
 #: ksa_leave_tickets/contracts/plan.py:342
 msgid "Choose the Ticket Policy, or No Tickets."
@@ -1458,7 +1458,7 @@ msgstr "تفاصيل المكونات (تُستخدم في قيد اليومية
 #: ksa_leave_tickets/ksa_end_of_service/calculation.py:712
 #, python-brace-format
 msgid "Component {0} has no EOSB provision accounts for company {1}. Add them in the EOSB Provision Accounts table of the Salary Component, or set default accounts in KSA HR Settings"
-msgstr "المكوّن {0} ليس له حسابات مخصص نهاية الخدمة في شركة {1}. أضفها في جدول «حسابات مخصص نهاية الخدمة» في مكوّن الراتب، أو حدد حسابات افتراضية في إعدادات الموارد البشرية السعودية"
+msgstr "المكوّن {0} ليس له حسابات مخصص نهاية الخدمة في شركة {1}. أضفها في جدول «حسابات مخصص نهاية الخدمة» في مكوّن الراتب، أو حدد حسابات افتراضية في إعدادات الموارد البشرية"
 
 #. Label of a Small Text field in DocType 'EOSB Provision Employee'
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision_employee/eosb_provision_employee.json:115
@@ -1904,7 +1904,7 @@ msgstr "اللغة الافتراضية"
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:6
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:6
 msgid "Default: the annual leave type in KSA HR Settings"
-msgstr "الافتراضي: نوع الإجازة السنوية في إعدادات الموارد البشرية السعودية"
+msgstr "الافتراضي: نوع الإجازة السنوية في إعدادات الموارد البشرية"
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.js:191
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.py:118
@@ -2525,12 +2525,12 @@ msgstr "نصيب الشركة عن {0} {1}"
 #. Settlement'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:150
 msgid "Empty = the Settlement Wage Basis in KSA HR Settings."
-msgstr "فارغ = أساس أجر التسوية في إعدادات الموارد البشرية السعودية."
+msgstr "فارغ = أساس أجر التسوية في إعدادات الموارد البشرية."
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:7
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:8
 msgid "Empty: as in KSA HR Settings"
-msgstr "فارغ: حسب إعدادات الموارد البشرية السعودية"
+msgstr "فارغ: حسب إعدادات الموارد البشرية"
 
 #. Description of the 'Who Is Travelling' (Select) field in DocType 'KSA Ticket
 #. Request'
@@ -3724,7 +3724,7 @@ msgstr "الموارد البشرية السعودية"
 #: ksa_leave_tickets/public/js/ksa_settings_guide.bundle.js:32
 #: ksa_leave_tickets/public/js/moved_settings.js:8
 msgid "KSA HR Settings"
-msgstr "إعدادات الموارد البشرية السعودية"
+msgstr "إعدادات الموارد البشرية"
 
 #: ksa_leave_tickets/setup/install.py:364
 msgid "KSA Labor Law"
@@ -4884,7 +4884,7 @@ msgstr "لا توجد مكافأة نهاية خدمة"
 
 #: ksa_leave_tickets/wages.py:64
 msgid "No Gratuity Rule in KSA HR Settings"
-msgstr "لا توجد قاعدة مكافأة في إعدادات الموارد البشرية السعودية"
+msgstr "لا توجد قاعدة مكافأة في إعدادات الموارد البشرية"
 
 #: ksa_leave_tickets/accrual/engine.py:1070
 msgid "No Leave Type is marked Is Leave Without Pay, so unpaid leave can't be detected."
@@ -6525,7 +6525,7 @@ msgstr "بيانات السعودية"
 #. Description of a DocType
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:4
 msgid "Saudi HR settings in one screen: annual leave, unpaid leave, salary, tickets, end of service and the mobile app"
-msgstr "إعدادات الموارد البشرية السعودية في شاشة واحدة: الإجازة السنوية، الإجازة بدون راتب، الراتب، التذاكر، نهاية الخدمة، وتطبيق الجوال"
+msgstr "إعدادات الموارد البشرية في شاشة واحدة: الإجازة السنوية، الإجازة بدون راتب، الراتب، التذاكر، نهاية الخدمة، وتطبيق الجوال"
 
 #. Description of the 'Accrual Not Yet Posted' (Float) field in DocType 'KSA
 #. Leave Settlement'
@@ -6574,7 +6574,7 @@ msgstr "اللون الثاني"
 
 #: ksa_leave_tickets/ksa_end_of_service/calculation.py:48
 msgid "Select a Gratuity Rule in KSA HR Settings first"
-msgstr "اختر قاعدة المكافأة في إعدادات الموارد البشرية السعودية أولاً"
+msgstr "اختر قاعدة المكافأة في إعدادات الموارد البشرية أولاً"
 
 #: ksa_leave_tickets/ksa_end_of_service/report/employee_salary_assignment_check/employee_salary_assignment_check.py:20
 #: ksa_leave_tickets/ksa_end_of_service/report/eosb_provision_balance/eosb_provision_balance.py:24
@@ -6648,31 +6648,31 @@ msgstr "حدد نوع الإجازة السنوية"
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.py:28
 msgid "Set the Annual Leave Type in KSA HR Settings first"
-msgstr "حدّد نوع الإجازة السنوية في إعدادات الموارد البشرية السعودية أولاً"
+msgstr "حدّد نوع الإجازة السنوية في إعدادات الموارد البشرية أولاً"
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:21
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:21
 msgid "Set the Annual Leave Type in KSA HR Settings or choose a Leave Type"
-msgstr "حدد نوع الإجازة السنوية في إعدادات الموارد البشرية السعودية أو اختر نوع إجازة"
+msgstr "حدد نوع الإجازة السنوية في إعدادات الموارد البشرية أو اختر نوع إجازة"
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:152
 msgid "Set the Leave Days Only salary components in KSA HR Settings."
-msgstr "حدد مكوّنات راتب «أيام الإجازة فقط» في إعدادات الموارد البشرية السعودية."
+msgstr "حدد مكوّنات راتب «أيام الإجازة فقط» في إعدادات الموارد البشرية."
 
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.py:423
 #, python-brace-format
 msgid "Set the Leave Expense Account and Leave Provision Account for company {0} in KSA HR Settings"
-msgstr "حدد حساب مصروف الإجازات وحساب مخصص الإجازات لشركة {0} في إعدادات الموارد البشرية السعودية"
+msgstr "حدد حساب مصروف الإجازات وحساب مخصص الإجازات لشركة {0} في إعدادات الموارد البشرية"
 
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.py:519
 #, python-brace-format
 msgid "Set the Leave Provision Account for company {0} in KSA HR Settings"
-msgstr "حدد حساب مخصص الإجازات لشركة {0} في إعدادات الموارد البشرية السعودية"
+msgstr "حدد حساب مخصص الإجازات لشركة {0} في إعدادات الموارد البشرية"
 
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.py:498
 #, python-brace-format
 msgid "Set the Opening Counter Account for company {0} in KSA HR Settings (Company Accounts table)"
-msgstr "حدد الحساب المقابل للافتتاحي لشركة {0} في إعدادات الموارد البشرية السعودية (جدول حسابات الشركات)"
+msgstr "حدد الحساب المقابل للافتتاحي لشركة {0} في إعدادات الموارد البشرية (جدول حسابات الشركات)"
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.py:83
 #, python-brace-format
@@ -7326,7 +7326,7 @@ msgstr "المخصص يظل يحسب المكافأة كاملة، لأن الس
 
 #: ksa_leave_tickets/setup/install.py:355
 msgid "The reasons, and how much of the award each one gives, are in KSA HR Settings, End of Service tab."
-msgstr "الأسباب، ونسبة المكافأة لكل سبب، في إعدادات الموارد البشرية السعودية، تاب نهاية الخدمة."
+msgstr "الأسباب، ونسبة المكافأة لكل سبب، في إعدادات الموارد البشرية، تاب نهاية الخدمة."
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.py:158
 msgid "The relieving date is still ahead: leaves or unpaid days before it change the result. Cancel and amend this settlement if they do."
@@ -8751,7 +8751,7 @@ msgstr "{0} ليس ضمن أفراد عائلة هذا الموظف"
 #: ksa_leave_tickets/ksa_end_of_service/award.py:113
 #, python-brace-format
 msgid "{0} is not one of the reasons in KSA HR Settings"
-msgstr "{0} ليس من الأسباب الموجودة في إعدادات الموارد البشرية السعودية"
+msgstr "{0} ليس من الأسباب الموجودة في إعدادات الموارد البشرية"
 
 #: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:109
 #, python-brace-format
