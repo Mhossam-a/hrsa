@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KSA HR VERSION\n"
 "Report-Msgid-Bugs-To: noreply@example.com\n"
-"POT-Creation-Date: 2026-12-22 13:39+0000\n"
-"PO-Revision-Date: 2026-12-22 13:39+0000\n"
+"POT-Creation-Date: 2026-12-23 08:39+0000\n"
+"PO-Revision-Date: 2026-12-23 08:39+0000\n"
 "Last-Translator: noreply@example.com\n"
 "Language-Team: noreply@example.com\n"
 "MIME-Version: 1.0\n"
@@ -21,15 +21,17 @@ msgstr ""
 msgid "({0:g} unpaid days deducted)"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:110
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:113
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:143
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:247
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:250
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:29
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.js:30
 msgid ", "
 msgstr ""
 
 #. Description of the 'Payday (Day of the Month)' (Int) field in DocType 'KSA
 #. HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:411
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:451
 msgid "0 = last day of the month. An employee away on payday gets the whole month early; one who is back before it gets only the leave days early."
 msgstr ""
 
@@ -49,7 +51,7 @@ msgstr ""
 
 #. Description of the 'Salary Component of the Employee Share' (Link) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:543
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:583
 msgid "A Deduction component. The report compares it with the calculated share."
 msgstr ""
 
@@ -61,7 +63,7 @@ msgstr ""
 
 #. Description of the 'Days in a Month' (Int) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:376
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:416
 msgid "A day's wage = monthly wage / this number, everywhere: leave liability, salary in advance, leave settlement and the end of service provision."
 msgstr ""
 
@@ -77,7 +79,7 @@ msgstr ""
 
 #. Description of the 'Annual Leave Type' (Link) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:191
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:186
 msgid "A normal Leave Type (not Earned Leave, not Leave Without Pay)."
 msgstr ""
 
@@ -139,24 +141,22 @@ msgid "Absent"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:752
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:792
 msgid "Accounts"
 msgstr ""
 
 #. Name of a role
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:243
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1185
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1217
 msgid "Accounts Manager"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'KSA HR Settings'
 #. Option for the 'Entry Type' (Select) field in DocType 'KSA Leave Accrual
 #. Log'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:25
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:26
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:28
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:170
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:98
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:106
 msgid "Accrual"
 msgstr ""
 
@@ -189,13 +189,13 @@ msgstr ""
 msgid "Accrual posted on top of a Leave Policy allocation"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:192
+#: ksa_leave_tickets/accrual/engine.py:202
 #, python-brace-format
 msgid "Accrual starts in {0}"
 msgstr ""
 
 #. Label of a Date field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:215
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:202
 msgid "Accrue From Month"
 msgstr ""
 
@@ -208,7 +208,7 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:35
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:32
 #, python-brace-format
 msgid "Active employees in this category today: {0}"
 msgstr ""
@@ -234,24 +234,54 @@ msgstr ""
 msgid "Add DocTypes to the App"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:203
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:9
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:79
+msgid "Add Employees"
+msgstr ""
+
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:52
+#, python-brace-format
+msgid "Add Employees to {0}"
+msgstr ""
+
 #. Option for the 'Employee Share in the Salary Slip' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:533
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:573
 msgid "Add It Automatically"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1076
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1116
 msgid "Add New DocTypes Automatically"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:209
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:52
+msgid "Add a Leave Category"
+msgstr ""
+
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1135
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:304
 msgid "Add accrual to existing manual allocations"
+msgstr ""
+
+#. Description of the 'Enabled' (Check) field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:179
+msgid "Add annual leave days to the balances automatically."
 msgstr ""
 
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.py:34
 msgid "Add employees to the table or click Get Employees"
+msgstr ""
+
+#. Label of a Select field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:275
+msgid "Add the Days"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:473
+msgid "Add the days that are due to the balances now?"
 msgstr ""
 
 #: ksa_leave_tickets/contracts/plan.py:386
@@ -262,7 +292,7 @@ msgstr ""
 msgid "Add the reasons for leaving, or use the button that fills in the Labor Law ones"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:229
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:366
 #, python-brace-format
 msgid "Add {0}"
 msgstr ""
@@ -270,11 +300,6 @@ msgstr ""
 #. Label of a Date field in DocType 'KSA Leave Salary Advance'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:282
 msgid "Added to the Salary of"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:80
-#, python-brace-format
-msgid "Added to {0} employee(s). Skipped {1}."
 msgstr ""
 
 #. Label of a Link field in DocType 'KSA Leave Settlement'
@@ -311,7 +336,7 @@ msgid "Advance"
 msgstr ""
 
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1105
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1145
 msgid "Advanced"
 msgstr ""
 
@@ -325,7 +350,7 @@ msgstr ""
 msgid "After"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:257
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:394
 #, python-brace-format
 msgid "After {0} years: {1} of a month's wage for each year"
 msgstr ""
@@ -336,12 +361,12 @@ msgid "Airport Code"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:604
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:644
 msgid "Alert Again Before the End (Days)"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:563
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:603
 msgid "Alert Before a Document Expires (Days, 0 = Do Not Follow It)"
 msgstr ""
 
@@ -350,13 +375,17 @@ msgid "Alert Days"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:461
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:501
 msgid "Alerts Before the End"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_end_of_service/report/eosb_provision_balance/eosb_provision_balance.js:25
 #: ksa_leave_tickets/public/js/ksa_my_page.bundle.js:269
 msgid "All"
+msgstr ""
+
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:143
+msgid "All Departments"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_employment_contracts/ksa_employment_contracts.js:10
@@ -374,7 +403,7 @@ msgstr ""
 
 #. Option for the 'Unpaid Days Taken Off the Service' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:343
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:383
 msgid "All Unpaid Days"
 msgstr ""
 
@@ -383,16 +412,16 @@ msgstr ""
 msgid "All permitted"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:422
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:561
 msgid "Allocation"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1117
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1157
 msgid "Allocation Period"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:947
+#: ksa_leave_tickets/accrual/engine.py:1072
 msgid "Allocation Period is Leave Period but there is no active Leave Period."
 msgstr ""
 
@@ -400,17 +429,17 @@ msgstr ""
 msgid "Allocation Total"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:638
+#: ksa_leave_tickets/accrual/engine.py:731
 #, python-brace-format
 msgid "Allocation {0} comes from Leave Policy Assignment {1}, which already grants the yearly days. Not adding accrual on top (double count)."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:654
+#: ksa_leave_tickets/accrual/engine.py:747
 #, python-brace-format
 msgid "Allocation {0} is already expired; the period is closed"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:644
+#: ksa_leave_tickets/accrual/engine.py:737
 #, python-brace-format
 msgid "Allocation {0} was made by hand. Check it, then tick 'Add accrual to existing manual allocations' in KSA HR Settings."
 msgstr ""
@@ -426,7 +455,7 @@ msgid "Allow Cash in Lieu"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:924
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:964
 msgid "Allow Check-in from the App"
 msgstr ""
 
@@ -441,7 +470,7 @@ msgid "Allow Edit"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:947
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:987
 msgid "Allow Outside Geofence"
 msgstr ""
 
@@ -451,33 +480,33 @@ msgstr ""
 
 #. Option for the 'Employee Share in the Salary Slip' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:533
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:573
 msgid "Already in My Salary Structure"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:388
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:525
 msgid "Already posted"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:503
+#: ksa_leave_tickets/accrual/engine.py:578
 #, python-brace-format
 msgid "Already posted {0}"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1012
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1052
 msgid "Always Show Own Custody"
 msgstr ""
 
 #. Option for the 'Award When an Employee Leaves' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:675
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:715
 msgid "Always the Full Award"
 msgstr ""
 
 #. Description of the 'Award When an Employee Leaves' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:677
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:717
 msgid "Always the Full Award: nothing is taken off. By the Reason for Leaving: HR chooses the reason on the Gratuity, and the tables below say how much of the award it gives. Nothing changes until you choose it here."
 msgstr ""
 
@@ -508,12 +537,6 @@ msgstr ""
 msgid "An Earning. Default from KSA HR Settings."
 msgstr ""
 
-#. Description of the 'Minimum Service Before Annual Leave (Months)' (Int)
-#. field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:256
-msgid "An annual leave can start only after this many months from the KSA Service Start Date (or the Date of Joining). 0 = no limit. HR Managers get a warning instead of an error, for agreed exceptions. Works even when the accrual is off."
-msgstr ""
-
 #. Description of a DocType
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:5
 msgid "An employee's request to use a ticket entitlement."
@@ -521,7 +544,7 @@ msgstr ""
 
 #. Description of the 'Forgotten Check-out After (hours)' (Int) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:988
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1028
 msgid "An open check-in older than this is treated as a forgotten check-out, so the next action becomes Check-in."
 msgstr ""
 
@@ -540,7 +563,7 @@ msgstr ""
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/contracts/plan.py:276
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:295
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:165
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:170
 msgid "Annual Leave"
 msgstr ""
 
@@ -558,7 +581,7 @@ msgid "Annual Leave Needed"
 msgstr ""
 
 #. Label of a Link field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:194
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:189
 msgid "Annual Leave Type"
 msgstr ""
 
@@ -569,6 +592,16 @@ msgstr ""
 #: ksa_leave_tickets/accrual/usage.py:58
 #, python-brace-format
 msgid "Annual leave can start from {0}: {1} months of service are needed, counted from {2}."
+msgstr ""
+
+#. Description of the 'Minimum Service Before Annual Leave (Months)' (Int)
+#. field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:251
+msgid "Annual leave can start only after this many months of service. 0 = no limit. An HR Manager can still allow an exception."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:146
+msgid "Annual leave days"
 msgstr ""
 
 #: ksa_leave_tickets/setup/install.py:345
@@ -584,7 +617,7 @@ msgstr ""
 msgid "Another leave category starts on {0} and takes over from then."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:377
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:514
 msgid "Any Day of the Month"
 msgstr ""
 
@@ -595,17 +628,17 @@ msgid "Any day of the month (saved as its first day)."
 msgstr ""
 
 #. Label of a Color field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:879
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:919
 msgid "App Color"
 msgstr ""
 
 #. Label of a Data field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:855
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:895
 msgid "App Name"
 msgstr ""
 
 #. Label of a Data field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:861
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:901
 msgid "App Name (Arabic)"
 msgstr ""
 
@@ -650,19 +683,19 @@ msgstr ""
 
 #. Option for the 'Default Language' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:912
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:952
 msgid "Arabic"
 msgstr ""
 
 #. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:293
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:333
 msgid "Article 116"
 msgstr ""
 
 #. Description of the 'Unpaid Days Method' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:289
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:329
 msgid "Article 116: the first N days of each unpaid leave still accrue; only the days beyond them stop the accrual. Proportional: each unpaid calendar day stops that day's share. Whole Month Only: nothing accrues only when the whole month is unpaid. Threshold: the first N unpaid days in a month are ignored."
 msgstr ""
 
@@ -687,7 +720,7 @@ msgstr ""
 
 #. Option for the 'Slab Calculation' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:653
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:693
 msgid "As per Gratuity Rule"
 msgstr ""
 
@@ -703,24 +736,6 @@ msgstr ""
 
 #: ksa_leave_tickets/public/js/ksa_my_page.bundle.js:256
 msgid "Assets With You"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:58
-msgid "Assign"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:16
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:84
-msgid "Assign to Employees"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:43
-#, python-brace-format
-msgid "Assign {0} to Employees"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:75
-msgid "Assigning..."
 msgstr ""
 
 #: ksa_leave_tickets/ksa_end_of_service/report/employee_salary_assignment_check/employee_salary_assignment_check.py:130
@@ -780,8 +795,8 @@ msgstr ""
 #. Option for the 'Default Language' (Select) field in DocType 'KSA HR
 #. Settings'
 #. Option for the 'Visibility' (Select) field in DocType 'ESS Hub Form Field'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:903
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:912
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:943
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:952
 #: ksa_leave_tickets/ksa_mobile_app/doctype/ess_hub_form_field/ess_hub_form_field.json:38
 msgid "Auto"
 msgstr ""
@@ -793,7 +808,7 @@ msgstr ""
 
 #. Description of the 'Default Language' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:908
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:948
 msgid "Auto follows the language of the phone. Users can always switch inside the app."
 msgstr ""
 
@@ -810,7 +825,7 @@ msgstr ""
 
 #. Description of the 'Employee Share in the Salary Slip' (Select) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:535
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:575
 msgid "Automatic: the share is added to every salary slip from the rates below, unless the salary structure has the component already. If your structures deduct GOSI with another component, remove it first."
 msgstr ""
 
@@ -830,12 +845,12 @@ msgid "Award"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:674
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:714
 msgid "Award When an Employee Leaves"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:669
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:709
 msgid "Award and the Reason for Leaving"
 msgstr ""
 
@@ -844,7 +859,7 @@ msgid "Award by Reason for Leaving"
 msgstr ""
 
 #. Label of a Table field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:704
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:744
 msgid "Award by Years of Service"
 msgstr ""
 
@@ -909,7 +924,7 @@ msgstr ""
 msgid "Basic salary"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:314
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:451
 msgid "Basic, housing and every fixed allowance paid monthly."
 msgstr ""
 
@@ -919,19 +934,19 @@ msgstr ""
 msgid "Before"
 msgstr ""
 
+#. Description of the 'Counted Until' (Date) field in DocType 'KSA Leave
+#. Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:98
+msgid "Before Period End while the month is still running (days added every day)."
+msgstr ""
+
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:28
 msgid "Before Unpaid"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:136
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:144
 msgid "Before Unpaid Days"
-msgstr ""
-
-#. Description of the 'Days per Year' (Float) field in DocType 'KSA Leave
-#. Category'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:54
-msgid "Before the threshold, or every year when Same Days Every Year is ticked."
 msgstr ""
 
 #: ksa_leave_tickets/ksa_end_of_service/calculation.py:284
@@ -953,7 +968,7 @@ msgid "Better for the employee"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:777
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:817
 msgid "Book Provision per Employee"
 msgstr ""
 
@@ -966,13 +981,9 @@ msgstr ""
 msgid "Booked in provisions"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:52
-msgid "Branch"
-msgstr ""
-
 #. Label of a Small Text field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:390
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:192
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:527
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:200
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:35
 msgid "Breakdown"
 msgstr ""
@@ -996,7 +1007,7 @@ msgstr ""
 
 #. Option for the 'Month of Joining and Month of Leaving' (Select) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:521
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:561
 msgid "By Days"
 msgstr ""
 
@@ -1009,13 +1020,13 @@ msgstr ""
 #. Option for the 'Create It' (Select) field in DocType 'KSA HR Settings'
 #. Option for the 'Create the Provision' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:388
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:717
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:428
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:757
 msgid "By Hand"
 msgstr ""
 
 #. Description of the 'Create It' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:390
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:430
 msgid "By Hand: HR presses Pay Salary in Advance on the approved leave. When the Employee Asks: made on approval if \"Pay My Salary in Advance\" is ticked on the leave. Every Annual Leave: made on approval of every annual leave."
 msgstr ""
 
@@ -1035,32 +1046,32 @@ msgstr ""
 
 #. Option for the 'Award When an Employee Leaves' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:675
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:715
 msgid "By the Reason for Leaving"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.js:23
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:380
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:517
 msgid "Calculate"
 msgstr ""
 
 #. Option for the 'Unused Leave in the Provision' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:737
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:777
 msgid "Calculate and post"
 msgstr ""
 
 #. Option for the 'Unused Leave in the Provision' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:737
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:777
 msgid "Calculate only"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:337
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:474
 msgid "Calculate the preview now?"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:387
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:524
 msgid "Calculated"
 msgstr ""
 
@@ -1073,7 +1084,7 @@ msgid "Calculating..."
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:114
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:122
 msgid "Calculation"
 msgstr ""
 
@@ -1083,11 +1094,11 @@ msgstr ""
 
 #. Option for the 'Allocation Period' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1118
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1158
 msgid "Calendar Year"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:154
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:169
 msgid "Can't switch to Live"
 msgstr ""
 
@@ -1122,7 +1133,7 @@ msgstr ""
 msgid "Cancelled by HR"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:706
+#: ksa_leave_tickets/accrual/engine.py:805
 #, python-brace-format
 msgid "Capped by Maximum Leave Allocation Allowed ({0}) on Leave Type {1}"
 msgstr ""
@@ -1144,8 +1155,13 @@ msgstr ""
 msgid "Cashed"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:195
+msgid "Category"
+msgstr ""
+
 #. Label of a Data field in DocType 'KSA Leave Category'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:34
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:36
 msgid "Category Name"
 msgstr ""
 
@@ -1164,6 +1180,11 @@ msgstr ""
 msgid "Change of Terms"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:143
+#, python-brace-format
+msgid "Changed among the others: {0}."
+msgstr ""
+
 #. Label of a Table field in DocType 'KSA Employment Contract'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:402
 msgid "Changes"
@@ -1180,12 +1201,12 @@ msgid "Check the ID number: a Saudi national ID has 10 digits and starts with 1,
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:918
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:958
 msgid "Check-in / Check-out"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1031
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1071
 msgid "Check-in Card"
 msgstr ""
 
@@ -1201,13 +1222,8 @@ msgstr ""
 
 #. Description of the 'Book Provision per Employee' (Check) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:779
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:819
 msgid "Checked: the provision is booked against each employee, one line per employee and account (the employee is the Party on Payable accounts and is written in the line remark). Unchecked: all employees are grouped into one line per account."
-msgstr ""
-
-#. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:270
-msgid "Checks Before Going Live"
 msgstr ""
 
 #. Option for the 'Relation' (Select) field in DocType 'KSA Employee Dependent'
@@ -1225,7 +1241,7 @@ msgstr ""
 msgid "Child Age Limit"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:247
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:384
 msgid "Choose a rule, or create the Saudi one: you only say which earnings are part of the wage."
 msgstr ""
 
@@ -1263,7 +1279,7 @@ msgstr ""
 msgid "Choose the Ticket Policy, or No Tickets."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:406
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:543
 msgid "Choose the annual leave type to see the checks."
 msgstr ""
 
@@ -1275,11 +1291,11 @@ msgstr ""
 msgid "Choose the basic and housing components in the settings"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:99
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:236
 msgid "Choose the basic and housing components: the insured wage is their total."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:105
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:242
 msgid "Choose the deduction component of the employee share. Without it the report can't compare with the salary slips."
 msgstr ""
 
@@ -1327,7 +1343,7 @@ msgid "Color"
 msgstr ""
 
 #. Option for the 'Tile Style' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:895
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:935
 msgid "Colorful"
 msgstr ""
 
@@ -1369,9 +1385,8 @@ msgstr ""
 #: ksa_leave_tickets/ksa_leave_tickets/dashboard_chart_source/ksa_status_breakdown/ksa_status_breakdown.js:8
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:59
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:93
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:207
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:62
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:50
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:210
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:63
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:68
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:63
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:55
@@ -1397,7 +1412,7 @@ msgid "Company"
 msgstr ""
 
 #. Label of a Table field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:757
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:797
 msgid "Company Accounts"
 msgstr ""
 
@@ -1414,17 +1429,17 @@ msgid "Company Booking: HR books the tickets. Cash in Lieu: the fare is paid wit
 msgstr ""
 
 #. Label of a HTML field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1100
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1140
 msgid "Compared With the Law"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1095
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1135
 msgid "Compared With the Saudi Labor Law"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:173
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:181
 msgid "Completed Years (Month End)"
 msgstr ""
 
@@ -1466,7 +1481,7 @@ msgid "Contract Copy and Notes"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:466
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:506
 msgid "Contract End (Days Before)"
 msgstr ""
 
@@ -1507,7 +1522,7 @@ msgstr ""
 
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
 #. Label of a Card Break in the KSA Leave Tickets Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:456
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:496
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:36
 msgid "Contracts"
 msgstr ""
@@ -1532,7 +1547,7 @@ msgstr ""
 
 #. Option for the 'Entry Type' (Select) field in DocType 'KSA Leave Accrual
 #. Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:98
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:106
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log_list.js:5
 msgid "Correction"
 msgstr ""
@@ -1557,13 +1572,18 @@ msgid "Count"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:331
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:371
 msgid "Count Absent Attendance as Unpaid"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:323
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:363
 msgid "Count Partially Paid Leave"
+msgstr ""
+
+#. Label of a Date field in DocType 'KSA Leave Accrual Log'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:96
+msgid "Counted Until"
 msgstr ""
 
 #. Description of the 'Opening Counter Account' (Link) field in DocType 'EOSB
@@ -1595,22 +1615,22 @@ msgstr ""
 msgid "Covers Spouse"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:318
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:455
 #: ksa_leave_tickets/public/js/leave_application.js:89
 msgid "Create"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:387
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:427
 msgid "Create It"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:106
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:243
 msgid "Create One"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:242
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:299
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:379
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:436
 msgid "Create Saudi Gratuity Rule"
 msgstr ""
 
@@ -1619,22 +1639,22 @@ msgid "Create a Draft"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:716
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:756
 msgid "Create the Provision"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:794
+#: ksa_leave_tickets/accrual/engine.py:908
 #, python-brace-format
 msgid "Created by KSA accrual for {0}: {1}"
 msgstr ""
 
 #. Description of the 'Leave Days Paid Early (Earning)' (Link) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:425
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:465
 msgid "Created for you. Give it and the next component the same account (Salary Component > Accounts), an asset account such as Employee Advances, so the month's salary cost stays in its month."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:168
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:305
 msgid "Created. Add the company's GOSI payable account on it, then save here."
 msgstr ""
 
@@ -1687,7 +1707,7 @@ msgid "Daily wage"
 msgstr ""
 
 #. Option for the 'Light or Dark' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:903
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:943
 msgid "Dark"
 msgstr ""
 
@@ -1758,13 +1778,13 @@ msgid "Days Left"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:21
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:86
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:92
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:87
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:93
 msgid "Days Not Accrued"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:129
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:137
 msgid "Days Posted by This Entry"
 msgstr ""
 
@@ -1776,13 +1796,17 @@ msgstr ""
 msgid "Days Until Back"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:114
+msgid "Days already in the balances stay as they are. The new timing starts from the first day that was not added yet, so nothing is counted twice."
+msgstr ""
+
 #. Label of a Int field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:154
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:162
 msgid "Days in Month"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:374
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:414
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.js:8
 msgid "Days in a Month"
 msgstr ""
@@ -1797,7 +1821,7 @@ msgid "Days in a Month was {0} for the end of service provision and {1} for leav
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:311
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:351
 msgid "Days of Each Unpaid Leave That Still Accrue"
 msgstr ""
 
@@ -1805,23 +1829,24 @@ msgstr ""
 msgid "Days of each unpaid leave that still accrue must be between 0 and 366"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'KSA HR Settings'
 #. Label of a Float field in DocType 'KSA Leave Category'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:222
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:195
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:50
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:23
 msgid "Days per Year"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA HR Settings'
 #. Label of a Float field in DocType 'KSA Leave Category'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:237
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:245
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:63
-msgid "Days per Year After Threshold"
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:43
+msgid "Days per Year After Them"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:229
-msgid "Days per Year Before Threshold"
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:224
+msgid "Days per Year in the First Years"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:40
@@ -1837,7 +1862,7 @@ msgstr ""
 msgid "Days to Pay"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:101
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:103
 #, python-brace-format
 msgid "Days were already posted to {0}. Changing the leave type now would split the balance in two. Cancel those allocations first, or keep the leave type."
 msgstr ""
@@ -1870,7 +1895,7 @@ msgid "Default Label"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:911
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:951
 msgid "Default Language"
 msgstr ""
 
@@ -1899,7 +1924,6 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/report/eosb_provision_balance/eosb_provision_balance.py:149
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:51
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:101
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:51
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:76
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:71
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:78
@@ -1916,6 +1940,7 @@ msgstr ""
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_social_insurance/ksa_social_insurance.js:18
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_social_insurance/ksa_social_insurance.py:41
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.py:25
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:143
 msgid "Department"
 msgstr ""
 
@@ -1940,7 +1965,6 @@ msgstr ""
 
 #. Label of a Link field in DocType 'KSA Employment Contract'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:109
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:55
 msgid "Designation"
 msgstr ""
 
@@ -1979,9 +2003,9 @@ msgstr ""
 #. 'KSA HR Settings'
 #. Label of a Check field in DocType 'KSA Ticket Destination'
 #. Label of a Check field in DocType 'KSA Ticket Policy'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:34
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:63
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:737
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:50
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:137
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:777
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_destination/ksa_ticket_destination.json:41
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:61
 msgid "Disabled"
@@ -1989,7 +2013,7 @@ msgstr ""
 
 #. Description of the 'Unused Leave in the Provision' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:739
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:779
 msgid "Disabled: leave is not calculated. Calculate only: leave days and amount are shown in the document and report, with no journal entry. Calculate and post: calculated and included in the journal entry (needs the leave accounts in Company Accounts)."
 msgstr ""
 
@@ -1999,7 +2023,7 @@ msgstr ""
 
 #. Option for the 'Unpaid Days Taken Off the Service' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:343
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:383
 msgid "Do Not Deduct"
 msgstr ""
 
@@ -2063,7 +2087,7 @@ msgstr ""
 
 #. Option for the 'Result' (Select) field in DocType 'KSA Contract Change'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_contract_change/ksa_contract_change.json:60
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:129
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:266
 msgid "Done"
 msgstr ""
 
@@ -2171,9 +2195,13 @@ msgstr ""
 msgid "ESS Hub Module"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:163
+msgid "Each employee gets the days on the day of the month they joined on, for the month of service that has just ended."
+msgstr ""
+
 #. Description of the 'Leave Payout Salary Component' (Link) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:799
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:839
 msgid "Earning used by KSA Leave Settlement to pay the unused balance with the last salary (as an Additional Salary)."
 msgstr ""
 
@@ -2182,11 +2210,11 @@ msgstr ""
 msgid "Earnings Note"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:312
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:449
 msgid "Earnings That Are Part of the Wage"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:260
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:397
 msgid "Earnings in the Wage"
 msgstr ""
 
@@ -2202,17 +2230,17 @@ msgid "Editing is disabled for this module."
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:285
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:325
 msgid "Effect on Annual Leave"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:337
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:377
 msgid "Effect on End of Service"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:160
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:168
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:26
 msgid "Employed Days"
 msgstr ""
@@ -2237,10 +2265,10 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/report/eosb_provision_balance/eosb_provision_balance.py:147
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:33
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:75
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:376
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:422
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:44
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:272
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:513
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:561
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:45
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:280
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:51
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:355
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:45
@@ -2280,7 +2308,7 @@ msgstr ""
 
 #. Label of a Percent field in DocType 'KSA GOSI Rate'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_gosi_rate/ksa_gosi_rate.json:35
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:133
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:270
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_social_insurance/ksa_social_insurance.py:45
 #: ksa_leave_tickets/setup/install.py:335
 msgid "Employee %"
@@ -2309,7 +2337,7 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/report/eosb_provision_balance/eosb_provision_balance.py:148
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:43
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:85
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:54
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:55
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:61
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:55
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:47
@@ -2363,7 +2391,7 @@ msgid "Employee Share"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:532
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:572
 msgid "Employee Share in the Salary Slip"
 msgstr ""
 
@@ -2420,14 +2448,18 @@ msgstr ""
 #. Label of a HTML field in DocType 'KSA Leave Category'
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:124
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:92
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:105
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:107
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_liability/ksa_leave_liability.py:82
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_presence_by_department/ksa_presence_by_department.py:42
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_presence_by_department/ksa_presence_by_department.py:67
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:92
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:84
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:85
 #: ksa_leave_tickets/public/js/ksa_people_board.bundle.js:283
 msgid "Employees"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:195
+msgid "Employees Now"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_employment_contracts/ksa_employment_contracts.js:11
@@ -2437,7 +2469,7 @@ msgstr ""
 
 #. Description of the 'Always Show Own Custody' (Check) field in DocType 'KSA
 #. HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1009
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1049
 msgid "Employees always see assets where they are the custodian, even if their role has no read permission on Asset."
 msgstr ""
 
@@ -2464,17 +2496,13 @@ msgid "Employees who left during the period (calculated up to their relieving da
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:724
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:764
 msgid "Employees with Relieving Date"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:8
-msgid "Employees without a category get the days in KSA HR Settings (Labor Law: 21, then 30 after 5 years). Add this category to an employee in the Annual Leave Category table on the Employee, with the date it starts."
 msgstr ""
 
 #. Label of a Percent field in DocType 'KSA GOSI Rate'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_gosi_rate/ksa_gosi_rate.json:43
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:133
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:270
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_social_insurance/ksa_social_insurance.py:47
 #: ksa_leave_tickets/setup/install.py:336
 msgid "Employer %"
@@ -2489,10 +2517,6 @@ msgstr ""
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_social_insurance/ksa_social_insurance.js:58
 #, python-brace-format
 msgid "Employer Share of {0} {1}"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:56
-msgid "Employment Type"
 msgstr ""
 
 #. Description of the 'Wage Basis' (Select) field in DocType 'KSA Leave
@@ -2513,17 +2537,17 @@ msgid "Empty: everybody the tickets are for."
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:938
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:978
 msgid "Enable Geofence"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:996
+#: ksa_leave_tickets/accrual/engine.py:1121
 msgid "Enable the accrual first"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
 #. Label of a Check field in DocType 'ESS Hub Module'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:177
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:182
 #: ksa_leave_tickets/ksa_mobile_app/doctype/ess_hub_module/ess_hub_module.json:34
 msgid "Enabled"
 msgstr ""
@@ -2540,7 +2564,7 @@ msgstr ""
 
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
 #. Label of a Card Break in the KSA Leave Tickets Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:627
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:667
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:148
 msgid "End of Service"
 msgstr ""
@@ -2556,6 +2580,11 @@ msgstr ""
 
 #: ksa_leave_tickets/ksa_law.py:116
 msgid "End of service award (Article 84)"
+msgstr ""
+
+#. Option for the 'Add the Days' (Select) field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:276
+msgid "End of the Month"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Employment Contract'
@@ -2592,7 +2621,7 @@ msgstr ""
 
 #. Option for the 'Default Language' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:912
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:952
 msgid "English"
 msgstr ""
 
@@ -2623,7 +2652,7 @@ msgstr ""
 msgid "Entitlement"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:106
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:108
 msgid "Entitlement (Days)"
 msgstr ""
 
@@ -2659,7 +2688,7 @@ msgid "Entitlements that fell due before this date are not created (start of usi
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:97
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:105
 msgid "Entry Type"
 msgstr ""
 
@@ -2694,13 +2723,18 @@ msgid "Estimated cost"
 msgstr ""
 
 #. Option for the 'Create It' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:388
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:428
 msgid "Every Annual Leave"
+msgstr ""
+
+#. Option for the 'Add the Days' (Select) field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:276
+msgid "Every Day"
 msgstr ""
 
 #. Option for the 'Create the Provision' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:717
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:757
 msgid "Every Month"
 msgstr ""
 
@@ -2715,16 +2749,12 @@ msgstr ""
 
 #. Option for the 'Create the Provision' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:717
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:757
 msgid "Every Quarter"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:94
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:231
 msgid "Every active employee has a nationality group."
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:357
-msgid "Every completed month from this one is recalculated. Differences are posted as corrections."
 msgstr ""
 
 #: ksa_leave_tickets/public/js/leave_application.js:56
@@ -2733,11 +2763,15 @@ msgstr ""
 
 #. Description of the 'Recheck Last N Months' (Int) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1123
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1163
 msgid "Every night the last N completed months are recalculated and any difference is posted as a correction."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:63
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:167
+msgid "Every night the share of the day that has ended is added."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:50
 #, python-brace-format
 msgid "Every {0} years"
 msgstr ""
@@ -2746,8 +2780,38 @@ msgstr ""
 msgid "Everybody"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:53
-msgid "Everyone follows the days above. For a group with other days, add a category and choose it on the employee."
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:207
+msgid "Everyone"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:207
+msgid "Everyone else"
+msgstr ""
+
+#. Description of the 'Step 2: Days per Year' (Section Break) field in DocType
+#. 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:218
+msgid "Everyone follows these days. For a group with other days (for example 30 from the first year), add a category below and tick its employees."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:494
+msgid "Everything already added from this month on is recalculated. Differences are posted as corrections."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:168
+msgid "Example: 21 days a year is about 0.058 of a day each night, and 30 days a year about 0.082."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:164
+msgid "Example: joined on 15 March, so days are added on the 15th of every month."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:156
+msgid "Example: the days of January are added in the night of 1 February."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:160
+msgid "Example: the days of January are added on 1 January. If the employee then takes unpaid leave or leaves the company, the difference is taken back automatically."
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.py:114
@@ -2765,13 +2829,13 @@ msgstr ""
 
 #. Option for the 'Employees with Relieving Date' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:725
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:765
 msgid "Exclude once Relieving Date is set"
 msgstr ""
 
 #. Description of the 'Employees with Relieving Date' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:727
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:767
 msgid "Exclude: once an employee has a Relieving Date, their provision stops and they no longer appear. Include: they appear and are calculated up to their relieving date, then stop appearing."
 msgstr ""
 
@@ -2833,7 +2897,7 @@ msgid "Expiry Date"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:28
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:374
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:511
 msgid "Explain One Employee"
 msgstr ""
 
@@ -2897,7 +2961,7 @@ msgstr ""
 msgid "Fields"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:275
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:412
 msgid "Fill In the Labor Law Reasons and Shares"
 msgstr ""
 
@@ -2905,11 +2969,11 @@ msgstr ""
 msgid "Fill in Award by Years of Service, because a reason uses it"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:140
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:277
 msgid "Fill the Published Rates"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:161
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:298
 #, python-brace-format
 msgid "Filled: {0}. Check them, then save."
 msgstr ""
@@ -2919,7 +2983,7 @@ msgstr ""
 msgid "Finance"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:100
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:237
 msgid "Find Them for Me"
 msgstr ""
 
@@ -2943,6 +3007,14 @@ msgstr ""
 msgid "First Contract Started On can't be after the start of this contract."
 msgstr ""
 
+#. Label of a Int field in DocType 'KSA HR Settings'
+#. Label of a Int field in DocType 'KSA Leave Category'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:233
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:72
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:48
+msgid "First Years (Years of Service)"
+msgstr ""
+
 #. Description of the 'Added to the Salary of' (Date) field in DocType 'KSA
 #. Leave Salary Advance'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:284
@@ -2951,7 +3023,7 @@ msgstr ""
 
 #. Description of the 'Accrue From Month' (Date) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:212
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:199
 msgid "First month to accrue. Saved as the first day of that month. Balances before it come from your opening allocations."
 msgstr ""
 
@@ -2990,21 +3062,19 @@ msgstr ""
 msgid "For a fixed shift. If the shifts change from week to week, leave it empty."
 msgstr ""
 
-#. Description of the 'Open My Page After Sign-in' (Check) field in DocType
-#. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:818
-msgid "For employees who have no other work in the system and chose no start page of their own."
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:65
+msgid "For an employee who changes from one category to another, choose the date of the change."
 msgstr ""
 
-#. Description of the 'Days per Year' (Section Break) field in DocType 'KSA HR
-#. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:223
-msgid "For everyone who has no leave category. A group with other days (for example 30 from the first day) gets a KSA Leave Category."
+#. Description of the 'Open My Page After Sign-in' (Check) field in DocType
+#. 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:858
+msgid "For employees who have no other work in the system and chose no start page of their own."
 msgstr ""
 
 #. Description of the 'Award by Years of Service' (Table) field in DocType 'KSA
 #. HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:706
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:746
 msgid "For the reasons marked By Years of Service. The last row that fits is used, and service shorter than the first row gives no award. 33.33 is calculated as exactly a third and 66.67 as two thirds."
 msgstr ""
 
@@ -3013,7 +3083,7 @@ msgid "Force majeure (Article 87)"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:991
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1031
 msgid "Forgotten Check-out After (hours)"
 msgstr ""
 
@@ -3033,7 +3103,7 @@ msgstr ""
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.js:175
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.js:205
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:172
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:422
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:561
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_employment_contracts/ksa_employment_contracts.py:59
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:32
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_presence_by_department/ksa_presence_by_department.py:55
@@ -3045,16 +3115,20 @@ msgstr ""
 #. Label of a Date field in DocType 'KSA GOSI Rate'
 #. Label of a Date field in DocType 'KSA Leave Category History'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_gosi_rate/ksa_gosi_rate.json:27
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:45
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category_history/ksa_leave_category_history.json:37
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:71
 msgid "From Date"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:354
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:491
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.js:5
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.js:6
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.js:5
 msgid "From Month"
+msgstr ""
+
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:62
+msgid "From a Date"
 msgstr ""
 
 #. Description of the 'Monthly Wage' (Currency) field in DocType 'KSA Leave
@@ -3115,7 +3189,7 @@ msgstr ""
 
 #. Option for the 'Month of Joining and Month of Leaving' (Select) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:521
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:561
 msgid "GOSI Rule: Joining Month in Full, Leaving Month Free"
 msgstr ""
 
@@ -3137,7 +3211,7 @@ msgid "Generate From"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:975
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1015
 msgid "Geofence Radius (meters)"
 msgstr ""
 
@@ -3147,10 +3221,6 @@ msgstr ""
 
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.js:19
 msgid "Get Employees"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:54
-msgid "Grade"
 msgstr ""
 
 #. Label of a Link in the KSA Leave Tickets Workspace
@@ -3163,7 +3233,7 @@ msgstr ""
 #. Label of a Link field in DocType 'KSA HR Settings'
 #. Label of a Link in the KSA Leave Tickets Workspace
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:80
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:632
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:672
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:228
 msgid "Gratuity Rule"
 msgstr ""
@@ -3171,7 +3241,7 @@ msgstr ""
 #. Option for the 'Monthly Wage Comes From' (Select) field in DocType 'KSA HR
 #. Settings'
 #. Option for the 'Wage Basis' (Select) field in DocType 'KSA Leave Settlement'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:364
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:404
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:154
 msgid "Gratuity Rule Components"
 msgstr ""
@@ -3185,7 +3255,7 @@ msgstr ""
 msgid "Gratuity Rule {0} already exists"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:326
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:463
 #, python-brace-format
 msgid "Gratuity Rule {0} created. Save the settings to use it."
 msgstr ""
@@ -3222,8 +3292,8 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:228
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:187
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:511
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1177
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:257
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1209
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:265
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:114
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:338
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:282
@@ -3249,8 +3319,8 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:258
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:202
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:524
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1193
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:266
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1225
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:274
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:126
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:349
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:293
@@ -3263,7 +3333,7 @@ msgstr ""
 
 #. Description of the 'Contract End (Days Before)' (Int) field in DocType 'KSA
 #. HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:470
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:510
 msgid "HR managers get an alert once, this many days before a fixed-term contract ends. 0 = no alert."
 msgstr ""
 
@@ -3279,7 +3349,7 @@ msgstr ""
 msgid "HRMS leave balance on the relieving date (allocations minus leaves taken)."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:786
+#: ksa_leave_tickets/accrual/engine.py:899
 #, python-brace-format
 msgid "HRMS refused the new allocation: {0}"
 msgstr ""
@@ -3320,7 +3390,7 @@ msgid "Hide GL"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1019
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1059
 msgid "Hide Salary Amounts Until Tapped"
 msgstr ""
 
@@ -3329,7 +3399,7 @@ msgid "Hide the amounts"
 msgstr ""
 
 #. Label of a Date field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:186
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:194
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_service_milestones/ksa_service_milestones.py:30
 msgid "Higher Rate From"
 msgstr ""
@@ -3364,7 +3434,7 @@ msgid "Holidays"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1025
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1065
 msgid "Home Screen"
 msgstr ""
 
@@ -3394,7 +3464,7 @@ msgstr ""
 
 #. Description of the 'Allow Outside Geofence' (Check) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:944
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:984
 msgid "If checked, check-ins outside the radius are accepted but flagged in the Device ID."
 msgstr ""
 
@@ -3415,12 +3485,12 @@ msgstr ""
 
 #. Description of the 'Submit Journal Entry Automatically' (Check) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:772
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:812
 msgid "If unchecked, the journal entry is created as Draft."
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:302
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:342
 msgid "Ignore First N Unpaid Days per Month"
 msgstr ""
 
@@ -3449,6 +3519,12 @@ msgstr ""
 msgid "In the Salary Slip"
 msgstr ""
 
+#. Description of the 'Days per Year' (Float) field in DocType 'KSA Leave
+#. Category'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:54
+msgid "In the first years, or every year when Same Days Every Year is ticked."
+msgstr ""
+
 #. Description of the 'EOSB Amount' (Currency) field in DocType 'EOSB Provision
 #. Employee'
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision_employee/eosb_provision_employee.json:136
@@ -3466,7 +3542,7 @@ msgstr ""
 
 #. Option for the 'Employees with Relieving Date' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:725
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:765
 msgid "Include until Relieving Date"
 msgstr ""
 
@@ -3480,7 +3556,7 @@ msgid "Insurance"
 msgstr ""
 
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:496
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:536
 msgid "Insurance and Residency"
 msgstr ""
 
@@ -3498,11 +3574,11 @@ msgid "Insured Wage"
 msgstr ""
 
 #. Label of a Table MultiSelect field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:512
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:552
 msgid "Insured Wage: Basic and Housing"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:99
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:236
 #, python-brace-format
 msgid "Insured wage: {0}"
 msgstr ""
@@ -3510,7 +3586,7 @@ msgstr ""
 #. Option for the 'Document' (Select) field in DocType 'KSA Document Renewal'
 #. Label of a Int field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:73
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:568
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:608
 msgid "Iqama"
 msgstr ""
 
@@ -3544,6 +3620,10 @@ msgstr ""
 msgid "Issues"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:59
+msgid "It Applies"
+msgstr ""
+
 #. Label of a Data field in DocType 'KSA Contract Change'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_contract_change/ksa_contract_change.json:31
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.js:175
@@ -3560,6 +3640,11 @@ msgstr ""
 msgid "January"
 msgstr ""
 
+#. Option for the 'Add the Days' (Select) field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:276
+msgid "Joining Day of Each Month"
+msgstr ""
+
 #. Label of a Link field in DocType 'EOSB Provision'
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.js:29
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:98
@@ -3572,7 +3657,7 @@ msgid "Journal Entry Hash"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:764
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:804
 msgid "Journal Entry Options"
 msgstr ""
 
@@ -3631,8 +3716,9 @@ msgstr ""
 
 #. Name of a DocType
 #. Label of a shortcut in the KSA Leave Tickets Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1165
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1197
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:554
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:198
 #: ksa_leave_tickets/public/js/ksa_settings_guide.bundle.js:32
 #: ksa_leave_tickets/public/js/moved_settings.js:8
 msgid "KSA HR Settings"
@@ -3652,7 +3738,7 @@ msgstr ""
 
 #. Name of a DocType
 #. Label of a Link in the KSA Leave Tickets Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:237
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:245
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:291
 msgid "KSA Leave Accrual Log"
 msgstr ""
@@ -3833,73 +3919,73 @@ msgstr ""
 msgid "KSA Unpaid Leave Impact"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:420
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:557
 msgid "KSA accrual"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:772
+#: ksa_leave_tickets/accrual/engine.py:885
 msgid "KSA accrual (created by KSA Leave Tickets)"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:746
+#: ksa_leave_tickets/accrual/engine.py:859
 #, python-brace-format
 msgid "KSA accrual {0} for {1}: {2}"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:422
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:561
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:31
 msgid "Kind"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:189
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:326
 msgid "Labor Law"
 msgstr ""
 
 #. Option for the 'Unpaid Days Taken Off the Service' (Select) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:343
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:383
 msgid "Labor Law Article 116"
 msgstr ""
 
 #. Description of the 'Unpaid Days Taken Off the Service' (Select) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:345
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:385
 msgid "Labor Law Article 116: only the days beyond the first 20 of each unpaid leave (the number above). All Unpaid Days: exactly as HRMS Gratuity counts them, by Payroll Based On in Payroll Settings. Do Not Deduct: every day counts as service."
 msgstr ""
 
 #. Description of the 'Days of Each Unpaid Leave That Still Accrue' (Int) field
 #. in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:308
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:348
 msgid "Labor Law Article 116: the contract is suspended only for the part of an unpaid leave beyond 20 days, unless agreed otherwise. Applications that follow each other with no day between count as one leave. Applies to Leave Without Pay types only, not to partially paid leave or absences."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:304
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:441
 msgid "Labor Law Article 84: half a month's wage for each of the first five years, and a month's wage for each year after them. Parts of a year count in proportion."
 msgstr ""
 
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1090
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1130
 msgid "Labor Law Check"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:202
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:292
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:339
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:429
 msgid "Labor Law values filled in. Save to keep them."
 msgstr ""
 
 #. Label of a Datetime field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1145
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1177
 msgid "Last Run On"
 msgstr ""
 
 #. Label of a Small Text field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1153
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1185
 msgid "Last Run Summary"
 msgstr ""
 
 #. Option for the 'Read the Earnings From' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:645
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:685
 #: ksa_leave_tickets/public/js/ksa_my_page.bundle.js:237
 msgid "Last Salary Slip"
 msgstr ""
@@ -3907,16 +3993,17 @@ msgstr ""
 #. Option for the 'Monthly Wage Comes From' (Select) field in DocType 'KSA HR
 #. Settings'
 #. Option for the 'Wage Basis' (Select) field in DocType 'KSA Leave Settlement'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:364
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:404
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:154
 msgid "Last Salary Slip Gross"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:38
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:138
 #, python-brace-format
 msgid "Last run: {0}"
 msgstr ""
 
+#: ksa_leave_tickets/accrual/engine.py:1111
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:17
 msgid "Leave"
 msgstr ""
@@ -3934,13 +4021,13 @@ msgstr ""
 
 #. Label of a Link field in DocType 'KSA Leave Accrual Log'
 #. Label of a Link in the KSA Leave Tickets Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:203
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:211
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:30
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:302
 msgid "Leave Allocation"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/events.py:46
+#: ksa_leave_tickets/accrual/events.py:42
 #, python-brace-format
 msgid "Leave Allocation {0} was cancelled"
 msgstr ""
@@ -4044,7 +4131,7 @@ msgstr ""
 msgid "Leave Category"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.py:99
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.py:144
 #, python-brace-format
 msgid "Leave Category {0} not found."
 msgstr ""
@@ -4063,7 +4150,7 @@ msgid "Leave Days Only"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:417
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:457
 msgid "Leave Days Only: Salary Components"
 msgstr ""
 
@@ -4079,12 +4166,12 @@ msgid "Leave Days Paid Early"
 msgstr ""
 
 #. Label of a Link field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:423
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:463
 msgid "Leave Days Paid Early (Earning)"
 msgstr ""
 
 #. Label of a Link field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:435
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:475
 msgid "Leave Days Taken Back (Deduction)"
 msgstr ""
 
@@ -4118,7 +4205,7 @@ msgid "Leave From"
 msgstr ""
 
 #. Label of a Link field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:210
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:218
 msgid "Leave Ledger Entry"
 msgstr ""
 
@@ -4136,13 +4223,13 @@ msgid "Leave Not Booked Yet"
 msgstr ""
 
 #. Label of a Link field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:802
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:842
 msgid "Leave Payout Salary Component"
 msgstr ""
 
 #. Option for the 'Allocation Period' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1118
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1158
 msgid "Leave Period"
 msgstr ""
 
@@ -4150,7 +4237,7 @@ msgstr ""
 msgid "Leave Policy"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:420
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:557
 msgid "Leave Policy (skipped)"
 msgstr ""
 
@@ -4181,7 +4268,7 @@ msgstr ""
 #. Label of a Link field in DocType 'KSA Leave Accrual Log'
 #. Label of a Link field in DocType 'KSA Leave Salary Advance'
 #. Label of a Link field in DocType 'KSA Leave Settlement'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:69
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:70
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:107
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:96
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.js:6
@@ -4190,22 +4277,22 @@ msgstr ""
 msgid "Leave Type"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:322
+#: ksa_leave_tickets/accrual/engine.py:369
 #, python-brace-format
 msgid "Leave Type {0} is Compensatory"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:320
+#: ksa_leave_tickets/accrual/engine.py:367
 #, python-brace-format
 msgid "Leave Type {0} is Leave Without Pay"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:316
+#: ksa_leave_tickets/accrual/engine.py:363
 #, python-brace-format
 msgid "Leave Type {0} is an Earned Leave: HRMS would accrue it too (double accrual). Untick Is Earned Leave."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:311
+#: ksa_leave_tickets/accrual/engine.py:358
 #, python-brace-format
 msgid "Leave Type {0} not found"
 msgstr ""
@@ -4233,7 +4320,7 @@ msgid "Leave empty to fill with the employee and the eligible dependents."
 msgstr ""
 
 #. Description of the 'Company' (Link) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:204
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:207
 msgid "Leave empty to include every company."
 msgstr ""
 
@@ -4258,7 +4345,7 @@ msgid "Leave, Attendance and Travel"
 msgstr ""
 
 #. Label of a HTML field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:686
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:726
 msgid "Leaving Rules"
 msgstr ""
 
@@ -4312,12 +4399,12 @@ msgid "Liability due (end of service + leave)"
 msgstr ""
 
 #. Option for the 'Light or Dark' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:903
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:943
 msgid "Light"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:902
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:942
 msgid "Light or Dark"
 msgstr ""
 
@@ -4337,11 +4424,11 @@ msgid "List Scope"
 msgstr ""
 
 #. Option for the 'Mode' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:186
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:313
 msgid "Live"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:157
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:172
 msgid "Live mode: the next run posts days to Leave Allocations. Review the pre-flight list below first, then use 'Run Now' or wait for the nightly run."
 msgstr ""
 
@@ -4354,12 +4441,12 @@ msgid "Location is required to check in. Please allow location access."
 msgstr ""
 
 #. Label of a Attach Image field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:868
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:908
 msgid "Logo"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:849
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:889
 msgid "Look"
 msgstr ""
 
@@ -4384,8 +4471,8 @@ msgstr ""
 #. Option for the 'Monthly Wage Comes From' (Select) field in DocType 'KSA HR
 #. Settings'
 #. Option for the 'Wage Basis' (Select) field in DocType 'KSA Leave Settlement'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:420
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:364
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:557
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:404
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:154
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:112
 msgid "Manual"
@@ -4417,7 +4504,7 @@ msgstr ""
 msgid "Max Spouses must be at least 1 when spouses are covered"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:937
+#: ksa_leave_tickets/accrual/engine.py:1062
 #, python-brace-format
 msgid "Maximum Leave Allocation Allowed on {0} is {1}, below {2}: accrual will stop at the cap. Set it to 0 unless that is intended."
 msgstr ""
@@ -4429,7 +4516,7 @@ msgstr ""
 #. Option for the 'Document' (Select) field in DocType 'KSA Document Renewal'
 #. Label of a Int field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:73
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:586
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:626
 msgid "Medical Insurance"
 msgstr ""
 
@@ -4453,7 +4540,7 @@ msgid "Minimum Leave (Days)"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:983
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1023
 msgid "Minimum Seconds Between Two Check-ins"
 msgstr ""
 
@@ -4462,11 +4549,11 @@ msgid "Minimum Service"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:259
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:254
 msgid "Minimum Service Before Annual Leave (Months)"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:263
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:400
 msgid "Minimum Years"
 msgstr ""
 
@@ -4474,7 +4561,7 @@ msgstr ""
 msgid "Minimum service before annual leave must be between 0 and 120 months"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:129
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:266
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_register/ksa_ticket_register.py:116
 msgid "Missing"
 msgstr ""
@@ -4486,14 +4573,13 @@ msgstr ""
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
 #. Label of a HTML field in DocType 'KSA HR Settings'
 #. Label of a shortcut in the KSA Leave Tickets Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:835
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:875
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:561
 msgid "Mobile App"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:37
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:185
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:312
 msgid "Mode"
 msgstr ""
 
@@ -4502,8 +4588,8 @@ msgid "Money"
 msgstr ""
 
 #. Label of a Date field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:386
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:82
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:523
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:83
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:23
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_social_insurance/ksa_social_insurance.js:10
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:22
@@ -4513,12 +4599,12 @@ msgid "Month"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:120
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:128
 msgid "Month Entitlement (Calculated)"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:520
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:560
 msgid "Month of Joining and Month of Leaving"
 msgstr ""
 
@@ -4528,17 +4614,17 @@ msgid "Monthly Leave Accrual (Days)"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:711
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:751
 msgid "Monthly Provision"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:179
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:187
 msgid "Monthly Rate (Month End)"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1110
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1150
 msgid "Monthly Run"
 msgstr ""
 
@@ -4551,7 +4637,7 @@ msgid "Monthly Wage"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:363
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:403
 msgid "Monthly Wage Comes From"
 msgstr ""
 
@@ -4581,7 +4667,7 @@ msgstr ""
 msgid "Months Back"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:261
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:398
 msgid "Months for Each Year"
 msgstr ""
 
@@ -4623,7 +4709,7 @@ msgstr ""
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
 #. Label of a HTML field in DocType 'KSA HR Settings'
 #. Name of a Workspace
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:809
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:849
 #: ksa_leave_tickets/ksa_my_page/workspace/my_page/my_page.json:19
 msgid "My Page"
 msgstr ""
@@ -4686,7 +4772,7 @@ msgstr ""
 
 #. Description of the 'Send the Alerts by Email Too' (Check) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:491
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:531
 msgid "Needs an outgoing email account."
 msgstr ""
 
@@ -4743,7 +4829,7 @@ msgstr ""
 msgid "New System: First Insured on or After 3 July 2024"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:666
+#: ksa_leave_tickets/accrual/engine.py:759
 #, python-brace-format
 msgid "New allocation {0}"
 msgstr ""
@@ -4799,7 +4885,7 @@ msgstr ""
 msgid "No Gratuity Rule in KSA HR Settings"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:945
+#: ksa_leave_tickets/accrual/engine.py:1070
 msgid "No Leave Type is marked Is Leave Without Pay, so unpaid leave can't be detected."
 msgstr ""
 
@@ -4835,7 +4921,7 @@ msgstr ""
 msgid "No active Employee record is linked to your user. Please contact HR."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:760
+#: ksa_leave_tickets/accrual/engine.py:873
 #, python-brace-format
 msgid "No active Leave Period covers {0} for company {1}"
 msgstr ""
@@ -4854,7 +4940,7 @@ msgstr ""
 msgid "No allocation covers the relieving date, so the balance on {0} (end of the last allocation) is used."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:662
+#: ksa_leave_tickets/accrual/engine.py:755
 msgid "No allocation to correct"
 msgstr ""
 
@@ -4886,8 +4972,12 @@ msgstr ""
 msgid "No destination on the employee"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:155
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:292
 msgid "No earning component has basic or housing in its name. Choose them in the field below."
+msgstr ""
+
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:200
+msgid "No employee matches."
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.py:216
@@ -4919,7 +5009,7 @@ msgstr ""
 msgid "No leave in the next 30 days."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:418
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:555
 msgid "No problems found"
 msgstr ""
 
@@ -4961,7 +5051,7 @@ msgstr ""
 msgid "No submitted Salary Structure Assignment in this company"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:62
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:49
 msgid "No ticket policy yet. A policy says who gets a ticket, how often, for which family members and the fares."
 msgstr ""
 
@@ -4995,11 +5085,15 @@ msgstr ""
 msgid "Not Chosen"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:112
+msgid "Not Everyone Was Added"
+msgstr ""
+
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:33
 msgid "Not Posted"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:108
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:110
 msgid "Not Posted (Days)"
 msgstr ""
 
@@ -5034,10 +5128,6 @@ msgstr ""
 #: ksa_leave_tickets/ksa_mobile_app/api/payroll.py:74
 #: ksa_leave_tickets/ksa_mobile_app/utils.py:377
 msgid "Not permitted"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:82
-msgid "Not saved:"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.js:34
@@ -5089,7 +5179,7 @@ msgstr ""
 msgid "Nothing new to add. All suitable DocTypes are already in the list."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:226
+#: ksa_leave_tickets/accrual/engine.py:224
 msgid "Nothing to calculate"
 msgstr ""
 
@@ -5098,7 +5188,7 @@ msgstr ""
 msgid "Nothing to pay: the balance on the relieving date is {0} days."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:512
+#: ksa_leave_tickets/accrual/engine.py:591
 msgid "Nothing to post"
 msgstr ""
 
@@ -5120,7 +5210,7 @@ msgid "November"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.js:175
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:189
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:326
 msgid "Now"
 msgstr ""
 
@@ -5186,7 +5276,7 @@ msgstr ""
 
 #. Description of the 'Create the Provision' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:719
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:759
 msgid "On the 1st day of each month (or quarter) a provision is created and submitted for each company below, dated the last day of the previous period. An opening provision must exist first."
 msgstr ""
 
@@ -5196,13 +5286,13 @@ msgstr ""
 msgid "On: the employee can travel alone, and the family uses their tickets later in another request, until the tickets expire. Off: one request for everybody, and whoever does not travel loses the ticket."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:174
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:311
 msgid "One desk page for each employee: leave balance, tickets, contract, salary, shift, the requests they can make and where each request stands. HR can open the page of any employee."
 msgstr ""
 
 #. Description of the 'Company Accounts' (Table) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:759
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:799
 msgid "One row per company. Accounts per salary component are set on the Salary Component; the defaults here are used when a component has none. Leave accounts are needed only when leave is posted, and the Opening Counter Account only when the opening provision is posted."
 msgstr ""
 
@@ -5242,12 +5332,8 @@ msgstr ""
 msgid "Only an HR Manager can set the share of the award by hand"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:48
-msgid "Only employees without a category"
-msgstr ""
-
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:396
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:436
 msgid "Only for Leaves of at Least (Days)"
 msgstr ""
 
@@ -5288,16 +5374,16 @@ msgstr ""
 msgid "Open Entitlements"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:114
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:251
 msgid "Open It"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:176
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:313
 msgid "Open My Page"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:821
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:861
 msgid "Open My Page After Sign-in"
 msgstr ""
 
@@ -5313,7 +5399,7 @@ msgstr ""
 msgid "Open the App"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:136
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:273
 msgid "Open the Monthly Report"
 msgstr ""
 
@@ -5336,7 +5422,7 @@ msgstr ""
 msgid "Open the Settings"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:264
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:401
 msgid "Open the rule to change it"
 msgstr ""
 
@@ -5364,7 +5450,7 @@ msgid "Opening Counter Account"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:788
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:828
 msgid "Opening Provision"
 msgstr ""
 
@@ -5439,7 +5525,7 @@ msgstr ""
 #. Option for the 'Document' (Select) field in DocType 'KSA Document Renewal'
 #. Label of a Int field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:73
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:593
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:633
 msgid "Passport"
 msgstr ""
 
@@ -5459,7 +5545,7 @@ msgid "Pay With Salary Of"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:409
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:449
 msgid "Payday (Day of the Month)"
 msgstr ""
 
@@ -5524,7 +5610,7 @@ msgstr ""
 msgid "Payroll cancelled: cancel this advance or make a new one"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:986
+#: ksa_leave_tickets/accrual/engine.py:1111
 #, python-brace-format
 msgid "Payroll is based on {0}."
 msgstr ""
@@ -5561,18 +5647,18 @@ msgid "People on Leave in the Next 30 Days"
 msgstr ""
 
 #. Label of a Date field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:89
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:90
 msgid "Period End"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:659
+#: ksa_leave_tickets/accrual/engine.py:752
 #, python-brace-format
 msgid "Period already expired: posted to the new carry-forward allocation {0}"
 msgstr ""
 
 #. Description of the 'Allocation Period' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1114
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1154
 msgid "Period of each Leave Allocation the accrual creates."
 msgstr ""
 
@@ -5626,36 +5712,32 @@ msgstr ""
 
 #. Option for the 'Opening Provision' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:789
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:829
 msgid "Post entry"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:336
-msgid "Post the accrual now for every completed month that needs it?"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'EOSB Provision'
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Accrual Log'
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:88
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:108
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:116
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.js:14
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:31
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:95
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:118
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:97
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:120
 msgid "Posted"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:107
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:109
 msgid "Posted (Days)"
 msgstr ""
 
 #. Label of a Datetime field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:221
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:229
 msgid "Posted On"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:198
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:206
 msgid "Posting"
 msgstr ""
 
@@ -5665,7 +5747,7 @@ msgid "Posting Date"
 msgstr ""
 
 #. Label of a HTML field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:275
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:297
 msgid "Pre-flight"
 msgstr ""
 
@@ -5675,15 +5757,15 @@ msgstr ""
 
 #. Option for the 'Mode' (Select) field in DocType 'KSA HR Settings'
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:186
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:108
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:93
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:313
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:116
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:95
 msgid "Preview"
 msgstr ""
 
 #. Description of the 'Mode' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:182
-msgid "Preview only calculates and logs. Live posts the days to Leave Allocations."
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:309
+msgid "Preview only calculates and shows you the result. Live adds the days to the balances."
 msgstr ""
 
 #. Label of a Link field in DocType 'KSA Employment Contract'
@@ -5692,7 +5774,7 @@ msgid "Previous Contract"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:997
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1037
 msgid "Privacy"
 msgstr ""
 
@@ -5707,7 +5789,7 @@ msgid "Probation Alert Sent On"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:475
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:515
 msgid "Probation End (Days Before)"
 msgstr ""
 
@@ -5737,13 +5819,13 @@ msgstr ""
 
 #. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:293
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:333
 msgid "Proportional"
 msgstr ""
 
 #. Description of the 'Minimum Seconds Between Two Check-ins' (Int) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:980
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1020
 msgid "Protects against double taps."
 msgstr ""
 
@@ -5765,7 +5847,7 @@ msgid "Put Back the Recommended Screens"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1045
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1085
 msgid "Quick Access (pinned modules)"
 msgstr ""
 
@@ -5775,11 +5857,11 @@ msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
 #. Label of a Table field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:549
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:589
 msgid "Rates"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:133
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:270
 msgid "Rates Today"
 msgstr ""
 
@@ -5807,12 +5889,11 @@ msgid "Reached"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:644
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:684
 msgid "Read the Earnings From"
 msgstr ""
 
 #. Label of a Data field in DocType 'KSA Leave Category History'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:47
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category_history/ksa_leave_category_history.json:45
 msgid "Reason"
 msgstr ""
@@ -5830,26 +5911,26 @@ msgid "Reason for the Exception"
 msgstr ""
 
 #. Label of a Table field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:697
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:737
 msgid "Reasons for Leaving"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:360
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:497
 msgid "Recalculate"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:26
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:349
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:486
 msgid "Recalculate From Month"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1063
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1103
 msgid "Recent Requests"
 msgstr ""
 
 #. Label of a Int field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1126
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1166
 msgid "Recheck Last N Months"
 msgstr ""
 
@@ -5863,13 +5944,13 @@ msgstr ""
 
 #. Option for the 'Opening Provision' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:789
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:829
 msgid "Record only"
 msgstr ""
 
 #. Description of the 'Opening Provision' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:791
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:831
 msgid "Record only: the opening provision records each employee's balance without a journal entry (the old balance stays in the GL as it is). Post entry: books Cr provision / Dr Opening Counter Account (the old balance must be reversed first)."
 msgstr ""
 
@@ -5923,7 +6004,7 @@ msgstr ""
 #. Label of a Small Text field in DocType 'KSA Ticket Entitlement'
 #. Label of a Small Text field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:166
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:227
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:235
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:217
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:235
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:171
@@ -5963,7 +6044,7 @@ msgstr ""
 msgid "Renewed Until"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:280
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:417
 msgid "Replace the reasons and shares in the two tables with the Labor Law ones?"
 msgstr ""
 
@@ -6024,7 +6105,7 @@ msgid "Requests"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:931
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:971
 msgid "Require Location"
 msgstr ""
 
@@ -6044,7 +6125,7 @@ msgid "Requires an Annual Leave"
 msgstr ""
 
 #. Label of a Date field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:618
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:658
 msgid "Residency Alerts Sent On"
 msgstr ""
 
@@ -6083,7 +6164,7 @@ msgid "Reversal (component no longer paid)"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:108
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:116
 msgid "Reversed"
 msgstr ""
 
@@ -6112,32 +6193,32 @@ msgstr ""
 msgid "Row #{0}: {1} is required and has no default, so it stays visible."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/events.py:93
+#: ksa_leave_tickets/accrual/events.py:89
 #, python-brace-format
 msgid "Row {0} of Annual Leave Category needs a From Date."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:132
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:147
 #, python-brace-format
 msgid "Row {0}: Leave Expense Account and Leave Provision Account are required because leave is set to Calculate and post"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:138
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:153
 #, python-brace-format
 msgid "Row {0}: Opening Counter Account is required because the opening provision is set to Post entry"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:120
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:135
 #, python-brace-format
 msgid "Row {0}: account {1} does not belong to company {2}"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:122
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:137
 #, python-brace-format
 msgid "Row {0}: account {1} is a group account"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:111
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:126
 #, python-brace-format
 msgid "Row {0}: company {1} is listed more than once"
 msgstr ""
@@ -6152,7 +6233,7 @@ msgstr ""
 msgid "Row {0}: fare must be more than zero"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:126
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:141
 #, python-brace-format
 msgid "Row {0}: set both the default EOSB expense account and the default EOSB provision account, or neither"
 msgstr ""
@@ -6187,11 +6268,11 @@ msgstr ""
 msgid "Row {0}: {1} is {2} years old on the trip date"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:189
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:326
 msgid "Rule"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:308
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:445
 msgid "Rule Name"
 msgstr ""
 
@@ -6209,11 +6290,6 @@ msgstr ""
 msgid "Run Now"
 msgstr ""
 
-#. Description of the 'Enabled' (Check) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:174
-msgid "Run the monthly Saudi accrual for the leave type below."
-msgstr ""
-
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_employment_contracts/ksa_employment_contracts.py:118
 msgid "Running Contracts"
 msgstr ""
@@ -6225,7 +6301,7 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision_employee/eosb_provision_employee.json:125
 #: ksa_leave_tickets/ksa_end_of_service/report/eosb_provision_balance/eosb_provision_balance.py:155
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:236
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:351
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:391
 #: ksa_leave_tickets/public/js/ksa_my_page.bundle.js:240
 msgid "Salary"
 msgstr ""
@@ -6240,7 +6316,7 @@ msgid "Salary Component"
 msgstr ""
 
 #. Label of a Link field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:541
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:581
 msgid "Salary Component of the Employee Share"
 msgstr ""
 
@@ -6342,14 +6418,14 @@ msgstr ""
 #. Option for the 'Read the Earnings From' (Select) field in DocType 'KSA HR
 #. Settings'
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision_employee/eosb_provision_employee.json:95
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:645
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:685
 msgid "Salary Structure Assignment"
 msgstr ""
 
 #. Option for the 'Monthly Wage Comes From' (Select) field in DocType 'KSA HR
 #. Settings'
 #. Option for the 'Wage Basis' (Select) field in DocType 'KSA Leave Settlement'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:364
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:404
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:154
 msgid "Salary Structure Assignment Base"
 msgstr ""
@@ -6390,7 +6466,7 @@ msgid "Salary for {0} is already advanced by {1}"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:382
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:422
 #: ksa_leave_tickets/public/js/leave_application.js:111
 msgid "Salary in Advance"
 msgstr ""
@@ -6426,6 +6502,7 @@ msgstr ""
 
 #. Label of a Check field in DocType 'KSA Leave Category'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:42
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:27
 msgid "Same Days Every Year"
 msgstr ""
 
@@ -6455,7 +6532,11 @@ msgstr ""
 msgid "Saudi accrual up to the relieving date that the monthly run has not posted yet (Live mode only)."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:410
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:79
+msgid "Save"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:547
 msgid "Save to refresh the checks."
 msgstr ""
 
@@ -6467,18 +6548,26 @@ msgstr ""
 msgid "Saved because you are an HR Manager (exception)."
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:94
+msgid "Saving..."
+msgstr ""
+
 #. Label of a Table field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1082
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1122
 msgid "Screens"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1069
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1109
 msgid "Screens in the App"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:142
+msgid "Search by Name or Number"
+msgstr ""
+
 #. Label of a Color field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:886
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:926
 msgid "Second Color"
 msgstr ""
 
@@ -6506,7 +6595,7 @@ msgid "Select the company and posting date first"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:488
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:528
 msgid "Send the Alerts by Email Too"
 msgstr ""
 
@@ -6548,11 +6637,11 @@ msgstr ""
 msgid "Service: {0}"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:303
+#: ksa_leave_tickets/accrual/engine.py:350
 msgid "Set Accrue From Month"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:300
+#: ksa_leave_tickets/accrual/engine.py:347
 msgid "Set the Annual Leave Type"
 msgstr ""
 
@@ -6677,7 +6766,7 @@ msgstr ""
 
 #. Description of the 'Only for Leaves of at Least (Days)' (Int) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:399
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:439
 msgid "Shorter leaves are left to the button. 0 = any length."
 msgstr ""
 
@@ -6701,13 +6790,21 @@ msgstr ""
 msgid "Show All ({0})"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:114
+msgid "Show All Settings"
+msgstr ""
+
 #. Label of a Check field in DocType 'ESS Hub Form Layout'
 #: ksa_leave_tickets/ksa_mobile_app/doctype/ess_hub_form_layout/ess_hub_form_layout.json:48
 msgid "Show Attachments"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:114
+msgid "Show Basic Settings Only"
+msgstr ""
+
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1004
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1044
 msgid "Show Colleague Birthdays & Anniversaries"
 msgstr ""
 
@@ -6716,7 +6813,7 @@ msgstr ""
 msgid "Show Comments"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:95
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:232
 #: ksa_leave_tickets/public/js/ksa_people_board.bundle.js:263
 #: ksa_leave_tickets/public/js/ksa_people_board.bundle.js:276
 #: ksa_leave_tickets/public/js/ksa_people_board.bundle.js:277
@@ -6730,7 +6827,7 @@ msgid "Show at the Top"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:829
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:869
 msgid "Show the Salary"
 msgstr ""
 
@@ -6738,15 +6835,20 @@ msgstr ""
 msgid "Show the amounts"
 msgstr ""
 
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:559
+#, python-brace-format
+msgid "Show the leave allocations ({0})"
+msgstr ""
+
 #. Description of the 'App Name (Arabic)' (Data) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:862
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:902
 msgid "Shown when the app is in Arabic."
 msgstr ""
 
 #. Description of the 'Show Colleague Birthdays & Anniversaries' (Check) field
 #. in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1001
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1041
 msgid "Shows birthdays and work anniversaries of colleagues (name, photo and day only) even to employees without read access to Employee."
 msgstr ""
 
@@ -6755,9 +6857,13 @@ msgstr ""
 msgid "Signed Copy"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:61
+msgid "Since Each Employee Joined"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:108
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:91
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:116
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:93
 msgid "Skipped"
 msgstr ""
 
@@ -6771,7 +6877,7 @@ msgid "Skipped components: {0}"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:652
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:692
 msgid "Slab Calculation"
 msgstr ""
 
@@ -6785,12 +6891,12 @@ msgid "Slips for Month"
 msgstr ""
 
 #. Label of a HTML field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:506
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:546
 msgid "Social Insurance"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:501
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:541
 #: ksa_leave_tickets/setup/install.py:327
 msgid "Social Insurance (GOSI)"
 msgstr ""
@@ -6825,16 +6931,21 @@ msgstr ""
 msgid "Start Date"
 msgstr ""
 
+#. Option for the 'Add the Days' (Select) field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:276
+msgid "Start of the Month"
+msgstr ""
+
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.js:15
 #, python-brace-format
 msgid "Started in the background for {0} employee(s). Open the entitlements in a minute."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:364
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:501
 msgid "Started in the background."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:340
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:477
 msgid "Started in the background. Refresh in a minute."
 msgstr ""
 
@@ -6851,7 +6962,7 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:87
 #: ksa_leave_tickets/ksa_end_of_service/report/eosb_provision_balance/eosb_provision_balance.py:150
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:149
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:107
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:115
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:91
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:76
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:93
@@ -6875,6 +6986,26 @@ msgstr ""
 msgid "Status is {0}, not Active"
 msgstr ""
 
+#. Label of a Section Break field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:175
+msgid "Step 1: Leave Type and Start"
+msgstr ""
+
+#. Label of a Section Break field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:217
+msgid "Step 2: Days per Year"
+msgstr ""
+
+#. Label of a Section Break field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:270
+msgid "Step 3: When the Days Are Added"
+msgstr ""
+
+#. Label of a Section Break field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:292
+msgid "Step 4: Check, Then Go Live"
+msgstr ""
+
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_entitlements/ksa_ticket_entitlements.py:66
 #, python-brace-format
 msgid "Still waiting: {0}"
@@ -6886,13 +7017,13 @@ msgid "Structure components with values: {0}"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:770
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:810
 msgid "Submit Journal Entry Automatically"
 msgstr ""
 
 #. Description of the 'Count Absent Attendance as Unpaid' (Check) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:328
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:368
 msgid "Submitted Attendance marked Absent counts as an unpaid day (Half Day without a leave type as half)."
 msgstr ""
 
@@ -6902,12 +7033,12 @@ msgstr ""
 
 #. Option for the 'Slab Calculation' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:653
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:693
 msgid "Sum of all previous slabs"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1038
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1078
 msgid "Summary Tiles (leave balance, approvals, payslip, custody)"
 msgstr ""
 
@@ -6915,8 +7046,8 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:213
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:215
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:496
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1169
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:248
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1201
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:256
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:102
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:323
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.json:267
@@ -6935,7 +7066,7 @@ msgstr ""
 
 #. Description of the 'Use the Saudi Annual Leave Balance' (Check) field in
 #. DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:744
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:784
 msgid "Takes the annual leave type from the Annual Leave tab when the Gratuity Rule names none, and adds the days earned up to the provision date that the monthly accrual has not posted yet."
 msgstr ""
 
@@ -6982,12 +7113,12 @@ msgstr ""
 msgid "The annual leave this trip is for. Leave empty to use the leave that covers the departure date."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:125
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:262
 msgid "The app calculates the share of the employee and of the company from the rates below. The company's share is recorded from the report with one click."
 msgstr ""
 
 #. Description of the 'Gratuity Rule' (Link) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:639
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:679
 msgid "The award and its provision are calculated from this rule: its earnings are the wage, and its slabs are the months for each year of service."
 msgstr ""
 
@@ -7026,8 +7157,12 @@ msgstr ""
 msgid "The days changed: accrual will be recalculated for {0} employee(s) from the date they joined this category."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:46
-msgid "The days of this category start on this date. Earlier months keep the employee's previous days."
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:155
+msgid "The days of a month are added when it ends."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:159
+msgid "The days of the whole month are added on its first day."
 msgstr ""
 
 #: ksa_leave_tickets/tickets/leave.py:122
@@ -7043,7 +7178,7 @@ msgstr ""
 
 #. Description of the 'Days Posted by This Entry' (Float) field in DocType 'KSA
 #. Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:125
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:133
 msgid "The difference posted by this entry. Corrections can be negative."
 msgstr ""
 
@@ -7115,16 +7250,13 @@ msgstr ""
 msgid "The full award, whatever the reason for leaving"
 msgstr ""
 
-#. Description of the 'Threshold (Years of Service)' (Int) field in DocType
-#. 'KSA Leave Category'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:76
-msgid "The higher days start on the anniversary that completes these years (KSA Service Start Date, or Date of Joining)."
-msgstr ""
-
-#. Description of the 'Threshold (Years of Service)' (Int) field in DocType
+#. Description of the 'First Years (Years of Service)' (Int) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:247
-msgid "The higher rate starts on the anniversary day that completes these years."
+#. Description of the 'First Years (Years of Service)' (Int) field in DocType
+#. 'KSA Leave Category'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:230
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:76
+msgid "The higher days start on the day these years are completed."
 msgstr ""
 
 #: ksa_leave_tickets/contracts/plan.py:94
@@ -7143,7 +7275,7 @@ msgstr ""
 
 #. Description of the 'Reasons for Leaving' (Table) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:699
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:739
 msgid "The list HR chooses from on the Gratuity. Add, rename or remove reasons."
 msgstr ""
 
@@ -7188,7 +7320,7 @@ msgstr ""
 msgid "The probation of {0} ends on {1}. Confirm the employee, or end the contract before it."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:274
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:411
 msgid "The provision keeps counting the full award, because the reason is known only when the employee leaves."
 msgstr ""
 
@@ -7212,13 +7344,13 @@ msgstr ""
 
 #. Description of the 'Rates' (Section Break) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:551
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:591
 msgid "The row with the latest From Date counts. Add a row when GOSI changes a rate; old months keep the old rate."
 msgstr ""
 
 #. Description of the 'Slab Calculation' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:655
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:695
 msgid "The rule says Current Slab. Sum of all previous slabs: each slab's years x its own fraction, as the Labor Law does. As per Gratuity Rule: all the years x the last slab's fraction."
 msgstr ""
 
@@ -7228,7 +7360,7 @@ msgstr ""
 
 #. Description of the 'Insured Wage: Basic and Housing' (Table MultiSelect)
 #. field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:514
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:554
 msgid "The salary components counted by GOSI. Normally the basic salary and the housing allowance."
 msgstr ""
 
@@ -7253,7 +7385,7 @@ msgstr ""
 
 #. Description of the 'Probation End (Days Before)' (Int) field in DocType 'KSA
 #. HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:479
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:519
 msgid "The same before a probation ends. 0 = no alert."
 msgstr ""
 
@@ -7278,7 +7410,11 @@ msgstr ""
 msgid "The terms of contract {0} apply from {1}. The change must start after that date."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:175
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:176
+msgid "The total over the year is the same whichever you choose."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:312
 msgid "The types of request are the screens of the Mobile App tab that allow creating, so one list serves both."
 msgstr ""
 
@@ -7317,6 +7453,10 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/calculation.py:518
 #, python-brace-format
 msgid "These Rule components were skipped because their Condition in the Structure was not met: {0}"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:142
+msgid "These are the basic settings. The others follow the Labor Law or a usual value, so you can leave them."
 msgstr ""
 
 #: ksa_leave_tickets/ksa_end_of_service/calculation.py:513
@@ -7381,29 +7521,26 @@ msgstr ""
 
 #. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:293
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:333
 msgid "Threshold"
-msgstr ""
-
-#. Label of a Int field in DocType 'KSA HR Settings'
-#. Label of a Int field in DocType 'KSA Leave Category'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:250
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:72
-msgid "Threshold (Years of Service)"
-msgstr ""
-
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.py:29
-msgid "Threshold (Years of Service) can't be negative."
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:42
 msgid "Threshold years can't be negative"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:147
+msgid "Tick All in the List"
+msgstr ""
+
 #. Description of the 'Add accrual to existing manual allocations' (Check)
 #. field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1132
-msgid "Tick only after checking the list below: manual allocations (for example opening balances) will receive the monthly accrual. Allocations made by a Leave Policy are never touched."
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:301
+msgid "Tick after checking the list above: allocations made by hand (for example opening balances) will receive the days too. Allocations of a Leave Policy are never touched."
+msgstr ""
+
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:82
+msgid "Tick the employees first."
 msgstr ""
 
 #. Description of the 'Cancelled by HR' (Check) field in DocType 'KSA Ticket
@@ -7458,7 +7595,7 @@ msgid "Ticket Number"
 msgstr ""
 
 #. Label of a HTML field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:451
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:491
 msgid "Ticket Policies"
 msgstr ""
 
@@ -7549,7 +7686,7 @@ msgid "Tickets Ready to Request"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:894
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:934
 msgid "Tile Style"
 msgstr ""
 
@@ -7561,7 +7698,7 @@ msgstr ""
 
 #. Label of a Date field in DocType 'KSA Employment Contract'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:180
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:422
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:561
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_employment_contracts/ksa_employment_contracts.py:60
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_balance_reconciliation/ksa_leave_balance_reconciliation.py:33
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_presence_by_department/ksa_presence_by_department.py:56
@@ -7602,13 +7739,13 @@ msgstr ""
 msgid "Topics"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:422
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:561
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_social_insurance/ksa_social_insurance.py:49
 #: ksa_leave_tickets/public/js/ksa_my_page.bundle.js:163
 msgid "Total"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:133
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:270
 msgid "Total %"
 msgstr ""
 
@@ -7679,7 +7816,7 @@ msgstr ""
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/contracts/plan.py:362
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:315
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:442
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:482
 #: ksa_leave_tickets/public/js/ksa_my_page.bundle.js:193
 msgid "Travel Tickets"
 msgstr ""
@@ -7718,7 +7855,7 @@ msgstr ""
 msgid "Try Again"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/events.py:96
+#: ksa_leave_tickets/accrual/events.py:92
 #, python-brace-format
 msgid "Two annual leave categories start on {0}. Keep one row per date."
 msgstr ""
@@ -7740,31 +7877,31 @@ msgid "Undone"
 msgstr ""
 
 #. Option for the 'Tile Style' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:895
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:935
 msgid "Unified"
 msgstr ""
 
 #. Description of the 'Tile Style' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:891
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:931
 msgid "Unified: every tile uses the brand color (calm, professional). Colorful: each module keeps its own color."
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:166
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:174
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:27
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:109
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:111
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:18
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:85
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_unpaid_leave_impact/ksa_unpaid_leave_impact.py:86
 msgid "Unpaid Days"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:292
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:332
 msgid "Unpaid Days Method"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:342
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:382
 msgid "Unpaid Days Taken Off the Service"
 msgstr ""
 
@@ -7773,14 +7910,14 @@ msgid "Unpaid Days by Month"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:143
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:151
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:29
-#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:118
+#: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_accrual_statement/ksa_leave_accrual_statement.py:120
 msgid "Unpaid Deduction"
 msgstr ""
 
 #. Label of a Tab Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:280
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:320
 msgid "Unpaid Leave"
 msgstr ""
 
@@ -7788,7 +7925,7 @@ msgstr ""
 msgid "Unpaid Leave Applications"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:389
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:526
 msgid "Unpaid days"
 msgstr ""
 
@@ -7809,18 +7946,26 @@ msgstr ""
 msgid "Unsupported action"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:148
+msgid "Untick All"
+msgstr ""
+
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:29
+msgid "Untick if the days go up after some years."
+msgstr ""
+
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:796
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:836
 msgid "Unused Leave Paid at the End (Labor Law Article 111)"
 msgstr ""
 
 #. Label of a Select field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:736
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:776
 msgid "Unused Leave in the Provision"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1056
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1096
 msgid "Upcoming (holidays, birthdays, anniversaries)"
 msgstr ""
 
@@ -7843,12 +7988,12 @@ msgstr ""
 msgid "Use <b>Load Fields</b> to list every field of the DocType, then hide, rename or highlight what you need (up to 6 highlights). Hiding is cosmetic: who may read a field is still decided by Frappe permissions."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:198
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:335
 msgid "Use the Labor Law Values"
 msgstr ""
 
 #. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:747
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:787
 msgid "Use the Saudi Annual Leave Balance"
 msgstr ""
 
@@ -7864,7 +8009,7 @@ msgstr ""
 
 #. Description of the 'Monthly Wage Comes From' (Select) field in DocType 'KSA
 #. HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:360
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:400
 msgid "Used by the end-of-service leave settlement, the salary paid early and the leave liability. Gratuity Rule Components: the earnings listed in the Gratuity Rule (basic, housing...), the same wage as the end of service. Manual: typed on each settlement."
 msgstr ""
 
@@ -7917,7 +8062,7 @@ msgid "Visibility"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:356
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:396
 msgid "Wage"
 msgstr ""
 
@@ -7991,13 +8136,13 @@ msgid "What This Contract Changes"
 msgstr ""
 
 #. Description of the 'Screens' (Table) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1084
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1124
 msgid "What employees see in the app and in which order. A screen shows only to people whose role may read it."
 msgstr ""
 
 #. Description of the 'Show the Salary' (Check) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:826
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:866
 msgid "What employees see of their own: the basic salary and the last salary slip."
 msgstr ""
 
@@ -8007,13 +8152,13 @@ msgid "What one contract changed on the employee, and how to undo it."
 msgstr ""
 
 #. Label of a HTML field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:664
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:704
 msgid "What the Rule Says"
 msgstr ""
 
 #. Description of the 'Month Entitlement (Calculated)' (Float) field in DocType
 #. 'KSA Leave Accrual Log'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:117
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_accrual_log/ksa_leave_accrual_log.json:125
 msgid "What the whole month is worth after the unpaid days."
 msgstr ""
 
@@ -8025,23 +8170,28 @@ msgstr ""
 
 #. Description of the 'Add New DocTypes Automatically' (Check) field in DocType
 #. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1073
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1113
 msgid "When a new custom DocType is created, publish it to the app automatically."
 msgstr ""
 
+#. Label of a HTML field in DocType 'KSA HR Settings'
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:287
+msgid "When the Days Are Added"
+msgstr ""
+
 #. Option for the 'Create It' (Select) field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:388
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:428
 msgid "When the Employee Asks"
 msgstr ""
 
 #. Description of the 'Read the Earnings From' (Select) field in DocType 'KSA
 #. HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:647
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:687
 msgid "Where the employee's salary comes from. Salary Structure Assignment: base and formulas of the employee's Salary Structure, no Salary Slip needed. Last Salary Slip: the latest submitted Salary Slip. If the chosen source has nothing for an employee, the other one is used."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:49
-msgid "Which Employees (leave empty for all active)"
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:49
+msgid "Who Gets These Days"
 msgstr ""
 
 #: ksa_leave_tickets/public/js/ksa_people_board.bundle.js:327
@@ -8081,7 +8231,7 @@ msgstr ""
 
 #. Option for the 'Unpaid Days Method' (Select) field in DocType 'KSA HR
 #. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:293
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:333
 msgid "Whole Month Only"
 msgstr ""
 
@@ -8145,10 +8295,14 @@ msgstr ""
 msgid "Without a Wage"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:144
+msgid "Without a category only"
+msgstr ""
+
 #. Option for the 'Document' (Select) field in DocType 'KSA Document Renewal'
 #. Label of a Int field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:73
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:575
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:615
 msgid "Work Permit"
 msgstr ""
 
@@ -8161,12 +8315,12 @@ msgid "Work went on without a renewal: open-ended"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:958
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:998
 msgid "Workplace Latitude"
 msgstr ""
 
 #. Label of a Float field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:966
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:1006
 msgid "Workplace Longitude"
 msgstr ""
 
@@ -8186,7 +8340,7 @@ msgstr ""
 msgid "Year"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:677
+#: ksa_leave_tickets/accrual/engine.py:776
 #, python-brace-format
 msgid "Year already carried forward: posted to the current allocation {0}"
 msgstr ""
@@ -8198,11 +8352,15 @@ msgstr ""
 msgid "Years"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:262
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:399
 msgid "Years Are Counted By"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:256
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.py:29
+msgid "Years of service can't be negative."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:393
 #, python-brace-format
 msgid "Years {0} to {1}: {2} of a month's wage for each year"
 msgstr ""
@@ -8372,6 +8530,7 @@ msgid "two thirds of the award"
 msgstr ""
 
 #: ksa_leave_tickets/contracts/plan.py:86
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:525
 #: ksa_leave_tickets/public/js/ksa_people_board.bundle.js:313
 #, python-brace-format
 msgid "until {0}"
@@ -8387,17 +8546,23 @@ msgstr ""
 msgid "{0} (the company's list)"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/events.py:53
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:20
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:38
+#, python-brace-format
+msgid "{0} Days"
+msgstr ""
+
+#: ksa_leave_tickets/accrual/events.py:49
 #, python-brace-format
 msgid "{0} KSA accrual entries were linked to this allocation and are now marked Reversed. The next accrual run will post those months again."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:964
+#: ksa_leave_tickets/accrual/engine.py:1089
 #, python-brace-format
 msgid "{0} allocation(s) come from a Leave Policy. They already hold the yearly days, so those months are skipped (no double count). Exclude these employees or cancel the policy allocations."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:943
+#: ksa_leave_tickets/accrual/engine.py:1068
 #, python-brace-format
 msgid "{0} allows a negative balance."
 msgstr ""
@@ -8428,7 +8593,7 @@ msgstr ""
 msgid "{0} children"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:120
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:257
 #, python-brace-format
 msgid "{0} comes from your salary structures, and the report compares it with the calculated amount."
 msgstr ""
@@ -8446,7 +8611,7 @@ msgid "{0} days"
 msgstr ""
 
 #: ksa_leave_tickets/contracts/plan.py:252
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:56
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:11
 #, python-brace-format
 msgid "{0} days every year"
 msgstr ""
@@ -8456,9 +8621,14 @@ msgstr ""
 msgid "{0} days left"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:198
+#, python-brace-format
+msgid "{0} days now"
+msgstr ""
+
 #: ksa_leave_tickets/contracts/plan.py:253 ksa_leave_tickets/ksa_law.py:152
 #: ksa_leave_tickets/ksa_law.py:157
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:57
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:12
 #, python-brace-format
 msgid "{0} days, then {1} after {2} years"
 msgstr ""
@@ -8476,6 +8646,11 @@ msgstr ""
 #: ksa_leave_tickets/public/js/ksa_people_board.bundle.js:286
 #, python-brace-format
 msgid "{0} employees"
+msgstr ""
+
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:109
+#, python-brace-format
+msgid "{0} employees are in {1} now."
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_social_insurance/ksa_social_insurance.js:55
@@ -8498,7 +8673,7 @@ msgstr ""
 msgid "{0} employees loaded"
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:268
+#: ksa_leave_tickets/accrual/engine.py:315
 #, python-brace-format
 msgid "{0} employees, {1} months, {2} posted ({3} corrections, {4} days), {5} skipped, {6} preview, {7} new-year allocations, {8} errors"
 msgstr ""
@@ -8523,7 +8698,7 @@ msgstr ""
 msgid "{0} for {1} employees."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:113
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:250
 #, python-brace-format
 msgid "{0} has no account for: {1}"
 msgstr ""
@@ -8533,37 +8708,37 @@ msgstr ""
 msgid "{0} insured employees"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:88
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:90
 #, python-brace-format
 msgid "{0} is Leave Without Pay"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:90
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:92
 #, python-brace-format
 msgid "{0} is a Compensatory leave type"
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:111
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:248
 #, python-brace-format
 msgid "{0} is added to every salary slip with the calculated amount."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:84
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.py:86
 #, python-brace-format
 msgid "{0} is an Earned Leave. HRMS would add its own monthly days on top of this accrual. Untick 'Is Earned Leave' on the Leave Type, or choose another one."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:121
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:258
 #, python-brace-format
 msgid "{0} is in no active salary structure, so nothing is deducted."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:110
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:247
 #, python-brace-format
 msgid "{0} is in these salary structures already: {1}. Their amount stays as it is, and the report compares it with the calculated one."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:941
+#: ksa_leave_tickets/accrual/engine.py:1066
 #, python-brace-format
 msgid "{0} is not carried forward: unused days lapse at the end of each allocation period."
 msgstr ""
@@ -8578,6 +8753,11 @@ msgstr ""
 msgid "{0} is not one of the reasons in KSA HR Settings"
 msgstr ""
 
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:109
+#, python-brace-format
+msgid "{0} is saved."
+msgstr ""
+
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:63
 #, python-brace-format
 msgid "{0} is unpaid leave; there is no salary to pay in advance"
@@ -8588,7 +8768,7 @@ msgstr ""
 msgid "{0} joined in {1}: there is no earlier salary to add the leave days to. Use Whole Month."
 msgstr ""
 
-#: ksa_leave_tickets/accrual/engine.py:970
+#: ksa_leave_tickets/accrual/engine.py:1095
 #, python-brace-format
 msgid "{0} manual allocation(s) exist from {1}. They will be skipped until you tick 'Add accrual to existing manual allocations'. Make sure they hold only opening balances."
 msgstr ""
@@ -8629,7 +8809,7 @@ msgstr ""
 msgid "{0} must be more than 0 and at most 366."
 msgstr ""
 
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:94
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:231
 #, python-brace-format
 msgid "{0} of {1} employees have no nationality group yet."
 msgstr ""
@@ -8642,6 +8822,11 @@ msgstr ""
 #: ksa_leave_tickets/residency/alerts.py:44
 #, python-brace-format
 msgid "{0} of {1} ends on {2} ({3} days left)."
+msgstr ""
+
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:186
+#, python-brace-format
+msgid "{0} of {1} ticked"
 msgstr ""
 
 #: ksa_leave_tickets/contracts/daily.py:119
@@ -8667,6 +8852,11 @@ msgstr ""
 #: ksa_leave_tickets/tickets/entitlements.py:87
 #, python-brace-format
 msgid "{0} spouses"
+msgstr ""
+
+#: ksa_leave_tickets/public/js/ksa_leave_category.bundle.js:20
+#, python-brace-format
+msgid "{0} then {1} Days"
 msgstr ""
 
 #: ksa_leave_tickets/public/js/ksa_people_board.bundle.js:312
@@ -8715,6 +8905,16 @@ msgstr ""
 #: ksa_leave_tickets/public/js/leave_application.js:109
 #, python-brace-format
 msgid "{0}: Payroll Entry {1}. Continue there: Create Salary Slips, then Submit."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.py:155
+#, python-brace-format
+msgid "{0}: another category starts on the same date."
+msgstr ""
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.py:152
+#, python-brace-format
+msgid "{0}: has a category already. Choose the date the new one starts."
 msgstr ""
 
 #: ksa_leave_tickets/wages.py:75

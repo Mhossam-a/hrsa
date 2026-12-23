@@ -7,6 +7,27 @@
 - **The details of each employee** are on their record, in the **Saudi HR** tab.
 - **Each tab above is one topic:** the short version first, the details below it. Click a heading to open it.
 
+## The first time: start with these only
+
+Leave works after these four steps. Everything else stands on its own and can wait.
+
+1. **The annual leave type:** make sure **Is Earned Leave** is off ([why](#hrms)).
+2. **Turn it on:** [4 steps on the settings screen](leave.md#leave-settings), and leave it on **Preview**.
+3. **Categories:** if [some people get 21 days and others 30](leave.md#categories).
+4. **Check the numbers, then switch to Live.**
+
+**After that, each subject when you need it:**
+
+| You want | What you do | Explained in |
+|---|---|---|
+| A contract for each employee with salary, leave, tickets and shift | Employment contract | [Contracts](contract.md#contract) |
+| Travel tickets | Destinations, then the ticket policy and fares | [Tickets](tickets.md#ticket-policy) |
+| Salary before a leave | A monthly salary structure for each employee | [Salary](salary.md#wage) |
+| An alert before an Iqama ends | Expiry dates on each employee | [Iqamas](residency.md#residency) |
+| Social insurance | Nationality group, and the basic and housing components | [Insurance](insurance.md#insurance) |
+| End-of-service award | The Saudi Gratuity Rule and the provision accounts | [End of service](leaving.md#eosb) |
+| The mobile app | Check the screens and send employees the link | [Mobile](pages.md#mobile) |
+
 ## Where the screens are
 
 - **ERPNext 16:** open **Frappe HR**; **KSA HR** is the last icon in the side bar.
@@ -24,26 +45,11 @@
 | **Automatic Records** (folded) | Records the system makes by itself | Only to check |
 | **Reports** (folded) | All reports | |
 
-## The first time: steps in order
-
-| # | Step | Where |
-|---|---|---|
-| 1 | Annual leave type and unpaid leave type | Leave Type |
-| 2 | Monthly salary structure assigned to employees | Salary Structure / Assignment |
-| 3 | Leave settings in **Preview** mode | KSA HR Settings |
-| 4 | Opening balances (if any) | Leave Allocation |
-| 5 | Review the pre-flight list and the accrual statement, then switch to **Live** | KSA HR Settings |
-| 6 | Destinations | KSA Ticket Destination |
-| 7 | Ticket policy and fares | KSA Ticket Policy |
-| 8 | A contract for each employee: salary, leave category, tickets and shift | KSA Employment Contract |
-| 9 | Nationality group and expiry dates of each employee, and the basic and housing components | Employee, and KSA HR Settings, Insurance and Residency tab |
-| 10 | The Saudi Gratuity Rule and the provision accounts | KSA HR Settings, End of Service tab |
-| 11 | Check the screens shown on phones and send employees the link | KSA HR Settings, Mobile App tab |
-| 12 | Make sure the scheduler is running | System Settings / bench |
-
 <a id="settings"></a>
 
 ## The settings screen, tab by tab
+
+The screen opens with the **basic settings**. The **Unpaid Leave** and **Advanced** tabs and the other fields appear when you press **Show All Settings**; they follow the Labor Law or a usual value.
 
 | Tab | What is in it | Explained in |
 |---|---|---|

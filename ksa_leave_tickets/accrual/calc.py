@@ -1,20 +1,23 @@
 """Pure accrual arithmetic. No database access, so every rule here is unit-tested directly.
 
-For one employee and one calendar month::
+For one employee and one period (a calendar month, or a month counted from the joining day)::
 
-    accrued = sum over each day d of the month:  rate(d) / N * employed(d) * (1 - unpaid(d))
+    accrued = sum over each day d of the period:  rate(d) / N * employed(d) * (1 - unpaid(d))
 
 * ``rate(d)``     monthly rate on that day: ``days_before / 12`` until the service anniversary
                   that completes ``threshold_years``, ``days_after / 12`` from that day on.
                   The three numbers come from the employee's leave category on that day (a dated
                   ``timeline`` of ``Entitlement``), or from the settings when no category applies.
-* ``N``           number of days in the month (28 to 31).
+* ``N``           number of days in the full period (28 to 31).
 * ``employed(d)`` 1 between the date of joining and the relieving date, 0 outside.
 * ``unpaid(d)``   0 to 1: 1 for a full unpaid day, 0.5 for a half day.
 
 ``Whole Month Only`` and ``Threshold`` change how the unpaid part is applied; see ``accrue_month``.
 ``Article 116`` is proportional, but the first N days of each unpaid leave are not unpaid days at
 all (the contract is suspended only beyond them); ``split_article_116`` removes them first.
+
+When the days reach the balance is a separate choice (``TIMINGS``). It decides the periods and the
+last day counted, never the size of a day, so every choice gives the same days over a year.
 """
 
 from __future__ import annotations
@@ -31,6 +34,12 @@ WHOLE_MONTH = "Whole Month Only"
 THRESHOLD = "Threshold"
 ARTICLE_116 = "Article 116"
 METHODS = (PROPORTIONAL, WHOLE_MONTH, THRESHOLD, ARTICLE_116)
+
+END_OF_MONTH = "End of the Month"
+START_OF_MONTH = "Start of the Month"
+JOINING_DAY = "Joining Day of Each Month"
+EVERY_DAY = "Every Day"
+TIMINGS = (END_OF_MONTH, START_OF_MONTH, JOINING_DAY, EVERY_DAY)
 
 
 @dataclass
@@ -77,6 +86,7 @@ class MonthResult:
 	period_start: date
 	period_end: date
 	days_in_period: int
+	through: date | None = None
 	employed_days: float = 0.0
 	unpaid_days: float = 0.0
 	service_years: int = 0
@@ -86,6 +96,7 @@ class MonthResult:
 	deduction: float = 0.0
 	accrued: float = 0.0
 	excused_days: float = 0.0
+	available_from: date | None = None  # set by the engine: when the days enter the balance
 	breakdown: str = ""
 	segments: list = field(default_factory=list)
 
@@ -120,6 +131,82 @@ def add_years(d: date, years: int) -> date:
 		return d.replace(year=d.year + years, day=28)
 
 
+@dataclass(frozen=True)
+class Period:
+	"""Days ``start`` to ``end``. One day is worth the monthly rate divided by ``days``: the length of
+	the period, or of the whole month when this is only a part of it (see ``piece``)."""
+
+	start: date
+	end: date
+	days: int
+
+
+def service_month(day: date, joining: date) -> tuple[date, date]:
+	"""First and last day of the month of service that contains ``day``. Joined on the 31st: the
+	month starts on the last day of shorter months."""
+
+	def anchor(index: int) -> date:
+		first = add_months(joining, index)
+		return first.replace(day=min(joining.day, month_end(first).day))
+
+	index = (day.year - joining.year) * 12 + day.month - joining.month
+	if anchor(index) > day:
+		index -= 1
+	return anchor(index), anchor(index + 1) - timedelta(days=1)
+
+
+def period_of(day: date, timing: str, joining: date) -> Period:
+	start, end = service_month(day, joining) if timing == JOINING_DAY else (month_start(day), month_end(day))
+	return Period(start, end, (end - start).days + 1)
+
+
+def granted_through(on: date, timing: str, joining: date) -> date:
+	"""The last day whose entitlement is in the balance on ``on``."""
+	if timing == START_OF_MONTH:
+		return month_end(on)
+	if timing == EVERY_DAY:
+		return on - timedelta(days=1)  # the nightly run adds the day that has just ended
+	return period_of(on, timing, joining).start - timedelta(days=1)
+
+
+def piece(start: date, end: date, full: Period) -> Period:
+	"""``full``, or the part of it that is left. A part inside one calendar month is a share of that
+	month, so it and the days before it, posted by calendar month, add up to one whole month."""
+	if (start, end) == (full.start, full.end):
+		return full
+	same_month = month_start(start) == month_start(end)
+	return Period(start, end, month_end(start).day if same_month else full.days)
+
+
+def uncovered(first: date, last: date, covered, timing: str, joining: date) -> list[Period]:
+	"""The periods between ``first`` and ``last`` without the days in ``covered`` ((start, end)
+	pairs, already posted). This is what makes changing the timing safe: the new periods start on
+	the first day that was never posted, so no day is counted twice and none is lost."""
+	covered = sorted(covered)
+	out = []
+	day = first
+	while day <= last:
+		full = period_of(day, timing, joining)
+		start = day
+		for a, b in covered:
+			if b < start or a > full.end:
+				continue
+			if a > start:
+				out.append(piece(start, a - timedelta(days=1), full))
+			start = b + timedelta(days=1)
+		if start <= full.end:
+			out.append(piece(start, full.end, full))
+		day = full.end + timedelta(days=1)
+	return [p for p in out if p.start <= last]
+
+
+def period_label(start: date, end: date) -> str:
+	"""2026-03 for a whole calendar month, otherwise both dates."""
+	if start == month_start(start) and end == month_end(start):
+		return start.strftime("%Y-%m")
+	return f"{start} : {end}"
+
+
 def completed_years(start: date, on: date) -> int:
 	if on < start:
 		return 0
@@ -139,7 +226,31 @@ def accrue_month(
 	excused: dict | None = None,
 	timeline: list | None = None,
 ) -> MonthResult:
-	"""Accrual for the calendar month that contains ``period``.
+	"""Accrual for the calendar month that contains ``period``. See ``accrue_period``."""
+	return accrue_period(
+		period_of(period, END_OF_MONTH, joining_date),
+		joining_date,
+		service_start=service_start,
+		relieving_date=relieving_date,
+		unpaid=unpaid,
+		rules=rules,
+		excused=excused,
+		timeline=timeline,
+	)
+
+
+def accrue_period(
+	period: Period,
+	joining_date: date,
+	service_start: date | None = None,
+	relieving_date: date | None = None,
+	unpaid: dict | None = None,
+	rules: Rules | None = None,
+	excused: dict | None = None,
+	timeline: list | None = None,
+	through: date | None = None,
+) -> MonthResult:
+	"""Accrual for the days of ``period`` up to ``through`` (the whole period when it is empty).
 
 	``timeline`` is the employee's leave categories (``Entitlement`` rows, any order). Days before
 	the first row, or every day when it is empty, use the days in ``rules``.
@@ -155,9 +266,9 @@ def accrue_month(
 	excused = excused or {}
 	service_start = service_start or joining_date
 
-	start, end = month_start(period), month_end(period)
-	n = end.day
-	res = MonthResult(period_start=start, period_end=end, days_in_period=n)
+	start, n = period.start, period.days
+	end = min(period.end, through) if through else period.end
+	res = MonthResult(period_start=start, period_end=period.end, days_in_period=n, through=end)
 
 	timeline = sort_timeline(timeline)
 

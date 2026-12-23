@@ -2,135 +2,119 @@
 
 **In short**
 
-- The system adds each employee's leave days **every month by itself**: 21 days a year, and 30 after 5 years.
-- Start in **Preview**: it calculates and shows you without touching a balance. Check it, then switch to **Live**.
-- A person or a group with another contract? Give them a **leave category** and leave the general numbers alone.
-- Unpaid leave lowers the accrual after its first 20 days (Article 116). You can change that.
+- The system adds annual leave days to each employee's balance **by itself**: 21 days a year, and 30 after 5 years.
+- Some people get 21 days and others 30? Add a **leave category** and tick its employees.
+- You choose when the days are added: **at the start of the month, at its end, on the joining day, or every day**.
+- Start in **Preview** to see the result without changing a balance, then switch to **Live**.
 
 <a id="leave-settings"></a>
 
-## Turning the accrual on
+## Turn it on in 4 steps
 
-| Field | Meaning | Suggested |
-|---|---|---|
-| **Enabled** | Runs the monthly accrual. When off, the nightly job does nothing | On |
-| **Mode** | **Preview** only calculates and writes the accrual log; balances are not touched. **Live** posts the days to Leave Allocations | Start in Preview, review, then Live |
-| **Annual Leave Type** | The leave type that receives the days. A normal type (not Earned, not unpaid, not compensatory) | "Annual Leave" |
-| **Company** | Whose employees accrue. Empty = every company | Your company |
-| **Accrue From Month** | First month to calculate, saved as its first day. Any balance before it must come from an opening (manual) Leave Allocation | The month you start |
-| **Allocation Period** (Advanced tab) | Period of the Leave Allocations the app creates. **Calendar Year** = 1 Jan to 31 Dec. **Leave Period** follows the active HRMS Leave Period | Calendar Year |
-| **Add accrual to existing manual allocations** (Advanced tab) | Manual allocations (such as opening balances) get the monthly accrual only when this is ticked. Tick it after checking they hold only opening balances | Tick after review |
+Open **KSA HR Settings**, **Annual Leave** tab. The steps are in the same order on the screen:
 
-**Opening balance example:** you start in January 2027 and an employee has 12.5 days left from 2026.
+1. **Leave type and start:** tick **Enabled**, choose the **Annual Leave Type**, and enter **Accrue From Month**: the first month the system calculates.
+2. **Days per year:** the values you find are the Labor Law: 21, and 30 after 5 years. If some people have other days, [give them a category](#categories).
+3. **When the days are added:** choose in **Add the Days** ([the difference](#timing)).
+4. **Check, then go live:** leave **Mode** on **Preview**, save, and press **Run Now**. Check the numbers in the **Accrual Statement**. When they are right, set **Mode** to **Live** and save.
 
-1. Make a manual **Leave Allocation** for the annual leave type, 01-01-2027 to 31-12-2027, 12.5 days, and submit it.
-2. In the settings: Accrue From Month = 01-01-2027, and tick **Add accrual to existing manual allocations**.
-3. Every month 1.75 (or 2.5) days are added to that allocation.
-
-## Days per Year (Labor Law Article 109)
-
-| Field | Default | Meaning |
-|---|---|---|
-| **Days per Year Before Threshold** | 21 | 21 ÷ 12 = **1.75** days a month |
-| **Days per Year After Threshold** | 30 | 30 ÷ 12 = **2.5** days a month |
-| **Threshold (Years of Service)** | 5 | The higher rate starts on the exact anniversary day, not at the start of the month |
-
-**Example:** an employee completes 5 years on 10-07-2026. July has 31 days: 9 days at 1.75 and 22 days at 2.5.
-9 × 1.75 ÷ 31 + 22 × 2.5 ÷ 31 = **2.282** days.
-
-Years of service count from **KSA Service Start Date** on the employee, or the **Date of Joining** when it is empty.
-
-These numbers are the **default** for everyone. For a group whose contract differs (for example 30 days from the first year), create a **leave category** (next section) instead of changing them here.
-
-## Minimum service before annual leave
-
-| Field | Meaning | Default |
-|---|---|---|
-| **Minimum Service Before Annual Leave (Months)** | An annual leave can start only after this many months from the **KSA Service Start Date** (or the Date of Joining). 0 = no limit | 0 |
-
-- **Example:** joined 15-03-2026 and the setting is 3. A leave starting on 10-06-2026 is refused with the message "Annual leave can start from 15-06-2026"; a leave from 15-06-2026 is accepted.
-- The rule applies to the annual leave type only, and also to requests from the mobile app.
-- **HR Manager** (and System Manager) gets a warning instead of an error, for an agreed exception. The approver can then approve it even without the HR Manager role. Changing the start date checks the rule again.
-- It works even when the accrual is off. Days still accrue from the first month; only **using** them waits.
+> The screen opens with the basic settings only. The others follow the Labor Law and you don't have to touch them. To see them, press **Show All Settings**.
 
 <a id="categories"></a>
 
-## Annual leave categories (KSA Leave Category)
+## 21 days for some, 30 for others
 
-A small form for each group of employees whose days differ from the law. The categories are listed on the **Annual Leave** tab, with a button to add one. Employees with no category get the settings' days (21, then 30 after 5 years).
+On the **Annual Leave** tab, press **Add a Leave Category**:
 
-| Field | Meaning |
+1. Enter the **Days per Year**, for example 30. The name fills in by itself and you can change it.
+2. Leave **Same Days Every Year** ticked if the days are the same from the first year. Untick it if they go up after some years.
+3. Tick the employees in the list. You can search by name or choose a department, and each employee shows the days they have now.
+4. Save.
+
+| What you want | What you do |
 |---|---|
-| **Category Name** | For example "Managers 30 days" |
-| **Same Days Every Year** | Tick when the group gets the same days from the first year (no step after 5 years) |
-| **Days per Year** | Days a year (before the threshold, or every year when ticked) |
-| **Days per Year After Threshold** and **Threshold** | For a category with its own step, for example 25 days, then 35 after 3 years |
+| Employees with 30 days from the first year | A category of 30 days, and tick them |
+| Employees with 21 days, then 30 after 5 years | Nothing: that is what anyone without a category gets |
+| Employees with 21 days always | A category of 21 days, the same every year. You get a warning, because the law gives 30 after 5 years |
+| 25 days, then 35 after 3 years | Untick **Same Days Every Year** and enter 25, 35 and 3 |
 
-**Examples**
+- **More employees later:** the **Add Employees** button next to the category.
+- **A promotion that changes the days:** **Add Employees** on the new category, with **From a Date** set to the date of the promotion. The months before it stay as they are.
+- **One exception:** the same way, or the **Annual Leave Category** table on the employee. Write the reason in **Reason**.
+- **Changing the days of a category in use:** the system recalculates its employees and posts the difference as a correction.
 
-| Category | Setup |
-|---|---|
-| 30 days from day one | Same Days Every Year ✔, Days per Year = 30 |
-| The law (21, then 30) | No category needed: it is the default |
-| 25, then 35 after 3 years | Days per Year = 25, After = 35, Threshold = 3 |
+<a id="timing"></a>
 
-**Putting employees in a category**
+## When the days are added
 
-- **One employee:** on the Employee, table **Annual Leave Category**: category, **From Date** and a reason.
-- **A group:** on the category, button **Assign to Employees**: pick the start date and filter by company, department, branch, grade, designation or employment type. "Only employees without a category" is ticked by default.
+| Choice | When | Suits |
+|---|---|---|
+| **End of the Month** (the default) | The days of January are added in the night of 1 February | Giving only what was already worked |
+| **Start of the Month** | All the days of January are added on 1 January | A balance that is ready from the first day |
+| **Joining Day of Each Month** | Joined on the 15th: days are added on the 15th of every month | Counting by months of service |
+| **Every Day** | Every night, the share of the day that has ended | A balance that is right on any day |
 
-**When the category changes (a promotion, for example)**, add a **new row** with the date of the change; don't edit the old row. Months before the date keep the old days, months after use the new ones, and a month that changes in the middle is split by days.
+**Example:** an employee with 21 days a year, joined on a 15th, with a balance of zero on 1 January. The balance on 20 February:
 
-**Exception:** one employee with a different contract gets a row with another category and the reason in **Reason**, kept on the employee record.
+| Choice | Balance | Why |
+|---|---|---|
+| **End of the Month** | 1.75 | January only; February has not ended |
+| **Start of the Month** | 3.5 | January and February |
+| **Joining Day of Each Month** | 2.54 | 1 January to 14 February |
+| **Every Day** | 2.938 | 1 January to 19 February |
 
-**Changing the days of an existing category** recalculates every employee in it from the date they joined it, and posts the difference as corrections. To start new days from a date only, create a new category and add it with that From Date.
+- The total over the year is the same in all four: 21 days.
+- **You can change the choice at any time.** What was added stays, and the new timing starts from the first day that was not added yet, so no day is counted twice or lost.
+- **Days added at the start of the month, and then the employee leaves or takes unpaid leave?** The difference is taken back by itself as a correction.
+- **A settlement in the middle of a month** pays the days up to the last working day, whichever you chose.
 
-**Below the law:** days below Article 109 (21, and 30 after 5 years) save with a warning. Use that only for a justified case.
+## Balances from before the system
 
-The **KSA Service Milestones** report reads each employee's category: employees with the same days every year don't appear, and a category with its own threshold shows that threshold.
+Example: you start in January 2027 and an employee has 12.5 days left from 2026.
+
+1. Make a **Leave Allocation** from 01-01-2027 to 31-12-2027 with 12.5 days, and submit it.
+2. In the settings, **Accrue From Month** = 01-01-2027.
+3. Check the list in step 4 and tick **Add accrual to existing manual allocations**. Without it nothing is added to an allocation made by hand.
+
+## Minimum service before the first leave
+
+**Minimum Service Before Annual Leave (Months)**: with 12, an employee can't take annual leave before completing a year. 0 means no limit.
+
+- The days still count from the first month. Only **using** them waits.
+- An **HR Manager** gets a warning instead of an error, so an exception is possible.
 
 <a id="unpaid"></a>
 
-## Unpaid leave
+## What unpaid leave changes
 
-**Effect on annual leave:**
+**The default (Labor Law Article 116):** the first 20 days of each unpaid leave count as usual. No days are earned for the rest.
 
-| Field | Meaning |
-|---|---|
-| **Unpaid Days Method** | How unpaid leave reduces the accrual (examples below) |
-| **Ignore First N Unpaid Days per Month** | Threshold method only: the first N unpaid days of a month are not counted |
-| **Days of Each Unpaid Leave That Still Accrue** | Article 116 (default 20): the first N days of each unpaid leave still accrue. The end of service uses the same number |
-| **Count Partially Paid Leave** | Partially paid leave reduces the accrual by its unpaid share. Half pay = half an unpaid day for each day |
-| **Count Absent Attendance as Unpaid** | Submitted Attendance marked Absent counts as an unpaid day; Half Day without a leave type counts as half |
+**Example:** an employee with 1.75 days a month takes unpaid leave from 6 April to 10 May (35 days).
 
-**The four methods:** April (30 days), 1.75 days a month, one unpaid leave of 10 days.
-
-| Method | Calculation | Accrued |
+| Month | Days that stop the balance | Days added |
 |---|---|---|
-| **Proportional** | 1.75 × (30 − 10) ÷ 30 | **1.167** |
-| **Whole Month Only** | The month is not fully unpaid, so nothing is deducted | **1.75** |
-| **Threshold**, N = 5 | Only 10 − 5 = 5 days count: 1.75 × 25 ÷ 30 | **1.458** |
-| **Article 116**, N = 20 | A 10-day leave is inside its first 20 days, so nothing is deducted | **1.75** |
+| April | 5 (25 days, less the first 20) | 1.75 × 25 ÷ 30 = **1.458** |
+| May | 10 | 1.75 × 21 ÷ 31 = **1.185** |
 
-A month that is entirely unpaid gives **zero** with every method, except Article 116 when the leave's first 20 days fall in that month.
+- Each leave is counted on its own. Two requests with no day between them are one leave.
+- If your policy says otherwise, press **Show All Settings** and change it on the **Unpaid Leave** tab.
 
-**Article 116 in detail.** Labor Law Article 116: during an unpaid leave the contract is suspended only for the part **beyond 20 days**, unless agreed otherwise. So the first 20 days of each unpaid leave count as service and still accrue; only the days after them stop the accrual.
+**The choices in Unpaid Days Method**, with a leave of 10 days in April as the example:
 
-- The count is **per leave**, not per month: a leave from 6 April to 10 May (35 days) has 25 days in April (20 accrue, 5 don't) and 10 in May (none accrue): April 1.75 × 25 ÷ 30 = **1.458**, May 1.75 × 21 ÷ 31 = **1.185**.
-- Applications that follow each other with **no day between** count as one leave, so splitting a long leave into short applications doesn't reset the 20 days.
-- It applies to **Leave Without Pay** types only. Partially paid leave and absences reduce the accrual as in Proportional.
-- The month's breakdown in the accrual log shows it, for example `[Article 116: 20 unpaid d still accrue]`.
-- If your contract or work regulations agree otherwise, change the number (0 = every unpaid day stops the accrual, the same as Proportional).
+| Choice | Meaning | Days added |
+|---|---|---|
+| **Article 116** (the default) | The first 20 days of each leave count | **1.75** |
+| **Proportional** | Every unpaid day lowers the balance | **1.167** |
+| **Whole Month Only** | The balance stops only when the whole month is unpaid | **1.75** |
+| **Threshold** (for example 5) | The first 5 days of the month count, the rest lower the balance | **1.458** |
 
-> New installations start with **Article 116**, the closest to the law. A site that was already set up keeps its method. Use the one in your company's work regulations.
-
-**Effect on end of service (Unpaid Days Taken Off the Service):** the unpaid days taken out of the length of service when the award is calculated:
-
-| Choice | Meaning |
+| Other fields | Meaning |
 |---|---|
-| **Labor Law Article 116** (default) | Only the days beyond the first 20 of each unpaid leave |
-| **All Unpaid Days** | Every unpaid day, as the HRMS Gratuity form counts them |
-| **Do Not Deduct** | Nothing: every day counts as service |
+| **Days of Each Unpaid Leave That Still Accrue** | The 20 days of Article 116, if you want another number |
+| **Count Partially Paid Leave** | A leave on half pay counts as half an unpaid day |
+| **Count Absent Attendance as Unpaid** | An absence counts as an unpaid day |
+
+**Unpaid Days Taken Off the Service:** the same idea for the end-of-service award. The default is **Labor Law Article 116**: only what goes beyond 20 days in each leave is taken off the service. **All Unpaid Days** takes off every day, and **Do Not Deduct** takes off none.
 
 <a id="employee-leave"></a>
 
@@ -138,46 +122,42 @@ A month that is entirely unpaid gives **zero** with every method, except Article
 
 | Field | Meaning |
 |---|---|
-| **Exclude from KSA Leave Accrual** | No accrual from the app, for example the employee gets leave from a Leave Policy or has a different contract |
-| **KSA Service Start Date** | Start of service for the 5-year count when it differs from the joining date (for example recognised prior service). Empty = Date of Joining |
-| **Annual Leave Category** | The employee's categories with their dates (category, From Date, Reason). Empty = the settings' days. See [Annual leave categories](#categories) |
+| **Exclude from KSA Leave Accrual** | This employee doesn't earn days here, for example because a Leave Policy gives them |
+| **KSA Service Start Date** | Where the five years start, if it is not the date of joining. Empty = Date of Joining |
+| **Annual Leave Category** | The employee's categories with their dates. Empty = the general days |
 
-**Leave Application** gets a **Pay My Salary in Advance** tick the employee can set; HR sees it as a note on the leave.
+The **leave application** has **Pay My Salary in Advance**: the employee ticks it to be paid before the leave.
 
-**Leave Allocation**: allocations the app creates are marked **Managed by KSA Accrual**. Don't edit New Leaves Allocated by hand unless you mean to add or remove days.
-
-## Advanced tab: monthly run
-
-| Field | Meaning | Suggested |
-|---|---|---|
-| **Recheck Last N Months** | Every night the last N completed months are recalculated; any difference is posted as a **Correction**. This catches unpaid leave entered late or a changed joining date. 0 to 24 | 3 |
-| **Last Run On / Last Run Summary** | The last run and its result (read only) | |
-
-**When are days posted?** A month is calculated after it ends: December's days are posted on the night of 1 January. Each run covers every completed month since Accrue From Month that was never posted, plus the last N months for rechecking.
-
-## Buttons on the settings form
+## Buttons on the settings screen
 
 | Button | What it does |
 |---|---|
-| **Run Now** | Runs the calculation now in the background instead of waiting for the night (Preview calculates only, Live posts) |
-| **Recalculate From Month** | Recalculates every month from the one you choose; differences are posted as corrections. Use it after a big back-dated change |
-| **Explain One Employee** | For one employee: every month, the days, unpaid leave, the rate and what was posted |
-| **Accrual Log** | Every calculation (Preview, Posted, Skipped or Reversed) |
-| **Accrual Statement** | The accrual statement report |
-| **Settings Guide** | This guide |
+| **Show All Settings** | Shows the other settings; the same button goes back to the basic ones |
+| **Run Now** | Calculates now instead of waiting for the night |
+| **Explain One Employee** | Shows one employee's calculation: the days, the unpaid leave, and what was added |
+| **Recalculate From Month** | Calculates again from a month you choose, after a large change to old data |
+| **Accrual Log** | The record of every calculation |
+| **Accrual Statement** | The accrual report |
 
-## Pre-flight checks
+## The checks before going live
 
-Under the settings, a check lists anything that could go wrong:
+In step 4 the system checks by itself and tells you what is missing:
 
-- **Errors** (must be fixed before Live): the leave type is missing, Earned, unpaid or compensatory; Accrue From Month is empty; Allocation Period is Leave Period but no Leave Period is active.
-- **Warnings**: allocations from a Leave Policy (skipped), manual allocations waiting for your approval, no leave type marked Is LWP, or a maximum allocation below 30.
-- **Info**: the balance is not carried forward, negative balance is allowed, what payroll is based on.
-- **Allocations table**: every allocation of this type from the start month, marked Leave Policy (skipped), Manual or KSA accrual.
+- **Red:** must be fixed before **Live**. For example a leave type with **Is Earned Leave**: HRMS would add days too and the balance would be counted twice.
+- **Orange:** look at it. For example allocations made by hand, or by a **Leave Policy** (the system leaves those alone).
+- **Blue:** for your information, for example that the balance is not carried forward to the next year.
 
-You can't switch to **Live** while there are errors; the message says what is missing.
+**Changing the leave type after going live** is refused once days were added to the old one, so that a balance is never split over two types.
 
-**Changing the leave type after Live** is refused once days were posted to the old type, so the balance is not split in two. Cancel those allocations first, or keep the type.
+## Settings that seldom change
+
+They appear after **Show All Settings**:
+
+| Field | Meaning |
+|---|---|
+| **Company** | For one company only. Empty = every company |
+| **Allocation Period** | The period of each balance: the calendar year, or the active HRMS **Leave Period** |
+| **Recheck Last N Months** | Every night the last months are checked again, and anything recorded late is posted as a correction. The default is 3 |
 
 <a id="law"></a>
 

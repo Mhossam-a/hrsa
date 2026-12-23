@@ -2,7 +2,7 @@
  "actions": [],
  "autoname": "field:category_name",
  "creation": "2026-12-21 14:00:00.000000",
- "modified": "2026-12-21 14:00:00.000000",
+ "modified": "2026-12-23 09:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "A group of employees with the same annual leave days (for example a contract that gives 30 days from the first year).",
@@ -51,7 +51,7 @@
    "default": "21",
    "reqd": 1,
    "in_list_view": 1,
-   "description": "Before the threshold, or every year when Same Days Every Year is ticked."
+   "description": "In the first years, or every year when Same Days Every Year is ticked."
   },
   {
    "fieldname": "column_break_1",
@@ -60,7 +60,7 @@
   {
    "fieldname": "days_after_threshold",
    "fieldtype": "Float",
-   "label": "Days per Year After Threshold",
+   "label": "Days per Year After Them",
    "default": "30",
    "in_list_view": 1,
    "depends_on": "eval:!doc.same_days_every_year",
@@ -69,11 +69,11 @@
   {
    "fieldname": "threshold_years",
    "fieldtype": "Int",
-   "label": "Threshold (Years of Service)",
+   "label": "First Years (Years of Service)",
    "default": "5",
    "in_list_view": 1,
    "depends_on": "eval:!doc.same_days_every_year",
-   "description": "The higher days start on the anniversary that completes these years (KSA Service Start Date, or Date of Joining)."
+   "description": "The higher days start on the day these years are completed."
   },
   {
    "fieldname": "section_notes",

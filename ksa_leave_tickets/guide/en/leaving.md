@@ -108,7 +108,7 @@ Article 109 doesn't allow paying cash instead of leave while the employee is wor
 
 **Days to pay** = the HRMS **balance on the relieving date** + the **accrual not yet posted** up to that date.
 
-- The monthly run posts a month after it ends, so the last month (and any month not posted yet) is calculated here, with the same rules (unpaid leave, Article 116, the 5-year rate). Nothing is posted by the settlement; the nightly run still posts the last month later, so the accrual log stays complete.
+- The employee gets the days **up to the last working day**, whatever you chose for [when the days are added](leave.md#timing). A last month that was not added yet is calculated here, and one that was added in full loses the extra days. The settlement only calculates; the nightly run posts to the balances.
 - In **Preview** mode, or for an employee excluded from the accrual, only the HRMS balance is used.
 - If no allocation covers the relieving date yet (for example early next year), the balance at the end of the last allocation is used, and the explanation says so.
 

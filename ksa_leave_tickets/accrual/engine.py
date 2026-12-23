@@ -1,4 +1,8 @@
-"""Posts the monthly Saudi accrual into standard HRMS Leave Allocations.
+"""Posts the Saudi accrual into standard HRMS Leave Allocations.
+
+*Add the Days* in KSA HR Settings decides when: after the month ends, on its first day, on the
+joining day of each month, or every day. The periods come from ``calc``; "month" below means one of
+them.
 
 How a month is posted (the same primitive HRMS uses for Earned Leave)::
 
@@ -11,6 +15,11 @@ The engine is a reconciliation, so it is safe to run again and again:
 
 Only the difference is posted. Recalculating an old month after an unpaid leave was approved late
 posts a ``Correction`` row (possibly negative). Nothing is posted when the difference is zero.
+
+With Every Day a month is one log row and one ledger entry that grow each night until the month
+ends (``accrued_through`` says how far it got), instead of thirty rows for each employee. Posted
+months keep their own dates when the timing changes: the new timing starts on the first day that was
+never posted.
 
 Guards (each one explained in the README "Problems and fixes" section):
 
@@ -56,6 +65,7 @@ def get_settings() -> frappe._dict:
 		article_116_days=max(flt(s.article_116_days), 0) if s.article_116_days is not None else 20,
 	)
 	s.recheck_months = max(cint(s.recheck_months), 0)
+	s.timing = s.accrual_timing if s.accrual_timing in calc.TIMINGS else calc.END_OF_MONTH
 	return s
 
 
@@ -164,9 +174,10 @@ def run_accrual(
 ) -> dict:
 	"""Calculate (and in Live mode post) every month that needs it.
 
-	Without ``from_month`` the months are: every completed month since *Accrue From Month* that has
-	never been posted, plus the last ``recheck_months`` completed months.
-	With ``from_month``/``to_month`` exactly that range is recalculated (used after late changes).
+	Without ``from_month`` the months are: everything due since *Accrue From Month* that was never
+	posted, plus the last ``recheck_months`` months.
+	With ``from_month``/``to_month`` the months that touch those dates are recalculated (used after
+	late changes).
 	"""
 	settings = settings or get_settings()
 	summary = frappe._dict(
@@ -186,64 +197,51 @@ def run_accrual(
 		return summary
 
 	as_of = getdate(as_of or today())
-	last_month = calc.add_months(as_of, -1)  # last completed month
 	first_month = settings.start_month
 	if as_of < first_month:
 		summary.message = _("Accrual starts in {0}").format(first_month.strftime("%Y-%m"))
 		return summary
 
-	explicit = bool(from_month)
-	if explicit:
-		range_from = max(calc.month_start(getdate(from_month)), first_month)
-		range_to = min(calc.month_start(getdate(to_month)) if to_month else last_month, last_month)
-	else:
-		range_from = calc.add_months(calc.month_start(as_of), -settings.recheck_months)
-		range_to = last_month
+	span = None
+	if from_month:
+		span = (
+			calc.month_start(getdate(from_month)),
+			calc.month_end(getdate(to_month)) if to_month else date.max,
+		)
 
 	staff = get_employees(settings, first_month, as_of, employees)
-	posted_months = get_posted_months([e.name for e in staff], settings.annual_leave_type)
+	posted = posted_periods([e.name for e in staff], settings.annual_leave_type)
 	live = settings.mode == "Live"
-	need_rollover = set(missing_current_allocation(staff, settings, as_of)) if live and not explicit else set()
+	need_rollover = set(missing_current_allocation(staff, settings, as_of)) if live and not span else set()
 
 	plans = []
 	for emp in staff:
-		joined = calc.month_start(getdate(emp.date_of_joining))
-		lo = max(first_month, joined)
-		hi = last_month
-		if emp.relieving_date:
-			hi = min(hi, calc.month_start(getdate(emp.relieving_date)))
-		months = []
-		for m in calc.iter_months(lo, hi) if lo <= hi else []:
-			if explicit:
-				if range_from <= m <= range_to:
-					months.append(m)
-			elif m >= range_from or m not in posted_months.get(emp.name, set()):
-				months.append(m)
-		if months or emp.name in need_rollover:
-			plans.append((emp, months))
+		periods = plan_periods(emp, posted.get(emp.name), settings, as_of, span)
+		if periods or emp.name in need_rollover:
+			plans.append((emp, periods))
 
 	if not plans:
 		summary.message = _("Nothing to calculate")
 		_save_summary(settings, summary, commit)
 		return summary
 
-	month_lists = [m for _e, m in plans if m]
-	unpaid, excused = {}, {}
-	if month_lists:
-		window_start = min(m[0] for m in month_lists)
-		window_end = calc.month_end(max(m[-1] for m in month_lists))
-		unpaid = get_unpaid_days(
-			[e.name for e, m in plans if m], window_start, window_end, settings, excused=excused
-		)
-
-	for emp, months in plans:
+	unpaid, excused = unpaid_for(plans, settings)
+	for emp, periods in plans:
 		summary.employees += 1
 		savepoint = "ksa_accrual"
 		if not commit:
 			frappe.db.savepoint(savepoint)
 		try:
 			process_employee(
-				emp, months, unpaid.get(emp.name, {}), settings, summary, excused=excused.get(emp.name)
+				emp,
+				periods,
+				unpaid.get(emp.name, {}),
+				settings,
+				summary,
+				excused=excused.get(emp.name),
+				posted=posted.get(emp.name),
+				as_of=as_of,
+				span=span,
 			)
 			if emp.name in need_rollover:
 				ensure_current_allocation(emp, settings, as_of, summary)
@@ -261,6 +259,55 @@ def run_accrual(
 
 	_save_summary(settings, summary, commit)
 	return summary
+
+
+def first_day(emp, settings) -> date:
+	joining = getdate(emp.date_of_joining)
+	return max(settings.start_month, joining if settings.timing == calc.JOINING_DAY else calc.month_start(joining))
+
+
+def plan_periods(emp, posted, settings, as_of, span=None) -> list:
+	"""[(Period, last day to count), ...] to calculate for one employee, oldest first."""
+	posted = posted or {}
+	joining = getdate(emp.date_of_joining)
+	first = first_day(emp, settings)
+	through = calc.granted_through(as_of, settings.timing, joining)
+	recheck_from = calc.add_months(as_of, -settings.recheck_months)
+	out = []
+	for row in posted.values():
+		if row.period.end < first:
+			continue
+		# a month that is still running never goes back: after a change of timing it keeps what it has
+		last = row.period.end if row.period.end < as_of else min(row.period.end, max(row.through, through))
+		if span or row.period.end >= recheck_from or last > row.through:
+			out.append((row.period, last))
+
+	due = through
+	if emp.relieving_date:
+		due = min(due, getdate(emp.relieving_date))
+	covered = [(row.period.start, row.period.end) for row in posted.values()]
+	for period in calc.uncovered(first, due, covered, settings.timing, joining):
+		out.append((period, min(period.end, through)))
+
+	if span:
+		out = [(p, last) for p, last in out if p.start <= span[1] and p.end >= span[0]]
+	return sorted(out, key=lambda x: x[0].start)
+
+
+def unpaid_for(plans, settings):
+	"""(unpaid, excused) maps for every employee and day in ``plans``."""
+	busy = [(emp, periods) for emp, periods in plans if periods]
+	if not busy:
+		return {}, {}
+	excused = {}
+	unpaid = get_unpaid_days(
+		[emp.name for emp, _periods in busy],
+		min(periods[0][0].start for _emp, periods in busy),
+		max(last for _emp, periods in busy for _period, last in periods),
+		settings,
+		excused=excused,
+	)
+	return unpaid, excused
 
 
 def _save_summary(settings, summary, commit):
@@ -349,18 +396,36 @@ def get_employees(settings, first_day, last_day, only=None) -> list:
 	)
 
 
-def get_posted_months(employees, leave_type) -> dict[str, set]:
+def posted_periods(employees, leave_type) -> dict[str, dict]:
+	"""{employee: {period start: what is posted for that period}}. ``row`` is the newest log row."""
 	if not employees:
 		return {}
-	rows = frappe.get_all(
-		LOG,
-		filters={"employee": ("in", employees), "status": "Posted", "leave_type": leave_type},
-		fields=["employee", "period_start"],
-		distinct=True,
+	rows = frappe.db.sql(
+		f"""select l.name, l.employee, l.period_start, l.period_end, l.days_in_period, l.accrued_days,
+			l.accrued_through, l.leave_allocation, l.leave_ledger_entry, e.from_date available_from
+		from `tab{LOG}` l
+		left join `tabLeave Ledger Entry` e on e.name = l.leave_ledger_entry
+		where l.employee in %s and l.leave_type = %s and l.status = 'Posted'
+		order by l.employee, l.period_start, l.creation, l.name""",
+		(tuple(employees), leave_type),
+		as_dict=True,
 	)
-	out: dict[str, set] = {}
+	out: dict[str, dict] = {}
 	for r in rows:
-		out.setdefault(r.employee, set()).add(getdate(r.period_start))
+		start, end = getdate(r.period_start), getdate(r.period_end)
+		through = getdate(r.accrued_through) if r.accrued_through else end
+		found = out.setdefault(r.employee, {}).get(start)
+		if not found:
+			found = out[r.employee][start] = frappe._dict(
+				period=calc.Period(start, end, cint(r.days_in_period) or (end - start).days + 1),
+				total=0.0,
+				through=through,
+				parts=[],
+			)
+		found.total = flt(found.total + flt(r.accrued_days), calc.PRECISION)
+		found.through = max(found.through, through)
+		found.row = r
+		found.parts.append((flt(r.accrued_days), getdate(r.available_from) if r.available_from else None))
 	return out
 
 
@@ -468,19 +533,24 @@ def get_unpaid_days(employees, start: date, end: date, settings, excused: dict |
 # --------------------------------------------------------------------------- per employee
 
 
-def process_employee(emp, months, unpaid, settings, summary, excused=None):
+def process_employee(emp, periods, unpaid, settings, summary, excused=None, posted=None, as_of=None, span=None):
 	# serialize runs per employee: the second run waits here, then sees what the first posted
 	frappe.db.sql("select name from `tabEmployee` where name = %s for update", emp.name)
-	posted = posted_totals(emp.name, settings.annual_leave_type)
+	now = posted_periods([emp.name], settings.annual_leave_type).get(emp.name)
+	if now != posted:
+		periods = plan_periods(emp, now, settings, as_of, span)
+		fresh_unpaid, fresh_excused = unpaid_for([(emp, periods)], settings)
+		unpaid, excused = fresh_unpaid.get(emp.name, {}), fresh_excused.get(emp.name)
+	posted = now or {}
 	joining = getdate(emp.date_of_joining)
 	service_start = getdate(emp.ksa_service_start_date) if emp.ksa_service_start_date else joining
 	relieving = getdate(emp.relieving_date) if emp.relieving_date else None
 	timeline = get_timeline(emp.name)
 
-	for month in sorted(months):
+	for period, last in periods:
 		summary.months += 1
-		res = calc.accrue_month(
-			month,
+		res = calc.accrue_period(
+			period,
 			joining_date=joining,
 			service_start=service_start,
 			relieving_date=relieving,
@@ -488,42 +558,41 @@ def process_employee(emp, months, unpaid, settings, summary, excused=None):
 			rules=settings.rules,
 			excused=excused,
 			timeline=timeline,
+			through=last,
 		)
+		# the balance shows the days from this date on
+		early = settings.timing in (calc.START_OF_MONTH, calc.EVERY_DAY)
+		res.available_from = period.start if early else min(period.end, as_of)
 		frappe.db.delete(
 			LOG,
 			{
 				"employee": emp.name,
-				"period_start": month,
+				"period_start": ("<=", period.end),
+				"period_end": (">=", period.start),
 				"status": ("in", ["Preview", "Skipped"]),
 			},
 		)
-		already = posted.get(month)
+		already = posted.get(period.start)
 		delta = flt(res.accrued - (already.total if already else 0), calc.PRECISION)
 		if settings.mode != "Live":
 			note = _("Already posted {0}").format(already.total) if already else ""
 			insert_log(emp, settings, res, delta, "Preview", remarks=note)
 			summary.preview += 1
 			continue
+		growing = already.row if already and already.through < period.end else None
 		if already and abs(delta) < MIN_DELTA:
+			if growing and last > already.through:
+				update_log(growing, res)
 			continue
-		entry_type = "Correction" if already else "Accrual"
 		if abs(delta) < MIN_DELTA:
+			if last < period.end:
+				continue  # nothing due so far, and the month is still running
 			# nothing due (fully unpaid month, or not employed): record it so the month counts as done
-			insert_log(emp, settings, res, 0, "Posted", entry_type=entry_type, remarks=_("Nothing to post"))
+			insert_log(emp, settings, res, 0, "Posted", remarks=_("Nothing to post"))
 			summary.posted += 1
 			continue
-		post_delta(emp, settings, res, delta, entry_type, summary)
-
-
-def posted_totals(employee, leave_type) -> dict:
-	rows = frappe.db.sql(
-		f"""select period_start, sum(accrued_days) total, count(*) n
-		from `tab{LOG}` where employee = %s and leave_type = %s and status = 'Posted'
-		group by period_start""",
-		(employee, leave_type),
-		as_dict=True,
-	)
-	return {getdate(r.period_start): frappe._dict(total=flt(r.total, calc.PRECISION), n=r.n) for r in rows}
+		entry_type = "Correction" if already and not growing else "Accrual"
+		post_delta(emp, settings, res, delta, entry_type, summary, growing=growing)
 
 
 def insert_log(emp, settings, res, delta, status, entry_type="Accrual", remarks="", allocation=None, ledger=None):
@@ -536,6 +605,7 @@ def insert_log(emp, settings, res, delta, status, entry_type="Accrual", remarks=
 			"leave_type": settings.annual_leave_type,
 			"period_start": res.period_start,
 			"period_end": res.period_end,
+			"accrued_through": res.through,
 			"entry_type": entry_type,
 			"status": status,
 			"month_total": res.accrued,
@@ -559,6 +629,29 @@ def insert_log(emp, settings, res, delta, status, entry_type="Accrual", remarks=
 	doc.flags.ignore_links = True
 	doc.insert()
 	return doc
+
+
+def update_log(row, res, delta=0):
+	"""The month is still running (Every Day): its row grows with it."""
+	frappe.db.set_value(
+		LOG,
+		row.name,
+		{
+			"accrued_days": flt(flt(row.accrued_days) + delta, calc.PRECISION),
+			"accrued_through": res.through,
+			"month_total": res.accrued,
+			"gross_days": res.gross,
+			"deduction_days": res.deduction,
+			"employed_days": res.employed_days,
+			"unpaid_days": res.unpaid_days,
+			"service_years": res.service_years,
+			"monthly_rate": res.monthly_rate,
+			"rate_change_date": res.rate_change_date,
+			"breakdown": res.breakdown,
+			"posted_on": now_datetime(),
+		},
+		update_modified=False,
+	)
 
 
 # --------------------------------------------------------------------------- posting
@@ -623,7 +716,7 @@ def find_target_allocation(emp, leave_type, period_end: date):
 	return (covering[0] if covering else None), False
 
 
-def post_delta(emp, settings, res, delta, entry_type, summary):
+def post_delta(emp, settings, res, delta, entry_type, summary, growing=None):
 	leave_type = settings.annual_leave_type
 	target, rolled_over = find_target_allocation(emp, leave_type, res.period_end)
 
@@ -669,7 +762,13 @@ def post_delta(emp, settings, res, delta, entry_type, summary):
 		delta, cap_note = apply_max_allowed(target.name, leave_type, delta)
 		if abs(delta) < MIN_DELTA:
 			return skip(cap_note)
-		from_date = max(res.period_end, getdate(target.from_date))
+		if growing and growing.leave_ledger_entry and growing.leave_allocation == target.name:
+			grow_ledger_entry(target.name, growing.leave_ledger_entry, delta)
+			update_log(growing, res, delta)
+			summary.posted += 1
+			summary.days += delta
+			return
+		from_date = max(res.available_from, getdate(target.from_date))
 		ledger = add_to_allocation(target.name, delta, from_date, res)
 		remark = cap_note or ""
 		if rolled_over:
@@ -708,20 +807,34 @@ def apply_max_allowed(allocation, leave_type, delta):
 	)
 
 
-def add_to_allocation(allocation, delta, from_date, res):
-	doc = frappe.get_doc("Leave Allocation", allocation)
-	precision = doc.precision("total_leaves_allocated") or calc.PRECISION
+def raise_totals(doc, delta):
+	# never fewer than 3 decimals: 0.058 a day rounded to 2 would drift by most of a day in a year
+	precision = max(cint(doc.precision("total_leaves_allocated")), calc.PRECISION)
 	# keep new_leaves_allocated equal to the non carry-forward ledger total, so a later manual edit
 	# of 'New Leaves Allocated' adds exactly the difference the user typed (HRMS on_update_after_submit)
 	frappe.db.set_value(
 		"Leave Allocation",
-		allocation,
+		doc.name,
 		{
 			"total_leaves_allocated": flt(flt(doc.total_leaves_allocated) + delta, precision),
 			"new_leaves_allocated": flt(flt(doc.new_leaves_allocated) + delta, precision),
 		},
 		update_modified=False,
 	)
+
+
+def grow_ledger_entry(allocation, ledger, delta):
+	"""Every Day: add to the month's ledger entry instead of writing one entry each night."""
+	raise_totals(frappe.get_doc("Leave Allocation", allocation), delta)
+	leaves = flt(frappe.db.get_value("Leave Ledger Entry", ledger, "leaves"))
+	frappe.db.set_value(
+		"Leave Ledger Entry", ledger, "leaves", flt(leaves + delta, calc.PRECISION), update_modified=False
+	)
+
+
+def add_to_allocation(allocation, delta, from_date, res):
+	doc = frappe.get_doc("Leave Allocation", allocation)
+	raise_totals(doc, delta)
 	ledger = frappe.get_doc(
 		{
 			"doctype": "Leave Ledger Entry",
@@ -744,7 +857,7 @@ def add_to_allocation(allocation, delta, from_date, res):
 	doc.add_comment(
 		"Info",
 		_("KSA accrual {0} for {1}: {2}").format(
-			"+" + str(delta) if delta > 0 else delta, res.period_start.strftime("%Y-%m"), res.breakdown
+			"+" + str(delta) if delta > 0 else delta, calc.period_label(res.period_start, res.period_end), res.breakdown
 		),
 	)
 	return ledger.name
@@ -791,7 +904,10 @@ def create_allocation(emp, settings, res, delta, for_date=None):
 	)
 	if res:
 		doc.add_comment(
-			"Info", _("Created by KSA accrual for {0}: {1}").format(res.period_start.strftime("%Y-%m"), res.breakdown)
+			"Info",
+			_("Created by KSA accrual for {0}: {1}").format(
+				calc.period_label(res.period_start, res.period_end), res.breakdown
+			),
 		)
 	return doc.name, ledger, None
 
@@ -872,25 +988,31 @@ def is_live_for(emp, settings, leave_type):
 
 
 def unposted_accrual(emp, settings, leave_type, until):
-	"""(days, lines): accrual up to ``until`` minus what the log has posted. ``emp`` needs name,
-	company, date_of_joining, relieving_date and the two KSA fields."""
+	"""(days, lines): accrual up to ``until`` minus what the balance on that date already has.
+	``emp`` needs name, company, date_of_joining, relieving_date and the two KSA fields."""
 	if not is_live_for(emp, settings, leave_type):
 		return 0.0, []
 	joining = getdate(emp.date_of_joining)
 	until = getdate(until)
 	relieving = min(until, getdate(emp.relieving_date)) if emp.relieving_date else until
-	first = max(settings.start_month, calc.month_start(joining))
-	last = calc.month_start(relieving)
-	if first > last:
+	first = first_day(emp, settings)
+	if first > relieving:
 		return 0.0, []
+	posted = {
+		start: row
+		for start, row in (posted_periods([emp.name], leave_type).get(emp.name) or {}).items()
+		if start <= until and row.period.end >= first
+	}
+	covered = [(row.period.start, row.period.end) for row in posted.values()]
+	periods = [row.period for row in posted.values()]
+	periods += calc.uncovered(first, relieving, covered, settings.timing, joining)
 	excused = {}
-	unpaid = get_unpaid_days([emp.name], first, calc.month_end(last), settings, excused=excused).get(emp.name, {})
-	posted = posted_totals(emp.name, leave_type)
+	unpaid = get_unpaid_days([emp.name], first, until, settings, excused=excused).get(emp.name, {})
 	timeline = get_timeline(emp.name)
 	total, lines = 0.0, []
-	for month in calc.iter_months(first, last):
-		res = calc.accrue_month(
-			month,
+	for period in sorted(periods, key=lambda p: p.start):
+		res = calc.accrue_period(
+			period,
 			joining_date=joining,
 			service_start=getdate(emp.ksa_service_start_date) if emp.ksa_service_start_date else joining,
 			relieving_date=relieving,
@@ -898,13 +1020,16 @@ def unposted_accrual(emp, settings, leave_type, until):
 			rules=settings.rules,
 			excused=excused.get(emp.name),
 			timeline=timeline,
+			through=until,
 		)
-		done = posted[month].total if month in posted else 0
+		# days posted with a later date (the month's last day) are not in the balance on ``until``
+		row = posted.get(period.start)
+		done = sum(days for days, since in row.parts if not since or since <= until) if row else 0
 		delta = flt(res.accrued - done, calc.PRECISION)
 		if abs(delta) < MIN_DELTA:
 			continue
 		total += delta
-		lines.append(f"{month:%Y-%m}: {delta:+g} ({res.breakdown})")
+		lines.append(f"{calc.period_label(period.start, period.end)}: {delta:+g} ({res.breakdown})")
 	return flt(total, calc.PRECISION), lines
 
 
@@ -983,7 +1108,7 @@ def preflight() -> dict:
 		for r in (policy + manual)[:200]
 	]
 	payroll = frappe.db.get_single_value("Payroll Settings", "payroll_based_on")
-	out["info"].append(_("Payroll is based on {0}.").format(payroll or "Leave"))
+	out["info"].append(_("Payroll is based on {0}.").format(_(payroll or "Leave")))
 	return out
 
 
@@ -1002,33 +1127,37 @@ def run_now(from_month=None):
 
 @frappe.whitelist()
 def explain(employee, month):
-	"""Calculation for one employee and month, without writing anything."""
+	"""Calculation for one employee and the month that contains a date, without writing anything."""
 	frappe.has_permission("Employee", "read", employee, throw=True)
 	settings = get_settings()
-	month = calc.month_start(getdate(month))
+	day = getdate(month)
 	emp = frappe.db.get_value(
 		"Employee",
 		employee,
 		["name", "employee_name", "company", "date_of_joining", "relieving_date", "ksa_service_start_date"],
 		as_dict=True,
 	)
+	joining = getdate(emp.date_of_joining)
+	posted = posted_periods([employee], settings.annual_leave_type).get(employee) or {}
+	row = next((r for r in posted.values() if r.period.start <= day <= r.period.end), None)
+	period = row.period if row else calc.period_of(day, settings.timing, joining)
 	excused = {}
-	unpaid = get_unpaid_days([employee], month, calc.month_end(month), settings, excused=excused).get(employee, {})
-	res = calc.accrue_month(
-		month,
-		joining_date=getdate(emp.date_of_joining),
-		service_start=getdate(emp.ksa_service_start_date or emp.date_of_joining),
+	unpaid = get_unpaid_days([employee], period.start, period.end, settings, excused=excused).get(employee, {})
+	res = calc.accrue_period(
+		period,
+		joining_date=joining,
+		service_start=getdate(emp.ksa_service_start_date or joining),
 		relieving_date=getdate(emp.relieving_date) if emp.relieving_date else None,
 		unpaid=unpaid,
 		rules=settings.rules,
 		excused=excused.get(employee),
 		timeline=get_timeline(employee),
 	)
-	posted = posted_totals(employee, settings.annual_leave_type).get(month)
 	return {
-		"month": str(month),
+		"month": calc.period_label(period.start, period.end),
 		"accrued": res.accrued,
-		"posted": posted.total if posted else 0,
+		"posted": row.total if row else 0,
+		"added_until": str(row.through) if row and row.through < period.end else None,
 		"unpaid_days": res.unpaid_days,
 		"excused_days": res.excused_days,
 		"breakdown": res.breakdown,

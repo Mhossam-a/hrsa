@@ -13,14 +13,14 @@ LOG = "KSA Leave Accrual Log"
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	data = get_data(filters)
-	return get_columns(), data, None, get_chart(data), get_summary(data)
+	return get_columns(any(":" in r.period for r in data)), data, None, get_chart(data), get_summary(data)
 
 
-def get_columns():
+def get_columns(service_months=False):
 	return [
 		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},
-		{"fieldname": "month", "label": _("Month"), "fieldtype": "Data", "width": 85},
+		{"fieldname": "period", "label": _("Month"), "fieldtype": "Data", "width": 170 if service_months else 85},
 		{"fieldname": "service_years", "label": _("Years"), "fieldtype": "Int", "width": 65, "disable_total": 1},
 		{"fieldname": "monthly_rate", "label": _("Rate / Month"), "fieldtype": "Float", "precision": 4, "width": 95, "disable_total": 1},
 		{"fieldname": "employed_days", "label": _("Employed Days"), "fieldtype": "Float", "precision": 1, "width": 100},
@@ -55,7 +55,7 @@ def get_data(filters):
 		LOG,
 		filters=conditions,
 		fields=[
-			"employee", "employee_name", "period_start", "entry_type", "status", "accrued_days", "month_total",
+			"employee", "employee_name", "period_start", "period_end", "entry_type", "status", "accrued_days", "month_total",
 			"gross_days", "deduction_days", "employed_days", "unpaid_days", "service_years", "monthly_rate",
 			"breakdown", "remarks", "creation",
 		],
@@ -69,7 +69,9 @@ def get_data(filters):
 		line = index.get(key)
 		if not line:
 			line = index[key] = frappe._dict(
-				employee=r.employee, employee_name=r.employee_name, month=getdate(r.period_start).strftime("%Y-%m"),
+				employee=r.employee, employee_name=r.employee_name,
+				period=calc.period_label(getdate(r.period_start), getdate(r.period_end)),
+				month=getdate(r.period_end).strftime("%Y-%m"),  # for the chart
 				posted=0.0, corrections=0.0, statuses=set(), remarks=[],
 			)
 			out.append(line)

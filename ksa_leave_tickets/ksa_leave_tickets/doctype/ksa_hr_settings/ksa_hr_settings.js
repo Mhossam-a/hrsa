@@ -31,14 +31,10 @@ frappe.ui.form.on("KSA HR Settings", {
 			frappe.set_route("query-report", "KSA Leave Accrual Statement"), __("View"));
 		frm.add_custom_button(__("Settings Guide"), () => frappe.set_route("ksa-settings-guide", "leave-settings"));
 
-		const mode = frm.doc.enabled ? frm.doc.mode : __("Disabled");
-		frm.dashboard.clear_headline();
-		frm.dashboard.set_headline_alert(
-			`<div>${__("Mode")}: <b>${__(mode)}</b>${
-				frm.doc.last_run_on ? ` · ${__("Last run: {0}", [frappe.datetime.str_to_user(frm.doc.last_run_on)])}` : ""
-			}</div>`,
-			frm.doc.mode === "Live" && frm.doc.enabled ? "green" : "orange"
-		);
+		show_basic(frm);
+		show_headline(frm);
+		show_timing(frm);
+		show_categories(frm);
 		load_preflight(frm);
 		load_law(frm);
 		show_my_page(frm);
@@ -47,15 +43,6 @@ frappe.ui.form.on("KSA HR Settings", {
 		show_insurance(frm);
 		show_rule(frm);
 		show_leaving(frm);
-		show_list(frm, "categories_html", {
-			doctype: "KSA Leave Category",
-			fields: ["days_before_threshold", "days_after_threshold", "threshold_years", "same_days_every_year"],
-			empty: __("Everyone follows the days above. For a group with other days, add a category and choose it on the employee."),
-			text: (x) =>
-				x.same_days_every_year
-					? __("{0} days every year", [x.days_before_threshold])
-					: __("{0} days, then {1} after {2} years", [x.days_before_threshold, x.days_after_threshold, x.threshold_years]),
-		});
 		show_list(frm, "tickets_html", {
 			doctype: "KSA Ticket Policy",
 			fields: ["disabled", "company", "cycle_years"],
@@ -66,6 +53,7 @@ frappe.ui.form.on("KSA HR Settings", {
 			(r.message || []).forEach((text) => frm.dashboard.add_comment(text, "orange", true));
 		});
 	},
+	accrual_timing: show_timing,
 	gratuity_rule: show_rule,
 	award_when_leaving(frm) {
 		show_leaving(frm);
@@ -76,6 +64,155 @@ frappe.ui.form.on("KSA HR Settings", {
 	start_month: load_preflight,
 	accept_existing_allocations: load_preflight,
 });
+
+// ---- basic settings and all settings
+// The screen opens with what each company decides for itself. The rest already follows the Labor Law
+// (or a usual value), so it waits behind one button. A tab or a section here hides what is inside it.
+const MORE_SETTINGS = [
+	"company",
+	"rules_tab",
+	"wage_days_in_month",
+	"advance_min_leave_days",
+	"advance_section",
+	"contract_alert_email",
+	"gosi_partial_months",
+	"gosi_rates_section",
+	"residency_last_call_days",
+	"residency_alert_email",
+	"residency_alerted_on",
+	"earnings_source",
+	"relieving_date_handling",
+	"leave_provision_mode",
+	"use_ksa_leave",
+	"posting_section",
+	"accent_color",
+	"tile_style",
+	"default_theme",
+	"default_language",
+	"require_location",
+	"allow_outside_geofence",
+	"min_gap_seconds",
+	"stale_in_hours",
+	"privacy_section",
+	"home_section",
+	"auto_add_new_doctypes",
+	"advanced_tab",
+];
+const SHOW_ALL = "ksa_hr_settings_show_all";
+const shows_all = () => localStorage.getItem(SHOW_ALL) === "1";
+
+function show_basic(frm) {
+	const all = shows_all();
+	const tabs = frm.layout.tabs;
+	MORE_SETTINGS.forEach((field) => {
+		const tab = tabs.find((x) => x.df.fieldname === field);
+		if (!tab) return frm.set_df_property(field, "hidden", all ? 0 : 1);
+		tab.df.hidden = all ? 0 : 1;
+		tab.refresh();
+		if (!all && tab.is_active()) tabs[0].set_active();
+	});
+	frm.add_custom_button(all ? __("Show Basic Settings Only") : __("Show All Settings"), () => {
+		localStorage.setItem(SHOW_ALL, all ? "0" : "1");
+		frm.refresh();
+	});
+}
+
+// settings out of sight that HR changed: named, so nothing works in silence
+function changed_out_of_sight(frm) {
+	if (shows_all()) return [];
+	let tab, section;
+	return frm.meta.fields
+		.filter((df) => {
+			if (df.fieldtype === "Tab Break") [tab, section] = [df.fieldname, null];
+			if (df.fieldtype === "Section Break") section = df.fieldname;
+			if (![df.fieldname, tab, section].some((x) => MORE_SETTINGS.includes(x))) return false;
+			if (df.read_only || !["Check", "Int", "Float", "Select", "Data", "Color"].concat(df.fieldname === "company" ? "Link" : []).includes(df.fieldtype)) return false;
+			const [now, usual] = [frm.doc[df.fieldname], df.default];
+			return ["Check", "Int", "Float"].includes(df.fieldtype) ? flt(now) !== flt(usual) : (now || "") !== (usual || "");
+		})
+		.map((df) => __(df.label));
+}
+
+function show_headline(frm) {
+	const mode = frm.doc.enabled ? frm.doc.mode : __("Disabled");
+	const last = frm.doc.last_run_on ? ` · ${__("Last run: {0}", [frappe.datetime.str_to_user(frm.doc.last_run_on)])}` : "";
+	const changed = changed_out_of_sight(frm);
+	const basic = shows_all()
+		? ""
+		: `<div class="small">${__("These are the basic settings. The others follow the Labor Law or a usual value, so you can leave them.")}
+			${changed.length ? __("Changed among the others: {0}.", [changed.map(frappe.utils.escape_html).join(__(", "))]) : ""}</div>`;
+	frm.dashboard.clear_headline();
+	frm.dashboard.set_headline_alert(
+		`<div>${__("Annual leave days")}: <b>${__(mode)}</b>${last}</div>${basic}`,
+		frm.doc.mode === "Live" && frm.doc.enabled ? "green" : "orange"
+	);
+}
+
+// ---- step 3: what the chosen timing means
+function show_timing(frm) {
+	const about = {
+		"End of the Month": [
+			__("The days of a month are added when it ends."),
+			__("Example: the days of January are added in the night of 1 February."),
+		],
+		"Start of the Month": [
+			__("The days of the whole month are added on its first day."),
+			__("Example: the days of January are added on 1 January. If the employee then takes unpaid leave or leaves the company, the difference is taken back automatically."),
+		],
+		"Joining Day of Each Month": [
+			__("Each employee gets the days on the day of the month they joined on, for the month of service that has just ended."),
+			__("Example: joined on 15 March, so days are added on the 15th of every month."),
+		],
+		"Every Day": [
+			__("Every night the share of the day that has ended is added."),
+			__("Example: 21 days a year is about 0.058 of a day each night, and 30 days a year about 0.082."),
+		],
+	};
+	const [text, example] = about[frm.doc.accrual_timing] || about["End of the Month"];
+	frm.get_field("timing_html").$wrapper.html(`
+		<div style="border-inline-start:3px solid var(--primary);padding:4px 12px;margin:8px 0 12px">
+			<div style="font-weight:500">${text}</div>
+			<div class="text-muted small" style="margin-top:4px">${example}</div>
+			<div class="text-muted small" style="margin-top:4px">${__("The total over the year is the same whichever you choose.")}</div>
+		</div>`);
+}
+
+// ---- step 2: who gets how many days
+const CATEGORY = "ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_category.ksa_leave_category";
+function show_categories(frm) {
+	const wrapper = frm.get_field("categories_html").$wrapper;
+	if (!frappe.model.can_read("KSA Leave Category")) return;
+	const esc = frappe.utils.escape_html;
+	const edit = can_edit(frm);
+	frappe.require("ksa_leave_category.bundle.js", () =>
+		frappe.call({ method: `${CATEGORY}.overview` }).then((r) => {
+			const { categories, others } = r.message;
+			const text = ksa_hr.leave_category_text;
+			const line = (name, days, count, button) =>
+				`<tr><td>${name}</td><td>${esc(days)}</td><td>${count}</td><td style="width:1%;white-space:nowrap">${button}</td></tr>`;
+			wrapper.html(`
+				<table class="table table-bordered" style="margin-bottom:10px">
+					<thead><tr><th>${__("Category")}</th><th>${__("Days per Year")}</th><th>${__("Employees Now")}</th><th></th></tr></thead>
+					<tbody>
+						${categories
+							.map((x) =>
+								line(
+									`<a href="/app/ksa-leave-category/${encodeURIComponent(x.name)}">${esc(x.name)}</a>`,
+									text(x),
+									x.employees,
+									edit ? `<button type="button" class="btn btn-default btn-xs" data-category="${esc(x.name)}">${__("Add Employees")}</button>` : ""
+								)
+							)
+							.join("")}
+						${line(categories.length ? __("Everyone else") : __("Everyone"), text(frm.doc), others, "")}
+					</tbody></table>
+				${edit ? `<button type="button" class="btn btn-primary btn-sm" data-new style="margin-bottom:12px">${__("Add a Leave Category")}</button>` : ""}`);
+			const done = () => show_categories(frm);
+			wrapper.find("[data-new]").on("click", () => ksa_hr.leave_category_dialog({ done }));
+			wrapper.find("[data-category]").on("click", (e) => ksa_hr.leave_category_dialog({ category: e.currentTarget.dataset.category, done }));
+		})
+	);
+}
 
 // What the insurance calculation still needs, each line with the click that settles it
 const INSURANCE = "ksa_leave_tickets.insurance";
@@ -333,7 +470,7 @@ function create_saudi_rule(frm) {
 function run(frm) {
 	frappe.confirm(
 		frm.doc.mode === "Live"
-			? __("Post the accrual now for every completed month that needs it?")
+			? __("Add the days that are due to the balances now?")
 			: __("Calculate the preview now?"),
 		() =>
 			frappe.call({ method: `${ENGINE}.run_now`, freeze: true }).then((r) => {
@@ -354,7 +491,7 @@ function recalculate(frm) {
 				label: __("From Month"),
 				reqd: 1,
 				default: frm.doc.start_month,
-				description: __("Every completed month from this one is recalculated. Differences are posted as corrections."),
+				description: __("Everything already added from this month on is recalculated. Differences are posted as corrections."),
 			},
 		],
 		primary_action_label: __("Recalculate"),
@@ -385,7 +522,7 @@ function explain() {
 					<table class="table table-bordered table-sm">
 						<tr><td>${__("Month")}</td><td>${x.month}</td></tr>
 						<tr><td>${__("Calculated")}</td><td><b>${x.accrued}</b></td></tr>
-						<tr><td>${__("Already posted")}</td><td>${x.posted}</td></tr>
+						<tr><td>${__("Already posted")}</td><td>${x.posted}${x.added_until ? ` (${__("until {0}", [frappe.datetime.str_to_user(x.added_until)])})` : ""}</td></tr>
 						<tr><td>${__("Unpaid days")}</td><td>${x.unpaid_days}</td></tr>
 						<tr><td>${__("Breakdown")}</td><td>${frappe.utils.escape_html(x.breakdown)}</td></tr>
 					</table>`);
@@ -413,18 +550,20 @@ function load_preflight(frm) {
 	frappe.call({ method: `${ENGINE}.preflight` }).then((r) => {
 		const x = r.message || {};
 		const list = (items, color) =>
-			(items || []).map((t) => `<div class="indicator-pill ${color}" style="white-space:normal;height:auto;margin:2px 0;padding:4px 10px">${frappe.utils.escape_html(t)}</div>`).join("");
+			(items || []).map((t) => `<div class="indicator-pill ${color}" style="display:flex;width:fit-content;white-space:normal;height:auto;margin:4px 0;padding:4px 10px;border-radius:8px">${frappe.utils.escape_html(t)}</div>`).join("");
 		let html = list(x.errors, "red") + list(x.warnings, "orange") + list(x.info, "blue");
 		if (!html) html = `<div class="indicator-pill green">${__("No problems found")}</div>`;
 		if ((x.allocations || []).length) {
 			const kind = { policy: __("Leave Policy (skipped)"), manual: __("Manual"), managed: __("KSA accrual") };
-			html += `<table class="table table-bordered table-sm" style="margin-top:10px"><thead><tr>
+			// folded: with many employees the list would push the last step off the screen
+			html += `<details style="margin:10px 0"><summary style="cursor:pointer;display:list-item">${__("Show the leave allocations ({0})", [x.allocations.length])}</summary>
+				<div style="max-height:320px;overflow:auto;margin-top:8px"><table class="table table-bordered table-sm" style="margin:0"><thead><tr>
 				<th>${__("Allocation")}</th><th>${__("Employee")}</th><th>${__("From")}</th><th>${__("To")}</th><th>${__("Total")}</th><th>${__("Kind")}</th>
 				</tr></thead><tbody>${x.allocations
 					.map((a) => `<tr><td><a href="/app/leave-allocation/${encodeURIComponent(a.name)}">${a.name}</a></td>
 						<td>${frappe.utils.escape_html(a.employee_name || a.employee)}</td><td>${a.from_date}</td><td>${a.to_date}</td>
 						<td>${a.total}</td><td>${kind[a.kind] || a.kind}</td></tr>`)
-					.join("")}</tbody></table>`;
+					.join("")}</tbody></table></div></details>`;
 		}
 		wrapper.html(html);
 	});

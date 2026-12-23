@@ -19,18 +19,14 @@ def _active_settings():
 
 
 def _recalculate(employee, from_date, to_date, reason):
-	"""Recalculate the completed months touched by a change, from the first affected month."""
+	"""Recalculate the months touched by a change that already have days in the log."""
 	settings = _active_settings()
 	if not settings:
 		return
-	last_completed = calc.add_months(getdate(today()), -1)
 	first = max(calc.month_start(getdate(from_date)), settings.start_month)
-	last = min(calc.month_start(getdate(to_date)), last_completed)
-	if first > last:
-		return  # only future or current months: the normal monthly run will see the change
-	if not frappe.db.exists(LOG, {"employee": employee, "period_start": (">=", first)}):
-		return  # nothing calculated for those months yet
-	enqueue_run(employees=[employee], from_month=first, to_month=last, reason=reason)
+	if not frappe.db.exists(LOG, {"employee": employee, "period_end": (">=", first), "period_start": ("<=", getdate(to_date))}):
+		return  # nothing calculated for those dates yet: the normal run will see the change
+	enqueue_run(employees=[employee], from_month=first, to_month=getdate(to_date), reason=reason)
 
 
 def on_allocation_cancel(doc, method=None):

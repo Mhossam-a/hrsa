@@ -61,8 +61,10 @@ class KSAHRSettings(Document):
 		):
 			frappe.throw(_("{0} must be an Earning component").format(frappe.bold(self.leave_payout_component)))
 
+		self.accrual_timing = self.accrual_timing or calc.END_OF_MONTH
 		self.validate_leave_type()
 		self.validate_posted_history()
+		self.explain_new_timing()
 		self.validate_company_accounts()
 		award.validate_rules(self)
 		insurance.validate(self)
@@ -100,6 +102,19 @@ class KSAHRSettings(Document):
 				_(
 					"Days were already posted to {0}. Changing the leave type now would split the balance in two. Cancel those allocations first, or keep the leave type."
 				).format(frappe.bold(before.annual_leave_type))
+			)
+
+	def explain_new_timing(self):
+		before = self.get_doc_before_save()
+		if not before or (before.accrual_timing or calc.END_OF_MONTH) == self.accrual_timing:
+			return
+		if frappe.db.exists("KSA Leave Accrual Log", {"status": "Posted"}):
+			frappe.msgprint(
+				_(
+					"Days already in the balances stay as they are. The new timing starts from the first day that was not added yet, so nothing is counted twice."
+				),
+				indicator="blue",
+				alert=True,
 			)
 
 	def validate_company_accounts(self):

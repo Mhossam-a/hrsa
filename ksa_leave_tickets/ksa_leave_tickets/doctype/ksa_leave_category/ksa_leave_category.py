@@ -26,7 +26,7 @@ class KSALeaveCategory(Document):
 			if not 0 < flt(self.get(field)) <= 366:
 				frappe.throw(_("{0} must be more than 0 and at most 366.").format(_(self.meta.get_label(field))))
 		if cint(self.threshold_years) < 0:
-			frappe.throw(_("Threshold (Years of Service) can't be negative."))
+			frappe.throw(_("Years of service can't be negative."))
 		self.warn_below_law()
 
 	def warn_below_law(self):
@@ -69,53 +69,96 @@ def recalculate_members(category, reason):
 	return len(rows)
 
 
+def active_employees():
+	"""Active employees, each with the category of today (empty: the days of the settings) and the
+	days a year it gives them now."""
+	rows = frappe.get_all(
+		"Employee",
+		filters={"status": "Active"},
+		fields=["name", "employee_name", "company", "department", "designation", "date_of_joining", "ksa_service_start_date"],
+		order_by="employee_name",
+	)
+	on, settings = getdate(today()), get_settings()
+	timelines = get_timelines([e.name for e in rows])
+	for e in rows:
+		rule = calc.entitlement_on(on, timelines.get(e.name), settings.rules)
+		start = getdate(e.pop("ksa_service_start_date") or e.date_of_joining)
+		long_service = on >= calc.add_years(start, cint(rule.threshold_years))
+		e.category = rule.category
+		e.days = rule.days_after if long_service else rule.days_before
+		e.has_category = bool(timelines.get(e.name))
+	return rows
+
+
+@frappe.whitelist()
+def overview():
+	"""For KSA HR Settings: every category with its days and its number of employees, and how many
+	follow the days of the settings."""
+	frappe.has_permission("KSA Leave Category", "read", throw=True)
+	count = {}
+	for e in active_employees():
+		count[e.category] = count.get(e.category, 0) + 1
+	categories = frappe.get_list("KSA Leave Category", fields=["name", *DAY_FIELDS], order_by="name", limit=0)
+	for c in categories:
+		c.employees = count.get(c.name, 0)
+	return {"categories": categories, "others": count.get("", 0)}
+
+
 @frappe.whitelist()
 def get_members(category):
 	"""Active employees whose category today is ``category``, for the form."""
 	frappe.has_permission("KSA Leave Category", "read", category, throw=True)
-	parents = frappe.get_all(
-		CATEGORY_HISTORY,
-		filters={"parenttype": "Employee", "parentfield": CATEGORY_FIELD, "leave_category": category},
-		pluck="parent",
-		distinct=True,
-	)
-	if not parents:
-		return {"current": 0, "employees": []}
-	active = frappe.get_all(
-		"Employee", filters={"name": ("in", parents), "status": "Active"}, fields=["name", "employee_name"]
-	)
-	settings = get_settings()
-	timelines = get_timelines([e.name for e in active])
-	on = getdate(today())
-	current = [e for e in active if calc.entitlement_on(on, timelines.get(e.name), settings.rules).category == category]
-	return {"current": len(current), "employees": current[:20]}
+	members = [{"name": e.name, "employee_name": e.employee_name} for e in active_employees() if e.category == category]
+	return {"current": len(members), "employees": members[:20]}
 
 
 @frappe.whitelist()
-def assign(category, from_date, reason=None, filters=None, only_without_category=0):
-	"""Add ``category`` from ``from_date`` to every active employee matching ``filters``."""
+def employees_to_choose():
+	frappe.only_for(("HR Manager", "System Manager"))
+	return active_employees()
+
+
+@frappe.whitelist()
+def add_category(category_name, days, same_days_every_year=1, days_after=None, years=None, employees=None, from_date=None):
+	"""Create a category and put the chosen employees in it, in one step."""
+	frappe.only_for(("HR Manager", "System Manager"))
+	doc = frappe.get_doc(
+		{
+			"doctype": "KSA Leave Category",
+			"category_name": category_name,
+			"days_before_threshold": flt(days),
+			"same_days_every_year": cint(same_days_every_year),
+			"days_after_threshold": flt(days_after or days),
+			"threshold_years": cint(years),
+		}
+	).insert()
+	return {"category": doc.name, **assign(doc.name, employees, from_date)}
+
+
+@frappe.whitelist()
+def assign(category, employees, from_date=None, reason=None):
+	"""Put ``employees`` in ``category`` from ``from_date``. Without a date it applies since each one
+	joined: only for employees who have no category yet, so a history is never rewritten."""
 	frappe.only_for(("HR Manager", "System Manager"))
 	if not frappe.db.exists("KSA Leave Category", category):
 		frappe.throw(_("Leave Category {0} not found.").format(category))
-	from_date = getdate(from_date)
-	filters = frappe.parse_json(filters) if filters else {}
-	allowed = ("company", "department", "designation", "grade", "employment_type", "branch")
-	conditions = {"status": "Active"}
-	conditions.update({k: v for k, v in filters.items() if k in allowed and v})
-	added, skipped, failed = 0, 0, []
-	for name in frappe.get_all("Employee", filters=conditions, pluck="name"):
+	added, failed = 0, []
+	for name in frappe.parse_json(employees) or []:
 		emp = frappe.get_doc("Employee", name)
+		label = f"{emp.employee_name} ({name})"
 		rows = emp.get(CATEGORY_FIELD) or []
-		if (cint(only_without_category) and rows) or any(
-			r.leave_category == category and getdate(r.from_date) == from_date for r in rows
-		):
-			skipped += 1
+		start = getdate(from_date or emp.date_of_joining)
+		if rows and not from_date:
+			failed.append(_("{0}: has a category already. Choose the date the new one starts.").format(label))
 			continue
-		emp.append(CATEGORY_FIELD, {"leave_category": category, "from_date": from_date, "reason": reason})
+		if any(getdate(r.from_date) == start for r in rows):
+			failed.append(_("{0}: another category starts on the same date.").format(label))
+			continue
+		emp.append(CATEGORY_FIELD, {"leave_category": category, "from_date": start, "reason": reason})
 		try:
 			emp.save()
 			added += 1
 		except Exception as e:
 			frappe.clear_last_message()
-			failed.append(f"{name}: {frappe.utils.strip_html(str(e))[:140]}")
-	return {"added": added, "skipped": skipped, "failed": failed}
+			failed.append(f"{label}: {frappe.utils.strip_html(str(e))[:140]}")
+	return {"added": added, "failed": failed}

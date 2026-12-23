@@ -139,6 +139,7 @@ def configure(**values):
 		"count_partial_pay_leave": 0,
 		"count_absent_as_unpaid": 0,
 		"recheck_months": 3,
+		"accrual_timing": "End of the Month",
 	}
 	data.update(values)
 	# The settings are one shared document. On a site that already posts accrual to another

@@ -14,7 +14,7 @@ def execute(filters=None):
 	columns = [
 		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 140},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},
-		{"fieldname": "month", "label": _("Month"), "fieldtype": "Data", "width": 85},
+		{"fieldname": "period", "label": _("Month"), "fieldtype": "Data", "width": 110},
 		{"fieldname": "unpaid_days", "label": _("Unpaid Days"), "fieldtype": "Float", "precision": 2, "width": 100},
 		{"fieldname": "gross_days", "label": _("Would Have Accrued"), "fieldtype": "Float", "precision": 3, "width": 135},
 		{"fieldname": "month_total", "label": _("Accrued"), "fieldtype": "Float", "precision": 3, "width": 90},
@@ -67,7 +67,8 @@ def get_data(filters):
 			{
 				"employee": employee,
 				"employee_name": r.employee_name,
-				"month": getdate(start).strftime("%Y-%m"),
+				"period": calc.period_label(getdate(start), getdate(r.period_end)),
+				"month": getdate(r.period_end).strftime("%Y-%m"),  # for the chart
 				"unpaid_days": r.unpaid_days,
 				"gross_days": r.gross_days,
 				"month_total": r.month_total,

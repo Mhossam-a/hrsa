@@ -13,6 +13,7 @@
   "column_break_1",
   "period_start",
   "period_end",
+  "accrued_through",
   "entry_type",
   "status",
   "calculation_section",
@@ -88,6 +89,13 @@
    "fieldtype": "Date",
    "label": "Period End",
    "read_only": 1
+  },
+  {
+   "fieldname": "accrued_through",
+   "fieldtype": "Date",
+   "label": "Counted Until",
+   "read_only": 1,
+   "description": "Before Period End while the month is still running (days added every day)."
   },
   {
    "default": "Accrual",
@@ -231,7 +239,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-20 10:00:00.000000",
+ "modified": "2026-12-23 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Leave Accrual Log",

@@ -27,7 +27,8 @@ Payroll Entry, Additional Salary) and never replaces them.
 | تسوية الإجازة في نهاية الخدمة (المادة 111) | زرار **Leave Settlement** في ملف الموظف بعد تسجيل تاريخ خروجه. بيحسب الرصيد لحد يوم الخروج (ومعاه الاستحقاق اللي لسه مانزلش) × الأجر اليومي (الشهري ÷ 30)، ويصرفه كـ **Additional Salary** مع آخر راتب. |
 | أقل مدة خدمة قبل الإجازة السنوية | إعداد بالشهور (الافتراضي 0 = مفيش حد). الإجازة السنوية قبل المدة دي بتترفض، وHR Manager بيطلعله تنبيه بس عشان الاستثناءات. |
 | طريقة المادة 116 | طريقة رابعة للإجازة بدون راتب: أول 20 يوم من كل إجازة بدون راتب بيفضلوا يستحقوا، واللي بعدهم بس بيوقف الاستحقاق. |
-| فئات الإجازة السنوية | شاشة **KSA Leave Category** لكل مجموعة أيامها مختلفة: مثلاً 30 يوم من أول يوم، أو 25 وبعد 3 سنين 35. الموظف بياخد الفئة من تاريخ معين (جدول في ملفه أو زرار **Assign to Employees** لمجموعة)، والترقية سطر جديد بتاريخها. اللي مالوش فئة بياخد أرقام القانون من الإعدادات. |
+| ناس 21 يوم وناس 30 يوم | من شاشة الإعدادات، زرار **Add a Leave Category**: تكتب عدد الأيام وتعلّم على الموظفين من قايمة فيها بحث وفلتر بالقسم وأيام كل واحد دلوقتي. وتنفع فئة أيامها بتزيد، مثلاً 25 وبعد 3 سنين 35. الترقية بتتضاف بتاريخها، والشهور اللي قبلها بتفضل زي ما هي. اللي مالوش فئة بياخد أرقام النظام. |
+| موعد نزول الرصيد | تختار: نهاية الشهر، أو أول الشهر، أو يوم الالتحاق من كل شهر، أو كل يوم. المجموع في السنة واحد، وتقدر تغيّر الاختيار في أي وقت من غير ما يوم يتحسب مرتين أو يضيع. |
 | مكافأة نهاية الخدمة ومخصصها (المادة 84) | **EOSB Provision**: كل شهر بيحسب المستحق لكل موظف (نهاية الخدمة ورصيد الإجازة) ويقيّد الفرق بس. ده تطبيق **eosb_provision** القديم، بنفس المستندات والبيانات، وإعداداته بقت تاب في شاشة الإعدادات الواحدة. وزرار **Create Saudi Gratuity Rule** بيعمل القاعدة السعودية بخطوة واحدة. |
 | المكافأة حسب سبب ترك العمل (المواد 80 و 85 و 87) | إعداد مقفول لحد ما تشغّله. الأسباب والنسب جدولين تعدّلهم، والـ HR بيختار السبب في شاشة Gratuity، وفيه استثناء لـ HR Manager بسبب مكتوب. |
 | تطبيق الموبايل للموظفين | على **`https://موقعك/ess`**، بالعربي والإنجليزي، وبيتثبت من المتصفح: حضور وانصراف، إجازات، تذاكر، كشوف راتب، عهد، موافقات، وأي DocType تختاره. ده تطبيق **ess_hub** القديم، وإعداداته بقت تاب في شاشة الإعدادات الواحدة. |
@@ -58,6 +59,14 @@ bench --site <site> uninstall-app eosb_provision
 - البيانات والإعدادات بتتنقل لوحدها: شاشات الموبايل وألوانه وشكل الطلبات، والمخصصات وقيودها.
 - الموظفين مش هيعملوا حاجة: نفس الرابط `/ess` ونفس الأيقونة على الموبايل.
 - **لو شلت القديم قبل تحديث hrsa، Frappe هيمسح جداوله.** التفاصيل في الدليل: [ess_hub](ksa_leave_tickets/guide/ar/pages.md#old-ess-app) و [eosb_provision](ksa_leave_tickets/guide/ar/leaving.md#old-eosb-app).
+
+### الإجازة السنوية: 4 خطوات، وفئات 21 و 30 يوم
+
+<img src="docs/screenshots/settings-leave-ar.png" width="560"> <img src="docs/screenshots/leave-category-ar.png" width="380">
+
+- **KSA HR** ثم **كل الإعدادات**، تاب **الإجازة السنوية**: نوع الإجازة، وعدد الأيام، وموعد نزول الرصيد، وبعدين المراجعة والتشغيل.
+- الشاشة بتفتح على الإعدادات الأساسية بس. الباقي مضبوط على نظام العمل، وبيظهر بزرار **عرض كل الإعدادات**.
+- [الشرح الكامل](ksa_leave_tickets/guide/ar/leave.md#leave-settings)
 
 ### عقد الموظف: كل حاجة في شاشة واحدة
 
@@ -119,9 +128,10 @@ bench --site <site> uninstall-app eosb_provision
 | Company | شركتك | فاضي = كل الشركات |
 | Accrue From Month | أول الشهر الجاي | الرصيد اللي قبل الشهر ده بيدخل كـ Leave Allocation افتتاحي |
 | Allocation Period | Calendar Year | أو Leave Period لو بتستخدم Leave Period في HRMS |
-| Days per Year Before / After Threshold | 21 / 30 | |
-| Threshold (Years of Service) | 5 | المعدل الأعلى بيبدأ من يوم إتمام الخمس سنين بالظبط |
-| Unpaid Days Method | Proportional | كل يوم بدون راتب بيلغي حصته من الشهر. أو **Article 116**: أول 20 يوم من كل إجازة بدون راتب بيفضلوا يستحقوا |
+| Days per Year in the First Years / After Them | 21 / 30 | |
+| First Years (Years of Service) | 5 | المعدل الأعلى بيبدأ من يوم إتمام الخمس سنين بالظبط |
+| Add the Days | End of the Month | أو Start of the Month، أو Joining Day of Each Month، أو Every Day |
+| Unpaid Days Method | Article 116 | أول 20 يوم من كل إجازة بدون راتب بيفضلوا يستحقوا. أو **Proportional**: كل يوم بدون راتب بيلغي حصته من الشهر |
 | Count Partially Paid Leave | لا | لو اتفعّل، الإجازة نصف المدفوعة بتخصم بنسبة الجزء غير المدفوع |
 | Count Absent Attendance as Unpaid | لا | لو اتفعّل، الغياب (Absent) بيتحسب يوم بدون راتب |
 | Recheck Last N Months | 3 | كل ليلة بيعيد حساب آخر 3 شهور عشان يلقط أي إجازة اتسجلت متأخر |
@@ -275,11 +285,13 @@ bench --site <site> uninstall-app eosb_provision
 | 39 | موظف ناقصه يوم عن السنتين كان هياخد تلت المكافأة | حساب الشهر بـ 30 يوم بيخلّي سنة و 11 شهر و 30 يوم = سنتين | حدود المادة 85 بالتقويم الفعلي (اتلقت في اختبار) |
 | 40 | في الإصدار 16 بالعربي، أي صفحة فيها رسمة أعمدة بتتمط يمين وشمال عشر شاشات | Frappe بيقيس عناوين الرسمة في مربع مخفي ناحية الشمال، والناحية دي بتتسكرول في العربي. لوحة الموارد البشرية الأصلية فيها نفس المشكلة | سطر تنسيق في التطبيق بينقل المربع للناحية التانية (اتلقت في تجربة المتصفح) |
 | 41 | رسمة استحقاقات التذاكر في 15 بتعرض كود HTML تحت الأسماء | Frappe بيكتب القيمة المنسقة في مفتاح الرسم الدائري زي ما هي | الرسم الدائري بقى ياخد الرقم من غير تنسيق (اتلقت في تجربة المتصفح) |
+| 42 | موظف مشي في نص شهر بعد ما رصيد الشهر ده كان نزل، والتسوية ضيّعت أيام الشهر الأخير | رصيد الشهر بيبان من آخر يوم فيه، فيوم الخروج مش بيشوفه، والتسوية كانت بتعتبره محسوب | التسوية بتحسب اللي ظاهر فعلاً في الرصيد يوم الخروج بس (اتلقت في اختبار) |
 
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 353 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.67.1 و HRMS 16.61.0).
+- 382 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.68.0 و HRMS 16.61.0).
+- **الإجازات والإعدادات:** في المتصفح بالعربي على 15 و 16: الشاشة بالإعدادات الأساسية وبكل الإعدادات، وإضافة فئة 30 يوم والتعليم على موظفينها وحفظها، والأربع مواعيد لنزول الرصيد، وعلى مقاس الموبايل، وبحساب المحاسب (للقراءة بس). والتبديل بين المواعيد من غير ما يوم يتحسب مرتين متأكد منه باختبارات آلية.
 - **لوحة الموظفين والتأمينات والإقامات والتذاكر للعائلة:** في المتصفح بالعربي على 15 و 16، وعلى مقاس الموبايل والوضع الداكن: كل أقسام اللوحة، وزرار التجديد، وشاشة قيد نصيب الشركة، والتقارير الثلاثة برسوماتها، وتغيير «من سيسافر؟» بيغيّر المسافرين.
 - **دليل الإعدادات:** كل التابات والبحث والروابط باللغتين، وأسماء الحقول في الشرح مطابقة لأسمائها على الشاشة (باختبار آلي).
 - **صفحتي:** في المتصفح بالعربي على 15 و 16: الدخول عليها بعد تسجيل الدخول، والطلب الجديد باسم الموظف، والتحديث بعد الرجوع، والفلترة بالحالة والنوع، وإظهار الراتب، وفتحها من الـ HR لموظف تاني، والإعدادات، وعلى شاشة موبايل بالوضع الداكن. ورفض إن موظف يفتح صفحة غيره متأكد منه باختبار آلي.
@@ -335,7 +347,8 @@ bench --site <site> uninstall-app eosb_provision
 | End-of-service leave settlement (Article 111) | A **Leave Settlement** button on the employee once a relieving date is set. It pays the balance up to that date (plus accrual not posted yet) × daily wage (monthly ÷ 30) as an **Additional Salary** with the last salary. |
 | Minimum service before annual leave | A setting in months (default 0 = no limit). An earlier annual leave is refused; HR Managers get a warning, for exceptions. |
 | Article 116 method | A fourth unpaid-leave method: the first 20 days of each unpaid leave still accrue; only the days beyond them stop the accrual. |
-| Annual leave categories | A **KSA Leave Category** for each group with different days, for example 30 days from day one, or 25 then 35 after 3 years. An employee gets a category from a date (a table on the employee, or **Assign to Employees** for a group); a promotion is a new dated row. Employees without one get the law's days from the settings. |
+| 21 days for some, 30 for others | On the settings screen, **Add a Leave Category**: enter the days and tick the employees in a list with a search, a department filter and the days each one has now. A category can also go up, for example 25 then 35 after 3 years. A promotion is added with its date and the months before it stay as they are. Employees without a category get the law's days. |
+| When the days are added | Your choice: end of the month, start of the month, the joining day of each month, or every day. The total over the year is the same, and you can change the choice at any time without counting a day twice or losing one. |
 | End-of-service award and provision (Article 84) | **EOSB Provision** calculates each month what every employee has earned (end of service and unused leave) and books only the difference. This is the former **eosb_provision** app, with the same documents and data; its settings are a tab of the one settings screen. **Create Saudi Gratuity Rule** sets up the Saudi rule in one step. |
 | Award by the reason for leaving (Articles 80, 85 and 87) | A setting that is off until you switch it on. The reasons and shares are two tables you edit, HR chooses the reason on the Gratuity, and an HR Manager can make an exception with a written reason. |
 | Employee mobile app | At **`https://your-site/ess`**, in Arabic and English, installed from the browser: check-in, leave, tickets, payslips, custody, approvals and any DocType you choose. This is the former **ess_hub** app; its settings are a tab in the one settings screen. |
@@ -409,7 +422,9 @@ The built app is in the repository, so installing does not need Node. To change 
 1. **Leave Type** (standard HRMS): a normal type, with **Is Carry Forward** if balances roll over. Do **not** tick Is Earned Leave; the app refuses it because HRMS would add days too. The unpaid type must have **Is LWP**.
 2. **KSA HR Settings**:
    - Pick the leave type and company. Set **Accrue From Month**; balances before it come from opening allocations.
-   - Keep 21 / 30 days and the 5-year threshold, with Proportional unpaid days (or **Article 116**) and Recheck Last 3 Months.
+   - Keep 21 / 30 days and the first 5 years. For a group with other days, **Add a Leave Category** and tick its employees.
+   - **Add the Days:** at the end or the start of the month, on the joining day, or every day.
+   - Unpaid days follow **Article 116** and the last 3 months are rechecked every night. These and the other seldom-changed fields are behind **Show All Settings**.
    - Minimum Service Before Annual Leave (months, 0 = no limit).
    - **Salary:** where the monthly wage comes from. **Gratuity Rule Components** pays leave on the same wage as the end of service.
    - **End of Service:** click **Create Saudi Gratuity Rule**, add a row per company in Company Accounts, choose how the provision is created, and the Earning component for the leave payout.
@@ -517,11 +532,13 @@ The same list as the Arabic table above:
 39. An employee one day short of 2 years would have received a third of the award, because on 30-day months 1 year, 11 months and 30 days make 2 years. The Article 85 limits now follow the calendar. Found by a test.
 40. On an Arabic desk of version 16, every page with a bar chart became ten screens wide: Frappe measures the labels in a hidden box on the left, the side that scrolls in Arabic. The standard Human Resource dashboard has the same problem. One style rule in this app moves the box to the other side. Found in the browser.
 41. The ticket entitlements chart on 15 showed HTML code under the labels, because Frappe writes the formatted value into the legend of a donut as it is. Donuts now get the plain number. Found in the browser.
+42. When an employee left in the middle of a month that was already in the balance, the settlement lost the days of that month: they show in the balance only from the last day of the month, but the settlement took them as counted. It now takes only what the balance shows on the relieving date. Found by a test.
 
 ### Verified / not verified
 
 **Verified:**
-- 353 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.67.1, HRMS 16.61.0).
+- 382 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.68.0, HRMS 16.61.0).
+- **Leave and settings:** in the browser in Arabic on 15 and 16: the screen with the basic settings and with all of them, adding a 30-day category with its employees, the four choices for when the days are added, on a phone width, and as an accountant (read only). Changing from one choice to another without counting a day twice is covered by automated tests.
 - **People board, insurance, residency and family tickets:** in the browser in Arabic on 15 and 16, at phone size and in dark mode: every topic of the board, the Renew button, the dialog for the employer's entry, the three reports with their charts, and Who Is Travelling changing the travellers.
 - **Settings guide:** every tab, the search and the links in both languages. A test checks that the field names in the guide are the ones on the screen.
 - **My Page:** in the browser in Arabic on 15 and 16: landing on it after sign-in, a new request with the employee filled in, fresh data after coming back, filters by state and type, showing the salary, HR opening another employee, the settings, and a phone-size dark screen. That an employee can't open somebody else's page is checked by an automated test.

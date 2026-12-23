@@ -5,7 +5,7 @@ from frappe.tests.utils import FrappeTestCase as BaseTestCase
 
 from ksa_leave_tickets.accrual import engine
 from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_category import ksa_leave_category
-from ksa_leave_tickets.tests.utils import configure, ensure_basics, logs, make_employee
+from ksa_leave_tickets.tests.utils import as_in_production, configure, ensure_basics, logs, make_employee
 
 
 def run(as_of, employees):
@@ -123,19 +123,47 @@ class TestLeaveCategory(BaseTestCase):
 			totals[str(r.period_start)] = round(totals.get(str(r.period_start), 0) + r.accrued_days, 3)
 		self.assertEqual((totals["2026-01-01"], totals["2026-02-01"]), (2.5, 2.5))
 
-	def test_assign_tool(self):
+	def test_employees_move_between_categories(self):
 		cat = make_category("_KSA Thirty", 30, same=1)
-		dept_emp = make_employee("2024-01-01")
-		res = ksa_leave_category.assign(
-			cat.name, "2026-01-01", reason="Contract", filters={"company": dept_emp.company}, only_without_category=1
+		emp, other = make_employee("2024-01-01"), make_employee("2025-02-01")
+		res = ksa_leave_category.assign(cat.name, [emp.name], "2026-01-01", reason="Contract")
+		self.assertEqual((res["added"], res["failed"]), (1, []))
+		emp.reload()
+		self.assertEqual([(r.leave_category, str(r.from_date), r.reason) for r in emp.ksa_leave_categories], [(cat.name, "2026-01-01", "Contract")])
+		# without a date: since joining, and never on top of a history
+		res = ksa_leave_category.assign(cat.name, frappe.as_json([emp.name, other.name]))
+		self.assertEqual((res["added"], len(res["failed"])), (1, 1))
+		self.assertIn(emp.name, res["failed"][0])
+		other.reload()
+		self.assertEqual([str(r.from_date) for r in other.ksa_leave_categories], ["2025-02-01"])
+		res = ksa_leave_category.assign(cat.name, [emp.name], "2026-01-01")
+		self.assertEqual((res["added"], len(res["failed"])), (0, 1))
+		self.assertEqual(ksa_leave_category.get_members(cat.name)["current"], 2)
+
+	def test_twenty_one_for_some_and_thirty_for_others(self):
+		"""The whole job from the settings screen: two groups, two calls."""
+		configure()
+		staff = [make_employee("2024-01-01") for _i in range(3)]
+		old_hand = make_employee("2015-01-01")
+		res = ksa_leave_category.add_category("_KSA 30", 30, employees=[staff[0].name])
+		self.assertEqual((res["category"], res["added"]), ("_KSA 30", 1))
+		ksa_leave_category.add_category(
+			"_KSA 21 always", 21, 1, employees=frappe.as_json([staff[1].name, old_hand.name])
 		)
-		self.assertGreaterEqual(res["added"], 1)
-		dept_emp.reload()
-		self.assertEqual([(r.leave_category, str(r.from_date), r.reason) for r in dept_emp.ksa_leave_categories], [(cat.name, "2026-01-01", "Contract")])
-		again = ksa_leave_category.assign(cat.name, "2026-01-01", filters={"company": dept_emp.company})
-		self.assertEqual(again["added"], 0)
-		members = ksa_leave_category.get_members(cat.name)
-		self.assertGreaterEqual(members["current"], 1)
+		run("2026-02-05", [e.name for e in [*staff, old_hand]])
+		got = [logs(e.name)[0].accrued_days for e in [*staff, old_hand]]
+		self.assertEqual(got, [2.5, 1.75, 1.75, 1.75])
+
+		rows = {e.name: e for e in ksa_leave_category.employees_to_choose()}
+		self.assertEqual((rows[staff[0].name].category, rows[staff[0].name].days), ("_KSA 30", 30))
+		self.assertEqual((rows[staff[2].name].has_category, rows[staff[2].name].days), (False, 21))
+		found = {c.name: c.employees for c in ksa_leave_category.overview()["categories"]}
+		self.assertEqual((found["_KSA 30"], found["_KSA 21 always"]), (1, 2))
+
+	def test_only_hr_assigns(self):
+		frappe.set_user("Guest")
+		with as_in_production(), self.assertRaises(frappe.PermissionError):
+			ksa_leave_category.assign("x", [])
 
 	def test_milestones_report_uses_category(self):
 		from ksa_leave_tickets.ksa_leave_tickets.report.ksa_service_milestones import ksa_service_milestones as report

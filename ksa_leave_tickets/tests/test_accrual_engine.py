@@ -381,7 +381,7 @@ class TestAccrualEngine(BaseTestCase):
 		make_leave(emp.name, "2026-06-01", "2026-06-10")
 		configure(start_month="2026-06-01")
 		out = engine.explain(emp.name, "2026-06-20")
-		self.assertEqual((out["month"], out["accrued"], out["posted"], out["unpaid_days"]), ("2026-06-01", 1.667, 0, 10))
+		self.assertEqual((out["month"], out["accrued"], out["posted"], out["unpaid_days"]), ("2026-06", 1.667, 0, 10))
 		self.assertIn("unpaid", out["breakdown"])
 
 	# ------------------------------------------------------------------ Article 116
