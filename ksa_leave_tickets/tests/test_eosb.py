@@ -133,6 +133,9 @@ class TestSaudiRule(EOSBCase):
 		row = self.compute(self.employee(), "2025-12-31")  # exactly 7 years, wage 8,000 + 2,000
 		self.assertEqual((row.number_of_years, row.last_salary), (7, 10000))
 		self.assertEqual(row.allocated_amount, 45000)  # 5 x 5,000 + 2 x 10,000
+		first, after = row.slab_details.split("\n")  # the steps in words, one line each
+		self.assertTrue(first.startswith("First 5 years: ") and first.endswith("× 0.5"), first)
+		self.assertTrue(after.startswith("After 5 years: ") and after.endswith("× 1"), after)
 
 	def test_part_of_a_year_counts(self):
 		row = self.compute(self.employee("2025-01-01"), "2025-06-30")

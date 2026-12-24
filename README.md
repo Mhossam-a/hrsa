@@ -8,6 +8,8 @@ Payroll Entry, Additional Salary) and never replaces them.
 
 **دليل الإعدادات / Settings guide:** [العربية](ksa_leave_tickets/guide/ar/start.md) · [English](ksa_leave_tickets/guide/en/start.md)
 
+**الشرح بالصور / Picture guide (Arabic):** [docs/wiki](docs/wiki/README.md) · [طريقة تركيبه على Frappe Wiki](#wiki)
+
 ---
 
 ## بالعربية
@@ -112,6 +114,19 @@ bench --site <site> uninstall-app eosb_provision
 الموظف يفتح `https://موقعك/ess` من الموبايل، وبعدها **حسابي** ثم **تثبيت التطبيق**. محتاج HTTPS، ومستخدم مربوط بملف الموظف (User ID). [شرح إعدادات الموبايل](ksa_leave_tickets/guide/ar/pages.md#mobile)
 
 ### الإعداد خطوة بخطوة
+
+<a id="wiki"></a>
+
+### الشرح بالصور على Frappe Wiki
+
+الصفحات في [docs/wiki](docs/wiki/README.md): كل شاشة بصورة عليها أرقام، وتحتها شرح كل خانة. الـ wiki بيقراها من GitHub، وبيتحدّث لوحده مع كل تعديل.
+
+1. من Frappe Cloud ركّب تطبيق **Wiki** (الإصدار 3) على موقعك.
+2. افتح `/wiki-app`، وبعدها **Settings** ثم **GitHub Sync** ثم **Create GitHub App**. دي مرة واحدة بس.
+3. دوس **New Space** واكتب الاسم، والرابط `hr-guide`، وعلّم **Synced from GitHub?**
+4. اختار الـ repository والفرع `main`، وفي **Docs folder** اكتب `docs/wiki`، ودوس **Create**.
+
+الصور فيها بيانات تجريبية بس، لأن الـ wiki بيخلّي الصور متاحة لأي حد معاه رابطها. لو شكل شاشة اتغير، `docs/pictures.js` بيصوّرها تاني من موقع تجريبي.
 
 > الشرح الكامل لكل إعداد، بالأمثلة، في [دليل الإعدادات](ksa_leave_tickets/guide/ar/start.md). نفس الدليل جوه النظام: **Settings Guide**.
 

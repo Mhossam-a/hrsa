@@ -8,9 +8,9 @@ import frappe
 from ksa_leave_tickets import hooks
 from ksa_leave_tickets.ksa_mobile_app import discovery, layout
 from ksa_leave_tickets.ksa_mobile_app import setup as mobile_setup
-from ksa_leave_tickets.ksa_mobile_app.api import admin, approvals, attendance, core, engine, payroll
+from ksa_leave_tickets.ksa_mobile_app.api import admin, approvals, attendance, core, engine, leave, payroll
 from ksa_leave_tickets.ksa_mobile_app.setup import seed_default_modules
-from ksa_leave_tickets.ksa_mobile_app.utils import SETTINGS, get_visible_modules, save_settings
+from ksa_leave_tickets.ksa_mobile_app.utils import SETTINGS, get_visible_modules, save_settings, translate
 from ksa_leave_tickets.setup import takeover
 from ksa_leave_tickets.tests.utils import COMPANY, BaseTestCase, ensure_company
 
@@ -484,6 +484,31 @@ class TestMobileApp(BaseTestCase):
 			self.assertIn(response.status_code, (200, 404))
 			self.assertEqual(frappe.local.cookie_manager.cookies, {})
 			self.assertEqual(frappe.local.cookie_manager.to_delete, [])
+
+	def test_leave_types_come_in_the_language_of_the_app(self):
+		if not frappe.db.exists("Leave Type", "Sick Leave"):
+			self.skipTest("no standard leave type on this site")
+		allocation = frappe.get_doc(
+			{
+				"doctype": "Leave Allocation",
+				"employee": self.emp,
+				"leave_type": "Sick Leave",
+				"from_date": "2026-01-01",
+				"to_date": "2026-12-31",
+				"new_leaves_allocated": 10,
+			}
+		)
+		allocation.insert(ignore_permissions=True)
+		allocation.submit()
+		arabic = translate("Sick Leave", "ar")
+		self.assertNotEqual(arabic, "Sick Leave")
+		frappe.set_user(EMPLOYEE_USER)
+		for lang, expected in (("ar", arabic), ("en", "Sick Leave"), (None, "Sick Leave")):
+			row = next(b for b in leave.balances(frappe.get_doc("Employee", self.emp), "2026-06-01", lang) if b["leave_type"] == "Sick Leave")
+			self.assertEqual(row["label"], expected)
+			info = {x["name"]: x["label"] for x in leave.overview(lang)["leave_types"]}
+			self.assertTrue(info)
+			self.assertEqual(info, {name: translate(name, lang) for name in info})
 
 	# -------------------------------------------------------- dashboard
 	def test_dashboard_never_fails_as_a_whole(self):

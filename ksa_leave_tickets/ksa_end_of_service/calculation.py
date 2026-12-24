@@ -161,6 +161,18 @@ def service_text(service_days, basis):
 	return _("{0} years").format(f"{service_days / basis:.4f}")
 
 
+def describe_step(slab, days):
+	"""one line per step of the rule, e.g. "First 5 years: 1800 days × 0.5" """
+	days, share = f"{days:g}", f"{slab.fraction:g}"
+	if slab.to_year >= 9999:
+		if not slab.from_year:
+			return _("All years: {0} days × {1}").format(days, share)
+		return _("After {0} years: {1} days × {2}").format(f"{slab.from_year:g}", days, share)
+	if not slab.from_year:
+		return _("First {0} years: {1} days × {2}").format(f"{slab.to_year:g}", days, share)
+	return _("From {0} to {1} years: {2} days × {3}").format(f"{slab.from_year:g}", f"{slab.to_year:g}", days, share)
+
+
 def get_weighted_days(service_days, basis, years, rule, slab_mode=None):
 	"""مجموع (أيام كل شريحة × نسبتها). المستحق = الأجر × weighted ÷ basis
 
@@ -776,12 +788,7 @@ def compute_employees(
 			)
 
 		leave_balance = leaves.get(e.name, (0, ""))[0]
-		slab_text = " | ".join(
-			"{0:g}→{1}: {2:g} days × {3:g}".format(
-				s.from_year, "∞" if s.to_year >= 9999 else f"{s.to_year:g}", portion, s.fraction
-			)
-			for s, portion in parts
-		)
+		slab_text = "\n".join(describe_step(s, portion) for s, portion in parts)
 		rows.append(
 			frappe._dict(
 				employee=e.name,

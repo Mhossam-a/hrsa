@@ -3,7 +3,7 @@ import { ref, computed, watch, onMounted } from "vue"
 import { useRouter } from "vue-router"
 import { LoaderCircle, Send, UserCheck, CircleAlert, ArrowRight } from "lucide-vue-next"
 import { get, post, errorText } from "@/lib/api"
-import { t } from "@/lib/i18n"
+import { t, lang } from "@/lib/i18n"
 import { iso, fmtNumber } from "@/lib/format"
 import { nameColor } from "@/lib/detail"
 import { toastOk, toastError } from "@/lib/toast"
@@ -19,7 +19,7 @@ const busy = ref(false)
 const checking = ref(false)
 
 onMounted(async () => {
-	ov.value = await get("leave.overview")
+	ov.value = await get("leave.overview", { lang: lang.value })
 	const first = ov.value.leave_types.find((x) => !x.is_lwp) || ov.value.leave_types[0]
 	if (first) form.value.leave_type = first.name
 })
@@ -96,7 +96,7 @@ async function submit() {
 					>
 						<ModuleIcon name="tree-palm" :color="nameColor(lt.name)" :size="38" force />
 						<div class="min-w-0">
-							<p class="line-clamp-2 break-words text-[14px] font-bold leading-tight">{{ lt.name }}</p>
+							<p class="line-clamp-2 break-words text-[14px] font-bold leading-tight">{{ lt.label }}</p>
 							<p class="tabular mt-0.5 truncate text-[11.5px] text-muted">{{ lt.is_lwp ? t("leave.unpaid") : t("leave.left", { n: fmtNumber(lt.remaining ?? 0, 1) }) }}</p>
 						</div>
 					</button>

@@ -60,7 +60,7 @@ def _card(doctype, row, lang, fields):
 				{
 					"label": translate(df.label, lang),
 					"fieldtype": df.fieldtype,
-					"value": row.get(f),
+					"value": translate(row.get(f), lang) if df.options == "Leave Type" else row.get(f),
 					"options": df.options if df.fieldtype == "Currency" else None,
 				}
 			)

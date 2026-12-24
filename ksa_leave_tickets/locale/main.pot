@@ -3603,7 +3603,7 @@ msgstr ""
 
 #. Label of a Section Break field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:257
-msgid "Issue"
+msgid "Ticket Booking"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
@@ -8927,3 +8927,22 @@ msgstr ""
 msgid "{0}: {1} added to the previous month's salary and taken back from this month."
 msgstr ""
 
+#: ksa_leave_tickets/ksa_end_of_service/calculation.py
+#, python-brace-format
+msgid "All years: {0} days × {1}"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_end_of_service/calculation.py
+#, python-brace-format
+msgid "After {0} years: {1} days × {2}"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_end_of_service/calculation.py
+#, python-brace-format
+msgid "First {0} years: {1} days × {2}"
+msgstr ""
+
+#: ksa_leave_tickets/ksa_end_of_service/calculation.py
+#, python-brace-format
+msgid "From {0} to {1} years: {2} days × {3}"
+msgstr ""

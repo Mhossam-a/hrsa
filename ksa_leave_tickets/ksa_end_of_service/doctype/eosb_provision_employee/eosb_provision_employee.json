@@ -85,9 +85,7 @@
    "fieldtype": "Float",
    "label": "Number of Years",
    "read_only": 1,
-   "in_list_view": 1,
-   "precision": "4",
-   "columns": 1
+   "precision": "4"
   },
   {
    "fieldname": "salary_structure_assignment",
@@ -123,16 +121,14 @@
    "fieldname": "last_salary",
    "fieldtype": "Currency",
    "label": "Salary",
-   "read_only": 1,
-   "in_list_view": 1,
-   "columns": 1
+   "read_only": 1
   },
   {
    "fieldname": "allocated_amount",
    "fieldtype": "Currency",
    "label": "EOSB Amount",
    "in_list_view": 1,
-   "columns": 1,
+   "columns": 2,
    "description": "In the opening provision only, you can edit it with the actual old balance"
   },
   {
@@ -147,7 +143,7 @@
    "label": "EOSB Adjustment",
    "read_only": 1,
    "in_list_view": 1,
-   "columns": 1
+   "columns": 2
   },
   {
    "fieldname": "slab_details",
@@ -164,9 +160,7 @@
    "fieldtype": "Float",
    "label": "Leave Balance",
    "read_only": 1,
-   "in_list_view": 1,
-   "precision": "2",
-   "columns": 1
+   "precision": "2"
   },
   {
    "fieldname": "day_salary",
@@ -179,7 +173,7 @@
    "fieldtype": "Currency",
    "label": "Leave Amount",
    "in_list_view": 1,
-   "columns": 1
+   "columns": 2
   },
   {
    "fieldname": "leave_booked",
@@ -200,12 +194,12 @@
    "label": "Leave Adjustment",
    "read_only": 1,
    "in_list_view": 1,
-   "columns": 1
+   "columns": 2
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-10-18 12:00:00.000000",
+ "modified": "2026-12-24 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA End of Service",
  "name": "EOSB Provision Employee",

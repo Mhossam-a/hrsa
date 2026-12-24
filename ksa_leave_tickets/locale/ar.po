@@ -213,7 +213,7 @@ msgstr "ساري"
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.js:32
 #, python-brace-format
 msgid "Active employees in this category today: {0}"
-msgstr "الموظفين النشطين في الفئة دي النهارده: {0}"
+msgstr "الموظفون النشطون في هذه الفئة اليوم: {0}"
 
 #. Label of a Currency field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:279
@@ -608,7 +608,7 @@ msgstr "أيام الإجازة السنوية"
 
 #: ksa_leave_tickets/setup/install.py:345
 msgid "Annual leave days from each From Date. Empty: the days in KSA HR Settings (21, then 30 after 5 years). When the category changes, add a new row instead of editing the old one."
-msgstr "أيام الإجازة السنوية من كل تاريخ بداية. فاضي = أيام إعدادات الإجازة (21، وبعد 5 سنين 30). لو الفئة اتغيرت ضيف سطر جديد بدل ما تعدّل القديم."
+msgstr "أيام الإجازة السنوية من كل تاريخ بداية. فارغ = أيام إعدادات الإجازة (21، و30 بعد 5 سنوات). إذا تغيّرت الفئة أضف سطراً جديداً بدلاً من تعديل القديم."
 
 #: ksa_leave_tickets/public/js/ksa_my_page.bundle.js:111
 msgid "Another Employee"
@@ -728,7 +728,7 @@ msgstr "حسب قاعدة مكافأة نهاية الخدمة"
 
 #: ksa_leave_tickets/setup/install.py:352
 msgid "Ask HR to pay this month's salary before the leave starts."
-msgstr "اطلب من HR صرف راتب الشهر ده قبل ما الإجازة تبدأ."
+msgstr "اطلب من الموارد البشرية صرف راتب هذا الشهر قبل بداية الإجازة."
 
 #. Option for the 'Group' (Select) field in DocType 'ESS Hub Module'
 #: ksa_leave_tickets/ksa_mobile_app/doctype/ess_hub_module/ess_hub_module.json:99
@@ -959,7 +959,7 @@ msgstr "تابع لشركة {0}"
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.py:39
 #, python-brace-format
 msgid "Below Labor Law Article 109 (at least {0} days a year, and {1} days after {2} years of service). Use this category only for a case you can justify."
-msgstr "أقل من المادة 109 من نظام العمل (على الأقل {0} يوم في السنة، و{1} يوم بعد {2} سنين خدمة). استخدم الفئة دي بس لحالة ليها سبب."
+msgstr "أقل من المادة 109 من نظام العمل (على الأقل {0} يوم في السنة، و{1} يوم بعد {2} سنوات خدمة). استخدم هذه الفئة فقط لحالة لها سبب."
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.py:41
 msgid "Below the Labor Law minimum"
@@ -1605,7 +1605,7 @@ msgstr "أصبح غير محدد المدة"
 
 #: ksa_leave_tickets/setup/install.py:342
 msgid "Counts the years for the 30-day rate. Leave empty to use the Date of Joining."
-msgstr "منه بتتحسب السنين لمعدل الـ 30 يوم. سيبه فاضي يتحسب من تاريخ التعيين."
+msgstr "تُحسب منه سنوات الخدمة لمعدل 30 يوماً. اتركه فارغاً ليُحسب من تاريخ التعيين."
 
 #. Label of a Check field in DocType 'KSA Ticket Policy'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:129
@@ -2929,7 +2929,7 @@ msgstr "العائلة فقط"
 
 #: ksa_leave_tickets/setup/install.py:350
 msgid "Family members covered by the ticket policy (as per the contract)."
-msgstr "أفراد العيلة اللي سياسة التذاكر بتغطيهم (حسب العقد)."
+msgstr "أفراد العائلة الذين تغطيهم سياسة التذاكر (حسب العقد)."
 
 #. Label of a Currency field in DocType 'KSA Ticket Request Traveller'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:51
@@ -3603,10 +3603,6 @@ msgstr "انتهاء الإقامة"
 msgid "Is Opening"
 msgstr "مخصص افتتاحي"
 
-#. Label of a Section Break field in DocType 'KSA Ticket Request'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:257
-msgid "Issue"
-msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:95
@@ -4136,7 +4132,7 @@ msgstr "فئة الإجازة"
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.py:144
 #, python-brace-format
 msgid "Leave Category {0} not found."
-msgstr "فئة الإجازة {0} مش موجودة."
+msgstr "فئة الإجازة {0} غير موجودة."
 
 #. Label of a HTML field in DocType 'KSA Employment Contract'
 #: ksa_leave_tickets/ksa_end_of_service/report/eosb_provision_balance/eosb_provision_balance.py:160
@@ -7494,7 +7490,7 @@ msgstr "لا يمكن تعديل هذا المستند في مرحلته الح�
 
 #: ksa_leave_tickets/setup/install.py:340
 msgid "This employee gets annual leave another way (for example a Leave Policy)."
-msgstr "الموظف ده بياخد إجازته السنوية بطريقة تانية (مثلاً Leave Policy)."
+msgstr "يأخذ هذا الموظف إجازته السنوية بطريقة أخرى (مثل سياسة الإجازات)."
 
 #: ksa_leave_tickets/public/js/gratuity.js:32
 #, python-brace-format
@@ -7553,10 +7549,14 @@ msgstr "فعّله لسحب هذا الاستحقاق (لن يمكن طلبه ب
 #. Leave Category'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:45
 msgid "Tick when the employee gets the same days from the first year (no 5-year step)."
-msgstr "علّمها لو الموظف بياخد نفس الأيام من أول سنة (من غير نقلة الخمس سنين)."
+msgstr "علّم عليها إذا كان الموظف يأخذ نفس الأيام من أول سنة (بدون زيادة بعد 5 سنوات)."
 
 #. Label of a Data field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:263
+msgid "Ticket Booking"
+msgstr "بيانات الحجز"
+
+#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json
 msgid "Ticket / Booking Number"
 msgstr "رقم التذكرة / الحجز"
 
@@ -8213,7 +8213,7 @@ msgstr "من هم وحتى متى"
 #. Category'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category/ksa_leave_category.json:87
 msgid "Who belongs to this category, for example the contract clause."
-msgstr "مين يدخل الفئة دي، مثلاً بند العقد."
+msgstr "من يدخل في هذه الفئة، مثل بند العقد."
 
 #. Description of a DocType
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:5
@@ -8249,7 +8249,7 @@ msgstr "الشهر كامل: يتم إصدار قسيمة راتب هذا الش
 #. History'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_category_history/ksa_leave_category_history.json:48
 msgid "Why this employee is in this category (contract, promotion, approved exception)."
-msgstr "ليه الموظف في الفئة دي (العقد، ترقية، استثناء معتمد)."
+msgstr "سبب وجود الموظف في هذه الفئة (العقد، ترقية، استثناء معتمد)."
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_ticket_cost_forecast/ksa_ticket_cost_forecast.py:130
 msgid "Will Fall Due"
@@ -8927,3 +8927,22 @@ msgstr ""
 msgid "{0}: {1} added to the previous month's salary and taken back from this month."
 msgstr "{0}: أضيف {1} على راتب الشهر السابق، ويُسترد من هذا الشهر."
 
+#: ksa_leave_tickets/ksa_end_of_service/calculation.py
+#, python-brace-format
+msgid "All years: {0} days × {1}"
+msgstr "كل السنوات: {0} يوم × {1}"
+
+#: ksa_leave_tickets/ksa_end_of_service/calculation.py
+#, python-brace-format
+msgid "After {0} years: {1} days × {2}"
+msgstr "بعد {0} سنوات: {1} يوم × {2}"
+
+#: ksa_leave_tickets/ksa_end_of_service/calculation.py
+#, python-brace-format
+msgid "First {0} years: {1} days × {2}"
+msgstr "أول {0} سنوات: {1} يوم × {2}"
+
+#: ksa_leave_tickets/ksa_end_of_service/calculation.py
+#, python-brace-format
+msgid "From {0} to {1} years: {2} days × {3}"
+msgstr "من {0} إلى {1} سنوات: {2} يوم × {3}"

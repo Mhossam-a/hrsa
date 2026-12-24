@@ -34,7 +34,7 @@
    "fieldtype": "Percent",
    "label": "Employee %",
    "in_list_view": 1,
-   "columns": 2,
+   "columns": 1,
    "precision": "2"
   },
   {
@@ -42,7 +42,7 @@
    "fieldtype": "Percent",
    "label": "Employer %",
    "in_list_view": 1,
-   "columns": 2,
+   "columns": 1,
    "precision": "2"
   },
   {
@@ -50,7 +50,7 @@
    "fieldtype": "Currency",
    "label": "Lowest Wage",
    "in_list_view": 1,
-   "columns": 1,
+   "columns": 2,
    "description": "A lower wage is counted as this one. 0: no limit."
   },
   {
@@ -58,13 +58,13 @@
    "fieldtype": "Currency",
    "label": "Highest Wage",
    "in_list_view": 1,
-   "columns": 1,
+   "columns": 2,
    "description": "The part of the wage above it is not insured. 0: no limit."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-23 08:00:00",
+ "modified": "2026-12-24 09:00:00",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA GOSI Rate",

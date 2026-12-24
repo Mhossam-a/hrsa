@@ -200,7 +200,7 @@ def _recent_requests(settings, limit=6) -> list[dict]:
 
 
 @frappe.whitelist()
-def dashboard():
+def dashboard(lang=None):
 	settings = get_settings()
 	emp = get_employee()
 	errors: list = []
@@ -208,7 +208,7 @@ def dashboard():
 
 	if emp:
 		out["checkin"] = safe(errors, "checkin", lambda: attendance.checkin_state(emp))
-		out["leave_balances"] = safe(errors, "leave", lambda: leave.balances(emp), [])
+		out["leave_balances"] = safe(errors, "leave", lambda: leave.balances(emp, lang=lang), [])
 		out["latest_payslip"] = safe(errors, "payslip", lambda: payroll.latest(emp))
 		out["custody"] = safe(errors, "custody", lambda: custody.summary(emp))
 		out["holidays"] = safe(errors, "holidays", lambda: _next_holidays(emp), [])

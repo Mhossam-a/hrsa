@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, getdate, nowdate
 
-from ksa_leave_tickets.ksa_mobile_app.utils import can, doctype_exists, installed, require_employee
+from ksa_leave_tickets.ksa_mobile_app.utils import can, doctype_exists, installed, require_employee, translate
 
 LEAVE = "Leave Application"
 
@@ -14,7 +14,7 @@ def existing_fields(doctype: str, wanted: list[str]) -> list[str]:
 	return [f for f in wanted if f == "name" or meta.has_field(f) or f in ("creation", "modified")]
 
 
-def balances(emp, on_date=None) -> list[dict]:
+def balances(emp, on_date=None, lang=None) -> list[dict]:
 	"""Per leave type allocation summary, straight from HRMS' own calculation."""
 	if not installed("hrms") or not can(LEAVE, "read"):
 		return []
@@ -26,6 +26,7 @@ def balances(emp, on_date=None) -> list[dict]:
 		out.append(
 			{
 				"leave_type": leave_type,
+				"label": translate(leave_type, lang),
 				"total": flt(v.get("total_leaves")),
 				"used": flt(v.get("leaves_taken")),
 				"pending": flt(v.get("leaves_pending_approval")),
@@ -58,9 +59,9 @@ def approver_details(emp) -> dict:
 
 
 @frappe.whitelist()
-def overview():
+def overview(lang=None):
 	emp = require_employee()
-	bal = balances(emp)
+	bal = balances(emp, lang=lang)
 	balance_map = {b["leave_type"]: b for b in bal}
 
 	types = set(balance_map)
@@ -74,6 +75,7 @@ def overview():
 			["name", "is_lwp", "allow_negative", "include_holiday", "max_continuous_days_allowed", "is_compensatory"],
 		)
 		for t in frappe.get_all("Leave Type", filters={"name": ["in", list(types)]}, fields=fields):
+			t["label"] = translate(t.name, lang)
 			t["remaining"] = balance_map.get(t.name, {}).get("remaining")
 			type_info.append(t)
 		type_info.sort(key=lambda t: (cint(t.get("is_lwp")), t["name"]))
@@ -103,6 +105,8 @@ def overview():
 			order_by="modified desc",
 			limit_page_length=40,
 		)
+		for row in history:
+			row["label"] = translate(row.leave_type, lang)
 
 	return {
 		"balances": bal,

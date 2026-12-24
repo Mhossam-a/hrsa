@@ -1,0 +1,47 @@
+# ترتيب صفحات الدليل في Frappe Wiki. الصفحة اللي مش هنا مابتظهرش.
+sidebar:
+  - README.md
+  - label: الإعدادات
+    slug: settings
+    items:
+      - settings/screen.md
+      - settings/annual-leave.md
+      - settings/unpaid-leave.md
+      - settings/salary.md
+      - settings/tickets.md
+      - settings/contracts.md
+      - settings/insurance-residency.md
+      - settings/end-of-service.md
+      - settings/my-page.md
+      - settings/mobile-app.md
+      - settings/law-check.md
+      - settings/advanced.md
+  - label: شاشات الشغل
+    slug: screens
+    items:
+      - screens/employee.md
+      - screens/contract.md
+      - screens/leave-categories.md
+      - screens/leave-request.md
+      - screens/salary-advance.md
+      - screens/ticket-policy.md
+      - screens/ticket-request.md
+      - screens/document-renewal.md
+      - screens/leave-settlement.md
+      - screens/gratuity.md
+      - screens/provision.md
+  - label: المتابعة
+    slug: follow-up
+    items:
+      - follow-up/people-board.md
+      - follow-up/reports.md
+  - label: اللي الموظف بيشوفه
+    slug: employee
+    items:
+      - employee/my-page.md
+      - employee/mobile-app.md
+  - label: مساعدة
+    slug: help
+    items:
+      - help/roles.md
+      - help/problems.md

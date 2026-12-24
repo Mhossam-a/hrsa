@@ -407,11 +407,14 @@ def _activity(doc, status_field, lang) -> list[dict]:
 	return events[:40]
 
 
-def _link_titles(doc) -> dict:
+def _link_titles(doc, lang=None) -> dict:
 	titles = {}
 	for df in doc.meta.fields:
 		val = doc.get(df.fieldname)
 		if df.fieldtype != "Link" or not val or not df.options:
+			continue
+		if df.options == "Leave Type":  # "Sick Leave" and the like, in the language of the app
+			titles[df.fieldname] = translate(val, lang)
 			continue
 		try:
 			target = frappe.get_meta(df.options)
@@ -474,7 +477,7 @@ def get(doctype, name, lang=None):
 		"attachments": attachments,
 		"comments": comments,
 		"activity": _activity(doc, _status_field(doc.meta, wf), lang) if layout["timeline"] else [],
-		"link_titles": _link_titles(doc),
+		"link_titles": _link_titles(doc, lang),
 	}
 
 

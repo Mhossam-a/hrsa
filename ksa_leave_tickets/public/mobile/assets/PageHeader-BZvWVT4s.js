@@ -1,0 +1,6 @@
+import{c as d,ao as h,o as s,d as a,f as o,u as r,i as b,j as k,s as n,h as i,aJ as f}from"./index-BZAZcWF2.js";/**
+ * @license lucide-vue-next v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const p=d("ArrowLeftIcon",[["path",{d:"m12 19-7-7 7-7",key:"1l729n"}],["path",{d:"M19 12H5",key:"x3x0zl"}]]),g={class:"sticky top-0 z-30 bg-bg/85 backdrop-blur-xl safe-top"},x={class:"flex h-14 items-center gap-2 px-3"},m=["aria-label"],_={class:"min-w-0 flex-1 ps-1"},y={class:"truncate text-[19px] font-bold leading-tight"},w={key:0,class:"truncate text-xs text-muted"},v={__name:"PageHeader",props:{title:String,subtitle:String,back:{type:[Boolean,String],default:!0}},setup(t){const c=t,e=h();function l(){if(typeof c.back=="string")return e.push(c.back);window.history.length>1?e.back():e.push("/")}return(u,B)=>(s(),a("header",g,[o("div",x,[t.back?(s(),a("button",{key:0,class:"grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink active:bg-surface-2","aria-label":r(b)("back"),onClick:l},[k(r(p),{size:22,class:"rtl:rotate-180"})],8,m)):n("",!0),o("div",_,[o("h1",y,i(t.title),1),t.subtitle?(s(),a("p",w,i(t.subtitle),1)):n("",!0)]),f(u.$slots,"actions")])]))}};export{v as _};

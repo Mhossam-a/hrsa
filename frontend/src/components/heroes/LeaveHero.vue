@@ -30,7 +30,7 @@ const pending = computed(() => (waiting.value ? { label: t("leave.waiting"), by:
 				<div class="flex items-center gap-3.5">
 					<ModuleIcon name="tree-palm" :color="typeColor" :size="48" force />
 					<div class="min-w-0 flex-1">
-						<h2 class="break-words text-[19px] font-bold leading-snug">{{ doc.leave_type }}</h2>
+						<h2 class="break-words text-[19px] font-bold leading-snug">{{ payload?.link_titles?.leave_type || doc.leave_type }}</h2>
 						<p class="mt-0.5 break-words text-[13px] leading-snug text-muted">{{ person }}</p>
 					</div>
 					<StatusChip v-if="status?.value" :value="status.value" :label="status.label" :style="status.style" class="shrink-0" />

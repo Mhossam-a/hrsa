@@ -22,7 +22,7 @@ const failed = ref(false)
 
 async function load() {
 	try {
-		data.value = await get("core.dashboard")
+		data.value = await get("core.dashboard", { lang: lang.value })
 		app.approvals = data.value.approvals || 0
 		app.unread = data.value.unread || 0
 		failed.value = false
@@ -116,7 +116,7 @@ const autoCheckin = computed(() => route.query.checkin === "1")
 					</div>
 					<div>
 						<p class="tabular text-2xl font-bold leading-none">{{ mainLeave ? fmtNumber(mainLeave.remaining, 1) : "—" }}</p>
-						<p class="mt-1.5 text-[13px] text-muted">{{ mainLeave ? t("tile.leave_of", { type: mainLeave.leave_type }) : t("tile.leave") }}</p>
+						<p class="mt-1.5 text-[13px] text-muted">{{ mainLeave ? t("tile.leave_of", { type: mainLeave.label }) : t("tile.leave") }}</p>
 					</div>
 				</router-link>
 
