@@ -21,6 +21,7 @@ def employee(data):
 			"KSA Ticket Entitlement",
 			"KSA Ticket Request",
 			"KSA Leave Settlement",
+			"KSA Return Ticket Decision",
 		],
 	)
 

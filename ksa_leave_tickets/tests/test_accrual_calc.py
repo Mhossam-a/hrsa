@@ -82,6 +82,21 @@ class TestAccrualCalc(unittest.TestCase):
 		res = accrue_month(date(2026, 6, 1), SENIOR, unpaid=days(date(2026, 6, 1), 10), rules=rules)
 		self.assertAlmostEqual(res.accrued, round(2.5 - 2.5 * 5 / 30, 3))
 
+	def test_stop_above_threshold_method(self):
+		rules = Rules(unpaid_method=calc.STOP_ABOVE, unpaid_threshold_days=5)
+		june = date(2026, 6, 1)
+		self.assertEqual(accrue_month(june, SENIOR, unpaid=days(june, 5), rules=rules).accrued, 2.5)
+		res = accrue_month(june, SENIOR, unpaid=days(june, 6), rules=rules)
+		self.assertEqual((res.accrued, res.deduction), (0, 2.5))
+		# a month still running (days added every day): kept until the 6th unpaid day, then stopped
+		june_period = calc.period_of(june, calc.EVERY_DAY, SENIOR)
+		fifth, sixth = (
+			calc.accrue_period(june_period, SENIOR, unpaid=days(june, 6), rules=rules, through=date(2026, 6, day)).accrued
+			for day in (5, 6)
+		)
+		self.assertGreater(fifth, 0)
+		self.assertEqual(sixth, 0)
+
 	def test_custom_rates(self):
 		rules = Rules(days_before=24, days_after=36, threshold_years=3)
 		self.assertEqual(accrue_month(date(2026, 3, 1), date(2025, 1, 1), rules=rules).accrued, 2)

@@ -1,0 +1,353 @@
+{
+ "actions": [],
+ "autoname": "KRTD-.YYYY.-.#####",
+ "creation": "2026-12-21 14:00:00.000000",
+ "description": "Who pays the employee's final return ticket at the end of service (Labor Law Article 40), and the ticket itself when the company pays.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "company",
+  "department",
+  "nationality_group",
+  "column_break_emp",
+  "relieving_date",
+  "status",
+  "posting_date",
+  "article_40_section",
+  "leaving_reason",
+  "initiated_by",
+  "is_legitimate_reason",
+  "unfit_for_work",
+  "leaves_kingdom",
+  "column_break_art",
+  "paid_by",
+  "basis",
+  "hr_note",
+  "ticket_section",
+  "ticket_policy",
+  "destination",
+  "travel_class",
+  "include_dependents",
+  "column_break_tkt",
+  "travel_date",
+  "ticket_number",
+  "issued_on",
+  "actual_cost",
+  "travellers_section",
+  "travellers",
+  "total_amount",
+  "currency",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nationality_group",
+   "fieldtype": "Data",
+   "label": "Nationality Group",
+   "read_only": 1,
+   "description": "From the employee. Article 40 covers everyone who is not Saudi."
+  },
+  {
+   "fieldname": "column_break_emp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "relieving_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Relieving Date",
+   "read_only": 1,
+   "description": "Taken from the employee record."
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nCompany Pays\nEmployee Pays\nNo Ticket\nIssued\nCancelled",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Decision Date",
+   "reqd": 1,
+   "default": "Today"
+  },
+  {
+   "fieldname": "article_40_section",
+   "fieldtype": "Section Break",
+   "label": "Article 40"
+  },
+  {
+   "fieldname": "leaving_reason",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Leaving Reason",
+   "options": "KSA Ticket Leaving Reason",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "leaving_reason.initiated_by",
+   "fieldname": "initiated_by",
+   "fieldtype": "Data",
+   "label": "Initiated By",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.initiated_by=='Employee'",
+   "fieldname": "is_legitimate_reason",
+   "fieldtype": "Select",
+   "label": "Legitimate Reason",
+   "description": "Left empty, it takes the reason's default. Change it if this case is different and explain why in the HR note.",
+   "options": "\nYes\nNo"
+  },
+  {
+   "default": "0",
+   "fieldname": "unfit_for_work",
+   "fieldtype": "Check",
+   "label": "Unfit for Work",
+   "description": "Article 40: the employee pays the return if found unfit for the work."
+  },
+  {
+   "default": "1",
+   "fieldname": "leaves_kingdom",
+   "fieldtype": "Check",
+   "label": "Leaving the Kingdom",
+   "description": "Clear it if the employee stays (for example moves to another employer in the Kingdom): no ticket is needed."
+  },
+  {
+   "fieldname": "column_break_art",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "paid_by",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ticket Paid By",
+   "options": "\nCompany\nEmployee\nNo Ticket",
+   "read_only": 1
+  },
+  {
+   "fieldname": "basis",
+   "fieldtype": "Small Text",
+   "label": "Basis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hr_note",
+   "fieldtype": "Small Text",
+   "label": "HR Note",
+   "reqd": 1,
+   "description": "Why this decision. Required, because Article 40 doesn't define a legitimate reason."
+  },
+  {
+   "depends_on": "eval:doc.paid_by=='Company'",
+   "fieldname": "ticket_section",
+   "fieldtype": "Section Break",
+   "label": "Ticket"
+  },
+  {
+   "fetch_from": "employee.ksa_ticket_policy",
+   "fetch_if_empty": 1,
+   "fieldname": "ticket_policy",
+   "fieldtype": "Link",
+   "label": "Ticket Policy",
+   "options": "KSA Ticket Policy",
+   "mandatory_depends_on": "eval:doc.paid_by=='Company'",
+   "description": "Gives the fares. The return ticket doesn't use an entitlement."
+  },
+  {
+   "fetch_from": "employee.ksa_ticket_destination",
+   "fetch_if_empty": 1,
+   "fieldname": "destination",
+   "fieldtype": "Link",
+   "label": "Destination",
+   "options": "KSA Ticket Destination",
+   "mandatory_depends_on": "eval:doc.paid_by=='Company'"
+  },
+  {
+   "fieldname": "travel_class",
+   "fieldtype": "Data",
+   "label": "Class",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "include_dependents",
+   "fieldtype": "Check",
+   "label": "Include Dependents",
+   "description": "Article 40 covers the employee. Tick it only if the contract also covers the family's return."
+  },
+  {
+   "fieldname": "column_break_tkt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "travel_date",
+   "fieldtype": "Date",
+   "label": "Travel Date",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "ticket_number",
+   "fieldtype": "Data",
+   "label": "Ticket / Booking Number",
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "issued_on",
+   "fieldtype": "Date",
+   "label": "Issued On",
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "actual_cost",
+   "fieldtype": "Currency",
+   "label": "Actual Cost",
+   "options": "currency",
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "travellers_section",
+   "fieldtype": "Section Break",
+   "depends_on": "eval:doc.paid_by=='Company'"
+  },
+  {
+   "fieldname": "travellers",
+   "fieldtype": "Table",
+   "label": "Travellers",
+   "options": "KSA Ticket Request Traveller"
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Estimated Amount",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "KSA Return Ticket Decision",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-21 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Return Ticket Decision",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "amend": 1,
+   "cancel": 1,
+   "submit": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "amend": 1,
+   "cancel": 1,
+   "submit": 1,
+   "role": "HR Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1
+  },
+  {
+   "read": 1,
+   "print": 1,
+   "role": "Employee"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "employee_name",
+ "track_changes": 1
+}

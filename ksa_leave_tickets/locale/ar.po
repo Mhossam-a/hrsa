@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: ksa_leave_tickets/ksa_end_of_service/calculation.py:794
 #, python-brace-format
@@ -694,12 +694,6 @@ msgstr "العربية"
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:333
 msgid "Article 116"
 msgstr "المادة 116"
-
-#. Description of the 'Unpaid Days Method' (Select) field in DocType 'KSA HR
-#. Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:329
-msgid "Article 116: the first N days of each unpaid leave still accrue; only the days beyond them stop the accrual. Proportional: each unpaid calendar day stops that day's share. Whole Month Only: nothing accrues only when the whole month is unpaid. Threshold: the first N unpaid days in a month are ignored."
-msgstr "المادة 116: أول N يوم من كل إجازة بدون راتب يستمر فيها الاستحقاق، ويتوقف فقط عن الأيام الزائدة عنها. نسبي: كل يوم بدون راتب يوقف استحقاق ذلك اليوم. الشهر كامل فقط: لا يتوقف الاستحقاق إلا إذا كان الشهر كله بدون راتب. حد مسموح: تُتجاهل أول N يوم بدون راتب في الشهر."
 
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_employment_contracts/ksa_employment_contracts.py:64
 msgid "Article 55"
@@ -3602,7 +3596,6 @@ msgstr "انتهاء الإقامة"
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_provision/eosb_provision.json:64
 msgid "Is Opening"
 msgstr "مخصص افتتاحي"
-
 
 #. Option for the 'Status' (Select) field in DocType 'KSA Ticket Request'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:95
@@ -8946,3 +8939,166 @@ msgstr "أول {0} سنوات: {1} يوم × {2}"
 #, python-brace-format
 msgid "From {0} to {1} years: {2} days × {3}"
 msgstr "من {0} إلى {1} سنوات: {2} يوم × {3}"
+
+msgid "Stop Above Threshold"
+msgstr "إيقاف الشهر عند تجاوز الحد"
+
+#, python-brace-format
+msgid "Set the Nationality Group on employee {0} first (Article 40 depends on it)."
+msgstr "حدّد فئة الجنسية للموظف {0} أولًا، لأن المادة 40 تعتمد عليها."
+
+msgid "From the employee. Article 40 covers everyone who is not Saudi."
+msgstr "من ملف الموظف. المادة 40 تشمل كل من ليس سعوديًا."
+
+msgid "Threshold: only the days after the first N lower the accrual. Stop Above Threshold: more than N unpaid days in the month and the month accrues nothing."
+msgstr "حد مسموح: الأيام الزائدة عن أول N يوم فقط هي التي تقلل الاستحقاق. إيقاف الشهر عند تجاوز الحد: إذا زادت الأيام بدون راتب في الشهر عن N، لا يُستحق شيء عن الشهر كله."
+
+msgid "Article 116: the first N days of each unpaid leave still accrue; only the days beyond them stop the accrual. Proportional: each unpaid calendar day stops that day's share. Whole Month Only: nothing accrues only when the whole month is unpaid. Threshold: the first N unpaid days in a month are ignored. Stop Above Threshold: up to N unpaid days in a month change nothing, and more than N stop the whole month."
+msgstr "المادة 116: أول N يوم من كل إجازة بدون راتب يستمر فيها الاستحقاق، ويتوقف فقط عن الأيام الزائدة عنها. نسبي: كل يوم بدون راتب يوقف استحقاق ذلك اليوم. الشهر كامل فقط: لا يتوقف الاستحقاق إلا إذا كان الشهر كله بدون راتب. حد مسموح: تُتجاهل أول N يوم بدون راتب في الشهر. إيقاف الشهر عند تجاوز الحد: حتى N يوم بدون راتب في الشهر لا تأثير لها، وإذا زادت عنها يتوقف استحقاق الشهر كله."
+
+msgid "Article 40"
+msgstr "المادة 40"
+
+msgid "Article 40 covers non-Saudi workers only: a Saudi employee gets no return ticket."
+msgstr "المادة 40 تخص العامل غير السعودي فقط: الموظف السعودي ليس له تذكرة عودة."
+
+msgid "Article 40 covers the employee. Tick it only if the contract also covers the family's return."
+msgstr "المادة 40 تغطي الموظف. ضع العلامة فقط إذا كان العقد يغطي عودة الأسرة أيضًا."
+
+msgid "Article 40: the employee left for a legitimate reason, so the employer pays the return."
+msgstr "المادة 40: ترك الموظف العمل لسبب مشروع، فيدفع صاحب العمل تذكرة العودة."
+
+msgid "Article 40: the employee pays the return if found unfit for the work."
+msgstr "المادة 40: يدفع الموظف تكلفة عودته إذا ثبت عدم لياقته للعمل."
+
+msgid "Article 40: the employee pays the return when found unfit for the work."
+msgstr "المادة 40: يدفع الموظف تكلفة عودته إذا ثبت عدم لياقته للعمل."
+
+msgid "Article 40: the employee pays the return when leaving without a legitimate reason."
+msgstr "المادة 40: يدفع الموظف تكلفة عودته إذا ترك العمل دون سبب مشروع."
+
+msgid "Article 40: the employer pays the return when the relationship ends."
+msgstr "المادة 40: يدفع صاحب العمل تذكرة العودة عند انتهاء العلاقة."
+
+msgid "Basis"
+msgstr "الأساس"
+
+msgid "Clear it if the employee stays (for example moves to another employer in the Kingdom): no ticket is needed."
+msgstr "أزل العلامة إذا بقي الموظف (مثلًا انتقل لصاحب عمل آخر داخل المملكة): لا حاجة لتذكرة."
+
+msgid "Company Pays"
+msgstr "على الشركة"
+
+msgid "Contract End"
+msgstr "انتهاء العقد"
+
+msgid "Decision Date"
+msgstr "تاريخ القرار"
+
+msgid "Default for new decisions. Article 40 puts the ticket on an employee who leaves without a legitimate reason; HR can change it in each decision."
+msgstr "القيمة الافتراضية للقرارات الجديدة. المادة 40 تجعل التذكرة على الموظف الذي يترك العمل دون سبب مشروع؛ ويمكن للموارد البشرية تغييرها في كل قرار."
+
+msgid "Employee Pays"
+msgstr "على الموظف"
+
+#, python-brace-format
+msgid "Employee {0} already has return ticket decision {1}"
+msgstr "للموظف {0} قرار تذكرة عودة بالفعل: {1}"
+
+msgid "Employer"
+msgstr "صاحب العمل"
+
+msgid "Estimated Amount"
+msgstr "المبلغ التقديري"
+
+msgid "Gives the fares. The return ticket doesn't use an entitlement."
+msgstr "منها تؤخذ الأسعار. تذكرة العودة لا تستخدم استحقاقًا."
+
+msgid "HR Note"
+msgstr "ملاحظة الموارد البشرية"
+
+msgid "Include Dependents"
+msgstr "تشمل المرافقين"
+
+msgid "Initiated By"
+msgstr "بمبادرة من"
+
+msgid "KSA Return Ticket Decision"
+msgstr "قرار تذكرة العودة"
+
+msgid "KSA Ticket Leaving Reason"
+msgstr "سبب ترك العمل"
+
+msgid "Labor Law Reference"
+msgstr "المرجع في نظام العمل"
+
+msgid "Leaving Reason"
+msgstr "سبب ترك العمل"
+
+#, python-brace-format
+msgid "Leaving Reason {0} is disabled"
+msgstr "سبب ترك العمل {0} معطّل"
+
+#, python-brace-format
+msgid "Leaving Reason {0} not found"
+msgstr "سبب ترك العمل {0} غير موجود"
+
+msgid "Leaving the Kingdom"
+msgstr "مغادر للمملكة"
+
+msgid "Left empty, it takes the reason's default. Change it if this case is different and explain why in the HR note."
+msgstr "إذا تُرك فارغًا يأخذ القيمة الافتراضية للسبب. غيّره إذا كانت هذه الحالة مختلفة واشرح السبب في ملاحظة الموارد البشرية."
+
+msgid "Legitimate Reason"
+msgstr "سبب مشروع"
+
+msgid "Nationality Missing"
+msgstr "الجنسية غير محددة"
+
+msgid "No Ticket"
+msgstr "لا توجد تذكرة"
+
+msgid "Return Ticket Decision"
+msgstr "قرار تذكرة العودة"
+
+msgid "Select the Ticket Policy: it gives the fares"
+msgstr "اختر سياسة التذاكر: منها تؤخذ الأسعار"
+
+#, python-brace-format
+msgid "Set the Relieving Date on employee {0} first."
+msgstr "سجّل تاريخ ترك العمل في ملف الموظف {0} أولًا."
+
+msgid "Taken from the employee record."
+msgstr "من ملف الموظف."
+
+msgid "The company doesn't pay this ticket, so it has no booking to record"
+msgstr "الشركة لا تدفع هذه التذكرة، فلا يوجد حجز لتسجيله"
+
+msgid "The employee stays in the Kingdom, so no return ticket is needed."
+msgstr "الموظف باقٍ في المملكة، فلا حاجة لتذكرة عودة."
+
+msgid "Ticket"
+msgstr "التذكرة"
+
+msgid "Ticket Paid By"
+msgstr "التذكرة على"
+
+#, python-brace-format
+msgid "Ticket paid by: {0}"
+msgstr "التذكرة على: {0}"
+
+msgid "Travel Date"
+msgstr "تاريخ السفر"
+
+msgid "Unfit for Work"
+msgstr "غير لائق للعمل"
+
+msgid "Who ended the service. Only an end started by the employee can put the ticket on the employee."
+msgstr "من أنهى الخدمة. لا تكون التذكرة على الموظف إلا إذا كان هو من أنهاها."
+
+msgid "Why this decision. Required, because Article 40 doesn't define a legitimate reason."
+msgstr "سبب هذا القرار. إلزامي لأن المادة 40 لا تعرّف السبب المشروع."
+
+msgid "Write the HR note: why this decision"
+msgstr "اكتب ملاحظة الموارد البشرية: سبب هذا القرار"
+

@@ -132,6 +132,31 @@ May 2.5 + June 2.5 × 15 ÷ 30 = 1.25, so 3.75 days not posted yet. Days to pay 
 - Cancelling the settlement cancels its Additional Salary. If a submitted salary slip already used it, cancel that slip first.
 - If the relieving date is still ahead, leaves or unpaid days before it change the result: cancel and amend the settlement.
 
+<a id="return-ticket"></a>
+
+## Final return ticket (KSA Return Ticket Decision)
+
+**Article 40:** when the employment ends, the company pays the ticket home of a **non-Saudi** worker. The employee pays it in two cases: found unfit for the work, or left without a legitimate reason. It is separate from the yearly ticket and takes nothing from it.
+
+**Steps:**
+
+1. On the employee, check **Nationality Group** and **Relieving Date**.
+2. Press **Return Ticket Decision**, choose the **Leaving Reason** and write the **HR Note**.
+3. Save: **Paid By** says who pays, and **Basis** says why.
+4. Submit. After booking, enter the **Ticket Number** and **Actual Cost**.
+
+| Case | Who pays |
+|---|---|
+| The contract ended, or the company ended it | The company |
+| The employee resigned without a legitimate reason | The employee |
+| The employee left for a legitimate reason (such as Article 81) | The company |
+| Unfit for the work | The employee |
+| Stays in the Kingdom, or is Saudi | No ticket |
+
+- The law does not define a "legitimate reason", so HR decides. The list of reasons is yours to edit in **KSA Ticket Leaving Reason**.
+- A **GCC Citizen** is treated as non-Saudi here. Check this with your legal adviser.
+- Family tickets are added only when **Include Dependents** is ticked.
+
 <a id="old-eosb-app"></a>
 
 ## If the old eosb_provision app is installed
