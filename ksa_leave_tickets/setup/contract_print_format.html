@@ -1,0 +1,54 @@
+<div dir="rtl" class="ksa-contract" style="font-family: 'Cairo', 'Arial', sans-serif; font-size: 14px; line-height: 1.9; color: #222;">
+{% set s = contract_leave_rules() %}
+
+<h2 style="text-align:center; margin-bottom: 4px;">عقد عمل</h2>
+<p style="text-align:center; color:#666; margin-top:0;">{{ doc.company or "" }}</p>
+
+<h4>أولاً: بيانات الموظف</h4>
+<table style="width:100%; border-collapse: collapse;" border="1" cellpadding="6">
+  <tr><td style="width:30%">الاسم</td><td>{{ doc.employee_name or doc.first_name or "" }}</td></tr>
+  <tr><td>الجنسية</td><td>{{ doc.ksa_nationality or "—" }}</td></tr>
+  <tr><td>رقم الهوية الوطنية / الإقامة</td><td>{{ doc.ksa_id_number or "—" }}</td></tr>
+  <tr><td>رقم الإقامة</td><td>{{ doc.ksa_residence_number or "—" }}</td></tr>
+  <tr><td>تاريخ انتهاء الإقامة</td><td>{{ frappe.format_date(doc.ksa_residence_expiry) if doc.ksa_residence_expiry else "—" }}</td></tr>
+  <tr><td>القسم</td><td>{{ doc.department or "—" }}</td></tr>
+  <tr><td>المسمى الوظيفي</td><td>{{ doc.designation or "—" }}</td></tr>
+  <tr><td>تاريخ بداية العمل</td><td>{{ frappe.format_date(doc.date_of_joining) if doc.date_of_joining else "—" }}</td></tr>
+</table>
+
+<h4>ثانياً: الإجازة السنوية</h4>
+<p>
+يستحق الموظف إجازة سنوية مدفوعة الأجر بواقع
+<b>{{ s.days_before_threshold }} يوم</b> في السنة خلال أول
+<b>{{ s.threshold_years }} سنوات</b> من الخدمة، وبعدها
+<b>{{ s.days_after_threshold }} يوم</b> في السنة، وفق المادة 109 من نظام العمل.
+يبدأ الاستحقاق بعد <b>{{ s.min_service_months }} شهر</b> من بداية العمل.
+ويُحسب الاستحقاق شهرياً، وتُدار الإجازة من خلال النظام.
+</p>
+
+<h4>ثالثاً: الإجازة المرضية</h4>
+<p>
+يستحق الموظف إجازة مرضية وفق المادة 117 من نظام العمل، وهي:
+30 يوماً بأجر كامل، ثم 60 يوماً بثلاثة أرباع الأجر، ثم 30 يوماً بدون أجر،
+وذلك بموجب تقرير طبي معتمد.
+</p>
+
+<h4>رابعاً: سياسات الإجازات الأخرى</h4>
+<p>
+تطبق على الموظف سياسات الإجازات الأخرى الموضحة في سياسة الشركة المعتمدة
+(إجازة الأمومة، وإجازة الحج، والإجازة بدون راتب، وغيرها)، وتسري المادة المقابلة من نظام العمل فيما لم يرد فيها نص.
+</p>
+
+<h4>خامساً: تذكرة السفر</h4>
+<p>
+تُصرف تذاكر السفر وفق سياسة التذاكر المعتمدة للشركة، ووفق الشروط المنصوص عليها في المادة 40 من نظام العمل عند انتهاء الخدمة إن انطبقت.
+</p>
+
+<h4>سادساً: التوقيعات</h4>
+<table style="width:100%; margin-top: 30px;">
+  <tr>
+    <td style="width:50%; text-align:center;">توقيع الموظف<br><br>________________</td>
+    <td style="width:50%; text-align:center;">توقيع الشركة<br><br>________________</td>
+  </tr>
+</table>
+</div>

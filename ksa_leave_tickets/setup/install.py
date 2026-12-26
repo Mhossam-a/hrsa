@@ -1,3 +1,5 @@
+import os
+
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
@@ -127,17 +129,77 @@ def after_migrate():
 	frappe.clear_cache(doctype="Employee")
 	ensure_ticket_workflow()
 	ensure_leaving_reasons()
+	ensure_contract_print_format()
 
 
 # Starting list for the final return ticket (Article 40). HR owns it (decision 22): it is created only
 # while the list is empty, so reasons HR renamed or deleted don't come back.
 LEAVING_REASONS = [
-	{"reason": "End of Contract", "initiated_by": "Contract End", "legitimate": 0, "article": "Article 40, 55"},
-	{"reason": "Termination by Employer", "initiated_by": "Employer", "legitimate": 0, "article": "Article 40, 75, 77"},
-	{"reason": "Dismissal (Article 80)", "initiated_by": "Employer", "legitimate": 0, "article": "Article 40, 80"},
+	{
+		"reason": "End of Contract",
+		"initiated_by": "Contract End",
+		"legitimate": 0,
+		"article": "Article 40, 55",
+	},
+	{
+		"reason": "Termination by Employer",
+		"initiated_by": "Employer",
+		"legitimate": 0,
+		"article": "Article 40, 75, 77",
+	},
+	{
+		"reason": "Dismissal (Article 80)",
+		"initiated_by": "Employer",
+		"legitimate": 0,
+		"article": "Article 40, 80",
+	},
 	{"reason": "Resignation", "initiated_by": "Employee", "legitimate": 0, "article": "Article 40"},
-	{"reason": "Resignation for Employer Breach (Article 81)", "initiated_by": "Employee", "legitimate": 1, "article": "Article 40, 81"},
+	{
+		"reason": "Resignation for Employer Breach (Article 81)",
+		"initiated_by": "Employee",
+		"legitimate": 1,
+		"article": "Article 40, 81",
+	},
 ]
+
+
+CONTRACT_PRINT_FORMAT = "KSA Employment Contract"
+
+
+def contract_leave_rules():
+	"""Leave rules shown in the employment contract, read from KSA Leave Settings (for Jinja templates)."""
+	s = frappe.get_single("KSA Leave Settings")
+	return frappe._dict(
+		days_before_threshold=int(s.days_before_threshold or 0),
+		days_after_threshold=int(s.days_after_threshold or 0),
+		threshold_years=int(s.threshold_years or 0),
+		min_service_months=int(s.min_service_months or 0),
+	)
+
+
+def ensure_contract_print_format():
+	"""Employment contract print format on Employee (residence, annual leave, sick leave, other policies)."""
+	with open(os.path.join(os.path.dirname(__file__), "contract_print_format.html"), encoding="utf-8") as f:
+		html = f.read()
+	if frappe.db.exists("Print Format", CONTRACT_PRINT_FORMAT):
+		pf = frappe.get_doc("Print Format", CONTRACT_PRINT_FORMAT)
+		pf.html = html
+		pf.disabled = 0
+		pf.save(ignore_permissions=True)
+		return
+	frappe.get_doc(
+		{
+			"doctype": "Print Format",
+			"name": CONTRACT_PRINT_FORMAT,
+			"doc_type": "Employee",
+			"module": "KSA Leave Tickets",
+			"print_format_type": "Jinja",
+			"standard": "No",
+			"custom_format": 1,
+			"disabled": 0,
+			"html": html,
+		}
+	).insert(ignore_permissions=True)
 
 
 def ensure_leaving_reasons():
@@ -166,9 +228,9 @@ def ensure_ticket_workflow():
 		return
 	for state, style in STATES.items():
 		if not frappe.db.exists("Workflow State", state):
-			frappe.get_doc({"doctype": "Workflow State", "workflow_state_name": state, "style": style}).insert(
-				ignore_permissions=True
-			)
+			frappe.get_doc(
+				{"doctype": "Workflow State", "workflow_state_name": state, "style": style}
+			).insert(ignore_permissions=True)
 	for action in ACTIONS:
 		if not frappe.db.exists("Workflow Action Master", action):
 			frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": action}).insert(
@@ -185,11 +247,29 @@ def ensure_ticket_workflow():
 		{"state": "Cancelled", "doc_status": "2", "allow_edit": "HR Manager"},
 	]
 	transitions = [
-		{"state": "Draft", "action": "Send for Approval", "next_state": "Pending Approval", "allowed": role, "allow_self_approval": 1}
+		{
+			"state": "Draft",
+			"action": "Send for Approval",
+			"next_state": "Pending Approval",
+			"allowed": role,
+			"allow_self_approval": 1,
+		}
 		for role in ("Employee", "HR User", "HR Manager")
 	] + [
-		{"state": "Pending Approval", "action": "Approve", "next_state": "Approved", "allowed": "HR Manager", "allow_self_approval": 0},
-		{"state": "Pending Approval", "action": "Reject", "next_state": "Rejected", "allowed": "HR Manager", "allow_self_approval": 0},
+		{
+			"state": "Pending Approval",
+			"action": "Approve",
+			"next_state": "Approved",
+			"allowed": "HR Manager",
+			"allow_self_approval": 0,
+		},
+		{
+			"state": "Pending Approval",
+			"action": "Reject",
+			"next_state": "Rejected",
+			"allowed": "HR Manager",
+			"allow_self_approval": 0,
+		},
 		{
 			"state": "Approved",
 			"action": "Mark Issued",

@@ -116,3 +116,6 @@ ess_hub_doctypes = [
 		"list_fields": "due_date,expiry_date,status,estimated_amount",
 	},
 ]
+
+# Helpers for Jinja print formats (the employment contract reads leave rules from KSA Leave Settings).
+jinja = {"methods": ["ksa_leave_tickets.setup.install.contract_leave_rules"]}
