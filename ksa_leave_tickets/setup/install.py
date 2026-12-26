@@ -55,6 +55,28 @@ def get_custom_fields():
 				"insert_after": "ksa_ticket_destination",
 				"description": "Family members covered by the ticket policy (as per the contract).",
 			},
+			{
+				"fieldname": "ksa_id_number",
+				"fieldtype": "Data",
+				"label": "ID Number",
+				"insert_after": "date_of_birth",
+				"length": 20,
+				"description": "National ID (Saudi) or Iqama number (expatriate), one field for both.",
+			},
+			{
+				"fieldname": "ksa_residence_number",
+				"fieldtype": "Data",
+				"label": "Residence (Iqama) Number",
+				"insert_after": "ksa_id_number",
+				"length": 20,
+				"description": "Residence permit number of an expatriate employee.",
+			},
+			{
+				"fieldname": "ksa_residence_expiry",
+				"fieldtype": "Date",
+				"label": "Residence Expiry Date",
+				"insert_after": "ksa_residence_number",
+			},
 		],
 		"Leave Application": [
 			{

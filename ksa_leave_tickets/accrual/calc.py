@@ -27,8 +27,9 @@ EPSILON = 1e-9
 PROPORTIONAL = "Proportional"
 WHOLE_MONTH = "Whole Month Only"
 THRESHOLD = "Threshold"
+STOP_ABOVE = "Stop Above Threshold"
 ARTICLE_116 = "Article 116"
-METHODS = (PROPORTIONAL, WHOLE_MONTH, THRESHOLD, ARTICLE_116)
+METHODS = (PROPORTIONAL, WHOLE_MONTH, THRESHOLD, STOP_ABOVE, ARTICLE_116)
 
 
 @dataclass
@@ -157,6 +158,11 @@ def accrue_month(
 		# deduct only when every employed day of the month was fully unpaid
 		res.deduction = res.gross if res.unpaid_days >= res.employed_days - EPSILON else 0.0
 		res.accrued = res.gross - res.deduction
+	elif rules.unpaid_method == STOP_ABOVE:
+		# up to N unpaid days in the month: no effect. More than N: the month accrues nothing
+		limit = max(float(rules.unpaid_threshold_days or 0), 0.0)
+		res.deduction = res.gross if res.unpaid_days > limit + EPSILON else 0.0
+		res.accrued = res.gross - res.deduction
 	else:  # THRESHOLD: the first N unpaid days of the month do not reduce the accrual
 		limit = max(float(rules.unpaid_threshold_days or 0), 0.0)
 		if res.unpaid_days <= limit + EPSILON:
@@ -191,6 +197,9 @@ def describe(res: MonthResult, rules: Rules) -> str:
 	if rules.unpaid_method == ARTICLE_116:
 		if res.excused_days:
 			line += f" [{ARTICLE_116}: {res.excused_days:g} unpaid d still accrue]"
+	elif rules.unpaid_method == STOP_ABOVE and res.unpaid_days:
+		state = "stopped" if res.deduction else "kept"
+		line += f" [{STOP_ABOVE}: {res.unpaid_days:g} unpaid d, month {state}]"
 	elif rules.unpaid_method != PROPORTIONAL and res.unpaid_days:
 		line += f" [{rules.unpaid_method}: unpaid {res.unpaid_days:g} d, deduction {res.deduction:g}]"
 	return f"{line} = {res.accrued:g}"

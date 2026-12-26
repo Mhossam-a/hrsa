@@ -116,7 +116,7 @@ Years of service count from **KSA Service Start Date** on the employee, or the *
 | Field | Meaning |
 |---|---|
 | **Unpaid Days Method** | How unpaid leave reduces the accrual (examples below) |
-| **Ignore First N Unpaid Days per Month** | Threshold method only: the first N unpaid days of a month are not counted |
+| **Ignore First N Unpaid Days per Month** | Threshold and Stop Above Threshold. Threshold: the first N unpaid days of a month are not counted. Stop Above Threshold: up to N unpaid days change nothing; more than N and the whole month accrues nothing |
 | **Days of Each Unpaid Leave That Still Accrue** | Article 116 method only (default 20): the first N days of each unpaid leave still accrue |
 | **Count Partially Paid Leave** | Partially paid leave reduces the accrual by its unpaid share. Half pay = half an unpaid day for each day |
 | **Count Absent Attendance as Unpaid** | Submitted Attendance marked Absent counts as an unpaid day; Half Day without a leave type counts as half |

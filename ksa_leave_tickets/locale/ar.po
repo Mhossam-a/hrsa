@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #. Header text in the KSA Leave Tickets Workspace
 #: ksa_leave_tickets/ksa_leave_tickets/workspace/ksa_leave_tickets/ksa_leave_tickets.json:20
@@ -3148,7 +3148,6 @@ msgstr "{0} زوج/زوجة"
 msgid "{0} spouses"
 msgstr "{0} أزواج"
 
-
 msgid "KSA Return Ticket Decision"
 msgstr "قرار تذكرة العودة"
 
@@ -3269,15 +3268,19 @@ msgstr "المادة 40: يدفع صاحب العمل تذكرة العودة ع
 msgid "Write the HR note: why this decision"
 msgstr "اكتب ملاحظة الموارد البشرية: سبب هذا القرار"
 
+#, python-brace-format
 msgid "Set the Relieving Date on employee {0} first."
 msgstr "سجّل تاريخ ترك العمل في ملف الموظف {0} أولًا."
 
+#, python-brace-format
 msgid "Leaving Reason {0} not found"
 msgstr "سبب ترك العمل {0} غير موجود"
 
+#, python-brace-format
 msgid "Leaving Reason {0} is disabled"
 msgstr "سبب ترك العمل {0} معطّل"
 
+#, python-brace-format
 msgid "Employee {0} already has return ticket decision {1}"
 msgstr "للموظف {0} قرار تذكرة عودة بالفعل: {1}"
 
@@ -3287,8 +3290,37 @@ msgstr "اختر سياسة التذاكر: منها تؤخذ الأسعار"
 msgid "The company doesn't pay this ticket, so it has no booking to record"
 msgstr "الشركة لا تدفع هذه التذكرة، فلا يوجد حجز لتسجيله"
 
+#, python-brace-format
 msgid "Ticket paid by: {0}"
 msgstr "التذكرة على: {0}"
 
 msgid "Return Ticket Decision"
 msgstr "قرار تذكرة العودة"
+
+msgid "ID Number"
+msgstr "رقم الهوية"
+
+msgid "National ID (Saudi) or Iqama number (expatriate), one field for both."
+msgstr "رقم الهوية الوطنية للسعودي، أو رقم الإقامة للوافد."
+
+msgid "Residence (Iqama) Number"
+msgstr "رقم الإقامة"
+
+msgid "Residence permit number of an expatriate employee."
+msgstr "رقم إقامة الموظف الوافد."
+
+msgid "Residence Expiry Date"
+msgstr "تاريخ انتهاء الإقامة"
+
+msgid "General"
+msgstr "الأساسيات"
+
+msgid "Using Leave"
+msgstr "استخدام الإجازة"
+
+msgid "End of Service"
+msgstr "نهاية الخدمة"
+
+msgid "Checks"
+msgstr "الفحص"
+

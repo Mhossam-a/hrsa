@@ -116,7 +116,7 @@
 | الحقل | المعنى |
 |---|---|
 | **Unpaid Days Method** | إزاي الإجازة بدون راتب بتقلل الاستحقاق (الأمثلة تحت) |
-| **Ignore First N Unpaid Days per Month** | بيظهر مع طريقة Threshold بس. أول N يوم بدون راتب في الشهر مش بيتحسبوا |
+| **Ignore First N Unpaid Days per Month** | بيظهر مع طريقة Threshold و Stop Above Threshold. مع Threshold: أول N يوم بدون راتب في الشهر مش بيتحسبوا. مع Stop Above Threshold: لو الأيام بدون راتب في الشهر ≤ N الشهر ماتأثرش، ولو زادت الشهر كله بيقف الاستحقاق |
 | **Days of Each Unpaid Leave That Still Accrue** | بيظهر مع طريقة Article 116 بس (الافتراضي 20). أول N يوم من كل إجازة بدون راتب بيفضلوا يستحقوا |
 | **Count Partially Paid Leave** | الإجازة المدفوعة جزئياً بتقلل الاستحقاق بالجزء غير المدفوع. مثلاً نص راتب = نص يوم بدون راتب عن كل يوم |
 | **Count Absent Attendance as Unpaid** | الغياب (Attendance = Absent ومتعمله Submit) بيتحسب يوم بدون راتب، والـ Half Day من غير نوع إجازة بيتحسب نص يوم |

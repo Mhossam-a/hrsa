@@ -5,6 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "tab_general",
   "general_section",
   "enabled",
   "mode",
@@ -14,11 +15,13 @@
   "start_month",
   "allocation_period",
   "accept_existing_allocations",
+  "tab_entitlement",
   "entitlement_section",
   "days_before_threshold",
   "days_after_threshold",
   "column_break_2",
   "threshold_years",
+  "tab_unpaid",
   "unpaid_section",
   "unpaid_method",
   "unpaid_threshold_days",
@@ -26,22 +29,31 @@
   "column_break_3",
   "count_partial_pay_leave",
   "count_absent_as_unpaid",
+  "tab_usage",
   "usage_section",
   "min_service_months",
   "column_break_5",
+  "tab_settlement",
   "settlement_section",
   "leave_payout_component",
   "column_break_6",
   "settlement_wage_basis",
+  "tab_schedule",
   "schedule_section",
   "recheck_months",
   "column_break_4",
   "last_run_on",
   "last_run_summary",
+  "tab_checks",
   "checks_section",
   "preflight_html"
  ],
  "fields": [
+  {
+   "fieldname": "tab_general",
+   "fieldtype": "Tab Break",
+   "label": "General"
+  },
   {
    "fieldname": "general_section",
    "fieldtype": "Section Break",
@@ -105,6 +117,11 @@
    "label": "Add accrual to existing manual allocations"
   },
   {
+   "fieldname": "tab_entitlement",
+   "fieldtype": "Tab Break",
+   "label": "Entitlement"
+  },
+  {
    "fieldname": "entitlement_section",
    "fieldtype": "Section Break",
    "label": "Entitlement (Labor Law Article 109)"
@@ -136,25 +153,31 @@
    "reqd": 1
   },
   {
+   "fieldname": "tab_unpaid",
+   "fieldtype": "Tab Break",
+   "label": "Unpaid Leave"
+  },
+  {
    "fieldname": "unpaid_section",
    "fieldtype": "Section Break",
    "label": "Unpaid Leave"
   },
   {
    "default": "Proportional",
-   "description": "Proportional: each unpaid calendar day stops that day's share. Whole Month Only: nothing accrues only when the whole month is unpaid. Threshold: the first N unpaid days in a month are ignored. Article 116: the first N days of each unpaid leave still accrue; only the days beyond them stop the accrual.",
+   "description": "Proportional: each unpaid calendar day stops that day's share. Whole Month Only: nothing accrues only when the whole month is unpaid. Threshold: the first N unpaid days in a month are ignored, the rest stop their share. Stop Above Threshold: up to N unpaid days in a month change nothing; more than N and the whole month accrues nothing. Article 116: the first N days of each unpaid leave still accrue; only the days beyond them stop the accrual.",
    "fieldname": "unpaid_method",
    "fieldtype": "Select",
    "label": "Unpaid Days Method",
-   "options": "Proportional\nWhole Month Only\nThreshold\nArticle 116",
+   "options": "Proportional\nWhole Month Only\nThreshold\nStop Above Threshold\nArticle 116",
    "reqd": 1
   },
   {
    "default": "0",
-   "depends_on": "eval:doc.unpaid_method=='Threshold'",
+   "depends_on": "eval:['Threshold','Stop Above Threshold'].includes(doc.unpaid_method)",
    "fieldname": "unpaid_threshold_days",
    "fieldtype": "Float",
-   "label": "Ignore First N Unpaid Days per Month"
+   "label": "Ignore First N Unpaid Days per Month",
+   "description": "Number of unpaid days per month (Threshold: ignored; Stop Above Threshold: the limit)."
   },
   {
    "default": "20",
@@ -183,6 +206,11 @@
    "label": "Count Absent Attendance as Unpaid"
   },
   {
+   "fieldname": "tab_usage",
+   "fieldtype": "Tab Break",
+   "label": "Using Leave"
+  },
+  {
    "fieldname": "usage_section",
    "fieldtype": "Section Break",
    "label": "Using Annual Leave"
@@ -197,6 +225,11 @@
   {
    "fieldname": "column_break_5",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tab_settlement",
+   "fieldtype": "Tab Break",
+   "label": "End of Service"
   },
   {
    "fieldname": "settlement_section",
@@ -221,6 +254,11 @@
    "fieldtype": "Select",
    "label": "Settlement Wage Basis",
    "options": "Salary Structure Assignment Base\nLast Salary Slip Gross\nManual"
+  },
+  {
+   "fieldname": "tab_schedule",
+   "fieldtype": "Tab Break",
+   "label": "Schedule"
   },
   {
    "fieldname": "schedule_section",
@@ -252,6 +290,11 @@
    "label": "Last Run Summary",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "tab_checks",
+   "fieldtype": "Tab Break",
+   "label": "Checks"
   },
   {
    "fieldname": "checks_section",

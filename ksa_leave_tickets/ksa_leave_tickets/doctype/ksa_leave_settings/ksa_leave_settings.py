@@ -22,7 +22,7 @@ class KSALeaveSettings(Document):
 			frappe.throw(_("Threshold years can't be negative"))
 		if not 0 <= cint(self.recheck_months) <= 24:
 			frappe.throw(_("Recheck Last N Months must be between 0 and 24"))
-		if self.unpaid_method == calc.THRESHOLD and flt(self.unpaid_threshold_days) < 0:
+		if self.unpaid_method in (calc.THRESHOLD, calc.STOP_ABOVE) and flt(self.unpaid_threshold_days) < 0:
 			frappe.throw(_("Unpaid days threshold can't be negative"))
 		if self.unpaid_method == calc.ARTICLE_116 and not 0 <= flt(self.article_116_days) <= 366:
 			frappe.throw(_("Days of each unpaid leave that still accrue must be between 0 and 366"))
