@@ -9,6 +9,7 @@ from ksa_leave_tickets.accrual import calc
 from ksa_leave_tickets.reporting import card
 
 LOG = "KSA Leave Accrual Log"
+SAUDI_COUNTRY = "Saudi Arabia"
 SOON_DAYS = 60
 
 
@@ -23,7 +24,7 @@ def get_columns():
 	return [
 		{"fieldname": "employee", "label": _("Employee"), "fieldtype": "Link", "options": "Employee", "width": 120},
 		{"fieldname": "employee_name", "label": _("Employee Name"), "fieldtype": "Data", "width": 170},
-		{"fieldname": "nationality", "label": _("Nationality Group"), "fieldtype": "Data", "width": 110, "disable_total": 1},
+		{"fieldname": "nationality", "label": _("Nationality"), "fieldtype": "Link", "options": "Country", "width": 130, "disable_total": 1},
 		{"fieldname": "date_of_joining", "label": _("Date of Joining"), "fieldtype": "Date", "width": 105, "disable_total": 1},
 		{"fieldname": "service_years", "label": _("Years of Service"), "fieldtype": "Int", "width": 100, "disable_total": 1},
 		{"fieldname": "balance", "label": _("Annual Leave Balance (Days)"), "fieldtype": "Float", "precision": 2, "width": 150},
@@ -54,7 +55,7 @@ def get_data(filters):
 			"name",
 			"employee_name",
 			"date_of_joining",
-			"ksa_nationality_group",
+			"ksa_nationality",
 			"ksa_residence_expiry",
 			"ksa_service_start_date",
 		],
@@ -68,7 +69,7 @@ def get_data(filters):
 			{
 				"employee": emp.name,
 				"employee_name": emp.employee_name,
-				"nationality": emp.ksa_nationality_group or "",
+				"nationality": emp.ksa_nationality or "",
 				"date_of_joining": emp.date_of_joining,
 				"service_years": calc.completed_years(
 					getdate(emp.ksa_service_start_date or emp.date_of_joining), as_on
@@ -110,7 +111,7 @@ def _posted_totals(start, end):
 
 
 def _residence_status(emp, as_on):
-	if emp.ksa_nationality_group == "Saudi":
+	if emp.ksa_nationality == SAUDI_COUNTRY:
 		return _("Not needed (Saudi)")
 	if not emp.ksa_residence_expiry:
 		return _("Not entered")

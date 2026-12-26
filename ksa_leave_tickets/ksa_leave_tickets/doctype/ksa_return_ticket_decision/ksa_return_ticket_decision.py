@@ -16,6 +16,9 @@ from ksa_leave_tickets.tickets.entitlements import eligible_dependents, fare_for
 REASON = "KSA Ticket Leaving Reason"
 
 
+SAUDI_COUNTRY = "Saudi Arabia"
+
+
 def who_pays(initiated_by, legitimate, unfit, leaves_kingdom, nationality="Non-Saudi"):
 	"""(paid_by, basis) for the facts of one case."""
 	if nationality == "Saudi":
@@ -62,7 +65,7 @@ class KSAReturnTicketDecision(Document):
 		emp = frappe.db.get_value(
 			"Employee",
 			self.employee,
-			["employee_name", "company", "department", "relieving_date", "ksa_nationality_group"],
+			["employee_name", "company", "department", "relieving_date", "ksa_nationality"],
 			as_dict=True,
 		)
 		if not emp.relieving_date:
@@ -70,12 +73,12 @@ class KSAReturnTicketDecision(Document):
 				_("Set the Relieving Date on employee {0} first.").format(self.employee),
 				title=_("Relieving Date Missing"),
 			)
-		if not emp.ksa_nationality_group:
+		if not emp.ksa_nationality:
 			frappe.throw(
-				_("Set the Nationality Group on employee {0} first (Article 40 depends on it).").format(self.employee),
+				_("Set the Nationality on employee {0} first (Article 40 depends on it).").format(self.employee),
 				title=_("Nationality Missing"),
 			)
-		self.nationality_group = emp.ksa_nationality_group
+		self.nationality_group = "Saudi" if emp.ksa_nationality == SAUDI_COUNTRY else "Non-Saudi"
 		self.employee_name, self.company, self.department = emp.employee_name, emp.company, emp.department
 		self.relieving_date = emp.relieving_date
 

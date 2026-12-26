@@ -78,11 +78,11 @@
    "read_only": 1
   },
   {
-   "fetch_from": "employee.ksa_nationality_group",
    "fieldname": "nationality_group",
    "fieldtype": "Data",
    "label": "Nationality Group",
-   "read_only": 1
+   "read_only": 1,
+   "description": "Saudi when the nationality is Saudi Arabia; otherwise Non-Saudi."
   },
   {
    "fieldname": "column_break_emp",

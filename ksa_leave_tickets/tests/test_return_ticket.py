@@ -27,9 +27,9 @@ def ensure_reason(name, initiated_by, legitimate=0):
 	return name
 
 
-def leaving_employee(relieving="2027-03-31", nationality="Non-Saudi", **kwargs):
+def leaving_employee(relieving="2027-03-31", nationality="Egypt", **kwargs):
 	emp = make_ticket_employee(**kwargs)
-	frappe.db.set_value("Employee", emp, {"relieving_date": relieving, "ksa_nationality_group": nationality})
+	frappe.db.set_value("Employee", emp, {"relieving_date": relieving, "ksa_nationality": nationality})
 	return emp
 
 
@@ -153,7 +153,7 @@ class TestReturnTicketDecision(BaseTestCase):
 		self.assertFalse(doc.travellers)
 
 	def test_saudi_employee_gets_no_ticket(self):
-		emp = leaving_employee(nationality="Saudi")
+		emp = leaving_employee(nationality="Saudi Arabia")
 		doc = new_decision(emp, self.end)
 		self.assertEqual(doc.paid_by, "No Ticket")
 		self.assertEqual(doc.nationality_group, "Saudi")

@@ -4,6 +4,7 @@ This guide explains every setting in the app: what it means, the suggested value
 
 **Contents**
 
+- [Quick map: settings and salary](#flow-chart)
 1. [Before you start: HRMS setup](#hrms)
 2. [KSA Leave Settings](#leave-settings)
 3. [Employee record](#employee)
@@ -38,6 +39,77 @@ This guide explains every setting in the app: what it means, the suggested value
 ---
 
 <a id="hrms"></a>
+
+<a id="flow-chart"></a>
+
+## Quick map: from settings to balance, and from salary to net pay
+
+### 1) Settings and balance (every month)
+
+```
+Start of month
+   │
+   ▼
+[Entitlement]  annual leave days by years of service (Article 109)
+   │
+   ▼
+[Unpaid Leave]  how many unpaid days did the employee take this month?
+   ├── at or below the limit ──► normal accrual
+   └── above the limit ────────► (Stop Above Threshold) the whole month stops, no accrual
+   │
+   ▼
+[Accrual]  monthly accrual = the month's days after the stop rule
+   │
+   ▼
+[Schedule]  posted monthly: Leave Allocation + Leave Ledger Entry
+   │
+   ▼
+[Using Leave]  employee takes leave ──► balance goes down
+   │
+   ▼
+[End of Service]  at exit: settle the remaining balance (Article 111)
+```
+
+### 2) Salary: GOSI deduction every month (the order)
+
+The app **does not calculate GOSI itself**. HRMS does the deduction from the Salary Structure components, in this order each month:
+
+```
+1. Salary Structure
+      Earnings: Basic, Housing, Transport ... (each a fixed amount or a formula)
+   │
+   ▼
+2. Salary Slip (the month)
+      formulas use the employee's current data, including nationality
+   │
+   ▼
+3. Gross Pay = sum of Earnings
+   │
+   ▼
+4. Deductions
+      ├── Employee GOSI: Saudis only, a percentage of the insurable wage
+      └── other deductions (advances, absence...)
+   │
+   ▼
+5. Net Pay = Gross − Deductions   ◄── the amount paid to the employee
+   │
+   ▼
+6. Employer contribution (not deducted from the employee)
+      recorded as a company expense; the accountant decides how to book it
+```
+
+**Example (illustrative numbers):** Basic 5,000 + Housing 2,000 = insurable wage 7,000.
+- Saudi employee deduction = 7,000 × 9.75% = **682.50** (taken from net pay).
+- Employer contribution for a Saudi = 7,000 × 11.75% = **822.50** (company cost).
+- Non-Saudi employee: no deduction from the employee; the company pays occupational hazards only.
+
+> **Note:** these rates follow the rules as commonly published, and the cap on the insurable wage changes over time. Confirm with the General Organization for Social Insurance (GOSI) before relying on them.
+
+**How to set it up in HRMS:**
+- **Clearest:** two structures, one for Saudis and one for non-Saudis, each with its own components.
+- **Or one structure:** a GOSI component with a condition such as `ksa_nationality == "Saudi Arabia"`. The formula can read the employee's nationality directly.
+
+---
 
 ## 1. Before you start: HRMS setup
 
@@ -236,14 +308,12 @@ The app adds two sections to Employee.
 
 ### Nationality, social insurance (GOSI) and salary
 
-**Nationality Group** on the employee record: Saudi or Non-Saudi. It matters because several rules differ:
-- **Return ticket (Article 40):** the article covers non-Saudi workers only. A Saudi employee gets no return ticket; the decision shows "No Ticket".
-- **Social insurance:** Saudis pay pension and unemployment (SANED) contributions and occupational hazards contributions, shared between the employee and the employer. Non-Saudis carry occupational hazards only, paid by the employer.
-- Rates change, and both an old and a new system exist. Check the GOSI site before entering numbers.
+**Nationality** on the employee record: a link to the Country list. If it is **Saudi Arabia**, the employee is Saudi; any other country means non-Saudi. It is used for:
+- **Return ticket (Article 40):** applies to non-Saudis only. A Saudi gets "No Ticket".
+- **Employee leave balance report:** the residence status (Saudis are not counted).
+- **Salary formulas:** a component can use a condition such as `ksa_nationality == "Saudi Arabia"`.
 
-**The app does not calculate GOSI.** HRMS does it through salary components. The clearest approach:
-1. Create one **Salary Structure** per group (Saudi and Non-Saudi), each with its own insurance components.
-2. Assign each employee the structure that matches their nationality.
+**See the deduction map above** for the full order.
 
 **Salary Structure Assignment** fields:
 
@@ -259,15 +329,11 @@ The app adds two sections to Employee.
 | Payroll Payable Account, Payroll Cost Centers | Accounts and cost centers |
 | Leave Encashment Amount Per Day | Daily pay for leave encashment, when the structure sets it |
 
-**Important:** the Assignment does **not store component amounts** (such as housing or transport). Those live on the **Salary Structure**:
-- **Fixed amount:** the Amount on the component row.
-- **Formula:** for example `base * 0.25` for housing. The formula is evaluated when the salary slip is created, not when the assignment is saved.
-- **Amounts that differ per employee:** the simplest way is one structure per group, or an **Additional Salary** on the employee.
+**Important:** the Assignment does **not store component amounts** (such as housing or transport). Those live on the **Salary Structure**, as a fixed amount or a formula (for example `base * 0.25`). The formula is evaluated when the salary slip is created, not when the assignment is saved.
 
 ---
 
 <a id="destinations"></a>
-
 ## 4. Ticket destinations (KSA Ticket Destination)
 
 | Field | Meaning |

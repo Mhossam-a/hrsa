@@ -64,12 +64,12 @@ def get_custom_fields():
 				"description": "National ID (Saudi) or Iqama number (expatriate), one field for both.",
 			},
 			{
-				"fieldname": "ksa_nationality_group",
-				"fieldtype": "Select",
-				"label": "Nationality Group",
-				"options": "\nSaudi\nNon-Saudi",
+				"fieldname": "ksa_nationality",
+				"fieldtype": "Link",
+				"label": "Nationality",
+				"options": "Country",
 				"insert_after": "date_of_birth",
-				"description": "Article 40 (return ticket) applies to non-Saudi workers only. Also used by the GOSI notes in the guide.",
+				"description": "Pick the country. Saudi Arabia counts as Saudi; any other country counts as non-Saudi (the Article 40 return ticket applies to non-Saudis only).",
 			},
 			{
 				"fieldname": "ksa_residence_number",
@@ -114,7 +114,15 @@ def after_install():
 	after_migrate()
 
 
+def remove_old_fields():
+	"""Nationality used to be a Saudi / Non-Saudi list; it is now a link to Country."""
+	name = "Employee-ksa_nationality_group"
+	if frappe.db.exists("Custom Field", name):
+		frappe.delete_doc("Custom Field", name, ignore_permissions=True, force=True)
+
+
 def after_migrate():
+	remove_old_fields()
 	create_custom_fields(get_custom_fields(), ignore_validate=True, update=True)
 	frappe.clear_cache(doctype="Employee")
 	ensure_ticket_workflow()

@@ -27,26 +27,26 @@ class TestEmployeeLeaveBalance(BaseTestCase):
 		frappe.db.rollback(save_point="ksa_balance_test")
 
 	def test_expatriate_residence_expiring_soon(self):
-		emp = make_employee("2020-01-01", ksa_nationality_group="Non-Saudi", ksa_residence_number="2123456789",
+		emp = make_employee("2020-01-01", ksa_nationality="Egypt", ksa_residence_number="2123456789",
 			ksa_residence_expiry=add_days(today(), 30))
 		row = row_for(emp, today())
-		self.assertEqual(row["nationality"], "Non-Saudi")
+		self.assertEqual(row["nationality"], "Egypt")
 		self.assertEqual(row["residence_status"], "Expires in 30 days")
 
 	def test_expired_residence(self):
-		emp = make_employee("2020-01-01", ksa_nationality_group="Non-Saudi", ksa_residence_expiry=add_days(today(), -5))
+		emp = make_employee("2020-01-01", ksa_nationality="Egypt", ksa_residence_expiry=add_days(today(), -5))
 		self.assertEqual(row_for(emp, today())["residence_status"], "Expired 5 days ago")
 
 	def test_saudi_has_no_residence_check(self):
-		emp = make_employee("2020-01-01", ksa_nationality_group="Saudi")
+		emp = make_employee("2020-01-01", ksa_nationality="Saudi Arabia")
 		self.assertEqual(row_for(emp, today())["residence_status"], "Not needed (Saudi)")
 
 	def test_missing_residence_date(self):
-		emp = make_employee("2020-01-01", ksa_nationality_group="Non-Saudi")
+		emp = make_employee("2020-01-01", ksa_nationality="Egypt")
 		self.assertEqual(row_for(emp, today())["residence_status"], "Not entered")
 
 	def test_summary_cards(self):
-		emp = make_employee("2020-01-01", ksa_nationality_group="Non-Saudi", ksa_residence_expiry=add_days(today(), 10))
+		emp = make_employee("2020-01-01", ksa_nationality="Egypt", ksa_residence_expiry=add_days(today(), 10))
 		_cols, rows, _d, _c, summary = execute(frappe._dict(employee=emp.name, as_on=today()))
 		self.assertEqual(len(rows), 1)
 		labels = [c["label"] for c in summary]
