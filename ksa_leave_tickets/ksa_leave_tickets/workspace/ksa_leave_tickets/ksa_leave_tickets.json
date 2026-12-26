@@ -146,7 +146,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "End of Service",
-   "link_count": 3,
+   "link_count": 5,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -179,6 +179,28 @@
    "label": "KSA Leave Settlement",
    "link_count": 0,
    "link_to": "KSA Leave Settlement",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Return Ticket Decision",
+   "link_count": 0,
+   "link_to": "KSA Return Ticket Decision",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "KSA Ticket Leaving Reason",
+   "link_count": 0,
+   "link_to": "KSA Ticket Leaving Reason",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -458,7 +480,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-23 09:30:00.000000",
+ "modified": "2026-12-27 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Leave Tickets",

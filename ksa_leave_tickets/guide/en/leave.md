@@ -107,6 +107,7 @@ Example: you start in January 2027 and an employee has 12.5 days left from 2026.
 | **Proportional** | Every unpaid day lowers the balance | **1.167** |
 | **Whole Month Only** | The balance stops only when the whole month is unpaid | **1.75** |
 | **Threshold** (for example 5) | The first 5 days of the month count, the rest lower the balance | **1.458** |
+| **Stop Above Threshold** (for example 5) | Up to 5 days in the month change nothing; more than 5 and the whole month adds nothing | **0** |
 
 | Other fields | Meaning |
 |---|---|

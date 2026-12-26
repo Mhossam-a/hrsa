@@ -44,6 +44,16 @@ frappe.ui.form.on("Employee", {
 					}
 				});
 		});
+		// the final return ticket (Labor Law Article 40)
+		frm.add_custom_button(__("Return Ticket Decision"), () => {
+			frappe.db
+				.get_value("KSA Return Ticket Decision", { employee: frm.doc.name, docstatus: ["<", 2] }, "name")
+				.then((r) => {
+					const name = r.message && r.message.name;
+					if (name) frappe.set_route("Form", "KSA Return Ticket Decision", name);
+					else frappe.new_doc("KSA Return Ticket Decision", { employee: frm.doc.name });
+				});
+		});
 	},
 });
 

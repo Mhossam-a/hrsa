@@ -375,6 +375,7 @@ def after_migrate():
 	place_workspace()
 	eosb_setup.after_migrate()
 	ensure_ticket_workflow()
+	ensure_return_ticket_reasons()
 	ensure_advance_components()
 	mobile_setup.take_over()
 	fill_new_settings()
@@ -451,6 +452,33 @@ STATES = {
 	"Cancelled": "Inverse",
 }
 ACTIONS = ["Send for Approval", "Approve", "Reject", "Mark Issued"]
+
+
+# Starting list for the final return ticket (Article 40). HR owns it: it is created only while the
+# list is empty, so reasons HR renamed or deleted don't come back.
+RETURN_TICKET_REASONS = [
+	("End of Contract", "Contract End", 0, "Article 40, 55"),
+	("Termination by Employer", "Employer", 0, "Article 40, 75, 77"),
+	("Dismissal (Article 80)", "Employer", 0, "Article 40, 80"),
+	("Resignation", "Employee", 0, "Article 40"),
+	("Resignation for Employer Breach (Article 81)", "Employee", 1, "Article 40, 81"),
+]
+
+
+def ensure_return_ticket_reasons():
+	doctype = "KSA Ticket Leaving Reason"
+	if frappe.db.count(doctype):
+		return
+	for reason, initiated_by, legitimate, article in RETURN_TICKET_REASONS:
+		frappe.get_doc(
+			{
+				"doctype": doctype,
+				"reason": reason,
+				"initiated_by": initiated_by,
+				"legitimate": legitimate,
+				"article": article,
+			}
+		).insert(ignore_permissions=True)
 
 
 def ensure_ticket_workflow():

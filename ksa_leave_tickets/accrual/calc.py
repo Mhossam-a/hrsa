@@ -12,7 +12,7 @@ For one employee and one period (a calendar month, or a month counted from the j
 * ``employed(d)`` 1 between the date of joining and the relieving date, 0 outside.
 * ``unpaid(d)``   0 to 1: 1 for a full unpaid day, 0.5 for a half day.
 
-``Whole Month Only`` and ``Threshold`` change how the unpaid part is applied; see ``accrue_month``.
+``Whole Month Only``, ``Threshold`` and ``Stop Above Threshold`` change how the unpaid part is applied; see ``accrue_month``.
 ``Article 116`` is proportional, but the first N days of each unpaid leave are not unpaid days at
 all (the contract is suspended only beyond them); ``split_article_116`` removes them first.
 
@@ -32,8 +32,9 @@ EPSILON = 1e-9
 PROPORTIONAL = "Proportional"
 WHOLE_MONTH = "Whole Month Only"
 THRESHOLD = "Threshold"
+STOP_ABOVE = "Stop Above Threshold"
 ARTICLE_116 = "Article 116"
-METHODS = (PROPORTIONAL, WHOLE_MONTH, THRESHOLD, ARTICLE_116)
+METHODS = (PROPORTIONAL, WHOLE_MONTH, THRESHOLD, STOP_ABOVE, ARTICLE_116)
 
 END_OF_MONTH = "End of the Month"
 START_OF_MONTH = "Start of the Month"
@@ -308,6 +309,11 @@ def accrue_period(
 	elif rules.unpaid_method == WHOLE_MONTH:
 		# deduct only when every employed day of the month was fully unpaid
 		res.deduction = res.gross if res.unpaid_days >= res.employed_days - EPSILON else 0.0
+		res.accrued = res.gross - res.deduction
+	elif rules.unpaid_method == STOP_ABOVE:
+		# up to N unpaid days in the month change nothing; more than N and the month accrues nothing
+		limit = max(float(rules.unpaid_threshold_days or 0), 0.0)
+		res.deduction = res.gross if res.unpaid_days > limit + EPSILON else 0.0
 		res.accrued = res.gross - res.deduction
 	else:  # THRESHOLD: the first N unpaid days of the month do not reduce the accrual
 		limit = max(float(rules.unpaid_threshold_days or 0), 0.0)
