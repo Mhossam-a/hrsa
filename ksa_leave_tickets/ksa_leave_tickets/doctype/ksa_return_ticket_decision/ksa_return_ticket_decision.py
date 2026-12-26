@@ -16,8 +16,10 @@ from ksa_leave_tickets.tickets.entitlements import eligible_dependents, fare_for
 REASON = "KSA Ticket Leaving Reason"
 
 
-def who_pays(initiated_by, legitimate, unfit, leaves_kingdom):
+def who_pays(initiated_by, legitimate, unfit, leaves_kingdom, nationality="Non-Saudi"):
 	"""(paid_by, basis) for the facts of one case."""
+	if nationality == "Saudi":
+		return "No Ticket", _("Article 40 covers non-Saudi workers only: a Saudi employee gets no return ticket.")
 	if not cint(leaves_kingdom):
 		return "No Ticket", _("The employee stays in the Kingdom, so no return ticket is needed.")
 	if cint(unfit):
@@ -42,7 +44,11 @@ class KSAReturnTicketDecision(Document):
 		if not (self.hr_note or "").strip():
 			frappe.throw(_("Write the HR note: why this decision"))
 		self.paid_by, self.basis = who_pays(
-			self.initiated_by, self.is_legitimate_reason == "Yes", self.unfit_for_work, self.leaves_kingdom
+			self.initiated_by,
+			self.is_legitimate_reason == "Yes",
+			self.unfit_for_work,
+			self.leaves_kingdom,
+			self.nationality_group,
 		)
 		if self.paid_by == "Company":
 			self.set_ticket()
@@ -56,7 +62,7 @@ class KSAReturnTicketDecision(Document):
 		emp = frappe.db.get_value(
 			"Employee",
 			self.employee,
-			["employee_name", "company", "department", "relieving_date"],
+			["employee_name", "company", "department", "relieving_date", "ksa_nationality_group"],
 			as_dict=True,
 		)
 		if not emp.relieving_date:
@@ -64,6 +70,12 @@ class KSAReturnTicketDecision(Document):
 				_("Set the Relieving Date on employee {0} first.").format(self.employee),
 				title=_("Relieving Date Missing"),
 			)
+		if not emp.ksa_nationality_group:
+			frappe.throw(
+				_("Set the Nationality Group on employee {0} first (Article 40 depends on it).").format(self.employee),
+				title=_("Nationality Missing"),
+			)
+		self.nationality_group = emp.ksa_nationality_group
 		self.employee_name, self.company, self.department = emp.employee_name, emp.company, emp.department
 		self.relieving_date = emp.relieving_date
 

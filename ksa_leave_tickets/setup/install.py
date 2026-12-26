@@ -64,6 +64,14 @@ def get_custom_fields():
 				"description": "National ID (Saudi) or Iqama number (expatriate), one field for both.",
 			},
 			{
+				"fieldname": "ksa_nationality_group",
+				"fieldtype": "Select",
+				"label": "Nationality Group",
+				"options": "\nSaudi\nNon-Saudi",
+				"insert_after": "date_of_birth",
+				"description": "Article 40 (return ticket) applies to non-Saudi workers only. Also used by the GOSI notes in the guide.",
+			},
+			{
 				"fieldname": "ksa_residence_number",
 				"fieldtype": "Data",
 				"label": "Residence (Iqama) Number",

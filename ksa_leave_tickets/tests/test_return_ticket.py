@@ -27,9 +27,9 @@ def ensure_reason(name, initiated_by, legitimate=0):
 	return name
 
 
-def leaving_employee(relieving="2027-03-31", **kwargs):
+def leaving_employee(relieving="2027-03-31", nationality="Non-Saudi", **kwargs):
 	emp = make_ticket_employee(**kwargs)
-	frappe.db.set_value("Employee", emp, "relieving_date", relieving)
+	frappe.db.set_value("Employee", emp, {"relieving_date": relieving, "ksa_nationality_group": nationality})
 	return emp
 
 
@@ -57,6 +57,11 @@ class TestWhoPays(BaseTestCase):
 		]
 		for args, expected in cases:
 			self.assertEqual(who_pays(*args)[0], expected, args)
+
+	def test_saudi_gets_no_return_ticket(self):
+		# Article 40 covers non-Saudi workers only, whatever the reason
+		for args in [("Employer", 0, 0, 1), ("Employee", 0, 0, 1), ("Employer", 0, 1, 1)]:
+			self.assertEqual(who_pays(*args, "Saudi")[0], "No Ticket", args)
 
 
 class TestReturnTicketDecision(BaseTestCase):
@@ -146,6 +151,18 @@ class TestReturnTicketDecision(BaseTestCase):
 		doc = new_decision(emp, self.end, leaves_kingdom=0)
 		self.assertEqual(doc.paid_by, "No Ticket")
 		self.assertFalse(doc.travellers)
+
+	def test_saudi_employee_gets_no_ticket(self):
+		emp = leaving_employee(nationality="Saudi")
+		doc = new_decision(emp, self.end)
+		self.assertEqual(doc.paid_by, "No Ticket")
+		self.assertEqual(doc.nationality_group, "Saudi")
+		self.assertFalse(doc.travellers)
+
+	def test_nationality_is_required(self):
+		emp = leaving_employee(nationality=None)
+		with self.assertRaises(frappe.ValidationError):
+			new_decision(emp, self.end)
 
 	def test_company_pays_needs_policy(self):
 		emp = leaving_employee()

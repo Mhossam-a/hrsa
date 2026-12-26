@@ -3324,3 +3324,66 @@ msgstr "نهاية الخدمة"
 msgid "Checks"
 msgstr "الفحص"
 
+msgid "Nationality Group"
+msgstr "فئة الجنسية"
+
+msgid "Annual Leave Balance (Days)"
+msgstr "رصيد الإجازة السنوية (أيام)"
+
+msgid "Accrued This Year (Days)"
+msgstr "المستحق هذه السنة (أيام)"
+
+msgid "Unpaid Days This Year"
+msgstr "أيام بدون راتب هذه السنة"
+
+msgid "Last Accrued Month"
+msgstr "آخر شهر مستحق"
+
+msgid "Residence Expiry"
+msgstr "تاريخ انتهاء الإقامة"
+
+msgid "Residence"
+msgstr "الإقامة"
+
+msgid "Not needed (Saudi)"
+msgstr "غير مطلوبة (سعودي)"
+
+msgid "Not entered"
+msgstr "غير مدخلة"
+
+#, python-brace-format
+msgid "Expired {0} days ago"
+msgstr "منتهية من {0} يوم"
+
+#, python-brace-format
+msgid "Expires in {0} days"
+msgstr "هتنتهي خلال {0} يوم"
+
+msgid "Valid"
+msgstr "سارية"
+
+msgid "Residence Expiring Soon"
+msgstr "إقامات قربت تنتهي"
+
+msgid "Residence Expired"
+msgstr "إقامات منتهية"
+
+msgid "Article 40 covers non-Saudi workers only: a Saudi employee gets no return ticket."
+msgstr "المادة 40 تخص العامل غير السعودي فقط: الموظف السعودي ليس له تذكرة عودة."
+
+#, python-brace-format
+msgid "Set the Nationality Group on employee {0} first (Article 40 depends on it)."
+msgstr "حدّد فئة الجنسية للموظف {0} أولًا، لأن المادة 40 تعتمد عليها."
+
+msgid "Nationality Missing"
+msgstr "الجنسية غير محددة"
+
+msgid "Article 40 (return ticket) applies to non-Saudi workers only. Also used by the GOSI notes in the guide."
+msgstr "المادة 40 (تذكرة العودة) تخص العامل غير السعودي فقط. وتُستخدم أيضًا في ملاحظات التأمينات (GOSI) في الدليل."
+
+msgid "Employee Leave Balance"
+msgstr "رصيد الإجازة للموظفين"
+
+msgid "KSA Employee Leave Balance"
+msgstr "رصيد الإجازة للموظفين"
+

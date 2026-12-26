@@ -7,6 +7,7 @@ This guide explains every setting in the app: what it means, the suggested value
 1. [Before you start: HRMS setup](#hrms)
 2. [KSA Leave Settings](#leave-settings)
 3. [Employee record](#employee)
+    - [Nationality, GOSI and salary](#nationality-gosi)
 4. [Ticket destinations](#destinations)
 5. [KSA Ticket Policy](#ticket-policy)
 6. [Ticket entitlement](#entitlement)
@@ -15,6 +16,7 @@ This guide explains every setting in the app: what it means, the suggested value
 9. [End of service: leave settlement](#end-of-service)
     - [Final return ticket (Article 40)](#return-ticket)
 10. [Dashboard and reports](#dashboard)
+    - [Employee leave balance report](#employee-balance-report)
 11. [Roles](#roles)
 12. [ESS Hub mobile app](#mobile)
 13. [Common problems](#faq)
@@ -227,6 +229,40 @@ The app adds two sections to Employee.
 **Leave Application** gets a **Pay My Salary in Advance** tick the employee can set; HR sees it as a note on the leave.
 
 **Leave Allocation**: allocations the app creates are marked **Managed by KSA Accrual**. Don't edit New Leaves Allocated by hand unless you mean to add or remove days.
+
+---
+
+<a id="nationality-gosi"></a>
+
+### Nationality, social insurance (GOSI) and salary
+
+**Nationality Group** on the employee record: Saudi or Non-Saudi. It matters because several rules differ:
+- **Return ticket (Article 40):** the article covers non-Saudi workers only. A Saudi employee gets no return ticket; the decision shows "No Ticket".
+- **Social insurance:** Saudis pay pension and unemployment (SANED) contributions and occupational hazards contributions, shared between the employee and the employer. Non-Saudis carry occupational hazards only, paid by the employer.
+- Rates change, and both an old and a new system exist. Check the GOSI site before entering numbers.
+
+**The app does not calculate GOSI.** HRMS does it through salary components. The clearest approach:
+1. Create one **Salary Structure** per group (Saudi and Non-Saudi), each with its own insurance components.
+2. Assign each employee the structure that matches their nationality.
+
+**Salary Structure Assignment** fields:
+
+| Field | Meaning |
+|---|---|
+| Employee, Employee Name, Department, Designation, Grade | Employee details (fetched from the record) |
+| Salary Structure | The structure the employee is on |
+| From Date | Start date of this structure for the employee |
+| Company, Currency | Fetched from the structure |
+| Base | Basic salary. Fetched from the Grade if it has one, or typed |
+| Variable | Variable pay, when the structure allows it |
+| Income Tax Slab, Tax Deducted Till Date, Taxable Earnings Till Date | Tax figures (if the company computes them) |
+| Payroll Payable Account, Payroll Cost Centers | Accounts and cost centers |
+| Leave Encashment Amount Per Day | Daily pay for leave encashment, when the structure sets it |
+
+**Important:** the Assignment does **not store component amounts** (such as housing or transport). Those live on the **Salary Structure**:
+- **Fixed amount:** the Amount on the component row.
+- **Formula:** for example `base * 0.25` for housing. The formula is evaluated when the salary slip is created, not when the assignment is saved.
+- **Amounts that differ per employee:** the simplest way is one structure per group, or an **Additional Salary** on the employee.
 
 ---
 
@@ -509,6 +545,19 @@ Five reasons are created while the list is empty: End of Contract, Termination b
 When the company pays, the fare comes from the **Ticket Policy** and the employee's destination, for the employee only. Tick **Include Dependents** when the contract covers the family's return. No entitlement or leave is needed. After submit, record the booking number and actual cost: the status becomes **Issued**. One decision per employee.
 
 ---
+
+<a id="employee-balance-report"></a>
+
+### Employee leave balance report (KSA Employee Leave Balance)
+
+One row per active employee:
+- **Annual Leave Balance:** the current HRMS balance as of the date you pick (As On).
+- **Accrued This Year:** days the monthly accrual added this year (posted months only).
+- **Unpaid Days This Year:** unpaid leave days this year.
+- **Last Accrued Month:** the last month that was posted.
+- **Residence Expiry and Residence:** the expiry date and its status (valid, expiring within 60 days, or expired). Saudis are not counted.
+
+Filters: company, employee, and As On. The cards above summarise employees, balance, unpaid days, and residences expiring or expired.
 
 <a id="dashboard"></a>
 
