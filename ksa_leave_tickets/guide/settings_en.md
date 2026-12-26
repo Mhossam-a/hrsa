@@ -98,6 +98,8 @@ The app **does not calculate GOSI itself**. HRMS does the deduction from the Sal
       recorded as a company expense; the accountant decides how to book it
 ```
 
+**Timing:** the deduction is calculated when the month's salary slips are created (after the month ends), not on the 1st. The contributions are then paid to GOSI by the deadline it sets. The base is the month's own salary.
+
 **Example (illustrative numbers):** Basic 5,000 + Housing 2,000 = insurable wage 7,000.
 - Saudi employee deduction = 7,000 × 9.75% = **682.50** (taken from net pay).
 - Employer contribution for a Saudi = 7,000 × 11.75% = **822.50** (company cost).
