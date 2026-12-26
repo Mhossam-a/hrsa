@@ -28,7 +28,7 @@ def ensure_reason(name, initiated_by, legitimate=0):
 
 
 def leaving_employee(relieving="2027-03-31", nationality="Non-Saudi", **kwargs):
-	emp = make_ticket_employee(**kwargs)
+	emp = make_ticket_employee(**kwargs).name
 	frappe.db.set_value("Employee", emp, {"relieving_date": relieving, "ksa_nationality_group": nationality})
 	return emp
 
@@ -83,7 +83,7 @@ class TestReturnTicketDecision(BaseTestCase):
 		frappe.db.rollback(save_point="ksa_return_test")
 
 	def test_needs_relieving_date(self):
-		emp = make_ticket_employee()
+		emp = make_ticket_employee().name
 		with self.assertRaises(frappe.ValidationError):
 			new_decision(emp, self.end)
 
@@ -159,9 +159,17 @@ class TestReturnTicketDecision(BaseTestCase):
 		self.assertEqual(doc.nationality_group, "Saudi")
 		self.assertFalse(doc.travellers)
 
-	def test_gcc_citizen_is_not_saudi(self):
+	def test_gcc_citizen_is_on_hold(self):
 		emp = leaving_employee(nationality="GCC Citizen")
-		self.assertEqual(new_decision(emp, self.end).paid_by, "Company")
+		doc = new_decision(emp, self.end)
+		self.assertEqual(doc.paid_by, "On Hold")
+		self.assertFalse(doc.travellers)
+		with self.assertRaises(frappe.ValidationError):
+			doc.submit()
+
+	def test_gcc_citizen_who_stays_needs_no_ticket(self):
+		emp = leaving_employee(nationality="GCC Citizen")
+		self.assertEqual(new_decision(emp, self.end, leaves_kingdom=0).paid_by, "No Ticket")
 
 	def test_nationality_is_required(self):
 		emp = leaving_employee(nationality=None)

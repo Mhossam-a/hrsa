@@ -585,6 +585,7 @@ The same list as the Arabic table above:
 **Not verified:**
 - Social insurance: the rates and limits were read on the GOSI website, but the result was not compared with a real GOSI invoice. Compare your first month with yours. GCC citizens follow their own country's rates, which you enter. The residency alert email was not tried with a real email account.
 - Article 37 (non-Saudi employees): the reminders only refer to it, and we could not get its text. The contract alert email was not tried with a real email account.
+- The final return ticket (Article 40) for GCC citizens: the rule is not decided, so the app keeps these decisions on hold.
 - Saudi legal interpretation: Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay and the settlement, and our reading of Article 116 (counted per leave, back-to-back applications are one leave, Leave Without Pay only).
 - The provision after a resignation: it counts the full award. When the employee gets less (by the reason for leaving), the difference stays in the provision account until your accountant closes it with a journal entry.
 - Number cards and charts as drawn on Frappe 16: the tests compute them, but Frappe 16's chart build tool was not available in the test environment, so they were not seen drawn (the same for HRMS's own cards).

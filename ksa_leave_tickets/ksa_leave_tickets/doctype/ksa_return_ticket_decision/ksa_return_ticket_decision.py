@@ -14,7 +14,8 @@ from frappe.utils import cint, flt, getdate, today
 from ksa_leave_tickets.tickets.entitlements import eligible_dependents, fare_for
 
 REASON = "KSA Ticket Leaving Reason"
-SAUDI = "Saudi"
+SAUDI, GCC = "Saudi", "GCC Citizen"
+ON_HOLD = "On Hold"
 
 
 def who_pays(initiated_by, legitimate, unfit, leaves_kingdom, nationality="Non-Saudi"):
@@ -23,6 +24,8 @@ def who_pays(initiated_by, legitimate, unfit, leaves_kingdom, nationality="Non-S
 		return "No Ticket", _("Article 40 covers non-Saudi workers only: a Saudi employee gets no return ticket.")
 	if not cint(leaves_kingdom):
 		return "No Ticket", _("The employee stays in the Kingdom, so no return ticket is needed.")
+	if nationality == GCC:  # the rule for them is not agreed yet, so nobody is told to pay
+		return ON_HOLD, _("The return ticket rule for GCC citizens is not decided yet.")
 	if cint(unfit):
 		return "Employee", _("Article 40: the employee pays the return when found unfit for the work.")
 	if initiated_by == "Employee" and not cint(legitimate):
@@ -138,6 +141,13 @@ class KSAReturnTicketDecision(Document):
 		self.total_amount = flt(total, self.precision("total_amount"))
 
 	# ------------------------------------------------------------------ events
+
+	def before_submit(self):
+		if self.paid_by == ON_HOLD:
+			frappe.throw(
+				_("The return ticket rule for GCC citizens is not decided yet. Keep this decision as a draft."),
+				title=_("On Hold"),
+			)
 
 	def on_submit(self):
 		self.db_set(

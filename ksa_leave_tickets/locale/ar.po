@@ -8947,8 +8947,8 @@ msgstr "إيقاف الشهر عند تجاوز الحد"
 msgid "Set the Nationality Group on employee {0} first (Article 40 depends on it)."
 msgstr "حدّد فئة الجنسية للموظف {0} أولًا، لأن المادة 40 تعتمد عليها."
 
-msgid "From the employee. Article 40 covers everyone who is not Saudi."
-msgstr "من ملف الموظف. المادة 40 تشمل كل من ليس سعوديًا."
+msgid "From the employee. Article 40 covers non-Saudi workers; the rule for GCC citizens is on hold."
+msgstr "من ملف الموظف. المادة 40 تخص العامل غير السعودي، وقاعدة مواطني الخليج معلّقة."
 
 msgid "Threshold: only the days after the first N lower the accrual. Stop Above Threshold: more than N unpaid days in the month and the month accrues nothing."
 msgstr "حد مسموح: الأيام الزائدة عن أول N يوم فقط هي التي تقلل الاستحقاق. إيقاف الشهر عند تجاوز الحد: إذا زادت الأيام بدون راتب في الشهر عن N، لا يُستحق شيء عن الشهر كله."
@@ -9102,3 +9102,11 @@ msgstr "سبب هذا القرار. إلزامي لأن المادة 40 لا ت�
 msgid "Write the HR note: why this decision"
 msgstr "اكتب ملاحظة الموارد البشرية: سبب هذا القرار"
 
+msgid "On Hold"
+msgstr "معلّق"
+
+msgid "The return ticket rule for GCC citizens is not decided yet."
+msgstr "قاعدة تذكرة العودة لمواطني الخليج لم تُحدد بعد."
+
+msgid "The return ticket rule for GCC citizens is not decided yet. Keep this decision as a draft."
+msgstr "قاعدة تذكرة العودة لمواطني الخليج لم تُحدد بعد. اترك هذا القرار كمسودة."

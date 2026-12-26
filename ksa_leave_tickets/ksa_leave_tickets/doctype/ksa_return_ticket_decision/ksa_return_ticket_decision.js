@@ -12,8 +12,9 @@ frappe.ui.form.on("KSA Return Ticket Decision", {
 		});
 	},
 	refresh(frm) {
+		frm.dashboard.clear_headline(); // a save refreshes the form twice, and each headline would stay
 		if (frm.doc.paid_by) {
-			const color = { Company: "blue", Employee: "orange", "No Ticket": "gray" }[frm.doc.paid_by];
+			const color = { Company: "blue", Employee: "orange", "No Ticket": "gray", "On Hold": "yellow" }[frm.doc.paid_by];
 			frm.dashboard.set_headline_alert(
 				`<span class="indicator ${color}">${__("Ticket paid by: {0}", [__(frm.doc.paid_by)])}</span> ${frappe.utils.escape_html(frm.doc.basis || "")}`
 			);

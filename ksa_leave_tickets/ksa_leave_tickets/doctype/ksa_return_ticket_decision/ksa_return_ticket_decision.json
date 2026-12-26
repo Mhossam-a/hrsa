@@ -82,7 +82,7 @@
    "fieldtype": "Data",
    "label": "Nationality Group",
    "read_only": 1,
-   "description": "From the employee. Article 40 covers everyone who is not Saudi."
+   "description": "From the employee. Article 40 covers non-Saudi workers; the rule for GCC citizens is on hold."
   },
   {
    "fieldname": "column_break_emp",
@@ -167,7 +167,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Ticket Paid By",
-   "options": "\nCompany\nEmployee\nNo Ticket",
+   "options": "\nCompany\nEmployee\nNo Ticket\nOn Hold",
    "read_only": 1
   },
   {

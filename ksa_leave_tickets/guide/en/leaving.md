@@ -142,7 +142,7 @@ May 2.5 + June 2.5 × 15 ÷ 30 = 1.25, so 3.75 days not posted yet. Days to pay 
 
 1. On the employee, check **Nationality Group** and **Relieving Date**.
 2. Press **Return Ticket Decision**, choose the **Leaving Reason** and write the **HR Note**.
-3. Save: **Paid By** says who pays, and **Basis** says why.
+3. Save: **Ticket Paid By** says who pays, and **Basis** says why.
 4. Submit. After booking, enter the **Ticket Number** and **Actual Cost**.
 
 | Case | Who pays |
@@ -154,7 +154,7 @@ May 2.5 + June 2.5 × 15 ÷ 30 = 1.25, so 3.75 days not posted yet. Days to pay 
 | Stays in the Kingdom, or is Saudi | No ticket |
 
 - The law does not define a "legitimate reason", so HR decides. The list of reasons is yours to edit in **KSA Ticket Leaving Reason**.
-- A **GCC Citizen** is treated as non-Saudi here. Check this with your legal adviser.
+- **GCC Citizen**: the rule is not decided yet, so the decision shows **On Hold** and stays a draft that cannot be submitted.
 - Family tickets are added only when **Include Dependents** is ticked.
 
 <a id="old-eosb-app"></a>
