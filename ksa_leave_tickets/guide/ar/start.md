@@ -59,6 +59,7 @@
 | **Travel Tickets** | سياسات التذاكر | [التذاكر](tickets.md#ticket-policy) |
 | **Contracts** | التنبيه قبل نهاية العقد والتجربة | [العقود](contract.md#contract) |
 | **Insurance and Residency** | نسب التأمينات، والتنبيه قبل انتهاء الإقامات | [التأمينات](insurance.md#insurance)، [الإقامات](residency.md#residency) |
+| **Email** | الإيميل اللي التنبيهات بتتبعت منه | [الشرح](#email) |
 | **End of Service** | المكافأة والمخصص والحسابات | [نهاية الخدمة](leaving.md#eosb) |
 | **My Page** | صفحة الموظف | [صفحتي](pages.md#my-page) |
 | **Mobile App** | رابط التطبيق وشكله والشاشات اللي بتظهر | [الموبايل](pages.md#mobile) |
@@ -66,6 +67,19 @@
 | **Advanced** | حاجات قليل ما بتتغير | |
 
 **HR Manager** بيعدّل كل التابات. **Accounts Manager** بيعدّل تاب **End of Service** بس.
+
+<a id="email"></a>
+
+## الإيميل اللي بيبعت التنبيهات
+
+**KSA HR Settings**، تاب **Email**:
+
+1. لو مفيش حساب إرسال، دوس **Add an Email Account**: اكتب الإيميل وكلمة السر، وعلّم **Enable Outgoing**. الخطوة دي للـ **System Manager** بس، وكلمة السر بتتحفظ هناك مش في شاشتنا. في Gmail وMicrosoft غالباً محتاج **App Password** مش كلمة السر العادية.
+2. في **Send From** اختار الحساب. **فاضي** يعني حساب الإرسال الافتراضي بتاع الموقع. وتقدر تغيّره في أي وقت.
+3. علّم على اللي عايزه يوصل بالإيميل: **Contracts and Probations**، و **Residency and Documents**.
+4. احفظ، ودوس **Send Me a Test Email**. لو فيه غلطة، هتشوف رد سيرفر البريد نفسه.
+
+الاسم اللي بيظهر للمستلم هو **اسم الحساب** (مثلاً «HR – اسم الشركة»). والتنبيهات بتروح لكل **HR Manager**، والأسماء مكتوبة في التاب. التنبيه جوه النظام بيوصل في كل الأحوال، حتى لو الإيميل وقف.
 
 <a id="employee"></a>
 

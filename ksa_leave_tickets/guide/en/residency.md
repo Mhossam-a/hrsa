@@ -18,9 +18,8 @@ Each document is mentioned **only 3 times**: when it enters its alert period, 14
 | **Medical Insurance** | 30 days | |
 | **Passport** | 180 days | Many countries ask for 6 months |
 | **Alert Again Before the End (Days)** | 14 | The second alert |
-| **Send the Alerts by Email Too** | Off | Needs an outgoing email account |
 
-They are in **KSA HR Settings**, **Insurance and Residency** tab. Every **HR Manager** is alerted about the employees they may see. With more than 5 documents on one day there is one alert with a link to the report.
+They are in **KSA HR Settings**, **Insurance and Residency** tab. Every **HR Manager** is alerted about the employees they may see. With more than 5 documents on one day there is one alert with a link to the report. To get them by email too, use the [Email tab](start.md#email).
 
 ## How to renew
 

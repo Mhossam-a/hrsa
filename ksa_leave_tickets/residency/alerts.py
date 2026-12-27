@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, getdate, today
 
+from ksa_leave_tickets import mail
 from ksa_leave_tickets.contracts.daily import hr_managers
 from ksa_leave_tickets.residency.documents import collect, followed
 
@@ -97,8 +98,5 @@ def log(user, subject, employee=None, link=None):
 def email(user, subject, rows):
 	items = "".join(f"<li>{frappe.utils.escape_html(text(r))}</li>" for r in rows)
 	url = frappe.utils.get_url(f"/app/query-report/{REPORT}")
-	try:
-		frappe.sendmail(recipients=[user], subject=subject, message=f'<ul>{items}</ul><p><a href="{url}">{_(REPORT)}</a></p>')
-	except Exception:  # no outgoing email account: the alert inside the system is already there
-		frappe.clear_last_message()
-		frappe.log_error(title="KSA residency: the alert email was not sent")
+	message = f'<ul>{items}</ul><p><a href="{url}">{_(REPORT)}</a></p>'
+	mail.send(user, subject, message, error="KSA residency: the alert email was not sent")

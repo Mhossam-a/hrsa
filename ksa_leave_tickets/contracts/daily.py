@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, date_diff, getdate, today
 
+from ksa_leave_tickets import mail
 from ksa_leave_tickets.contracts import CONTRACT, FIXED
 from ksa_leave_tickets.contracts.apply import apply_waiting
 from ksa_leave_tickets.contracts.current import next_contract
@@ -196,8 +197,4 @@ def send_email(user, subject, docs, lines):
 		f'<li><a href="{frappe.utils.get_url_to_form(CONTRACT, d.name)}">{d.name}</a>: {frappe.utils.escape_html(text)}</li>'
 		for d, text in zip(docs, lines, strict=True)
 	)
-	try:
-		frappe.sendmail(recipients=[user], subject=subject, message=f"<ul>{items}</ul>")
-	except Exception:  # no outgoing email account: the alert inside the system is already there
-		frappe.clear_last_message()
-		frappe.log_error(title="KSA contracts: the alert email was not sent")
+	mail.send(user, subject, f"<ul>{items}</ul>", error="KSA contracts: the alert email was not sent")

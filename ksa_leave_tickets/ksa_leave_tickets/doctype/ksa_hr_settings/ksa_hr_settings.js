@@ -41,6 +41,7 @@ frappe.ui.form.on("KSA HR Settings", {
 		frm.set_query("gosi_components", () => ({ filters: { type: "Earning", disabled: 0 } }));
 		frm.set_query("gosi_component", () => ({ filters: { type: "Deduction", disabled: 0 } }));
 		show_insurance(frm);
+		show_email(frm);
 		show_rule(frm);
 		show_leaving(frm);
 		show_list(frm, "tickets_html", {
@@ -74,11 +75,9 @@ const MORE_SETTINGS = [
 	"wage_days_in_month",
 	"advance_min_leave_days",
 	"advance_section",
-	"contract_alert_email",
 	"gosi_partial_months",
 	"gosi_rates_section",
 	"residency_last_call_days",
-	"residency_alert_email",
 	"residency_alerted_on",
 	"earnings_source",
 	"relieving_date_handling",
@@ -284,6 +283,47 @@ function show_insurance(frm) {
 				})
 			);
 	});
+}
+
+// who sends the alerts, who gets them, and a test
+const MAIL = "ksa_leave_tickets.mail";
+function show_email(frm) {
+	const wrapper = frm.get_field("email_html").$wrapper.empty();
+	if (!can_edit(frm)) return;
+	if (!frappe.model.can_read("Email Account")) {
+		// an HR Manager chooses the account by name; its server and password stay with the System Manager
+		frm.set_df_property("alert_email_account", "ignore_link_validation", 1);
+		frm.set_df_property("alert_email_account", "only_select", 1);
+	}
+	frm.set_query("alert_email_account", () => ({ query: `${MAIL}.outgoing_accounts` }));
+	frappe.call({ method: `${MAIL}.status` }).then((r) => {
+		const x = r.message;
+		const esc = frappe.utils.escape_html;
+		const from = x.sender || x.default;
+		const creates = frappe.model.can_create("Email Account");
+		wrapper.html(`
+			${x.stopped ? `<p><span class="indicator-pill orange">${__("Attention")}</span> ${__("{0} no longer sends email, so the default account is used.", [esc(x.stopped)])}</p>` : ""}
+			<p>${from
+				? __("Sent from: {0}", [`<b dir="ltr">${esc(from)}</b>`])
+				: `<span class="indicator-pill orange">${__("Missing")}</span> ${creates
+					? __("No account sends email yet. Add one with Enable Outgoing, then choose it here.")
+					: __("No account sends email yet. Ask the System Manager to add an Email Account with Enable Outgoing.")}`}</p>
+			<p>${x.recipients.length
+				? __("Sent to every HR Manager: {0}", [`<span dir="ltr">${esc(x.recipients.join(", "))}</span>`])
+				: __("Nobody gets the alerts: no enabled user with the HR Manager role has an email address.")}</p>
+			<div class="email-buttons" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>`);
+		const button = (label, action) =>
+			$(`<button type="button" class="btn btn-default btn-sm">${label}</button>`).appendTo(wrapper.find(".email-buttons")).on("click", action);
+		if (from) button(__("Send Me a Test Email"), () => test_email(frm));
+		if (creates) button(__("Add an Email Account"), () => frappe.new_doc("Email Account", { enable_outgoing: 1 }));
+	});
+}
+
+function test_email(frm) {
+	if (frm.is_dirty()) return frappe.msgprint(__("Save your changes first."));
+	frappe
+		.call({ method: `${MAIL}.send_test`, type: "POST", freeze: true, freeze_message: __("Sending...") })
+		.then((r) => r.message && frappe.show_alert({ message: __("Sent to {0}. Check the inbox, and the spam folder.", [frappe.utils.escape_html(r.message)]), indicator: "green" }));
 }
 
 function guess_components(frm) {

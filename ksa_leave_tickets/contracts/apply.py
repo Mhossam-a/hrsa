@@ -132,9 +132,10 @@ def make_salary(doc, emp, entry, do):
 			"employee": doc.employee,
 			"company": doc.company,
 			"salary_structure": doc.salary_structure,
-			"from_date": doc.effective_from,
+			"from_date": entry.from_date,
 			"base": doc.base,
 			"variable": doc.variable,
+			**do.amounts,
 			"currency": doc.currency,
 			"income_tax_slab": doc.income_tax_slab or (old and old.income_tax_slab),
 			"tax_deducted_till_date": 0,
@@ -292,10 +293,18 @@ def salary_in_use(name):
 	slips = frappe.get_all(
 		"Salary Slip",
 		filters={"employee": row.employee, "docstatus": 1, "end_date": (">=", row.from_date)},
-		fields=["name", "end_date"],
+		fields=["name", "start_date"],
 		order_by="end_date",
 	)
-	used = next((s for s in slips if not later or getdate(s.end_date) < getdate(later)), None)
+	joined = getdate(frappe.db.get_value("Employee", row.employee, "date_of_joining"))
+	for slip in slips:
+		# HRMS pays the slip on the salary that ran on its first day, or on the date of joining
+		on = max(getdate(slip.start_date), joined)
+		if getdate(row.from_date) <= on and (not later or on < getdate(later)):
+			used = slip
+			break
+	else:
+		used = None
 	return [_("Salary Slip {0} was paid on this salary.").format(get_link_to_form("Salary Slip", used.name))] if used else []
 
 

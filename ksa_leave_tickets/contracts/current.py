@@ -1,6 +1,7 @@
 """What an employee has on a date, read from the HRMS records and the Employee."""
 
 import frappe
+from frappe import _
 from frappe.utils import cint, flt, getdate
 
 from ksa_leave_tickets.contracts import ALONE, CONTRACT, FAMILY
@@ -13,11 +14,41 @@ FAMILY_FIELDS = ("dependent_name", "relation", "date_of_birth", "id_number", "ti
 FAMILY_DATES = ("date_of_birth", "iqama_expiry")
 
 
+AMOUNTS = ("Currency", "Float", "Int", "Percent")
+
+
+def amount_fields():
+	"""The amounts HR added to the Salary Structure Assignment (housing, transport, ...). HRMS gives
+	them to the formulas of the salary structure by their field names."""
+	return [
+		df
+		for df in frappe.get_meta(ASSIGNMENT).fields
+		if df.get("is_custom_field")
+		and df.fieldtype in AMOUNTS
+		and not (df.hidden or df.read_only)
+		and not (df.fetch_from and not df.fetch_if_empty)  # filled by the system on every save
+	]
+
+
+def amounts_in(doc, salary):
+	"""{field: amount} of a contract. An amount the contract doesn't list yet stays as it is."""
+	typed = {r.amount_field: flt(r.amount) for r in doc.get("salary_amounts") or []}
+	return {df.fieldname: typed.get(df.fieldname, flt((salary or {}).get(df.fieldname))) for df in amount_fields()}
+
+
+def amount_rows(amounts):
+	return [
+		{"amount_field": df.fieldname, "amount_name": _(df.label), "amount": flt(amounts.get(df.fieldname))}
+		for df in amount_fields()
+	]
+
+
 def assignment_on(employee, on):
 	rows = frappe.get_all(
 		ASSIGNMENT,
 		filters={"employee": employee, "docstatus": 1, "from_date": ("<=", on)},
-		fields=["name", "salary_structure", "base", "variable", "from_date", "income_tax_slab", "currency"],
+		fields=["name", "salary_structure", "base", "variable", "from_date", "income_tax_slab", "currency"]
+		+ [df.fieldname for df in amount_fields()],
 		order_by="from_date desc, creation desc",
 		limit=1,
 	)
@@ -100,6 +131,7 @@ def terms_on(employee, on):
 		"salary_structure": salary.salary_structure,
 		"base": flt(salary.base),
 		"variable": flt(salary.variable),
+		"salary_amounts": amount_rows(salary),
 		"income_tax_slab": salary.income_tax_slab,
 		"leave_category": category.leave_category if category else None,
 		"tickets_for": tickets_for(emp.get("ksa_ticket_policy"), family),

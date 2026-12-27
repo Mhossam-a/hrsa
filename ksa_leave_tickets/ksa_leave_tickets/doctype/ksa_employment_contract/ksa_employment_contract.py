@@ -83,10 +83,19 @@ class KSAEmploymentContract(Document):
 		if self.salary_structure:
 			self.currency = frappe.get_cached_value("Salary Structure", self.salary_structure, "currency")
 			self.needs_tax_slab = cint(needs_tax_slab(self.salary_structure))
+			self.list_amounts()
 		else:
+			self.salary_amounts = []
 			self.base = self.variable = self.needs_tax_slab = 0
 		if not self.needs_tax_slab:
 			self.income_tax_slab = None
+
+	def list_amounts(self):
+		"""One row for each amount field of the assignment, also when HR adds a field after the draft."""
+		amounts = now.amounts_in(self, now.assignment_on(self.employee, self.effective_from or today()))
+		rows = now.amount_rows(amounts)
+		if [r.amount_field for r in self.get("salary_amounts") or []] != [r["amount_field"] for r in rows]:
+			self.set("salary_amounts", rows)
 
 	def validate_dates(self):
 		self.probation_end = (
