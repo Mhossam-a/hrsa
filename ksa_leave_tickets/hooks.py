@@ -125,7 +125,10 @@ doc_events = {
 		"on_cancel": "ksa_leave_tickets.accrual.events.on_allocation_cancel",
 	},
 	"Leave Application": {
-		"validate": "ksa_leave_tickets.accrual.usage.validate_leave_application",
+		"validate": [
+			"ksa_leave_tickets.accrual.usage.validate_leave_application",
+			"ksa_leave_tickets.leaves.rules.validate",
+		],
 		"on_submit": [
 			"ksa_leave_tickets.accrual.events.on_leave_application_change",
 			"ksa_leave_tickets.tickets.leave.on_leave_submit",
@@ -135,6 +138,9 @@ doc_events = {
 			"ksa_leave_tickets.accrual.events.on_leave_application_change",
 			"ksa_leave_tickets.tickets.leave.on_leave_cancel",
 		],
+	},
+	"Leave Type": {
+		"validate": "ksa_leave_tickets.leaves.rules.validate_type",
 	},
 	"Attendance": {
 		"on_submit": "ksa_leave_tickets.accrual.events.on_attendance_change",
@@ -163,7 +169,12 @@ doc_events = {
 		"on_trash": f"{_ADVANCE}.on_payroll_entry_trash",
 	},
 	"Salary Slip": {
-		"validate": "ksa_leave_tickets.insurance.slip.on_validate",
+		"get_emp_and_working_day_details": "ksa_leave_tickets.leaves.slip.on_details",  # asked by the form
+		"before_validate": "ksa_leave_tickets.leaves.slip.before_validate",
+		"validate": [
+			"ksa_leave_tickets.leaves.slip.on_validate",  # first: it changes the payment days
+			"ksa_leave_tickets.insurance.slip.on_validate",
+		],
 		"after_insert": f"{_ADVANCE}.sync_salary_slip",
 		"on_submit": f"{_ADVANCE}.sync_salary_slip",
 		"on_cancel": f"{_ADVANCE}.sync_salary_slip",

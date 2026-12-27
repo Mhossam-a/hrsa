@@ -1,9 +1,34 @@
-// KSA Leave & Tickets: salary in advance from an approved leave
+// KSA Leave & Tickets: the pay of a sick leave, salary in advance and tickets of an approved leave
 const KSA_ADVANCE = "ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_leave_salary_advance";
 const KSA_TICKET_LEAVE = "ksa_leave_tickets.tickets.leave";
+const KSA_SICK_PAY = "ksa_leave_tickets.leaves.sick.explain";
+
+// how the days of a sick leave will be paid, under their number and before the request is sent
+const show_pay = frappe.utils.debounce((frm) => {
+	const { employee, leave_type, from_date, to_date, half_day, half_day_date, status } = frm.doc;
+	const asked = (frm.ksa_pay_asked = (frm.ksa_pay_asked || 0) + 1);
+	const show = (text) => {
+		if (asked !== frm.ksa_pay_asked) return;
+		// a date stays on one line, and is read as in the fields above, also inside an Arabic sentence
+		const parts = (text || "").split(/(\d+(?:[-/.]\d+){2})/);
+		const html = parts.map((x, i) => (i % 2 ? `<span class="text-nowrap" dir="ltr">${x}</span>` : frappe.utils.escape_html(x)));
+		frm.set_df_property("total_leave_days", "description", html.join(""));
+	};
+	if (!employee || !leave_type || !from_date || !to_date || ["Rejected", "Cancelled"].includes(status)) return show();
+	const args = { employee, leave_type, from_date, to_date, half_day, half_day_date, name: frm.is_new() ? null : frm.doc.name };
+	frappe.call({ method: KSA_SICK_PAY, args }).then((r) => show(r.message));
+}, 300);
+["employee", "leave_type", "from_date", "to_date", "half_day", "half_day_date"].forEach((field) =>
+	frappe.ui.form.on("Leave Application", field, (frm) => show_pay(frm))
+);
+frappe.ui.form.on("Leave Application", "leave_type", (frm) => {
+	// HRMS counts the days when a date changes, and not for whoever chooses the dates first
+	if (frm.doc.leave_type) frm.trigger("calculate_total_days");
+});
 
 frappe.ui.form.on("Leave Application", {
 	refresh(frm) {
+		show_pay(frm);
 		if (frm.is_new()) return;
 		show_tickets(frm);
 		frappe.call({ method: `${KSA_ADVANCE}.get_for_leave`, args: { leave_application: frm.doc.name } }).then((r) => {

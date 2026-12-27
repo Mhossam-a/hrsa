@@ -5287,8 +5287,8 @@ msgstr "صف لكل موظف وشهر: الاستحقاق المحسوب وما 
 
 #. Description of a DocType
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:5
-msgid "One screen for an employee's terms: contract dates, salary, annual leave, tickets for the family, shift and holidays. Submitting creates the HRMS records; cancelling undoes them."
-msgstr "شاشة واحدة لشروط الموظف: مدة العقد والراتب والإجازة السنوية وتذاكر العائلة والوردية والعطل. الاعتماد ينشئ سجلات النظام، والإلغاء يعيد كل شيء كما كان."
+msgid "One screen for an employee's terms: contract dates, salary, annual leave, sick leave and the other leaves, tickets for the family, shift and holidays. Submitting creates the HRMS records; cancelling undoes them."
+msgstr "شاشة واحدة لشروط الموظف: مدة العقد والراتب والإجازة السنوية والمرضية وبقية الإجازات وتذاكر العائلة والوردية والعطل. الاعتماد ينشئ سجلات النظام، والإلغاء يعيد كل شيء كما كان."
 
 #. Description of a DocType
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_entitlement/ksa_ticket_entitlement.json:5
@@ -9356,3 +9356,316 @@ msgstr "هل تريد اعتماد العقد رغم ذلك؟"
 #. The button of HRMS on the Salary Component ("Sync {0}" with "Formula"), as the guide names it
 msgid "Sync Formula"
 msgstr "مزامنة صيغة"
+
+msgid "Sick leave pay, in days (Article 117)"
+msgstr "أجر الإجازة المرضية، بالأيام (المادة 117)"
+
+#, python-brace-format
+msgid "{0} is for women only."
+msgstr "{0} للنساء فقط."
+
+#, python-brace-format
+msgid "{0} is for men only."
+msgstr "{0} للرجال فقط."
+
+#, python-brace-format
+msgid "{0}: the days of one request are at most {1}, and this one has {2}."
+msgstr "{0}: الحد الأقصى لأيام الطلب الواحد {1}، وأيام هذا الطلب {2}."
+
+#, python-brace-format
+msgid "Hajj leave starts after two years of service: from {0}."
+msgstr "تبدأ إجازة الحج بعد سنتين من الخدمة: من {0}."
+
+#, python-brace-format
+msgid "Hajj leave is given once in the whole service, and it was taken on {0} ({1})."
+msgstr "تُمنح إجازة الحج مرة واحدة طوال الخدمة، وقد أُخذت في {0} ({1})."
+
+#, python-brace-format
+msgid "The sick pay is worked out from the days, so {0} can't be a leave without pay or a partially paid one."
+msgstr "يُحسب أجر الإجازة المرضية من عدد الأيام، لذلك لا يمكن أن يكون {0} إجازة بدون راتب أو إجازة مدفوعة جزئياً."
+
+#, python-brace-format
+msgid "Sick days in this salary: {0}. Days taken off the pay: {1}. Sick days since {2}: {3}."
+msgstr "أيام المرض في هذا الراتب: {0}. الأيام المخصومة من الأجر: {1}. أيام المرض منذ {2}: {3}."
+
+#, python-brace-format
+msgid "Pay of these days: {0}. Sick days since {1}, these included: {2}."
+msgstr "أجر هذه الأيام: {0}. أيام المرض منذ {1} مع هذه الأيام: {2}."
+
+#, python-brace-format
+msgid "{0} in full"
+msgstr "{0} بأجر كامل"
+
+#, python-brace-format
+msgid "{0} unpaid"
+msgstr "{0} بدون أجر"
+
+#, python-brace-format
+msgid "{0} at {1}%"
+msgstr "{0} بنسبة {1}%"
+
+msgid "Labor Law Leaves (Women)"
+msgstr "إجازات نظام العمل (نساء)"
+
+msgid "Labor Law Leaves (Men)"
+msgstr "إجازات نظام العمل (رجال)"
+
+#, python-brace-format
+msgid "Leave Policy {0} also gives {1}, and this app adds its days every month. Choose a policy without it."
+msgstr "سياسة الإجازة {0} تمنح {1} أيضاً، وهذا التطبيق يضيف أيامها كل شهر. اختر سياسة لا تشملها."
+
+#, python-brace-format
+msgid "Leave Policy {0} is not submitted."
+msgstr "سياسة الإجازة {0} غير معتمدة."
+
+msgid "One more month after the maternity leave"
+msgstr "شهر إضافي بعد إجازة الوضع"
+
+msgid "4 months and 10 days"
+msgstr "أربعة أشهر وعشرة أيام"
+
+msgid "The days of the exams, when the company agreed to the study"
+msgstr "أيام الاختبارات الفعلية، إذا وافقت المنشأة على الدراسة"
+
+#, python-brace-format
+msgid "There is already a leave type named {0}. Choose it in its row."
+msgstr "يوجد نوع إجازة باسم {0} بالفعل. اختره في سطره."
+
+#, python-brace-format
+msgid "Sick Leave Pay, row {0}: enter the number of days"
+msgstr "أجر الإجازة المرضية، سطر {0}: أدخل عدد الأيام"
+
+#, python-brace-format
+msgid "Sick Leave Pay, row {0}: the share of the wage must be between 0 and 100"
+msgstr "أجر الإجازة المرضية، سطر {0}: يجب أن تكون نسبة الأجر بين 0 و 100"
+
+#, python-brace-format
+msgid "{0}: enter the number of days"
+msgstr "{0}: أدخل عدد الأيام"
+
+#, python-brace-format
+msgid "{0} is chosen for two leaves. Choose one leave type for each."
+msgstr "تم اختيار {0} لإجازتين. اختر نوع إجازة لكل واحدة."
+
+#, python-brace-format
+msgid "{0} can't be used for {1}: it is another kind of leave. Choose another one, or leave it empty to add a new one."
+msgstr "لا يمكن استخدام {0} لـ {1}: فهو نوع آخر من الإجازات. اختر غيره، أو اتركه فارغاً لإضافة نوع جديد."
+
+#, python-brace-format
+msgid "{0} is the annual leave."
+msgstr "{0} هي الإجازة السنوية."
+
+#, python-brace-format
+msgid "{0} days in one year: {1}"
+msgstr "{0} يوماً في السنة الواحدة: {1}"
+
+#, python-brace-format
+msgid "{0} days, within 7 days of the birth"
+msgstr "{0} أيام خلال 7 أيام من الولادة"
+
+#, python-brace-format
+msgid "12 weeks ({0} days)"
+msgstr "12 أسبوعاً ({0} يوماً)"
+
+#, python-brace-format
+msgid "10 to {0} days, once, after two years of service"
+msgstr "من 10 إلى {0} يوماً، مرة واحدة، بعد سنتين من الخدمة"
+
+#: ksa_leave_tickets/leaves/setup.py:106
+#, python-brace-format
+msgid "{0} days each time"
+msgstr "{0} أيام في كل مرة"
+
+msgid "Full pay"
+msgstr "أجر كامل"
+
+msgid "Labor Law Leave"
+msgstr "الإجازة في نظام العمل"
+
+msgid "Which leave of the Saudi Labor Law this is, whatever its name. The rules of that leave are then checked on each request, and the salary slip works out the sick pay."
+msgstr "أي إجازة من إجازات نظام العمل السعودي هي هذه، أياً كان اسمها. تُراجع قواعد تلك الإجازة عند كل طلب، وتحسب قسيمة الراتب أجر الإجازة المرضية."
+
+msgid "Bereavement Leave (Spouse, Parent or Child)"
+msgstr "إجازة وفاة (الزوج أو الأصول أو الفروع)"
+
+msgid "Bereavement Leave (Brother or Sister)"
+msgstr "إجازة وفاة (الأخ أو الأخت)"
+
+msgid "Maternity Leave for a Sick Newborn"
+msgstr "إجازة وضع إضافية (مولود مريض أو من ذوي الإعاقة)"
+
+msgid "Pay of the Sick Leave"
+msgstr "أجر الإجازة المرضية"
+
+msgid "Sick Days Without Pay"
+msgstr "أيام المرض بدون أجر"
+
+msgid "Part of Leave Without Pay. A day at 75% counts as a quarter."
+msgstr "ضمن أيام «اجازة من دون راتب». اليوم المدفوع بنسبة 75% يُحسب ربع يوم."
+
+msgid "Pay the Sick Leave in Full (Exception)"
+msgstr "صرف الإجازة المرضية بأجر كامل (استثناء)"
+
+msgid "Marriage Leave"
+msgstr "إجازة زواج"
+
+msgid "Paternity Leave"
+msgstr "إجازة مولود جديد"
+
+msgid "Maternity Leave"
+msgstr "إجازة وضع"
+
+msgid "Hajj Leave"
+msgstr "إجازة حج"
+
+msgid "Iddah Leave"
+msgstr "إجازة عدة الوفاة"
+
+msgid "Exam Leave"
+msgstr "إجازة اختبارات"
+
+#, python-brace-format
+msgid "The other leaves from {0} stay as they are: {1} was taken from them."
+msgstr "تبقى الإجازات الأخرى ابتداءً من {0} كما هي، لأن الموظف أخذ منها {1}."
+
+msgid "Other Leaves"
+msgstr "الإجازات الأخرى"
+
+#, python-brace-format
+msgid "{0} runs until {1}, so the other leaves start on {2}. To start them now, cancel it first if no leave was taken from it."
+msgstr "يستمر {0} حتى {1}، لذلك تبدأ الإجازات الأخرى في {2}. لتبدأ الآن، ألغه أولاً إذا لم تؤخذ منه أي إجازة."
+
+msgid "Less than the Labor Law in this policy."
+msgstr "أقل من نظام العمل في هذه السياسة."
+
+#, python-brace-format
+msgid "New Leave Policy Assignment until {0}, and a new one every year"
+msgstr "تعيين سياسة إجازات جديد حتى {0}، ثم تعيين جديد كل سنة"
+
+#, python-brace-format
+msgid "{0} runs until {1}, after the end of the contract, so no other leaves are added."
+msgstr "يستمر {0} حتى {1}، أي بعد نهاية العقد، لذلك لا تُضاف إجازات أخرى."
+
+#, python-brace-format
+msgid "{0}: {1} days are more than the days left until {2}, and HRMS refuses that. Tick {3} on the leave type."
+msgstr "{0}: {1} يوم أكثر من الأيام المتبقية حتى {2}، ويرفض نظام الموارد البشرية ذلك. فعّل {3} في نوع الإجازة."
+
+#, python-brace-format
+msgid "{0}: {1} days, and the law gives {2}"
+msgstr "{0}: {1} يوم، والنظام يعطي {2}"
+
+#, python-brace-format
+msgid "The other leaves of {0} could not be added for the year from {1}: {2}"
+msgstr "تعذّرت إضافة الإجازات الأخرى للموظف {0} للسنة التي تبدأ في {1}: {2}"
+
+#, python-brace-format
+msgid "The other leaves of {0} employees could not be added for the new year"
+msgstr "تعذّرت إضافة الإجازات الأخرى للسنة الجديدة لعدد {0} من الموظفين"
+
+msgid "Sick leave, marriage, bereavement and the rest: ordinary leave types of HRMS, with the days of the law. A contract gives them, the balance is added again every year, and the salary slip works out the sick pay."
+msgstr "المرضية والزواج والوفاة وبقية الإجازات: أنواع إجازات عادية في نظام الموارد البشرية، بالأيام التي يحددها نظام العمل. يمنحها العقد، ويُضاف رصيدها من جديد كل سنة، وتحسب قسيمة الراتب أجر الإجازة المرضية."
+
+msgid "Leave Type Here"
+msgstr "نوع الإجازة لديكم"
+
+msgid "Men"
+msgstr "الرجال"
+
+msgid "Women"
+msgstr "النساء"
+
+#, python-brace-format
+msgid "Article {0}"
+msgstr "المادة {0}"
+
+msgid "When it happens"
+msgstr "عند حدوثها"
+
+msgid "When it happens: these are in no policy. Add a Leave Allocation for the employee with the days of that leave, then the leave can be requested."
+msgstr "عند حدوثها: هذه الإجازات ليست في أي سياسة. أضف «تخصيص إجازة» للموظف بأيام تلك الإجازة، وبعدها يمكن طلبها."
+
+msgid "Add the Leaves of the Labor Law"
+msgstr "إضافة إجازات نظام العمل"
+
+msgid "Make the Leave Policies"
+msgstr "إنشاء سياسات الإجازة"
+
+msgid "Leaves of the Labor Law"
+msgstr "إجازات نظام العمل"
+
+msgid "A new leave type is made for each ticked row, or the one you choose is used. Then two leave policies are made, one for men and one for women, and new contracts show them filled in."
+msgstr "يُنشأ نوع إجازة جديد لكل سطر محدد، أو يُستخدم النوع الذي تختاره. ثم تُنشأ سياستا إجازات، واحدة للرجال وأخرى للنساء، وتظهر السياسة المناسبة تلقائياً في كل عقد جديد."
+
+msgid "A leave type you choose keeps its name, its balances and its requests. It is marked with the leave of the law, holidays inside the leave count, and a request is not refused for a short balance. The salary slip then works out the sick pay by the steps of the law."
+msgstr "نوع الإجازة الذي تختاره يحتفظ باسمه وأرصدته وطلباته. ويُربط بإجازة نظام العمل، وتُحسب العطل الواقعة داخل الإجازة ضمن أيامها، ولا يُرفض الطلب بسبب نقص الرصيد. وبعدها تحسب قسيمة الراتب أجر الإجازة المرضية حسب مراحل النظام."
+
+msgid "Use This Leave Type"
+msgstr "استخدام نوع الإجازة"
+
+msgid "New leave types"
+msgstr "أنواع إجازات جديدة"
+
+msgid "Leave types that were here"
+msgstr "أنواع إجازات كانت موجودة"
+
+msgid "New leave policies"
+msgstr "سياسات إجازات جديدة"
+
+#, python-brace-format
+msgid "The leave policies that were here did not change: {0}. To give a new leave with them, duplicate the policy, add the leave, submit it and choose it here."
+msgstr "لم تتغير سياسات الإجازة الموجودة: {0}. لإضافة إجازة جديدة إليها، انسخ السياسة وأضف الإجازة واعتمدها، ثم اخترها هنا."
+
+msgid "Pay of the Days"
+msgstr "أجر الأيام"
+
+msgid "Leave Policy of New Contracts"
+msgstr "سياسة الإجازة في العقود الجديدة"
+
+msgid "A new contract shows it filled in, and you can choose another one there."
+msgstr "تظهر معبأة في العقد الجديد، ويمكنك اختيار غيرها هناك."
+
+msgid "For Men"
+msgstr "للرجال"
+
+msgid "For Women"
+msgstr "للنساء"
+
+msgid "Sick Leave Pay"
+msgstr "أجر الإجازة المرضية"
+
+msgid "Counted for each employee over a year that starts with the first sick day, whether the days are together or not. Days after the last row are not paid."
+msgstr "تُحسب لكل موظف خلال سنة تبدأ من أول يوم مرضي، سواء كانت الأيام متصلة أو متقطعة. الأيام التي تزيد على آخر سطر بدون أجر."
+
+msgid "KSA Sick Pay Step"
+msgstr "مرحلة أجر الإجازة المرضية"
+
+msgid "Pay (%)"
+msgstr "الأجر (%)"
+
+msgid "Sick leave, marriage, bereavement and the rest. The balances are added for the leave year, and again every year while the contract runs."
+msgstr "المرضية والزواج والوفاة وبقية الإجازات. تُضاف الأرصدة لسنة الإجازة، ثم من جديد كل سنة ما دام العقد سارياً."
+
+msgid "Leaves in the Policy"
+msgstr "الإجازات في السياسة"
+
+msgid "Leaves Alert Sent On"
+msgstr "تاريخ إرسال تنبيه الإجازات"
+
+#. Between the items of a list, before a space
+msgid ","
+msgstr "،"
+
+#. Label of a number card
+#: ksa_leave_tickets/ksa_leave_tickets/number_card/leave_accrued_this_year_days/leave_accrued_this_year_days.json
+msgid "Leave Accrued This Year (Days)"
+msgstr "الإجازات المستحقة هذا العام (أيام)"
+
+#. Label of a number card
+#: ksa_leave_tickets/ksa_leave_tickets/number_card/available_ticket_entitlements/available_ticket_entitlements.json
+msgid "Available Ticket Entitlements"
+msgstr "استحقاقات التذاكر المتاحة"
+
+#. Label of a number card
+#: ksa_leave_tickets/ksa_leave_tickets/number_card/ticket_entitlements_expiring_in_60_days/ticket_entitlements_expiring_in_60_days.json
+msgid "Ticket Entitlements Expiring in 60 Days"
+msgstr "استحقاقات تذاكر تنتهي خلال 60 يوماً"

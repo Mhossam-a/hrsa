@@ -93,8 +93,7 @@ def person(emp) -> dict:
 def leave_card(emp) -> dict:
 	settings = get_settings()
 	annual = settings.annual_leave_type
-	balances = leave.balances(emp)
-	balances.sort(key=lambda b: (b["leave_type"] != annual, -b["remaining"]))
+	balances = leave.balances(emp)  # the annual leave first
 	for row in balances:
 		leave_type = row["leave_type"]
 		row["label"] = _(leave_type)

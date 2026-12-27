@@ -39,7 +39,8 @@ async function login(context, user, password) {
 	await page.close();
 }
 
-// numbers beside the labels; a mark is a field of the form, "column:x" of a table, or "css:selector"
+// numbers beside the labels; a mark is a field of the form, "column:x" of a table, "css:selector" (over the
+// corner of an element) or "in:selector" (before its text)
 function put_marks(marks) {
 	const missing = [];
 	const seen = (el) => el && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden";
@@ -47,12 +48,12 @@ function put_marks(marks) {
 	marks.forEach((mark, i) => {
 		if (!mark) return;
 		const n = i + 1;
-		if (mark.startsWith("css:") || mark.startsWith("text:")) {
-			const el = mark.startsWith("css:")
-				? [...document.querySelectorAll(mark.slice(4))].find(seen)
+		if (/^(css|in|text):/.test(mark)) {
+			const el = !mark.startsWith("text:")
+				? [...document.querySelectorAll(mark.slice(mark.indexOf(":") + 1))].find(seen)
 				: [...document.querySelectorAll("button, a, h1, h2, h3, h4, label, span, div")].filter((x) => seen(x) && x.textContent.trim() === mark.slice(5)).pop();
 			if (!el) return missing.push(mark);
-			if (mark.startsWith("text:")) {
+			if (!mark.startsWith("css:")) {
 				el.style.overflow = "visible";
 				return el.prepend(tag(n));
 			}

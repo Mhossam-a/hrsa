@@ -13,6 +13,7 @@ from frappe.utils import add_days, get_link_to_form, getdate, today
 from ksa_leave_tickets.contracts import CONTRACT, DONE, LEFT, UNDONE, WAITING
 from ksa_leave_tickets.contracts import current as now
 from ksa_leave_tickets.contracts.plan import build, day, plain
+from ksa_leave_tickets.leaves import policy
 
 
 def apply(doc):
@@ -115,6 +116,12 @@ def add_category(doc, emp, entry, do):
 	return True
 
 
+def give_leaves(doc, emp, entry, do):
+	"""HRMS makes the balance of each leave of the policy from one assignment."""
+	created(entry, policy.assign(doc.employee, doc.company, doc.leave_policy, entry.from_date, do.end))
+	return False
+
+
 def make_salary(doc, emp, entry, do):
 	"""A copy of the running assignment (accounts, cost centers, other fields) with the new salary."""
 	old = frappe.get_doc(now.ASSIGNMENT, do.copy_from) if do.copy_from else None
@@ -187,6 +194,7 @@ def make_holidays(doc, emp, entry, do):
 DO = {
 	"employee": set_employee,
 	"category": add_category,
+	"policy": give_leaves,
 	"salary": make_salary,
 	"shift": make_shift,
 	"holidays": make_holidays,
@@ -231,6 +239,8 @@ def undo(doc):
 			if row.reference_doctype == "Employee":
 				back = undo_category(emp, row) if row.part == "leave" else undo_employee(emp, row)
 				touched |= back
+			elif row.reference_doctype == policy.ASSIGNMENT:
+				back = undo_leaves(row)
 			else:
 				back = undo_document(row)
 			row.result = UNDONE if back else LEFT
@@ -262,6 +272,20 @@ def undo_category(emp, row):
 				emp.remove(r)
 			return True
 	return False
+
+
+def undo_leaves(row):
+	"""The balances go with the assignment, unless a leave was taken from them."""
+	leave = policy.used(row.reference_name)
+	if leave:
+		frappe.msgprint(
+			_("The other leaves from {0} stay as they are: {1} was taken from them.").format(
+				day(row.from_date), get_link_to_form(policy.APPLICATION, leave)
+			),
+			alert=True,
+			indicator="blue",
+		)
+	return not leave and policy.withdraw(row.reference_name)
 
 
 def undo_document(row):

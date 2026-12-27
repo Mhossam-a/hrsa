@@ -461,7 +461,7 @@ export const PLAYER_STYLE = `
 .kd-bars > .kd-off b { opacity: 0; }
 .kd-line { position: relative; height: 108px; margin-top: 6px; }
 .kd-line::before { content: ""; position: absolute; inset-inline: 0; top: 11px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--blue) 30%, transparent); }
-.kd-line > div { position: absolute; top: 4px; width: 0; display: grid; justify-items: center; white-space: nowrap; }
+.kd-line > div { position: absolute; top: 4px; width: 0; display: grid; justify-content: center; justify-items: center; white-space: nowrap; }
 .kd-line i { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid var(--card-bg); box-shadow: 0 0 0 2px var(--blue); margin-bottom: 9px; }
 .kd-line b { font-weight: 600; }
 .kd-line > .kd-off { transform: scale(.6); }
@@ -516,7 +516,7 @@ export const PLAYER_STYLE = `
 	.kd-title { padding: 8px 12px; }
 	.kd th, .kd td { padding: 6px 8px; }
 	.kd-bars > div > div { flex-wrap: wrap; gap: 2px 9px; }
-	.kd-bars i { height: 16px; width: var(--size); }
+	.kd-bars i { height: 16px; width: calc(var(--size) * .8); }
 	.kd-line { font-size: 11.5px; }
 	.kd-say { padding: 12px 13px 4px; font-size: 14.5px; }
 	.kg .kd-why { font-size: 13.5px; }

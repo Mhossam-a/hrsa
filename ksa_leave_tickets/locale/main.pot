@@ -5303,7 +5303,7 @@ msgstr ""
 
 #. Description of a DocType
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:5
-msgid "One screen for an employee's terms: contract dates, salary, annual leave, tickets for the family, shift and holidays. Submitting creates the HRMS records; cancelling undoes them."
+msgid "One screen for an employee's terms: contract dates, salary, annual leave, sick leave and the other leaves, tickets for the family, shift and holidays. Submitting creates the HRMS records; cancelling undoes them."
 msgstr ""
 
 #. Description of a DocType
@@ -9121,4 +9121,317 @@ msgstr ""
 
 #. The button of HRMS on the Salary Component ("Sync {0}" with "Formula"), as the guide names it
 msgid "Sync Formula"
+msgstr ""
+
+msgid "Sick leave pay, in days (Article 117)"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is for women only."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is for men only."
+msgstr ""
+
+#, python-brace-format
+msgid "{0}: the days of one request are at most {1}, and this one has {2}."
+msgstr ""
+
+#, python-brace-format
+msgid "Hajj leave starts after two years of service: from {0}."
+msgstr ""
+
+#, python-brace-format
+msgid "Hajj leave is given once in the whole service, and it was taken on {0} ({1})."
+msgstr ""
+
+#, python-brace-format
+msgid "The sick pay is worked out from the days, so {0} can't be a leave without pay or a partially paid one."
+msgstr ""
+
+#, python-brace-format
+msgid "Sick days in this salary: {0}. Days taken off the pay: {1}. Sick days since {2}: {3}."
+msgstr ""
+
+#, python-brace-format
+msgid "Pay of these days: {0}. Sick days since {1}, these included: {2}."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} in full"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} unpaid"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} at {1}%"
+msgstr ""
+
+msgid "Labor Law Leaves (Women)"
+msgstr ""
+
+msgid "Labor Law Leaves (Men)"
+msgstr ""
+
+#, python-brace-format
+msgid "Leave Policy {0} also gives {1}, and this app adds its days every month. Choose a policy without it."
+msgstr ""
+
+#, python-brace-format
+msgid "Leave Policy {0} is not submitted."
+msgstr ""
+
+msgid "One more month after the maternity leave"
+msgstr ""
+
+msgid "4 months and 10 days"
+msgstr ""
+
+msgid "The days of the exams, when the company agreed to the study"
+msgstr ""
+
+#, python-brace-format
+msgid "There is already a leave type named {0}. Choose it in its row."
+msgstr ""
+
+#, python-brace-format
+msgid "Sick Leave Pay, row {0}: enter the number of days"
+msgstr ""
+
+#, python-brace-format
+msgid "Sick Leave Pay, row {0}: the share of the wage must be between 0 and 100"
+msgstr ""
+
+#, python-brace-format
+msgid "{0}: enter the number of days"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is chosen for two leaves. Choose one leave type for each."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} can't be used for {1}: it is another kind of leave. Choose another one, or leave it empty to add a new one."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is the annual leave."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} days in one year: {1}"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} days, within 7 days of the birth"
+msgstr ""
+
+#, python-brace-format
+msgid "12 weeks ({0} days)"
+msgstr ""
+
+#, python-brace-format
+msgid "10 to {0} days, once, after two years of service"
+msgstr ""
+
+#: ksa_leave_tickets/leaves/setup.py:106
+#, python-brace-format
+msgid "{0} days each time"
+msgstr ""
+
+msgid "Full pay"
+msgstr ""
+
+msgid "Labor Law Leave"
+msgstr ""
+
+msgid "Which leave of the Saudi Labor Law this is, whatever its name. The rules of that leave are then checked on each request, and the salary slip works out the sick pay."
+msgstr ""
+
+msgid "Bereavement Leave (Spouse, Parent or Child)"
+msgstr ""
+
+msgid "Bereavement Leave (Brother or Sister)"
+msgstr ""
+
+msgid "Maternity Leave for a Sick Newborn"
+msgstr ""
+
+msgid "Pay of the Sick Leave"
+msgstr ""
+
+msgid "Sick Days Without Pay"
+msgstr ""
+
+msgid "Part of Leave Without Pay. A day at 75% counts as a quarter."
+msgstr ""
+
+msgid "Pay the Sick Leave in Full (Exception)"
+msgstr ""
+
+msgid "Marriage Leave"
+msgstr ""
+
+msgid "Paternity Leave"
+msgstr ""
+
+msgid "Maternity Leave"
+msgstr ""
+
+msgid "Hajj Leave"
+msgstr ""
+
+msgid "Iddah Leave"
+msgstr ""
+
+msgid "Exam Leave"
+msgstr ""
+
+#, python-brace-format
+msgid "The other leaves from {0} stay as they are: {1} was taken from them."
+msgstr ""
+
+msgid "Other Leaves"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} runs until {1}, so the other leaves start on {2}. To start them now, cancel it first if no leave was taken from it."
+msgstr ""
+
+msgid "Less than the Labor Law in this policy."
+msgstr ""
+
+#, python-brace-format
+msgid "New Leave Policy Assignment until {0}, and a new one every year"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} runs until {1}, after the end of the contract, so no other leaves are added."
+msgstr ""
+
+#, python-brace-format
+msgid "{0}: {1} days are more than the days left until {2}, and HRMS refuses that. Tick {3} on the leave type."
+msgstr ""
+
+#, python-brace-format
+msgid "{0}: {1} days, and the law gives {2}"
+msgstr ""
+
+#, python-brace-format
+msgid "The other leaves of {0} could not be added for the year from {1}: {2}"
+msgstr ""
+
+#, python-brace-format
+msgid "The other leaves of {0} employees could not be added for the new year"
+msgstr ""
+
+msgid "Sick leave, marriage, bereavement and the rest: ordinary leave types of HRMS, with the days of the law. A contract gives them, the balance is added again every year, and the salary slip works out the sick pay."
+msgstr ""
+
+msgid "Leave Type Here"
+msgstr ""
+
+msgid "Men"
+msgstr ""
+
+msgid "Women"
+msgstr ""
+
+#, python-brace-format
+msgid "Article {0}"
+msgstr ""
+
+msgid "When it happens"
+msgstr ""
+
+msgid "When it happens: these are in no policy. Add a Leave Allocation for the employee with the days of that leave, then the leave can be requested."
+msgstr ""
+
+msgid "Add the Leaves of the Labor Law"
+msgstr ""
+
+msgid "Make the Leave Policies"
+msgstr ""
+
+msgid "Leaves of the Labor Law"
+msgstr ""
+
+msgid "A new leave type is made for each ticked row, or the one you choose is used. Then two leave policies are made, one for men and one for women, and new contracts show them filled in."
+msgstr ""
+
+msgid "A leave type you choose keeps its name, its balances and its requests. It is marked with the leave of the law, holidays inside the leave count, and a request is not refused for a short balance. The salary slip then works out the sick pay by the steps of the law."
+msgstr ""
+
+msgid "Use This Leave Type"
+msgstr ""
+
+msgid "New leave types"
+msgstr ""
+
+msgid "Leave types that were here"
+msgstr ""
+
+msgid "New leave policies"
+msgstr ""
+
+#, python-brace-format
+msgid "The leave policies that were here did not change: {0}. To give a new leave with them, duplicate the policy, add the leave, submit it and choose it here."
+msgstr ""
+
+msgid "Pay of the Days"
+msgstr ""
+
+msgid "Leave Policy of New Contracts"
+msgstr ""
+
+msgid "A new contract shows it filled in, and you can choose another one there."
+msgstr ""
+
+msgid "For Men"
+msgstr ""
+
+msgid "For Women"
+msgstr ""
+
+msgid "Sick Leave Pay"
+msgstr ""
+
+msgid "Counted for each employee over a year that starts with the first sick day, whether the days are together or not. Days after the last row are not paid."
+msgstr ""
+
+msgid "KSA Sick Pay Step"
+msgstr ""
+
+msgid "Pay (%)"
+msgstr ""
+
+msgid "Sick leave, marriage, bereavement and the rest. The balances are added for the leave year, and again every year while the contract runs."
+msgstr ""
+
+msgid "Leaves in the Policy"
+msgstr ""
+
+msgid "Leaves Alert Sent On"
+msgstr ""
+
+#. Between the items of a list, before a space
+msgid ","
+msgstr ""
+
+#. Label of a number card
+#: ksa_leave_tickets/ksa_leave_tickets/number_card/leave_accrued_this_year_days/leave_accrued_this_year_days.json
+msgid "Leave Accrued This Year (Days)"
+msgstr ""
+
+#. Label of a number card
+#: ksa_leave_tickets/ksa_leave_tickets/number_card/available_ticket_entitlements/available_ticket_entitlements.json
+msgid "Available Ticket Entitlements"
+msgstr ""
+
+#. Label of a number card
+#: ksa_leave_tickets/ksa_leave_tickets/number_card/ticket_entitlements_expiring_in_60_days/ticket_entitlements_expiring_in_60_days.json
+msgid "Ticket Entitlements Expiring in 60 Days"
 msgstr ""

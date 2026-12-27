@@ -5,6 +5,9 @@ from ksa_leave_tickets.insurance import setup as insurance_setup
 from ksa_leave_tickets.ksa_end_of_service import setup as eosb_setup
 from ksa_leave_tickets.ksa_mobile_app import setup as mobile_setup
 from ksa_leave_tickets.ksa_my_page import setup as my_page_setup
+from ksa_leave_tickets.leaves import KIND, LEAVES
+from ksa_leave_tickets.leaves import setup as leaves_setup
+from ksa_leave_tickets.leaves.slip import IN_FULL, NOTE, UNPAID
 
 
 def get_custom_fields():
@@ -212,6 +215,55 @@ def get_custom_fields():
 				"description": "Ask HR to pay this month's salary before the leave starts.",
 			},
 		],
+		"Leave Type": [
+			{
+				"fieldname": KIND,
+				"fieldtype": "Select",
+				"label": "Labor Law Leave",
+				"options": "\n".join(["", *LEAVES]),
+				"length": 60,
+				"insert_after": "leave_type_name",
+				"in_standard_filter": 1,
+				"description": "Which leave of the Saudi Labor Law this is, whatever its name. The rules of that leave are then checked on each request, and the salary slip works out the sick pay.",
+			},
+		],
+		"Salary Slip": [
+			{
+				"fieldname": "ksa_sick_section",
+				"fieldtype": "Section Break",
+				"label": "Sick Leave",
+				"insert_after": "payment_days",
+				"depends_on": NOTE,
+			},
+			{
+				"fieldname": NOTE,
+				"fieldtype": "Small Text",
+				"label": "Pay of the Sick Leave",
+				"insert_after": "ksa_sick_section",
+				"read_only": 1,
+			},
+			{
+				"fieldname": "ksa_sick_column",
+				"fieldtype": "Column Break",
+				"insert_after": NOTE,
+			},
+			{
+				"fieldname": UNPAID,
+				"fieldtype": "Float",
+				"label": "Sick Days Without Pay",
+				"insert_after": "ksa_sick_column",
+				"read_only": 1,
+				"print_hide": 1,
+				"description": "Part of Leave Without Pay. A day at 75% counts as a quarter.",
+			},
+			{
+				"fieldname": IN_FULL,
+				"fieldtype": "Check",
+				"label": "Pay the Sick Leave in Full (Exception)",
+				"insert_after": UNPAID,
+				"print_hide": 1,
+			},
+		],
 		"Gratuity": [
 			{
 				"fieldname": "ksa_by_reason",
@@ -362,6 +414,18 @@ def _custom_field_labels():
 		_("Family members covered by the ticket policy (as per the contract)."),
 		_("Pay My Salary in Advance"),
 		_("Ask HR to pay this month's salary before the leave starts."),
+		_("Labor Law Leave"),
+		_(
+			"Which leave of the Saudi Labor Law this is, whatever its name. The rules of that leave are then checked on each request, and the salary slip works out the sick pay."
+		),
+		*(_("Marriage Leave"), _("Paternity Leave"), _("Maternity Leave"), _("Hajj Leave"), _("Iddah Leave"), _("Exam Leave")),
+		_("Bereavement Leave (Spouse, Parent or Child)"),
+		_("Bereavement Leave (Brother or Sister)"),
+		_("Maternity Leave for a Sick Newborn"),
+		_("Pay of the Sick Leave"),
+		_("Sick Days Without Pay"),
+		_("Part of Leave Without Pay. A day at 75% counts as a quarter."),
+		_("Pay the Sick Leave in Full (Exception)"),
 		_("Award by Reason for Leaving"),
 		_("Reason for Leaving"),
 		_("The reasons, and how much of the award each one gives, are in KSA HR Settings, End of Service tab."),
@@ -392,6 +456,7 @@ def after_migrate():
 	mobile_setup.take_over()
 	fill_new_settings()
 	insurance_setup.after_migrate()
+	leaves_setup.after_migrate()
 	mobile_setup.after_migrate()  # saves the settings, so after the defaults are in
 	my_page_setup.after_migrate()
 
@@ -551,6 +616,7 @@ def before_uninstall():
 	eosb_setup.before_uninstall()
 	mobile_setup.before_uninstall()
 	my_page_setup.before_uninstall()
+	leaves_setup.before_uninstall()
 	for doctype, fields in get_custom_fields().items():
 		for field in fields:
 			name = frappe.db.get_value("Custom Field", {"dt": doctype, "fieldname": field["fieldname"]})

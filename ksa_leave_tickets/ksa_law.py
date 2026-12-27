@@ -17,6 +17,25 @@ PROBATION_DAYS = 180
 FIXED_TERM_RENEWALS = 3
 FIXED_TERM_YEARS = 4
 NOTICE_BY_COMPANY, NOTICE_BY_EMPLOYEE = 60, 30
+# Article 117, sick leave: so many days at this share of the wage (%), then the next row, in a year
+# that starts with the first sick day
+SICK_PAY = ((30, 100), (60, 75), (30, 0))
+HAJJ_SERVICE_YEARS = 2  # Article 114, and once in the whole service
+MEN, WOMEN = "Male", "Female"
+# The other leaves: name, days (0 = as long as it takes), article, who gets it ("" = everyone). All but
+# the sick leave have full pay, and their days are for one event and not for one year.
+LEAVES = (
+	("Sick Leave", 120, 117, ""),
+	("Marriage Leave", 5, 113, ""),
+	("Bereavement Leave (Spouse, Parent or Child)", 5, 113, ""),
+	("Bereavement Leave (Brother or Sister)", 3, 113, ""),
+	("Paternity Leave", 3, 113, MEN),
+	("Maternity Leave", 84, 151, WOMEN),
+	("Maternity Leave for a Sick Newborn", 30, 151, WOMEN),
+	("Iddah Leave", 130, 160, WOMEN),
+	("Hajj Leave", 15, 114, ""),
+	("Exam Leave", 0, 115, ""),
+)
 # Article 84: from year, to year (0 = no limit), months of wage for each year
 ARTICLE_84 = ((0, 5, 0.5), (5, 0, 1))
 # Article 85, resignation: service, years, share of the award (%)
@@ -141,6 +160,29 @@ def leaving_row(settings):
 	return row if state == LAW else row | {"now": steps_text(settings.award_steps), "state": state}
 
 
+def sick_state(steps):
+	"""The pay of each sick day of the year, against Article 117."""
+	from ksa_leave_tickets.leaves.sick import pay_share
+
+	days = range(int(max(sum(d for d, _pay in steps), sum(d for d, _pay in SICK_PAY))) + 1)
+	pairs = [(pay_share(n, 1, steps), pay_share(n, 1, SICK_PAY)) for n in days]
+	if any(mine < law for mine, law in pairs):
+		return LESS
+	return LAW if all(mine == law for mine, law in pairs) else BETTER
+
+
+def sick_row(settings):
+	from ksa_leave_tickets.leaves.sick import pay_text, steps_of
+
+	steps = steps_of(settings)
+	return {
+		"rule": _("Sick leave pay, in days (Article 117)"),
+		"now": pay_text(steps),
+		"law": pay_text(SICK_PAY),
+		"state": sick_state(steps),
+	}
+
+
 def compare(settings):
 	"""Rows for the settings screen: what is set now, what the law says, and which is better."""
 	month = cint(settings.get("wage_days_in_month")) or MONTH_DAYS
@@ -182,7 +224,7 @@ def compare(settings):
 			"state": LAW if month == MONTH_DAYS else (BETTER if month < MONTH_DAYS else LESS),
 		},
 	]
-	return [*rows, *award_row(settings), leaving_row(settings)]
+	return [*rows, sick_row(settings), *award_row(settings), leaving_row(settings)]
 
 
 @frappe.whitelist()
@@ -191,4 +233,8 @@ def compare_settings():
 	rows = compare(frappe.get_single("KSA HR Settings"))
 	for row in rows:
 		row["state_label"] = str(STATE_LABELS[row["state"]])
-	return {"rows": rows, "defaults": DEFAULTS}
+	return {
+		"rows": rows,
+		"defaults": DEFAULTS,
+		"sick_pay_steps": [{"days": days, "pay_percent": percent} for days, percent in SICK_PAY],
+	}

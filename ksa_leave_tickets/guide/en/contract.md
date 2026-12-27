@@ -2,7 +2,7 @@
 
 **In short**
 
-- **One screen for everything:** the term, salary, leave category, tickets, shift and holiday list.
+- **One screen for everything:** the term, the salary, the annual leave, sick leave and the other leaves, the tickets, the shift and the holiday list.
 - When the HR Manager **submits** the contract, the system makes all the records. Cancel it, and everything goes back as it was.
 - **A part you leave empty does not change.**
 - It alerts you 60 days before a contract ends.
@@ -20,7 +20,8 @@ One screen instead of five or six: write the employee's terms once and, when you
 | **National ID or Iqama Number**, and **Iqama Expiry** for a non-Saudi | Both are written on the Employee, and the [alerts](residency.md#residency) work on them |
 | **From / To**, notice and probation | Contract End Date, Notice (days) and Confirmation Date on the Employee |
 | **Salary Structure**, basic salary and [other amounts](#salary-amounts) | A new Salary Structure Assignment |
-| **Leave Category** | A new row in the employee's leave categories from the Apply From date |
+| **Leave Category** (annual leave) | A new row in the employee's leave categories from the Apply From date |
+| **Other Leaves**: sick leave, marriage, bereavement and the rest | The balance of each leave in the policy, and [it is added again every year](sick.md#leaves-in-contract) |
 | **Tickets For**: Employee and Family, Employee Only, or No Tickets | Ticket policy, destination and family table on the Employee |
 | **Shift** | A new Shift Assignment; the old one ends the day before |
 | **Holiday List** | ERPNext 16: a Holiday List Assignment. ERPNext 15: the Holiday List field of the Employee |
@@ -104,7 +105,7 @@ Cancelling a contract puts back everything it changed. It is refused, with the r
 - A **Salary Slip** was submitted on that salary.
 - **Attendance or a check-in** is recorded on that shift.
 
-In both cases use **Change Terms** from a new date. If somebody changed a value by hand after the contract, cancelling leaves it alone (**Left As Is**).
+In both cases use **Change Terms** from a new date. If somebody changed a value by hand after the contract, cancelling leaves it alone (**Left As Is**). The balances of sick leave and the others also stay when the employee took a leave from them.
 
 ## Labor Law reminders
 
@@ -150,7 +151,7 @@ Want the alert by email too? Use the [Email tab](start.md#email).
 
 **An employee with no salary in the system yet?** Enter the salary structure, the basic salary and the amounts in the same contract, and the salary assignment is made for you.
 
-**Many at once:** in the list of contracts, **Menu**, then **Import** (needs the **System Manager** role). The columns: **Employee**, **This Contract Is** = New Contract, **Contract Type**, **From**, **To**, **First Contract Started On** and **Times Renewed**. Leave the other fields out, so nothing but the dates changes. Try one employee first.
+**Many at once:** in the list of contracts, **Menu**, then **Import** (needs the **System Manager** role). The columns: **Employee**, **This Contract Is** = New Contract, **Contract Type**, **From**, **To**, **First Contract Started On** and **Times Renewed**. Leave the other fields out, so nothing but the dates changes. Should they get [sick leave and the other leaves](sick.md#leaves-in-contract) too? Add the column **Leave Policy**. Try one employee first.
 
 **Old balances outside the contract, once for each employee:**
 
