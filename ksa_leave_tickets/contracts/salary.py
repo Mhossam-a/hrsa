@@ -81,7 +81,10 @@ def breakdown(doc):
 
 	def line(row, amount):
 		formula = row.formula if row.amount_based_on_formula else ""
-		return {"name": _(row.salary_component), "amount": money(amount), "how": " ".join((formula or "").split())}
+		return {
+			"name": _(row.salary_component), "amount": money(amount), "how": " ".join((formula or "").split()),
+			"outside": cint(row.do_not_include_in_total),  # shown on the slip, and not in its total
+		}
 
 	out["earnings"] = [line(row, amount) for row, amount in earnings]
 	taken = 0

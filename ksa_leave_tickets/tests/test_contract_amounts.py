@@ -198,6 +198,20 @@ class TestContractAmounts(BaseTestCase):
 		self.assertEqual((shown["gross"], shown["deducted"], shown["net"]), (money(10000), money(1075), money(8925)))
 		self.assertEqual(screen.result(doc.name)["salary"], shown)
 
+	def test_a_component_outside_the_total_is_shown_and_not_deducted(self):
+		ensure_component("_KSA GOSI Company", "_KGC", type="Deduction", do_not_include_in_total=1, do_not_include_in_accounts=1)
+		name = "_KSA Shown Only"
+		doc = frappe.copy_doc(frappe.get_doc("Salary Structure", ALLOWANCES))
+		doc.update({"name": name, "__newname": name, "docstatus": 0})
+		doc.append("deductions", {"salary_component": "_KSA GOSI Company", "abbr": "_KGC", "amount_based_on_formula": 1, "formula": "gross_pay * 0.02", "do_not_include_in_total": 1, "do_not_include_in_accounts": 1})
+		doc.insert()
+		doc.submit()
+		emp = make_employee("2024-01-01").name
+		shown = self.on_screen(emp, salary_structure=name, base=8000, salary_amounts=rows(**{HOUSING: 2000}))["salary"]
+		money = lambda amount: fmt_money(amount, currency="SAR")  # noqa: E731
+		self.assertEqual([(x["amount"], x["outside"]) for x in shown["deductions"]], [(money(200), 1)])
+		self.assertEqual((shown["deducted"], shown["net"]), (money(0), money(10000)))
+
 	def test_the_automatic_insurance_is_shown_on_its_components(self):
 		from ksa_leave_tickets.insurance import AUTOMATIC
 

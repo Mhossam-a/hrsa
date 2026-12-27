@@ -64,8 +64,13 @@ def validate(settings):
 		if frappe.db.get_value("Salary Component", row.salary_component, "type") != "Earning":
 			frappe.throw(_("{0} must be an Earning component").format(frappe.bold(row.salary_component)))
 	component = settings.gosi_component
-	if component and frappe.db.get_value("Salary Component", component, "type") != "Deduction":
+	about = component and frappe.db.get_value("Salary Component", component, ["type", "do_not_include_in_total"], as_dict=True)
+	if about and about.type != "Deduction":
 		frappe.throw(_("{0} must be a Deduction component").format(frappe.bold(component)))
+	if about and about.do_not_include_in_total:
+		frappe.throw(
+			_("{0} is outside the total of the salary slip, so it takes nothing from the employee. Choose the component of the employee share here, not the one that shows the company share.").format(frappe.bold(component))
+		)
 	if settings.gosi_deduct == AUTOMATIC:
 		if not component:
 			frappe.throw(_("Choose the salary component of the employee share, so it can be added to the salary slip."))

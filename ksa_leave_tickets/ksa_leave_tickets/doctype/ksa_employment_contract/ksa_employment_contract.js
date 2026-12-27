@@ -183,7 +183,8 @@ function show_salary(frm, salary) {
 	const how = (x) => {
 		if (x.later) return __("Calculated in the salary slip");
 		if (x.gosi) return x.problem || (x.how ? `${__("Added automatically")} · ${x.how}` : __("Added automatically"));
-		return x.how ? `<bdi dir="ltr">${esc(x.how)}</bdi>` : __("Fixed amount");
+		const from = x.how ? `<bdi dir="ltr">${esc(x.how)}</bdi>` : __("Fixed amount");
+		return x.outside ? `${__("Shown only, not in the total")} · ${from}` : from;
 	};
 	const side = (title, rows, label, total) => `
 		<div style="flex:1 1 300px;min-width:0;border:1px solid var(--border-color);border-radius:10px;overflow:hidden;display:flex;flex-direction:column">
@@ -193,7 +194,7 @@ function show_salary(frm, salary) {
 					.map(
 						(x) => `<div style="display:flex;justify-content:space-between;gap:14px;padding:8px 14px;border-top:1px solid var(--border-color)">
 							<div style="min-width:0;overflow-wrap:anywhere">${esc(x.name)}<div class="text-muted small">${x.gosi ? esc(how(x)) : how(x)}</div></div>
-							<div style="white-space:nowrap">${esc(x.amount) || "—"}</div></div>`
+							<div class="${x.outside ? "text-muted" : ""}" style="white-space:nowrap">${esc(x.amount) || "—"}</div></div>`
 					)
 					.join("") || `<div class="text-muted" style="padding:8px 14px">${__("Nothing")}</div>`
 			}</div>

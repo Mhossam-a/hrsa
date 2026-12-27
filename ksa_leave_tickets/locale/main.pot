@@ -7345,7 +7345,7 @@ msgstr ""
 #. Description of the 'Rates' (Section Break) field in DocType 'KSA HR
 #. Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:591
-msgid "The row with the latest From Date counts. Add a row when GOSI changes a rate; old months keep the old rate."
+msgid "The row with the latest From Date counts. Add a row when GOSI changes a rate; old months keep the old rate. The company's rate includes 2% for occupational hazards, which is never deducted from an employee."
 msgstr ""
 
 #. Description of the 'Slab Calculation' (Select) field in DocType 'KSA HR
@@ -9000,4 +9000,11 @@ msgid "A full month without absence or additional salaries. The salary slip calc
 msgstr ""
 
 msgid "Not used by this structure: {0}. To pay one, write its field name in the formula of its component."
+msgstr ""
+
+msgid "Shown only, not in the total"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is outside the total of the salary slip, so it takes nothing from the employee. Choose the component of the employee share here, not the one that shows the company share."
 msgstr ""

@@ -55,7 +55,7 @@ const pdf = computed(
 				</div>
 				<div class="divide-line">
 					<div v-for="r in slip.earnings" :key="r.component" class="flex items-center justify-between px-4 py-3">
-						<span>{{ r.component }}</span><span class="tabular font-semibold">{{ money(r.amount) }}</span>
+						<span>{{ r.component }}<small v-if="r.outside" class="block text-muted">{{ t("pay.outside") }}</small></span><span class="tabular" :class="r.outside ? 'text-muted' : 'font-semibold'">{{ money(r.amount) }}</span>
 					</div>
 				</div>
 			</section>
@@ -67,7 +67,7 @@ const pdf = computed(
 				</div>
 				<div class="divide-line">
 					<div v-for="r in slip.deductions" :key="r.component" class="flex items-center justify-between px-4 py-3">
-						<span>{{ r.component }}</span><span class="tabular font-semibold">{{ money(r.amount) }}</span>
+						<span>{{ r.component }}<small v-if="r.outside" class="block text-muted">{{ t("pay.outside") }}</small></span><span class="tabular" :class="r.outside ? 'text-muted' : 'font-semibold'">{{ money(r.amount) }}</span>
 					</div>
 				</div>
 			</section>

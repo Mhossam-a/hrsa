@@ -7323,8 +7323,8 @@ msgstr "تاريخ العودة {0} بعد نهاية الإجازة في {1}. �
 #. Description of the 'Rates' (Section Break) field in DocType 'KSA HR
 #. Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:591
-msgid "The row with the latest From Date counts. Add a row when GOSI changes a rate; old months keep the old rate."
-msgstr "يُحسب بالسطر الأحدث تاريخاً. أضف سطراً عند تغيير النسب، والشهور السابقة تبقى بنسبتها."
+msgid "The row with the latest From Date counts. Add a row when GOSI changes a rate; old months keep the old rate. The company's rate includes 2% for occupational hazards, which is never deducted from an employee."
+msgstr "يُحسب بالسطر الأحدث تاريخاً. أضف سطراً عند تغيير النسب، والشهور السابقة تبقى بنسبتها. نسبة الشركة تشمل 2% للأخطار المهنية، ولا تُخصم من أي موظف."
 
 #. Description of the 'Slab Calculation' (Select) field in DocType 'KSA HR
 #. Settings'
@@ -9235,3 +9235,10 @@ msgstr "شهر كامل بدون غياب ولا رواتب إضافية. قسي
 
 msgid "Not used by this structure: {0}. To pay one, write its field name in the formula of its component."
 msgstr "غير مستخدم في هذا الهيكل: {0}. لصرف أي منها، اكتب اسم الحقل في معادلة المكوّن الخاص به."
+
+msgid "Shown only, not in the total"
+msgstr "للعرض فقط، غير محسوب في الإجمالي"
+
+#, python-brace-format
+msgid "{0} is outside the total of the salary slip, so it takes nothing from the employee. Choose the component of the employee share here, not the one that shows the company share."
+msgstr "{0} غير محسوب في إجمالي قسيمة الراتب، فلا يُخصم به شيء من الموظف. اختر هنا مكوّن نصيب الموظف، وليس المكوّن الذي يعرض نصيب الشركة."

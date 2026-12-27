@@ -28,7 +28,8 @@ def in_structure(structure, component) -> bool:
 
 
 def deducted(component, month, employees=None, exclude=None) -> dict:
-	"""{employee: amount} of the share in the salary slips of the month, drafts included."""
+	"""{employee: amount} of the share in the salary slips of the month, drafts included. A row outside
+	the total is only shown on the slip, so nothing was taken for it."""
 	conditions = {
 		"docstatus": ("<", 2),
 		"end_date": ("between", [get_first_day(month), get_last_day(month)]),
@@ -42,7 +43,10 @@ def deducted(component, month, employees=None, exclude=None) -> dict:
 		return out
 	for row in frappe.get_all(
 		"Salary Detail",
-		filters={"parenttype": SLIP, "parentfield": "deductions", "salary_component": component, "parent": ("in", list(slips))},
+		filters={
+			"parenttype": SLIP, "parentfield": "deductions", "parent": ("in", list(slips)),
+			"salary_component": component, "do_not_include_in_total": 0,
+		},
 		fields=["parent", "amount"],
 	):
 		employee = slips[row.parent]

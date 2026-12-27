@@ -99,12 +99,10 @@ frappe.ksa_settings_guide = class SettingsGuide {
 			wrap.append(table);
 		}
 		for (const link of panel.querySelectorAll('a[href^="http"]')) Object.assign(link, { target: "_blank", rel: "noopener" });
-		for (const demo of topic.demos) {
-			const { box } = new Player(demo, this.lang);
-			const card = demo.section && panel.querySelector(`details[data-anchors~="${demo.section}"] > .kg-text`);
-			if (card) card.prepend(box);
-			else lead.after(box);
-		}
+		const demos = document.createElement("div");
+		demos.className = "kg-demos";
+		demos.append(...topic.demos.map((demo) => new Player(demo, this.lang).box));
+		lead.after(demos);
 		const cards = [...panel.querySelectorAll("details")];
 		if (cards.length > 2) {
 			const all = document.createElement("button");
@@ -270,7 +268,7 @@ const STYLE = `
 .kg-table table { width: 100%; margin: 0; border: 0; font-size: 13.5px; }
 .kg-table th, .kg-table td { text-align: start; vertical-align: top; padding: 9px 13px; border: 0; border-top: 1px solid var(--line); min-width: 92px; }
 .kg-table thead th { border-top: 0; background: var(--soft); font-weight: 500; color: var(--text-muted); }
-.kg code { direction: ltr; unicode-bidi: isolate; background: var(--soft); color: inherit; padding: 2px 6px; border-radius: 5px; font-size: .9em; overflow-wrap: anywhere; }
+.kg code { display: inline-block; max-width: 100%; direction: ltr; unicode-bidi: isolate; background: var(--soft); color: inherit; padding: 2px 6px; border-radius: 5px; font-size: .9em; overflow-wrap: anywhere; }
 .kg blockquote { border-inline-start: 3px solid #d59a1d; border-inline-end: 0; border-radius: 8px; background: color-mix(in srgb, #d59a1d 11%, transparent); padding: 11px 15px; margin: 14px 0; color: inherit; font-size: inherit; }
 .kg blockquote > :last-child { margin: 0; }
 .kg-none { text-align: center; padding: 40px 0; color: var(--text-muted); }

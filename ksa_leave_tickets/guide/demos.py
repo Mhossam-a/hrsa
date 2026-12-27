@@ -1,15 +1,23 @@
 """The animations of the settings guide: a small screen that fills in by itself, step by step.
 
-A demo is data only; ``public/js/settings_guide/player.js`` plays it. Its screens are made of blocks
-with an id, and a step says what happens to them:
+**Whoever changes a screen, a rule or a number changes its animation in the same commit.** The tests
+in tests/test_dashboard.py hold them to it: every topic has an animation, every name on them is one
+the desk has, and the figures are compared with what the app itself calculates.
 
-- ``say``: the caption, ``at``: where the pointer clicks, ``screen``: the screen it happens on
+A demo is data only; ``public/js/settings_guide/player.js`` plays it. It opens with a question from
+work, says with every step what to do and why, and ends with what to remember. Its screens are made
+of blocks with an id, and a step says what happens to them:
+
+- ``say``: what to do, ``why``: the reason or the sum behind it
+- ``at``: where the pointer clicks, ``screen``: the screen it happens on
 - ``put``: {id: value} typed, chosen or ticked, ``show`` / ``hide``: blocks that appear or go
 
 A text is either (Arabic, English), or one English name that is on the desk: whoever has the desk in
 Arabic reads that name as their screen writes it, like the rest of the guide."""
 
 from frappe.utils import escape_html
+
+from ksa_leave_tickets.insurance import DEFAULT_RATES, NON_SAUDI, SAUDI
 
 # ---------------------------------------------------------------------------------- the blocks
 
@@ -37,6 +45,16 @@ def line(id, points, **more):
 	return {"kind": "line", "id": id, "points": [dict(zip(("id", "place", "label", "text"), p, strict=True)) for p in points], **more}
 
 
+def maths(id, *parts, **more):
+	"""A sum, part by part. ``parts``: (sign before it, figure, what it is)"""
+	return {"kind": "maths", "id": id, "parts": [dict(zip(("sign", "figure", "text"), p, strict=True)) for p in parts], "hidden": True, **more}
+
+
+def points(id, items, mark="check"):
+	"""A list of sentences, each hidden until shown. ``mark``: ``check`` or ``number``"""
+	return {"kind": "points", "id": id, "mark": mark, "items": [{"id": f"{id}{i}", "say": say} for i, say in enumerate(items, 1)]}
+
+
 def note(id, text, color="blue", **more):
 	return {"kind": "note", "id": id, "text": text, "color": color, "hidden": True, **more}
 
@@ -45,21 +63,95 @@ def button(id, label, main=False, **more):
 	return {"id": id, "label": label, "main": main, **more}
 
 
-def step(ar, en, **what):
-	return {"say": (ar, en), **what}
+def inside(id, label, main=False):
+	"""A button in the form instead of its head."""
+	return {"kind": "button", **button(id, label, main)}
 
 
-AHMED, SARA, OMAR, KHALED = ("أحمد", "Ahmed"), ("سارة", "Sara"), ("عمر", "Omar"), ("خالد", "Khaled")
+def step(ar, en, why=None, **what):
+	return {"say": (ar, en), **({"why": why} if why else {}), **what}
+
+
+def demo(title, ask, plan, screens, steps, remember):
+	"""``ask``: the question it answers, ``plan``: what will be seen, ``remember``: what to keep."""
+	first = {"title": ("هتشوف إيه", "What you will see"), "blocks": [points("plan", plan, "number")]}
+	last = {"title": ("الخلاصة", "To remember"), "blocks": [points("keep", remember)]}
+	shown = lambda screen: [item["id"] for item in screen["blocks"][0]["items"]]  # noqa: E731
+	return {
+		"title": title,
+		"screens": {"first": first, **screens, "last": last},
+		"steps": [
+			{"say": ask, "screen": "first", "show": shown(first)},
+			*steps,
+			{"say": ("لو هتفتكر الكلام ده بس، يبقى كفاية.", "If you remember only this, it is enough."), "screen": "last", "show": shown(last)},
+		],
+	}
+
+
+# ------------------------------------------------------------------------- people and figures
+
+AHMED, KHALED = ("أحمد", "Ahmed"), ("خالد", "Khaled")
+NOURA, FAHD = ("نورة", "Noura"), ("فهد", "Fahd")
+SARA, OMAR = ("سارة", "Sara"), ("عمر", "Omar")  # the family of Khaled
 SAVE, SUBMIT = "Save", "Submit"
+CAIRO = ("القاهرة", "Cairo")
+
+# what an employee and a company pay to GOSI, read from the rates the app fills in
+RATES = {row[0]: row[2:4] for row in reversed(DEFAULT_RATES)}
+HAZARDS, SANED = 2, 0.75  # occupational hazards (the company alone) and unemployment, in the rates above
+GOSI_WAGE = 10000
+# the component of the guide that shows what the company pays, on a basic with a housing of 25%
+COMPANY_SHARE = ("تأمينات على الشركة", "GOSI paid by the company")
+SHOWN_FORMULA = (f"base * 1.25 * {HAZARDS / 100:g}",) * 2  # the same in both languages
+
+
+def amount(value):
+	return f"{value:,.2f}".removesuffix(".00")
+
+
+def percent(value):
+	return f"{value:g}%" if value else "—"
+
+
+def share(group, side):
+	"""``side``: 0 the employee, 1 the company"""
+	return GOSI_WAGE * RATES[group][side] / 100
+
+
+def branches(group):
+	"""The table of who pays which part of GOSI."""
+	mine, company = RATES[group]
+	insured = mine > 0
+	pension = mine - SANED if insured else 0
+	saned = SANED if insured else 0
+	return table(
+		"branches",
+		[("الفرع", "Part"), ("من الموظف", "Employee pays"), ("من الشركة", "Company pays")],
+		[
+			("pension", [("المعاش", "Pension"), percent(pension), percent(company - HAZARDS - saned)], 1),
+			("saned", [("ساند (ضد التعطل)", "SANED (unemployment)"), percent(saned), percent(saned)], 1),
+			("hazards", [("الأخطار المهنية (إصابات العمل)", "Occupational hazards (injuries at work)"), "—", {"id": "theirs", "value": percent(HAZARDS)}], 1),
+			("total", ["Total", percent(mine) if insured else "0%", percent(company)], 1),
+		],
+	)
+
 
 # ----------------------------------------------------------------------------------- the demos
-# topic -> demos. ``section`` puts one inside the section with that anchor, instead of above them all
 
 DEMOS = {
 	"start": [
-		{
-			"title": ("شغّل رصيد الإجازات", "Turn the leave balance on"),
-			"screens": {
+		demo(
+			("شغّل رصيد الإجازات", "Turn the leave balance on"),
+			ask=(
+				"عايز رصيد إجازات الموظفين يزيد لوحده كل شهر، من غير ما حد يحسبه بإيده. تبدأ منين؟",
+				"You want leave balances to grow by themselves every month, with nobody working them out by hand. Where do you start?",
+			),
+			plan=[
+				("تجهّز الإعدادات، كلها في شاشة واحدة", "Fill in the settings, all on one screen"),
+				("تجرّب من غير ما أي رصيد يتغير", "Try it without changing any balance"),
+				("تراجع الأرقام، وبعدها تشغّل", "Check the numbers, then turn it on"),
+			],
+			screens={
 				"settings": {
 					"title": "KSA HR Settings",
 					"buttons": [button("run", "Run Now"), button("save", SAVE, True)],
@@ -67,7 +159,7 @@ DEMOS = {
 						tick("enabled", "Enabled"),
 						field("type", "Annual Leave Type"),
 						field("month", "Accrue From Month"),
-						field("timing", "Add the Days", "End of the Month"),
+						field("timing", "Add the Days"),
 						field("first", "Days per Year in the First Years", "21"),
 						field("after", "Days per Year After Them", "30"),
 						field("mode", "Mode", "Preview"),
@@ -81,47 +173,85 @@ DEMOS = {
 							["Employee", "Date of Joining", ("أيام يناير", "Days of January")],
 							[("r1", [AHMED, "01-03-2024", "1.75"], 1), ("r2", [KHALED, "01-06-2018", "2.5"], 1)],
 						),
-						note("ok", ("21 ÷ 12 = 1.75، وبعد 5 سنين 30 ÷ 12 = 2.5", "21 ÷ 12 = 1.75, and after 5 years 30 ÷ 12 = 2.5"), "green"),
+						maths("sum1", ("", "21", ("يوم في السنة", "days a year")), ("÷", "12", ("شهر", "months")), ("=", "1.75", AHMED)),
+						maths("sum2", ("", "30", ("يوم في السنة", "days a year")), ("÷", "12", ("شهر", "months")), ("=", "2.5", KHALED)),
 					],
 				},
 			},
-			"steps": [
+			steps=[
 				step(
-					"من **KSA HR Settings**، علّم **Enabled**، واختار **Annual Leave Type**، واكتب أول شهر النظام يحسبه.",
-					"In **KSA HR Settings**, tick **Enabled**, choose the **Annual Leave Type** and enter the first month to calculate.",
+					"افتح **KSA HR Settings**، علّم **Enabled**، واختار نوع الإجازة السنوية وأول شهر.",
+					"Open **KSA HR Settings**, tick **Enabled**, and choose the annual leave type and the first month.",
+					why=(
+						"**Accrue From Month** هو أول شهر النظام يحسبه. الرصيد اللي قبله بتسجّله مرة واحدة لكل موظف.",
+						"**Accrue From Month** is the first month the system calculates. The balance before it is entered once per employee.",
+					),
 					screen="settings", at="enabled", put={"enabled": 1, "type": ("إجازة سنوية", "Annual Leave"), "month": "01-01-2027"},
 				),
 				step(
-					"أيام السنة جاهزة حسب نظام العمل: 21 يوم، و 30 بعد 5 سنين.",
-					"The days of a year are filled in from the Labor Law: 21, and 30 after 5 years.",
+					"راجع عدد أيام السنة. جاهزة على نظام العمل.",
+					"Check the days of a year. They are filled in from the Labor Law.",
+					why=(
+						"المادة 109: مش أقل من 21 يوم، ومش أقل من 30 بعد 5 سنين عند نفس الشركة. لو شركتك بتدّي أكتر، غيّر الرقم.",
+						"Article 109: at least 21 days, and at least 30 after 5 years with the same company. If yours gives more, change the number.",
+					),
 					at="first", mark=["first", "after"],
 				),
 				step(
-					"اختار الأيام تنزل إمتى من **Add the Days**.",
-					"Choose when the days are added in **Add the Days**.",
+					"من **Add the Days**، اختار الأيام تنزل إمتى.",
+					"In **Add the Days**, choose when the days are added.",
+					why=(
+						"**End of the Month** يعني أيام يناير تنزل ليلة 1 فبراير، فالموظف بياخد أيام الشهر اللي اشتغله فعلاً.",
+						"**End of the Month** adds the days of January in the night of 1 February, so an employee gets the days of a month already worked.",
+					),
 					at="timing", put={"timing": "End of the Month"},
 				),
 				step(
-					"سيب **Mode** على **Preview** واحفظ، ودوس **Run Now**. مفيش رصيد بيتغير لسه.",
-					"Leave **Mode** on **Preview**, save, and press **Run Now**. No balance changes yet.",
+					"سيب **Mode** على **Preview**، واحفظ، ومن قايمة **Accrual** دوس **Run Now**.",
+					"Leave **Mode** on **Preview**, save, and in the **Accrual** menu press **Run Now**.",
+					why=(
+						"في الوضع ده النظام بيحسب ويوريك بس، ومفيش رصيد بيتغير. يعني تقدر تغلط وتعدّل براحتك.",
+						"In this mode the system only calculates and shows you. No balance changes, so mistakes cost nothing.",
+					),
 					at="run", mark=["mode"],
 				),
 				step(
 					"راجع الأرقام في **Accrual Statement**.",
 					"Check the numbers in the **Accrual Statement**.",
-					screen="statement", show=["r1", "r2", "ok"],
+					why=(
+						"أحمد لسه ماكملش 5 سنين، فبيتحسب على 21. خالد كمّلهم، فبيتحسب على 30.",
+						"Ahmed has not reached 5 years, so he is on 21. Khaled has, so he is on 30.",
+					),
+					screen="statement", show=["r1", "sum1", "r2", "sum2"],
 				),
 				step(
-					"مظبوطة؟ حوّل **Mode** لـ **Live** واحفظ. من هنا النظام بيضيف الأيام لوحده.",
-					"All correct? Set **Mode** to **Live** and save. From now on the days are added by themselves.",
+					"الأرقام مظبوطة؟ حوّل **Mode** لـ **Live** واحفظ.",
+					"Are the numbers right? Set **Mode** to **Live** and save.",
+					why=(
+						"من هنا النظام بيشتغل كل ليلة لوحده. ولو إجازة بدون راتب اتسجلت متأخر، بيصلّح الفرق.",
+						"From now on it works by itself every night. If an unpaid leave is entered late, it corrects the difference.",
+					),
 					screen="settings", at="mode", put={"mode": "Live"},
 				),
 			],
-		},
-		{
-			"section": "email",
-			"title": ("اختار الإيميل اللي بيبعت", "Choose the email that sends"),
-			"screens": {
+			remember=[
+				("جرّب على **Preview** الأول، وبعد المراجعة حوّل **Live**", "Try it on **Preview** first, and go **Live** after checking"),
+				("21 يوم في السنة = 1.75 في الشهر، و 30 = 2.5", "21 days a year = 1.75 a month, and 30 = 2.5"),
+				("لو نوع الإجازة عليه Is Earned Leave، اقفله، عشان الأيام ماتنزلش مرتين", "If the leave type has Is Earned Leave ticked, untick it, or the days are added twice"),
+			],
+		),
+		demo(
+			("اختار الإيميل اللي بيبعت التنبيهات", "Choose the email that sends the alerts"),
+			ask=(
+				"التنبيهات بتوصل جوه النظام. وعايزها توصل كمان على الإيميل، ومن حساب إنت تختاره؟",
+				"The alerts arrive inside the system. Do you also want them by email, from an account you choose?",
+			),
+			plan=[
+				("تختار الحساب اللي بيبعت", "Choose the account that sends"),
+				("تختار أنهي تنبيهات توصل", "Choose which alerts to send"),
+				("تجرّب برسالة ليك إنت", "Try it with a message to yourself"),
+			],
+			screens={
 				"settings": {
 					"title": "KSA HR Settings",
 					"buttons": [button("save", SAVE, True)],
@@ -130,25 +260,68 @@ DEMOS = {
 						field("to", ("بيوصل لـ", "Sent to"), ("كل مدير موارد بشرية", "Every HR Manager"), flat=True),
 						tick("contracts", "Contracts and Probations"),
 						tick("documents", "Residency and Documents"),
-						{"kind": "button", **button("test", "Send Me a Test Email")},
+						inside("test", "Send Me a Test Email"),
 						note("sent", ("رسالة التجربة وصلت من: HR Alerts", "The test email arrived from: HR Alerts"), "green"),
 					],
 				},
 			},
-			"steps": [
-				step("في تاب **Email**، اختار الحساب المرسل من **Send From**.", "On the **Email** tab, choose the sender in **Send From**.", screen="settings", at="account", put={"account": "HR Alerts"}),
-				step("علّم على التنبيهات اللي عايزها توصل بالإيميل كمان.", "Tick the alerts that should also arrive by email.", at="contracts", put={"contracts": 1, "documents": 1}),
-				step("احفظ.", "Save.", at="save"),
-				step("دوس **Send Me a Test Email** واتأكد إن الرسالة وصلت.", "Press **Send Me a Test Email** and check that it arrives.", at="test", show=["sent"]),
+			steps=[
+				step(
+					"في تاب **Email**، اختار الحساب من **Send From**.",
+					"On the **Email** tab, choose the account in **Send From**.",
+					why=(
+						"لو سبتها فاضية، النظام بيبعت من الحساب الافتراضي للموقع. ولو مفيش حساب خالص، دوس **Add an Email Account**.",
+						"Left empty, the system uses the site's default account. If there is no account at all, press **Add an Email Account**.",
+					),
+					screen="settings", at="account", put={"account": "HR Alerts"},
+				),
+				step(
+					"علّم على التنبيهات اللي عايزها على الإيميل.",
+					"Tick the alerts you want by email.",
+					why=(
+						"بتوصل لكل **HR Manager** ليه إيميل. ولو الإيميل وقف لأي سبب، التنبيه جوه النظام بيوصل عادي.",
+						"They go to every **HR Manager** with an email address. If email ever stops, the alert inside the system still arrives.",
+					),
+					at="contracts", mark=["to"], put={"contracts": 1, "documents": 1},
+				),
+				step(
+					"احفظ الأول.",
+					"Save first.",
+					why=("زرار التجربة بيبعت من الحساب المحفوظ، مش من اللي لسه مكتوب على الشاشة.", "The test uses the saved account, not what is still only on the screen."),
+					at="save",
+				),
+				step(
+					"دوس **Send Me a Test Email**.",
+					"Press **Send Me a Test Email**.",
+					why=(
+						"لو فيه غلطة هتشوف رد سيرفر البريد نفسه. ولو الرسالة ماظهرتش، بص في الـ Spam.",
+						"If something is wrong you see the mail server's own answer. If the message does not show up, look in the spam folder.",
+					),
+					at="test", show=["sent"],
+				),
 			],
-		},
+			remember=[
+				("**Send From** فاضية = الحساب الافتراضي للموقع", "An empty **Send From** = the site's default account"),
+				("اللي بيستلم هو كل **HR Manager**", "The receiver is every **HR Manager**"),
+				("بعد أي تغيير في الحساب، ابعت رسالة تجربة", "Send a test after every change of the account"),
+			],
+		),
 	],
 	"leave": [
-		{
-			"title": ("إمتى الأيام بتنزل؟ الأربع اختيارات", "When are the days added? The four choices"),
-			"screens": {
+		demo(
+			("إمتى الأيام بتنزل؟ الأربع اختيارات", "When are the days added? The four choices"),
+			ask=(
+				"أحمد ليه 21 يوم في السنة، يعني 1.75 في الشهر. متعيّن يوم 15، ورصيده صفر يوم 1 يناير. رصيده كام يوم 20 فبراير؟",
+				"Ahmed has 21 days a year, so 1.75 a month. He joined on a 15th and has zero on 1 January. What is his balance on 20 February?",
+			),
+			plan=[
+				("نفس الموظف ونفس اليوم، بأربع إجابات", "The same employee and day, with four answers"),
+				("كل إجابة جت منين", "Where each answer comes from"),
+				("أنهي اختيار يناسبك", "Which choice suits you"),
+			],
+			screens={
 				"balance": {
-					"title": ("الرصيد يوم 20 فبراير", "The balance on 20 February"),
+					"title": ("رصيد أحمد يوم 20 فبراير", "Ahmed's balance on 20 February"),
 					"blocks": [
 						bars(
 							"timings",
@@ -159,24 +332,225 @@ DEMOS = {
 								("daily", "Every Day", 84, "2.938"),
 							],
 						),
-						note("same", ("المجموع في السنة واحد في الأربعة: 21 يوم", "The total of the year is the same in all four: 21 days"), "green"),
+						note("same", ("آخر السنة الأربعة زي بعض: 21 يوم", "At the end of the year all four are the same: 21 days"), "green"),
 					],
 				},
 			},
-			"steps": [
-				step("موظف ليه 21 يوم في السنة، ومتعين يوم 15، ورصيده صفر يوم 1 يناير. رصيده كام يوم 20 فبراير؟", "An employee with 21 days a year, who joined on a 15th, starts January with zero. What is the balance on 20 February?", screen="balance"),
-				step("**End of the Month**: يناير بس، لأن فبراير لسه ماخلصش.", "**End of the Month**: January only, because February has not ended.", show=["end"]),
-				step("**Start of the Month**: يناير وفبراير، من أول يوم فيهم.", "**Start of the Month**: January and February, from their first day.", show=["start"]),
-				step("**Joining Day of Each Month**: من 1 يناير لـ 14 فبراير.", "**Joining Day of Each Month**: 1 January to 14 February.", show=["joining"]),
-				step("**Every Day**: من 1 يناير لـ 19 فبراير، كل ليلة نصيب يومها.", "**Every Day**: 1 January to 19 February, a share every night.", show=["daily"]),
-				step("اختار اللي يناسبك. آخر السنة الرصيد واحد.", "Choose what suits you. At the end of the year the balance is the same.", show=["same"]),
+			steps=[
+				step(
+					"**End of the Month**: نزل يناير بس.",
+					"**End of the Month**: only January was added.",
+					why=("فبراير لسه ماخلصش، فأيامه لسه مانزلتش. مناسب لو عايز الموظف ياخد أيام اللي اشتغله بس.", "February has not ended, so its days are not there yet. Good if employees should only get what they have worked."),
+					screen="balance", show=["end"],
+				),
+				step(
+					"**Start of the Month**: نزل يناير وفبراير.",
+					"**Start of the Month**: January and February were added.",
+					why=("1.75 × 2 = 3.5. أيام الشهر كله بتنزل يوم 1. ولو الموظف مشي في نصه، الفرق بيتخصم لوحده.", "1.75 × 2 = 3.5. The whole month is added on the 1st. If the employee leaves halfway, the difference is taken back."),
+					show=["start"],
+				),
+				step(
+					"**Joining Day of Each Month**: نزل لحد 14 فبراير.",
+					"**Joining Day of Each Month**: added up to 14 February.",
+					why=("شهر الخدمة عنده بيبدأ يوم 15. فنزل 0.79 عن أول 14 يوم في يناير، و 1.75 عن الشهر من 15 يناير لـ 14 فبراير.", "His month of service starts on the 15th: 0.79 for the first 14 days of January, and 1.75 for 15 January to 14 February."),
+					show=["joining"],
+				),
+				step(
+					"**Every Day**: نزل لحد إمبارح، 19 فبراير.",
+					"**Every Day**: added up to yesterday, 19 February.",
+					why=("1.75 عن يناير، و 1.75 × 19 ÷ 28 عن فبراير = 1.188. مناسب لو عايز الرصيد مظبوط في أي يوم.", "1.75 for January, and 1.75 × 19 ÷ 28 for February = 1.188. Good if the balance must be exact on any day."),
+					show=["daily"],
+				),
+				step(
+					"مفيش اختيار بيدّي أيام أكتر من التاني.",
+					"No choice gives more days than another.",
+					why=("الفرق في ميعاد النزول بس. وتقدر تغيّر الاختيار في أي وقت، ومفيش يوم بيتحسب مرتين.", "Only the date they appear differs. You can change the choice at any time, and no day is counted twice."),
+					show=["same"],
+				),
 			],
-		},
+			remember=[
+				("المجموع في السنة واحد في الأربعة", "The total of the year is the same in all four"),
+				("مش عارف تختار؟ سيبها على **End of the Month**", "Not sure? Leave it on **End of the Month**"),
+				("اللي بيمشي في نص الشهر بياخد أيامه لحد آخر يوم شغل، مهما كان الاختيار", "Whoever leaves mid-month gets the days up to the last day of work, whatever you choose"),
+			],
+		),
+		demo(
+			("ناس 21 يوم وناس 30", "21 days for some, 30 for others"),
+			ask=(
+				"المديرين عندك ليهم 30 يوم من أول سنة، وباقي الموظفين 21. تعملها إزاي؟",
+				"Your managers have 30 days from their first year, and everyone else has 21. How do you set that?",
+			),
+			plan=[
+				("تعمل فئة للمديرين بس", "Make a category for the managers only"),
+				("تختار مين فيها ومن إمتى", "Choose who is in it, and since when"),
+				("الباقي يفضل زي ما هو", "Everyone else stays as they are"),
+			],
+			screens={
+				"settings": {
+					"title": "KSA HR Settings",
+					"blocks": [
+						table(
+							"categories",
+							["Category", "Days per Year", "Employees Now"],
+							[
+								("managers", [("30 يوم", "30 Days"), "30", "2"], 1),
+								("others", ["Everyone else", ("21، وبعد 5 سنين 30", "21, and 30 after 5 years"), {"id": "count", "value": "40"}]),
+							],
+							label="Annual Leave Categories",
+						),
+						inside("add", "Add a Leave Category", True),
+					],
+				},
+				"category": {
+					"title": "Add a Leave Category",
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [
+						field("days", "Days per Year"),
+						field("name", "Category Name"),
+						tick("same", "Same Days Every Year", 1),
+						field("since", "It Applies", "Since Each Employee Joined"),
+						table(
+							"people",
+							["", "Employee", ("أيامه دلوقتي", "Days now")],
+							[("p1", [{"id": "k1", "value": "☐"}, KHALED, "30"]), ("p2", [{"id": "k2", "value": "☐"}, NOURA, "21"]), ("p3", ["☐", AHMED, "21"])],
+							label="Who Gets These Days",
+						),
+					],
+				},
+			},
+			steps=[
+				step(
+					"في تاب **Annual Leave**، أي حد مالوش فئة بياخد الأرقام العامة.",
+					"On the **Annual Leave** tab, anyone without a category follows the general numbers.",
+					why=("يعني مش محتاج فئة لكل الناس. اعمل فئة للمختلفين بس.", "So you don't need a category for everybody, only for the ones who differ."),
+					screen="settings", mark=["count"],
+				),
+				step(
+					"دوس **Add a Leave Category**.",
+					"Press **Add a Leave Category**.",
+					at="add",
+				),
+				step(
+					"اكتب عدد الأيام: 30. اسم الفئة بيتكتب لوحده.",
+					"Enter the days: 30. The name of the category is filled in.",
+					why=("**Same Days Every Year** متعلّمة، يعني 30 ثابتة من أول يوم. شيل العلامة لو الأيام بتزيد بعد كام سنة.", "**Same Days Every Year** is ticked, so it is 30 from the first day. Untick it if the days go up after some years."),
+					screen="category", at="days", mark=["same"], put={"days": "30", "name": ("30 يوم", "30 Days")},
+				),
+				step(
+					"من **It Applies**، اختار الفئة تتطبق من إمتى.",
+					"In **It Applies**, choose since when it counts.",
+					why=("المدير ليه 30 من يوم ما اتعيّن. أما لو موظف اترقّى، اختار **From a Date** بتاريخ الترقية، والشهور اللي قبلها تفضل زي ما هي.", "A manager had 30 since joining. For a promotion choose **From a Date** with its date, and the months before it stay as they were."),
+					at="since",
+				),
+				step(
+					"علّم على الموظفين.",
+					"Tick the employees.",
+					why=("قدام كل واحد أيامه دلوقتي، فتعرف مين رصيده هيتغير. هنا نورة هتزيد من 21 لـ 30.", "Each one shows the days they have now, so you see whose balance changes. Here Noura goes from 21 to 30."),
+					at="k1", put={"k1": "☑", "k2": "☑"},
+				),
+				step(
+					"احفظ. الفئة ظهرت، والباقي 38.",
+					"Save. The category is there, and 38 people are left in the rest.",
+					why=("لو نزل لحد فيهم أيام قبل كده، النظام بيعيد الحساب والفرق بينزل كتصحيح.", "If days were already added for one of them, the system calculates again and adds the difference as a correction."),
+					screen="settings", show=["managers"], put={"count": "38"},
+				),
+			],
+			remember=[
+				("الفئة للمختلفين بس، والباقي على الأرقام العامة", "A category is only for those who differ"),
+				("ترقية؟ استخدم **From a Date** عشان الماضي مايتغيرش", "A promotion? Use **From a Date**, so the past stays"),
+				("أقل من 21 يوم مخالف لنظام العمل", "Less than 21 days is against the Labor Law"),
+			],
+		),
+		demo(
+			("إجازة بدون راتب: الرصيد بيقل إمتى؟", "Unpaid leave: when does the balance grow less?"),
+			ask=(
+				"أحمد أخد 10 أيام بدون راتب في أبريل. هينزله 1.75 زي كل شهر، ولا أقل؟",
+				"Ahmed took 10 days of unpaid leave in April. Does he get 1.75 like every month, or less?",
+			),
+			plan=[
+				("الإجابة بترجع لاختيارك في الإعدادات", "The answer is your choice in the settings"),
+				("الـ 10 أيام نفسهم بالخمس طرق", "The same 10 days in the five ways"),
+				("أنهي طريقة هي نظام العمل", "Which one is the Labor Law"),
+			],
+			screens={
+				"settings": {
+					"title": "KSA HR Settings",
+					"blocks": [field("method", "Unpaid Days Method", "Article 116"), field("limit", "Ignore First N Unpaid Days per Month", "5")],
+				},
+				"april": {
+					"title": ("رصيد أبريل بعد 10 أيام بدون راتب", "The days of April after 10 unpaid days"),
+					"blocks": [
+						bars(
+							"methods",
+							[
+								("law", "Article 116", 100, "1.75"),
+								("each", "Proportional", 67, "1.167"),
+								("after", "Threshold", 83, "1.458"),
+								("stop", "Stop Above Threshold", 0, "0"),
+								("whole", "Whole Month Only", 100, "1.75"),
+							],
+						),
+					],
+				},
+			},
+			steps=[
+				step(
+					"الاختيار في تاب **Unpaid Leave**، من **Unpaid Days Method**.",
+					"The choice is on the **Unpaid Leave** tab, in **Unpaid Days Method**.",
+					why=("مش شايف التاب؟ دوس **Show All Settings** فوق.", "Can't see the tab? Press **Show All Settings** at the top."),
+					screen="settings", at="method",
+				),
+				step(
+					"**Article 116**: أحمد بياخد 1.75 كاملة.",
+					"**Article 116**: Ahmed gets the full 1.75.",
+					why=("ده الجاهز ونظام العمل: أول 20 يوم من كل إجازة بدون راتب بيتحسبوا عادي. والـ 10 أيام جوه الـ 20.", "This is the default and the Labor Law: the first 20 days of each unpaid leave still count, and 10 is within the 20."),
+					screen="april", show=["law"],
+				),
+				step(
+					"**Proportional**: كل يوم بدون راتب بيقلل.",
+					"**Proportional**: every unpaid day lowers it.",
+					why=("اشتغل 20 يوم من 30، يبقى 1.75 × 20 ÷ 30 = 1.167.", "He worked 20 days of 30, so 1.75 × 20 ÷ 30 = 1.167."),
+					show=["each"],
+				),
+				step(
+					"**Threshold** على 5: أول 5 أيام في الشهر من غير تأثير.",
+					"**Threshold** with 5: the first 5 days of the month change nothing.",
+					why=("الـ 5 اللي بعدهم بس بيقللوا، يبقى 1.75 × 25 ÷ 30 = 1.458.", "Only the 5 after them count, so 1.75 × 25 ÷ 30 = 1.458."),
+					show=["after"],
+				),
+				step(
+					"**Stop Above Threshold** على 5: الشهر كله مابينزلش.",
+					"**Stop Above Threshold** with 5: the whole month adds nothing.",
+					why=("لحد 5 أيام مفيش تأثير. ومن اليوم السادس الشهر كله بيقف. ده أشد من المادة 116، فراجع لائحتك المعتمدة قبل ما تختاره.", "Up to 5 days nothing changes, and from the sixth the whole month stops. It is stricter than Article 116, so check your approved policy first."),
+					show=["stop"],
+				),
+				step(
+					"**Whole Month Only**: 1.75، لأن الشهر ماكانش كله بدون راتب.",
+					"**Whole Month Only**: 1.75, because not all of the month was unpaid.",
+					why=("الرصيد هنا بيقف بس لو كل أيام الشهر بدون راتب.", "Here the balance stops only when every day of the month is unpaid."),
+					show=["whole"],
+				),
+			],
+			remember=[
+				("**Article 116** هي الجاهزة، وهي نظام العمل", "**Article 116** is the default, and it is the Labor Law"),
+				("الـ 20 يوم لكل إجازة لوحدها، مش للسنة كلها", "The 20 days are for each leave, not for the whole year"),
+				("أي طريقة تانية لازم تكون في لائحتك المعتمدة", "Any other way has to be in your approved policy"),
+			],
+		),
 	],
 	"tickets": [
-		{
-			"title": ("تذكرة للموظف وعائلته، من السياسة للحجز", "A ticket for the family, from policy to booking"),
-			"screens": {
+		demo(
+			("تذكرة للموظف وعائلته، من السياسة للحجز", "A ticket for the family, from policy to booking"),
+			ask=(
+				"خالد عقده فيه تذكرة كل سنة ليه ولمراته وابنه. النظام يعرف ده منين، ومين بيوافق؟",
+				"Khaled's contract gives a yearly ticket for him, his wife and his son. How does the system know, and who approves?",
+			),
+			plan=[
+				("السياسة: القاعدة والأسعار", "The policy: the rule and the fares"),
+				("ملف الموظف: وجهته وعائلته", "The employee: the destination and the family"),
+				("الطلب: من الموظف للموافقة للحجز", "The request: from employee to approval to booking"),
+			],
+			screens={
 				"policy": {
 					"title": "KSA Ticket Policy",
 					"buttons": [button("save", SAVE, True)],
@@ -185,7 +559,7 @@ DEMOS = {
 						field("valid", "Valid For (Months)", "12"),
 						tick("spouse", "Covers Spouse"),
 						tick("children", "Covers Children"),
-						table("fares", ["Destination", ("بالغ", "Adult"), ("طفل", "Child")], [("fare", [("القاهرة", "Cairo"), "2,000", "1,500"], 1)]),
+						table("fares", ["Destination", ("بالغ", "Adult"), ("طفل", "Child")], [("fare", [CAIRO, "2,000", "1,500"], 1)]),
 					],
 				},
 				"employee": {
@@ -218,20 +592,64 @@ DEMOS = {
 					],
 				},
 			},
-			"steps": [
-				step("السياسة بتقول: تذكرة كل كام سنة، ولمين، وبكام.", "The policy says how often there is a ticket, for whom, and at what fare.", screen="policy", at="years", put={"years": "1", "spouse": 1, "children": 1}, show=["fare"]),
-				step("في ملف الموظف: السياسة، والوجهة، وأفراد العائلة. الاستحقاق بيظهر لوحده في ميعاده.", "On the employee: the policy, the destination and the family. The entitlement appears by itself on its date.", screen="employee", at="policy", put={"policy": ("الموظفين - سنوي", "Staff - Yearly"), "destination": ("القاهرة", "Cairo")}, show=["sara", "omar"]),
-				step("الموظف بيطلب التذكرة ويختار **Who Is Travelling**، والمسافرين والتكلفة بيتحسبوا لوحدهم.", "The employee requests the ticket and chooses **Who Is Travelling**. The travellers and the cost follow.", screen="request", at="who", put={"who": "Employee and Family", "total": "5,500"}, show=["t1", "t2", "t3"]),
-				step("بيبعت الطلب للموافقة.", "The request goes for approval.", at="send", put={"status": "Pending Approval"}, hide=["send"], show=["approve"]),
-				step("**HR Manager** بيوافق.", "The **HR Manager** approves it.", at="approve", put={"status": "Approved"}, hide=["approve"]),
-				step("بعد الحجز، HR بتكتب رقم التذكرة.", "After booking, HR writes the ticket number.", at="booking", put={"booking": "SV-305-7721", "status": "Issued"}),
+			steps=[
+				step(
+					"السياسة بتقول: تذكرة كل كام سنة، ولمين، وبكام.",
+					"The policy says how often there is a ticket, for whom, and at what fare.",
+					why=("بتتعمل مرة واحدة وتتربط بكل اللي عقودهم زي بعض. **Valid For (Months)** هي المدة اللي لازم يطلب فيها، وبعدها بتضيع.", "It is made once for everyone with the same terms. **Valid For (Months)** is how long the ticket can be asked for before it is lost."),
+					screen="policy", at="years", put={"years": "1", "spouse": 1, "children": 1}, show=["fare"],
+				),
+				step(
+					"في ملف خالد، اختار السياسة والوجهة، وسجّل عائلته.",
+					"On Khaled's record, choose the policy and the destination, and enter the family.",
+					why=("كده النظام عرف كل حاجة. والاستحقاق بيظهر لوحده كل سنة في ذكرى تعيينه.", "Now the system knows everything, and the entitlement appears by itself every year on the day he joined."),
+					screen="employee", at="policy", put={"policy": ("الموظفين - سنوي", "Staff - Yearly"), "destination": CAIRO}, show=["sara", "omar"],
+				),
+				step(
+					"خالد بيعمل الطلب، ويختار مين مسافر من **Who Is Travelling**.",
+					"Khaled makes the request and chooses who travels in **Who Is Travelling**.",
+					why=("2,000 + 2,000 + 1,500 = 5,500. ولو اختار **Employee Only**، تذاكر عائلته بتضيع، إلا لو السياسة عليها **Family Can Travel Separately**.", "2,000 + 2,000 + 1,500 = 5,500. With **Employee Only** the family's tickets are lost, unless the policy has **Family Can Travel Separately**."),
+					screen="request", at="who", put={"who": "Employee and Family", "total": "5,500"}, show=["t1", "t2", "t3"],
+				),
+				step(
+					"بيبعت الطلب للموافقة.",
+					"He sends it for approval.",
+					why=("لو السياسة بتطلب إجازة، النظام بيتأكد إن السفر جوه إجازته السنوية. وبينبّهك لو إقامته أو جوازه هينتهوا قبل ما يرجع.", "If the policy asks for a leave, the system checks that the trip is within his annual leave. It also warns if his Iqama or passport ends before he is back."),
+					at="send", put={"status": "Pending Approval"}, hide=["send"], show=["approve"],
+				),
+				step(
+					"**HR Manager** بيوافق.",
+					"The **HR Manager** approves.",
+					why=("محدش بيوافق على طلب هو اللي عمله. ومن هنا الاستحقاق اتستخدم، فمفيش طلب تاني عليه.", "Nobody approves a request they made themselves. From here the entitlement is used, so it can't be asked for twice."),
+					at="approve", put={"status": "Approved"}, hide=["approve"],
+				),
+				step(
+					"بعد الحجز، HR بتكتب رقم التذكرة.",
+					"After booking, HR writes the ticket number.",
+					why=("كده الطلب خلص، وتقدر تقارن التكلفة الفعلية بالسعر في تقرير التذاكر.", "That closes the request, and the ticket report compares the real cost with the fare."),
+					at="booking", put={"booking": "SV-305-7721", "status": "Issued"},
+				),
 			],
-		},
+			remember=[
+				("القاعدة في السياسة، والعائلة في ملف الموظف", "The rule is in the policy, the family is on the employee"),
+				("الاستحقاق بيظهر لوحده، والموظف بيطلب", "The entitlement appears by itself, and the employee asks"),
+				("المسار: مسودة، ثم موافقة، ثم حجز", "The way: draft, approval, booking"),
+			],
+		),
 	],
 	"contract": [
-		{
-			"title": ("سجّل العقد الحالي لموظف قديم", "Record the current contract of an existing employee"),
-			"screens": {
+		demo(
+			("سجّل العقد الحالي لموظف قديم", "Record the current contract of an existing employee"),
+			ask=(
+				"خالد معاك من 2018 وعقده اتجدد 4 مرات. تسجّل كل العقود القديمة؟ لأ، الحالي بس.",
+				"Khaled has been with you since 2018, and his contract was renewed 4 times. Do you enter all the old ones? No, only the current one.",
+			),
+			plan=[
+				("تعرف مين لسه مالوش عقد على النظام", "See who has no contract in the system yet"),
+				("تكتب التواريخ والراتب", "Enter the dates and the salary"),
+				("تراجع اللي هيتغير قبل ما تعتمد", "Check what will change before you submit"),
+			],
+			screens={
 				"report": {
 					"title": "KSA Employment Contracts",
 					"blocks": [
@@ -265,7 +683,7 @@ DEMOS = {
 					"title": "KSA Employment Contract",
 					"blocks": [
 						table("earnings", ["Earnings", ""], [("e1", [("الأساسي", "Basic"), "8,000"], 1), ("e2", [("السكن", "Housing"), "2,000"], 1), ("e3", [("النقل", "Transport"), "600"], 1), ("e4", ["Total Earnings", "10,600"], 1)]),
-						table("deductions", ["Deductions", ""], [("d1", [("التأمينات (على الشركة بس للمقيم)", "GOSI (paid by the company for a resident)"), "0"], 1)]),
+						table("deductions", ["Deductions", ""], [("d1", [("التأمينات", "GOSI"), "0"], 1)]),
 						note("net", ("صافي الراتب 10,600", "Net salary 10,600"), "green"),
 					],
 				},
@@ -286,22 +704,76 @@ DEMOS = {
 					],
 				},
 			},
-			"steps": [
-				step("افتح تقرير العقود واختار **Employees Without a Contract**.", "Open the contracts report and choose **Employees Without a Contract**.", screen="report", at="show", put={"show": "Employees Without a Contract"}, show=["khaled", "ahmed"]),
-				step("افتح الموظف. اتأكد إن **Date of Joining** هو التعيين الأصلي، ودوس **Contract**.", "Open the employee. Check that **Date of Joining** is the original one, and press **Contract**.", screen="employee", at="contract", mark=["joined"]),
-				step("اكتب تواريخ العقد الحالي بس. العقود القديمة مابتتسجلش.", "Enter the dates of the current contract only. The old contracts are not entered.", screen="contract", at="from", put={"from": "01-06-2026", "to": "31-05-2028"}),
-				step("اكتب **Times Renewed**: اتجدد كام مرة قبل كده.", "Enter **Times Renewed**: how often it was renewed so far.", at="renewed", put={"renewed": "4"}),
-				step("مالوش راتب على النظام؟ اختار هيكل الراتب، والجدول بيجيب المبالغ اللي الهيكل محتاجها. اكتبها.", "No salary in the system yet? Choose the salary structure. The table lists the amounts it needs, and you type them.", at="structure", put={"structure": ("راتب شهري", "Monthly Pay"), "base": "8,000", "housing_amount": "2,000", "transport_amount": "600"}),
-				step("الاستحقاقات والاستقطاعات والصافي بيتحسبوا قدامك.", "The earnings, the deductions and the net salary are calculated in front of you.", screen="pay", show=["e1", "e2", "e3", "e4", "d1", "net"]),
-				step("راجع اللي هيتغير قبل ما تعتمد.", "Check what will change before you submit.", screen="result", show=["c1", "c2", "c3"]),
-				step("دوس **Submit**، وكل السجلات بتتعمل مرة واحدة.", "Press **Submit**, and every record is made at once.", at="submit", show=["done"], hide=["submit"]),
+			steps=[
+				step(
+					"افتح تقرير العقود واختار **Employees Without a Contract**.",
+					"Open the contracts report and choose **Employees Without a Contract**.",
+					why=("دي قايمة شغلك: كل ما تسجّل عقد، صاحبه بيخرج منها لحد ما تفضى.", "This is your to-do list: each contract you record takes a name off it, until it is empty."),
+					screen="report", at="show", put={"show": "Employees Without a Contract"}, show=["khaled", "ahmed"],
+				),
+				step(
+					"افتح خالد، راجع **Date of Joining**، ودوس **Contract**.",
+					"Open Khaled, check **Date of Joining**, and press **Contract**.",
+					why=("لازم يكون تاريخ التعيين الأصلي في 2018. الإجازات ومكافأة نهاية الخدمة بيتحسبوا منه، مش من العقد.", "It must be the original date in 2018. The leave and the end-of-service award are counted from it, not from the contract."),
+					screen="employee", at="contract", mark=["joined"],
+				),
+				step(
+					"اكتب بداية ونهاية العقد الحالي بس.",
+					"Enter the start and end of the current contract only.",
+					why=("العقود القديمة خلصت، وخدمته كلها محسوبة أصلاً من تاريخ التعيين.", "The old contracts are over, and all of his service is already counted from the date of joining."),
+					screen="contract", at="from", put={"from": "01-06-2026", "to": "31-05-2028"},
+				),
+				step(
+					"اكتب في **Times Renewed** العقد اتجدد كام مرة قبل كده.",
+					"In **Times Renewed**, enter how often it was renewed so far.",
+					why=("الرقم ده بيفرق للسعودي: 3 تجديدات أو 4 سنين، والعقد ممكن يبقى غير محدد المدة (المادة 55).", "It matters for a Saudi employee: after 3 renewals or 4 years the contract can become open-ended (Article 55)."),
+					at="renewed", put={"renewed": "4"},
+				),
+				step(
+					"اختار هيكل الراتب، واكتب المبالغ في الجدول.",
+					"Choose the salary structure, and type the amounts in the table.",
+					why=("الجدول بيجيب الخانات اللي معادلات الهيكل بتستخدمها بس. مش لاقي النقل؟ يبقى مفيش معادلة في الهيكل بتقراه.", "The table lists only what the formulas of the structure use. No transport row? Then no formula in it reads transport."),
+					at="structure", put={"structure": ("راتب شهري", "Monthly Pay"), "base": "8,000", "housing_amount": "2,000", "transport_amount": "600"},
+				),
+				step(
+					"شوف الاستحقاقات والاستقطاعات والصافي.",
+					"See the earnings, the deductions and the net salary.",
+					why=("دي نفس حسبة كشف الراتب. وتأمينات خالد صفر، لأنه مقيم: الشركة هي اللي بتدفع عنه.", "This is the same sum as the salary slip. Khaled's GOSI is zero because he is a resident: the company pays for him."),
+					screen="pay", show=["e1", "e2", "e3", "e4", "d1", "net"],
+				),
+				step(
+					"راجع جدول «قبل وبعد».",
+					"Check the table of before and after.",
+					why=("لو سطر المفروض مايتغيرش ومكتوب قدامه رقم جديد، ارجع صلّحه دلوقتي. لسه مفيش حاجة اتسجلت.", "If a line should not change but shows a new value, go back and fix it now. Nothing has been recorded yet."),
+					screen="result", show=["c1", "c2", "c3"],
+				),
+				step(
+					"دوس **Submit**.",
+					"Press **Submit**.",
+					why=("بيعمل تعيين الراتب ويحدّث ملف الموظف مرة واحدة، فمش محتاج تفتح شاشات تانية.", "It assigns the salary and updates the employee in one go, so there are no other screens to open."),
+					at="submit", show=["done"], hide=["submit"],
+				),
 			],
-		},
+			remember=[
+				("العقد الحالي بس، والخدمة من تاريخ التعيين", "Only the current contract; the service counts from joining"),
+				("خانة ناقصة في الجدول = مش مستخدمة في هيكل الراتب", "A missing row = the salary structure does not use it"),
+				("راجع «قبل وبعد» قبل الاعتماد", "Check before and after, then submit"),
+			],
+		),
 	],
 	"salary": [
-		{
-			"title": ("مثال: راتب 9,000 وإجازة شهر", "Example: a wage of 9,000 and a month of leave"),
-			"screens": {
+		demo(
+			("راتب قبل الإجازة: 9,000 وإجازة شهر", "Salary before a leave: 9,000 and a month off"),
+			ask=(
+				"خالد راتبه 9,000، ومسافر من 15 نوفمبر لـ 15 ديسمبر. ياخد كام قبل ما يسافر، وكام لما يرجع؟",
+				"Khaled earns 9,000 and is away from 15 November to 15 December. How much before the trip, and how much when he is back?",
+			),
+			plan=[
+				("أنهي رواتب بتقع وهو مسافر", "Which paydays fall during the trip"),
+				("تتصرف إزاي من غير صرف مرتين", "How to pay without paying twice"),
+				("الحسبة بالأرقام", "The sums"),
+			],
+			screens={
 				"leave": {
 					"title": "Leave Application",
 					"buttons": [button("pay", "Pay Salary in Advance", True)],
@@ -325,54 +797,242 @@ DEMOS = {
 							["Salary Month", "What to Pay Early", ("المبلغ", "Amount")],
 							[
 								("nov", [("نوفمبر", "November"), "Whole Month", "9,000"], 1),
-								("dec", [("ديسمبر", "December"), "Leave Days Only", "14 × 300 = 4,200"], 1),
+								("dec", [("ديسمبر", "December"), "Leave Days Only", "4,200"], 1),
 							],
 						),
+						maths("day", ("", "9,000", ("الراتب", "salary")), ("÷", "30", ("يوم", "days")), ("=", "300", ("أجر اليوم", "a day"))),
+						maths("days", ("", "300", ("أجر اليوم", "a day")), ("×", "14", ("يوم إجازة في ديسمبر", "leave days in December")), ("=", "4,200", ("يتصرفوا بدري", "paid early"))),
+					],
+				},
+				"paid": {
+					"title": ("خالد استلم إيه وإمتى", "What Khaled gets, and when"),
+					"blocks": [
 						bars("paid", [("before", ("قبل السفر", "Before the trip"), 100, "9,000 + 4,200 = 13,200"), ("later", ("مع رواتب ديسمبر", "With December's payroll"), 36, "9,000 − 4,200 = 4,800")]),
-						note("total", ("المجموع 18,000: راتب شهرين بالظبط، ومفيش صرف مرتين", "18,000 in all: exactly two months, and nothing is paid twice"), "green"),
+						note("total", ("المجموع 18,000: راتب شهرين بالظبط", "18,000 in all: exactly two months"), "green"),
 					],
 				},
 			},
-			"steps": [
-				step("الموظف مسافر يوم صرف رواتب نوفمبر، وراجع قبل رواتب ديسمبر.", "The employee is away on November's payday and back before December's.", screen="leave", show=["go", "payday", "back"]),
-				step("من الإجازة المعتمدة، دوس **Pay Salary in Advance**.", "In the approved leave, press **Pay Salary in Advance**.", at="pay"),
-				step("النظام بيقترح لكل شهر: نوفمبر كله، ومن ديسمبر أيام الإجازة بس.", "The system suggests a choice for each month: all of November, and only the leave days of December.", screen="pay", show=["nov", "dec"]),
-				step("الموظف بياخد 13,200 قبل ما يسافر.", "The employee gets 13,200 before the trip.", show=["before"]),
-				step("ومع رواتب ديسمبر بياخد الباقي: 4,800.", "The rest, 4,800, comes with December's payroll.", show=["later"]),
-				step("المجموع زي ما هو، بس اتصرف بدري.", "The total is the same, only earlier.", show=["total"]),
+			steps=[
+				step(
+					"بص على التواريخ: يوم رواتب نوفمبر جه وهو مسافر.",
+					"Look at the dates: November's payday falls while he is away.",
+					why=("عشان كده نوفمبر كله بيتصرف بدري. أما رواتب ديسمبر فهو راجع قبلها، فبياخد منها أيام الإجازة بس.", "So all of November is paid early. He is back before December's payday, so only its leave days are paid early."),
+					screen="leave", show=["go", "payday", "back"],
+				),
+				step(
+					"من الإجازة المعتمدة، دوس **Pay Salary in Advance**.",
+					"In the approved leave, press **Pay Salary in Advance**.",
+					why=("الزرار بيظهر بعد ما الإجازة تتعتمد، فمفيش صرف على إجازة لسه مستنية.", "The button appears once the leave is approved, so nothing is paid for a leave still waiting."),
+					at="pay",
+				),
+				step(
+					"النظام بيقترح لكل شهر يتصرف منه إيه.",
+					"The system suggests what to pay for each month.",
+					why=("أجر اليوم = 9,000 ÷ 30 = 300. والإجازة في ديسمبر من 1 لـ 14، يبقى 14 يوم.", "A day is 9,000 ÷ 30 = 300. The leave in December runs from the 1st to the 14th: 14 days."),
+					screen="pay", show=["nov", "dec", "day", "days"],
+				),
+				step(
+					"قبل السفر بياخد 13,200.",
+					"Before the trip he gets 13,200.",
+					why=("راتب نوفمبر كامل، وعليه الـ 14 يوم بتوع ديسمبر.", "All of November, plus the 14 days of December."),
+					screen="paid", show=["before"],
+				),
+				step(
+					"ومع رواتب ديسمبر بياخد 4,800.",
+					"With December's payroll he gets 4,800.",
+					why=("الـ 4,200 اللي اتصرفت بدري بتتخصم لوحدها من كشف راتب ديسمبر.", "The 4,200 paid early is taken off December's salary slip by itself."),
+					show=["later"],
+				),
+				step(
+					"13,200 + 4,800 = 18,000.",
+					"13,200 + 4,800 = 18,000.",
+					why=("يعني راتب شهرين من غير زيادة ولا نقص. الصرف المقدم بيغيّر الميعاد بس.", "That is two months, no more and no less. Paying early only changes the date."),
+					show=["total"],
+				),
 			],
-		},
+			remember=[
+				("شهر كامل لو يوم الراتب جه وهو مسافر", "A whole month if its payday falls during the trip"),
+				("أيام الإجازة بس لو راجع قبل يوم الراتب", "Only the leave days if he is back before payday"),
+				("مسير الرواتب بيخصم المدفوع لوحده، فمفيش صرف مرتين", "Payroll takes the early part off by itself, so nothing is paid twice"),
+			],
+		),
 	],
 	"leaving": [
-		{
-			"title": ("مثال: 7 سنين خدمة وأجر 10,000", "Example: 7 years of service and a wage of 10,000"),
-			"screens": {
+		demo(
+			("مكافأة نهاية الخدمة: 7 سنين وأجر 10,000", "End-of-service award: 7 years and a wage of 10,000"),
+			ask=(
+				"موظف كمّل 7 سنين وأجره 10,000. لو مشي النهارده ياخد كام؟ ولو استقال هو؟",
+				"An employee has 7 years of service and a wage of 10,000. How much if they leave today? And if they resign?",
+			),
+			plan=[
+				("المكافأة على شريحتين", "The award in two parts"),
+				("الاستقالة بتفرق إمتى", "When a resignation matters"),
+				("يعني إيه مخصص شهري", "What a monthly provision is"),
+			],
+			screens={
 				"award": {
 					"title": ("مكافأة نهاية الخدمة", "End-of-service award"),
 					"blocks": [
-						bars("years", [("five", ("أول 5 سنين", "The first 5 years"), 56, "5 × 5,000 = 25,000"), ("two", ("السنتين بعدهم", "The 2 years after"), 45, "2 × 10,000 = 20,000"), ("all", ("المكافأة كاملة", "The full award"), 100, "45,000")]),
-						field("month", ("مخصص الشهر اللي بعده", "The provision of the next month"), "", flat=True, hidden=True),
-						note("resigned", ("لو استقال، وانت مشغّل «حسب سبب ترك العمل»: التلتين = 30,000", "If they resign and you use By the Reason for Leaving: two thirds = 30,000"), "orange"),
+						maths("half", ("", "5", ("سنين", "years")), ("×", "5,000", ("نص شهر", "half a month")), ("=", "25,000", ("أول 5 سنين", "the first 5 years"))),
+						maths("full", ("", "2", ("سنة", "years")), ("×", "10,000", ("شهر كامل", "a full month")), ("=", "20,000", ("اللي بعدهم", "the years after"))),
+						bars("years", [("all", ("المكافأة كاملة", "The full award"), 100, "45,000"), ("resigned", ("لو استقال بعد 7 سنين", "After a resignation at 7 years"), 67, "30,000")]),
+					],
+				},
+				"provision": {
+					"title": "EOSB Provision",
+					"blocks": [
+						table(
+							"booked",
+							[("المستحق لحد", "Due up to"), ("المبلغ", "Amount"), ("القيد", "Entry")],
+							[("m1", [("آخر مايو", "End of May"), "45,000", "—"], 1), ("m2", [("آخر يونيو", "End of June"), "45,833.33", "833.33"], 1)],
+						),
+						maths("monthly", ("", "10,000", ("شهر عن كل سنة", "a month for each year")), ("÷", "12", ("شهر", "months")), ("=", "833.33", ("قيد الشهر", "this month's entry"))),
 					],
 				},
 			},
-			"steps": [
-				step("أول 5 سنين: نص شهر عن كل سنة.", "The first 5 years: half a month for each year.", screen="award", show=["five"]),
-				step("بعدهم: شهر كامل عن كل سنة.", "After them: a full month for each year.", show=["two"]),
-				step("المكافأة كلها 45,000.", "The whole award is 45,000.", show=["all"]),
-				step("كل شهر، **EOSB Provision** بيقيّد الفرق بس: 10,000 ÷ 12.", "Every month, **EOSB Provision** books only the difference: 10,000 ÷ 12.", show=["month"], put={"month": "833.33"}),
-				step("الاستقالة ممكن تقلل المكافأة: أكتر من 5 سنين وأقل من 10 = التلتين.", "A resignation can lower the award: more than 5 years and less than 10 = two thirds.", show=["resigned"]),
+			steps=[
+				step(
+					"أول 5 سنين: نص شهر عن كل سنة.",
+					"The first 5 years: half a month for each year.",
+					why=("نص الـ 10,000 هو 5,000، في 5 سنين = 25,000. دي المادة 84.", "Half of 10,000 is 5,000, times 5 years = 25,000. This is Article 84."),
+					screen="award", show=["half"],
+				),
+				step(
+					"اللي بعدهم: شهر كامل عن كل سنة.",
+					"After them: a full month for each year.",
+					why=("فاضل سنتين، في 10,000 = 20,000. ولو فيه كسر سنة، بيتحسب بنسبته.", "2 years are left, times 10,000 = 20,000. A part of a year counts by its share."),
+					show=["full"],
+				),
+				step(
+					"المجموع 45,000.",
+					"45,000 in all.",
+					why=("الأجر هنا هو الأساسي ومعاه البنود اللي اخترتها في **Gratuity Rule**، زي السكن والنقل.", "The wage is the basic salary plus the earnings you chose in the **Gratuity Rule**, such as housing and transport."),
+					show=["all"],
+				),
+				step(
+					"لو هو اللي استقال: التلتين بس، 30,000.",
+					"If they resign: two thirds only, 30,000.",
+					why=("المادة 85: من سنتين لـ 5 سنين التلت، وأكتر من 5 وأقل من 10 التلتين، ومن 10 كاملة. النظام بيطبّقها لو اخترت **By the Reason for Leaving**.", "Article 85: a third from 2 to 5 years, two thirds above 5 and below 10, and all from 10. The system applies it if you choose **By the Reason for Leaving**."),
+					show=["resigned"],
+				),
+				step(
+					"كل شهر، **EOSB Provision** بيقيّد الزيادة بس.",
+					"Every month, **EOSB Provision** books only the increase.",
+					why=("المخصص فلوس بتتسجل على الشركة شهر بشهر، عشان ماتتفاجئش بـ 45,000 مرة واحدة يوم ما يمشي.", "A provision records the cost month by month, so 45,000 is no surprise on the day they leave."),
+					screen="provision", show=["m1", "m2", "monthly"],
+				),
 			],
-		},
+			remember=[
+				("نص شهر لأول 5 سنين، وشهر لكل سنة بعدهم", "Half a month for the first 5 years, a month for each one after"),
+				("الاستقالة ممكن تقلل المكافأة. وإنهاء الشركة للعقد مابيقللهاش، إلا في حالات المادة 80", "A resignation can lower the award. Ending by the company does not, except in the cases of Article 80"),
+				("المخصص بيتقيّد كل شهر، والمكافأة بتتصرف وقت الخروج", "The provision is booked monthly, the award is paid on leaving"),
+			],
+		),
 	],
 	"insurance": [
-		{
-			"title": ("تأمينات الشهر في 4 خطوات", "The insurance of a month in 4 steps"),
-			"screens": {
+		demo(
+			(f"الـ {HAZARDS}% دي إيه؟ مين بيدفع إيه في التأمينات", f"What is the {HAZARDS}%? Who pays what to GOSI"),
+			ask=(
+				f"أحمد سعودي وخالد مقيم، وأجر كل واحد {amount(GOSI_WAGE)}. مين بيتخصم من راتبه، ومين الشركة بتدفع عنه، والـ {HAZARDS}% جت منين؟",
+				f"Ahmed is Saudi and Khaled is a resident, each on {amount(GOSI_WAGE)}. Whose salary is deducted, what does the company pay, and where does the {HAZARDS}% come from?",
+			),
+			plan=[
+				("السعودي: نصيب عليه ونصيب على الشركة", "A Saudi: a share of their own and one of the company"),
+				(f"المقيم: {HAZARDS}% على الشركة بس", f"A resident: {HAZARDS}%, on the company alone"),
+				("لو اتخصمت من موظف بالغلط، تعرف إزاي", "How to notice it if an employee was charged by mistake"),
+			],
+			screens={
+				"saudi": {
+					"title": ("أحمد: سعودي", "Ahmed: Saudi"),
+					"blocks": [
+						branches(SAUDI),
+						maths("his", ("", amount(GOSI_WAGE), ("الأساسي + السكن", "basic + housing")), ("×", percent(RATES[SAUDI][0]), AHMED), ("=", amount(share(SAUDI, 0)), ("من راتبه", "from his salary"))),
+						maths("ours", ("", amount(GOSI_WAGE), ("نفس الأجر", "the same wage")), ("×", percent(RATES[SAUDI][1]), ("الشركة", "the company")), ("=", amount(share(SAUDI, 1)), ("على الشركة", "paid by the company"))),
+					],
+				},
+				"resident": {
+					"title": ("خالد: مقيم", "Khaled: a resident"),
+					"blocks": [
+						branches(NON_SAUDI),
+						maths("ours", ("", amount(GOSI_WAGE), ("الأساسي + السكن", "basic + housing")), ("×", percent(HAZARDS), ("الشركة", "the company")), ("=", amount(share(NON_SAUDI, 1)), ("على الشركة", "paid by the company"))),
+						note("free", ("من راتب خالد: صفر", "From Khaled's salary: zero"), "green"),
+					],
+				},
+				"report": {
+					"title": "KSA Social Insurance",
+					"blocks": [
+						table(
+							"check",
+							["Employee", ("المفروض يتخصم", "Should be deducted"), ("اتخصم فعلاً", "Was deducted")],
+							[("ok", [AHMED, amount(share(SAUDI, 0)), amount(share(SAUDI, 0))], 1), ("bad", [KHALED, "0", {"id": "wrong", "value": amount(share(NON_SAUDI, 1))}], 1)],
+						),
+						note("fix", ("غلط: دي على الشركة. شيل البند من هيكل راتب خالد", "Wrong: the company pays this. Take the component out of Khaled's salary structure"), "orange"),
+					],
+				},
+			},
+			steps=[
+				step(
+					"أحمد: المعاش وساند، نصهم عليه ونصهم على الشركة.",
+					"Ahmed: pension and SANED are shared, half his and half the company's.",
+					why=(
+						f"يعني عليه {percent(RATES[SAUDI][0])}. ساند هو التأمين ضد التعطل عن العمل.",
+						f"So his part is {percent(RATES[SAUDI][0])}. SANED is the insurance against losing a job.",
+					),
+					screen="saudi", show=["pension", "saned"],
+				),
+				step(
+					f"وفوقهم {HAZARDS}% أخطار مهنية، على الشركة لوحدها.",
+					f"On top there is {HAZARDS}% for occupational hazards, on the company alone.",
+					why=(
+						f"دي تأمين إصابات العمل. وعشان كده الشركة بتدفع {percent(RATES[SAUDI][1])} والموظف {percent(RATES[SAUDI][0])}: الفرق هو الـ {HAZARDS}%.",
+						f"It insures injuries at work. That is why the company pays {percent(RATES[SAUDI][1])} and the employee {percent(RATES[SAUDI][0])}: the difference is the {HAZARDS}%.",
+					),
+					show=["hazards", "total"], mark=["theirs"],
+				),
+				step(
+					f"بالفلوس: {amount(share(SAUDI, 0))} من راتب أحمد، و {amount(share(SAUDI, 1))} على الشركة.",
+					f"In money: {amount(share(SAUDI, 0))} from Ahmed's salary, and {amount(share(SAUDI, 1))} from the company.",
+					why=("الأجر هنا الأساسي والسكن بس. النقل وباقي البدلات مابيدخلوش.", "The wage here is basic and housing only. Transport and other allowances are not in it."),
+					show=["his", "ours"],
+				),
+				step(
+					f"خالد مقيم، فعليه الأخطار المهنية بس: {HAZARDS}%، والشركة بتدفعها.",
+					f"Khaled is a resident, so only occupational hazards apply: {HAZARDS}%, paid by the company.",
+					why=("غير السعودي مالوش اشتراك في المعاش ولا ساند، فمفيش أي خصم من راتبه.", "A non-Saudi has no pension or SANED here, so nothing is deducted from the salary."),
+					screen="resident", mark=["theirs"], show=["pension", "saned", "hazards", "total", "ours", "free"],
+				),
+				step(
+					"افتح تقرير **KSA Social Insurance** وقارن.",
+					"Open **KSA Social Insurance** and compare.",
+					why=(
+						f"لو هيكل راتب قديم بيخصم الـ {HAZARDS}% من مقيم، التقرير بيعلّم على الموظف ويقولك المبلغ. بس حدد البند الأول في **Salary Component of the Employee Share**.",
+						f"If an old salary structure deducts the {HAZARDS}% from a resident, the report flags the employee and shows the amount. Set the component in **Salary Component of the Employee Share** first.",
+					),
+					screen="report", mark=["wrong"], show=["ok", "bad", "fix"],
+				),
+			],
+			remember=[
+				(f"الـ {HAZARDS}% على الشركة دايماً، وعمرها ما تتخصم من موظف", f"The {HAZARDS}% is always on the company, never on an employee"),
+				("المقيم: صفر من راتبه", "A resident: zero from the salary"),
+				("سعودي أول اشتراك ليه من 3-7-2024: نسبته بتزيد نص في المية كل يوليو لحد 2028، والجدول جاهز بيها", "A Saudi first insured from 3-7-2024: half a point more every July until 2028, already in the table"),
+			],
+		),
+		demo(
+			("تأمينات الشهر، من الإعداد للقيد", "The insurance of a month, from setup to entry"),
+			ask=(
+				"آخر الشهر المحاسب بيسألك: التأمينات كام، ولحد إمتى ندفعها؟ تجاوبه في دقيقة.",
+				"At the end of the month the accountant asks: how much is GOSI, and until when do we pay? Answer in a minute.",
+			),
+			plan=[
+				("تقول للنظام يحسب على إيه (مرة واحدة)", "Say what it is calculated on (once)"),
+				("تحدد فئة كل موظف (مرة واحدة)", "Set the group of each employee (once)"),
+				("كل شهر: تقرير وزرار", "Every month: a report and a button"),
+			],
+			screens={
 				"settings": {
 					"title": "KSA HR Settings",
 					"buttons": [button("save", SAVE, True)],
-					"blocks": [field("wage", "Components GOSI Is Calculated On"), {"kind": "button", **button("find", "Find Them for Me")}],
+					"blocks": [field("wage", "Components GOSI Is Calculated On"), inside("find", "Find Them for Me")],
 				},
 				"employee": {
 					"title": AHMED,
@@ -386,29 +1046,196 @@ DEMOS = {
 						table(
 							"shares",
 							["Employee", ("الأجر", "Wage"), ("نصيب الموظف", "Employee's share"), ("نصيب الشركة", "Company's share")],
-							[("s1", [AHMED, "10,000", "975 (9.75%)", "1,175 (11.75%)"], 1), ("s2", [KHALED, "10,000", "0", "200 (2%)"], 1)],
+							[
+								("s1", [AHMED, amount(GOSI_WAGE), amount(share(SAUDI, 0)), amount(share(SAUDI, 1))], 1),
+								("s2", [KHALED, amount(GOSI_WAGE), "0", amount(share(NON_SAUDI, 1))], 1),
+								("s3", ["Total", amount(2 * GOSI_WAGE), amount(share(SAUDI, 0)), amount(share(SAUDI, 1) + share(NON_SAUDI, 1))], 1),
+							],
 						),
-						note("sum", ("على الشركة 1,375. آخر يوم للسداد: 15 في الشهر الجاي", "The company pays 1,375. The last day to pay: the 15th of the next month"), "orange"),
-						note("draft", ("اتعمل قيد مسودة، والمحاسب بيراجعه ويعتمده", "A draft entry is made, and the accountant checks and submits it"), "green"),
+						note("due", ("آخر يوم للسداد: 15 في الشهر الجاي", "The last day to pay: the 15th of the next month"), "orange"),
+						note("draft", ("اتعمل قيد مسودة لنصيب الشركة", "A draft entry was made for the company's share"), "green"),
 					],
 				},
 			},
-			"steps": [
-				step("اختار المكونات اللي التأمينات بتتحسب عليها: عادةً الأساسي والسكن. **Find Them for Me** بيدوّر عليهم.", "Choose the components GOSI is calculated on: normally basic and housing. **Find Them for Me** looks for them.", screen="settings", at="find", put={"wage": ("الأساسي + السكن", "Basic + Housing")}),
-				step("في ملف الموظف، الرقم اللي أوله 1 سعودي، واللي أوله 2 مقيم.", "On the employee, a number that starts with 1 is Saudi and with 2 is a resident.", screen="employee", at="id", put={"id": "1xxxxxxxxx", "group": "Saudi"}),
-				step("آخر الشهر افتح **KSA Social Insurance**: نصيب كل موظف ونصيب الشركة. أحمد سعودي، وخالد مقيم.", "At the end of the month open **KSA Social Insurance**: the two shares of each employee. Ahmed is Saudi and Khaled is a resident.", screen="report", show=["s1", "s2", "sum"]),
-				step("دوس **Entry for the Employer Share** لنصيب الشركة.", "Press **Entry for the Employer Share** for the company's share.", at="entry", show=["draft"]),
+			steps=[
+				step(
+					"اختار المكونات اللي التأمينات بتتحسب عليها. **Find Them for Me** بيدوّر عليهم.",
+					"Choose the components GOSI is calculated on. **Find Them for Me** looks for them.",
+					why=("عادةً الأساسي والسكن. لو عندك أكتر من بند للسكن، اختارهم كلهم.", "Normally basic and housing. If you have more than one housing component, choose all of them."),
+					screen="settings", at="find", put={"wage": ("الأساسي + السكن", "Basic + Housing")},
+				),
+				step(
+					"اكتب رقم الهوية في ملف الموظف، والفئة بتتحدد لوحدها.",
+					"Enter the ID number on the employee, and the group fills in by itself.",
+					why=("اللي أوله 1 سعودي، واللي أوله 2 مقيم. من غير الفئة الموظف مش بيتحسب، والتقرير بيقولك اسمه.", "A number that starts with 1 is Saudi, and with 2 a resident. Without a group the employee is not counted, and the report tells you who."),
+					screen="employee", at="id", put={"id": "1xxxxxxxxx", "group": "Saudi"},
+				),
+				step(
+					"آخر الشهر، افتح **KSA Social Insurance**.",
+					"At the end of the month, open **KSA Social Insurance**.",
+					why=(
+						f"نصيب الموظف بيتخصم من راتبه، ونصيب الشركة مصروف عليها. اللي بيتدفع للتأمينات هو الاتنين: {amount(share(SAUDI, 0))} + {amount(share(SAUDI, 1) + share(NON_SAUDI, 1))} = {amount(share(SAUDI, 0) + share(SAUDI, 1) + share(NON_SAUDI, 1))}.",
+						f"The employee's share comes off the salary, and the company's share is its own cost. GOSI gets both: {amount(share(SAUDI, 0))} + {amount(share(SAUDI, 1) + share(NON_SAUDI, 1))} = {amount(share(SAUDI, 0) + share(SAUDI, 1) + share(NON_SAUDI, 1))}.",
+					),
+					screen="report", show=["s1", "s2", "s3", "due"],
+				),
+				step(
+					"دوس **Entry for the Employer Share**.",
+					"Press **Entry for the Employer Share**.",
+					why=("بيعمل قيد لنصيب الشركة بس، لأن نصيب الموظف بيتقيّد مع مسير الرواتب. القيد مسودة، والمحاسب يراجعه ويعتمده.", "It books only the company's share, because the employee's share is booked with the payroll. It is a draft for the accountant to check and submit."),
+					at="entry", show=["draft"],
+				),
 			],
-		},
+			remember=[
+				("المكونات والفئات مرة واحدة، والتقرير كل شهر", "Components and groups once, the report every month"),
+				("السداد لحد 15 في الشهر اللي بعده", "Pay by the 15th of the next month"),
+				("غرامة التأخير 2% عن كل شهر، ودي غير الـ 2% بتاعة الأخطار المهنية", "Paying late costs 2% a month, which is not the 2% of occupational hazards"),
+			],
+		),
+		demo(
+			("تظهر نصيب الشركة في القسيمة من غير ما ينقص الراتب", "Show the company's share on the slip without lowering the pay"),
+			ask=(
+				f"عايز خالد يشوف في قسيمته إن الشركة بتدفع عنه {HAZARDS}%، وراتبه يفضل {amount(GOSI_WAGE)} زي ما هو. تعملها إزاي؟",
+				f"You want Khaled to see on the salary slip that the company pays {HAZARDS}% for him, and his pay to stay {amount(GOSI_WAGE)}. How?",
+			),
+			plan=[
+				("مكوّن راتب باسم واضح، وعليه علامتين ومعادلة", "A salary component with a clear name, two ticks and a formula"),
+				("تختاره في هيكل الراتب", "Choose it in the salary structure"),
+				("تراجع القسيمة: ظهر، والصافي زي ما هو", "Check the slip: it is there, and the net is the same"),
+			],
+			screens={
+				"component": {
+					"title": "Salary Component",
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [
+						field("name", "Name"),
+						field("type", "Type"),
+						tick("days", "Depends on Payment Days", 1),
+						tick("total", "Do Not Include in Total"),
+						tick("books", "Do Not Include in Accounting Entries", hidden=True),  # HRMS shows it after the first
+						table(
+							"entry",
+							[("قيد الراتب", "The payroll entry"), ("المستحق لخالد", "Owed to Khaled")],
+							[
+								("without", [("من غير العلامة دي", "Without this tick"), {"id": "short", "value": amount(GOSI_WAGE - share(NON_SAUDI, 1))}], 1),
+								("with", [("بالعلامة دي", "With it"), amount(GOSI_WAGE)], 1),
+							],
+						),
+					],
+				},
+				"formula": {
+					"title": "Salary Component",
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [
+						field("condition", "Condition"),
+						tick("based", "Amount based on formula"),
+						field("formula", "Formula"),
+						maths("sum", ("", amount(GOSI_WAGE / 1.25), ("الأساسي", "basic")), ("×", "1.25", ("ومعاه السكن", "with housing")), ("×", percent(HAZARDS), ("الشركة", "the company")), ("=", amount(share(NON_SAUDI, 1)), ("للعرض", "to show"))),
+					],
+				},
+				"structure": {
+					"title": "Salary Structure",
+					"buttons": [button("submit", SUBMIT, True)],
+					"blocks": [
+						table("deductions", ["Deductions", "Formula"], [("ours", [COMPANY_SHARE, SHOWN_FORMULA], 1)]),
+						note("copy", ("هيكل معتمد وشغال؟ ضيف البند في نسخة منه", "Submitted and in use? Add it to a copy of the structure"), "orange"),
+					],
+				},
+				"slip": {
+					"title": "Salary Slip",
+					"blocks": [
+						table("deductions", ["Deductions", ""], [("ours", [COMPANY_SHARE, amount(share(NON_SAUDI, 1))], 1)]),
+						maths("net", ("", amount(GOSI_WAGE), "Total Earnings"), ("−", "0", "Total Deductions"), ("=", amount(GOSI_WAGE), "Net Salary")),
+					],
+				},
+			},
+			steps=[
+				step(
+					"اعمل **Salary Component** جديد نوعه **Deduction**، وشيل علامة **Depends on Payment Days**.",
+					"Make a new **Salary Component** of type **Deduction**, and untick **Depends on Payment Days**.",
+					why=(
+						"سمّيه «تأمينات على الشركة»، عشان الموظف هيشوف الاسم ده وسط الاستقطاعات. والتأمينات مابتقلّش مع أيام الغياب.",
+						"Call it \"GOSI paid by the company\", because the employee reads this name among the deductions. And GOSI does not go down with days of absence.",
+					),
+					screen="component", at="days", put={"name": COMPANY_SHARE, "type": "Deduction", "days": 0},
+				),
+				step(
+					"علّم **Do Not Include in Total**.",
+					"Tick **Do Not Include in Total**.",
+					why=(
+						f"دي اللي بتخلّيه يظهر من غير ما يتخصم. من غيرها خالد هيقبض {amount(GOSI_WAGE - share(NON_SAUDI, 1))}، وده غلط.",
+						f"This is what shows it without deducting it. Without it Khaled is paid {amount(GOSI_WAGE - share(NON_SAUDI, 1))}, which is wrong.",
+					),
+					at="total", put={"total": 1},
+				),
+				step(
+					"هتظهر علامة تانية: **Do Not Include in Accounting Entries**. علّمها كمان.",
+					"A second tick appears: **Do Not Include in Accounting Entries**. Tick it as well.",
+					why=(
+						f"من غيرها القسيمة بتقول {amount(GOSI_WAGE)}، لكن قيد الراتب بيسجّل لخالد {amount(GOSI_WAGE - share(NON_SAUDI, 1))} بس. نصيب الشركة ليه قيده من زرار **Entry for the Employer Share**.",
+						f"Without it the slip says {amount(GOSI_WAGE)}, but the payroll entry records only {amount(GOSI_WAGE - share(NON_SAUDI, 1))} for Khaled. The company's share has its own entry, from **Entry for the Employer Share**.",
+					),
+					at="books", put={"books": 1}, show=["books", "without", "with"], mark=["short"],
+				),
+				step(
+					"تحت في نفس الشاشة، علّم **Amount based on formula** واكتب الشرط والمعادلة.",
+					"Further down the same screen, tick **Amount based on formula** and write the condition and the formula.",
+					why=(
+						"base هو الأساسي، و 1.25 يعني معاه سكن 25%، فالرقم ثابت حتى مع الغياب. والشرط بيخلّيها لغير السعودي بس، لأن نسبة السعودي مختلفة.",
+						"base is the basic, and 1.25 adds a housing of 25%, so the figure stays the same with absence. The condition keeps it to non-Saudis, because the rate of a Saudi is different.",
+					),
+					screen="formula", at="based",
+					put={"based": 1, "condition": ('ksa_nationality_group == "Non-Saudi"',) * 2, "formula": SHOWN_FORMULA},
+					show=["sum"],
+				),
+				step(
+					"في **Salary Structure**، اختاره في جدول **Deductions** واعتمد الهيكل.",
+					"In the **Salary Structure**, choose it in the **Deductions** table and submit the structure.",
+					why=(
+						"المعادلة والعلامات بييجوا لوحدهم من المكوّن. والهيكل المعتمد مابيقبلش سطر جديد: من قايمة ⋯ اختار **Duplicate**، وعيّن النسخة للموظف من أول شهر.",
+						"The formula and the ticks come from the component. A submitted structure takes no new row: choose **Duplicate** in the ⋯ menu, and assign the copy to the employee from the first of a month.",
+					),
+					screen="structure", at="submit", show=["ours", "copy"],
+				),
+				step(
+					f"القسيمة: الـ {amount(share(NON_SAUDI, 1))} ظاهرة، والصافي {amount(GOSI_WAGE)}.",
+					f"The slip: the {amount(share(NON_SAUDI, 1))} is there, and the net is {amount(GOSI_WAGE)}.",
+					why=(
+						"إجمالي الاستقطاعات صفر، لأن البند للعرض بس. في الموبايل مكتوب تحته إنه مش محسوب في الإجمالي.",
+						"The deductions add up to zero, because the line is only shown. The phone says under it that it is not in the total.",
+					),
+					screen="slip", show=["ours", "net"],
+				),
+			],
+			remember=[
+				("العلامتين مع بعض: **Do Not Include in Total** و **Do Not Include in Accounting Entries**", "Both ticks together: **Do Not Include in Total** and **Do Not Include in Accounting Entries**"),
+				(f"ده لنصيب الشركة بس. نصيب الموظف السعودي ({percent(RATES[SAUDI][0])}) بيتخصم بجد، فمكوّنه من غير العلامتين", f"This is for the company's share only. The share of a Saudi employee ({percent(RATES[SAUDI][0])}) is really deducted, so its component has neither tick"),
+				("ماتختاروش في **Salary Component of the Employee Share**، ده مكان نصيب الموظف", "Do not choose it in **Salary Component of the Employee Share**, which is for the employee's share"),
+			],
+		),
 	],
 	"residency": [
-		{
-			"title": ("إقامة بتنتهي 01-06-2027: من التنبيه للتجديد", "An Iqama that ends on 01-06-2027: from the alert to the renewal"),
-			"screens": {
+		demo(
+			("إقامة بتنتهي 01-06-2027: من التنبيه للتجديد", "An Iqama that ends on 01-06-2027: from the alert to the renewal"),
+			ask=(
+				"إقامة خالد هتنتهي 01-06-2027. مين هيفتكر يجددها في وسط 200 موظف؟",
+				"Khaled's Iqama ends on 01-06-2027. Among 200 employees, who will remember to renew it?",
+			),
+			plan=[
+				("تكتب التاريخ مرة واحدة", "Enter the date once"),
+				("النظام بينبّهك 3 مرات", "The system tells you 3 times"),
+				("تجدد وتحفظ التكلفة", "Renew it, and keep the cost"),
+			],
+			screens={
+				"employee": {
+					"title": KHALED,
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [field("iqama", ("انتهاء الإقامة", "Iqama ends on")), field("permit", ("انتهاء رخصة العمل", "Work permit ends on"))],
+				},
 				"alerts": {
 					"title": ("تنبيهات إقامة خالد", "The alerts for Khaled's Iqama"),
 					"blocks": [
-						line("time", [("one", 14, "02-04-2027", ("قبلها بـ 60 يوم", "60 days before")), ("two", 47, "18-05-2027", ("قبلها بـ 14 يوم", "14 days before")), ("three", 80, "01-06-2027", ("يوم الانتهاء", "The day it ends"))]),
+						line("time", [("one", 14, "02-04-2027", ("قبلها بـ 60 يوم", "60 days before")), ("two", 47, "18-05-2027", ("قبلها بـ 14 يوم", "14 days before")), ("three", 80, "01-06-2027", ("يوم الانتهاء", "Last day"))]),
 						note("bell", ("إقامة خالد هتنتهي يوم 01-06-2027", "The Iqama of Khaled ends on 01-06-2027"), "orange"),
 					],
 				},
@@ -425,13 +1252,305 @@ DEMOS = {
 					],
 				},
 			},
-			"steps": [
-				step("قبل الانتهاء بـ 60 يوم، كل **HR Manager** بيوصله تنبيه.", "60 days before the end, every **HR Manager** gets an alert.", screen="alerts", show=["one", "bell"]),
-				step("لو ماتجددتش: تنبيه تاني قبلها بـ 14 يوم، وأخير يوم ما تنتهي.", "Not renewed? A second alert 14 days before, and the last one on the day it ends.", show=["two", "three"]),
-				step("جددتها في أبشر أو مقيم؟ دوس **Renew**، واكتب التاريخ الجديد والتكلفة.", "Renewed it in Absher or Muqeem? Press **Renew** and enter the new date and the cost.", screen="renewal", at="new", put={"new": "01-06-2028", "cost": "650"}),
-				step("دوس **Submit**. التاريخ بيتحدّث، وتاريخ التجديد وتكلفته بيفضلوا محفوظين.", "Press **Submit**. The date is updated, and the history and cost of the renewal are kept.", at="submit", show=["done"], hide=["submit"]),
+			steps=[
+				step(
+					"في ملف الموظف، تاب **Saudi HR**، اكتب تواريخ الانتهاء.",
+					"On the employee, **Saudi HR** tab, enter the dates.",
+					why=("من غير تاريخ مفيش تنبيه. تقرير الإقامات بيوريك مين ناقص تاريخه.", "Without a date there is no alert. The residency report shows whose date is missing."),
+					screen="employee", at="iqama", put={"iqama": "01-06-2027", "permit": "01-06-2027"},
+				),
+				step(
+					"قبلها بـ 60 يوم، كل **HR Manager** بيوصله تنبيه.",
+					"60 days before, every **HR Manager** gets an alert.",
+					why=("60 يوم للإقامة ورخصة العمل، و 30 للتأمين الطبي، و 180 للجواز. وتقدر تغيّرهم من الإعدادات.", "60 days for the Iqama and the work permit, 30 for medical insurance and 180 for the passport. You can change them in the settings."),
+					screen="alerts", show=["one", "bell"],
+				),
+				step(
+					"لو ماتجددتش: تنبيه قبلها بـ 14 يوم، وأخير يوم ما تنتهي.",
+					"Not renewed? Another 14 days before, and the last on the day it ends.",
+					why=("3 تنبيهات بس لكل مستند، عشان ماتتعودش تتجاهلهم.", "Only 3 for each document, so you don't learn to ignore them."),
+					show=["two", "three"],
+				),
+				step(
+					"جددتها في أبشر أو مقيم؟ دوس **Renew**، واكتب التاريخ الجديد والتكلفة.",
+					"Renewed it in Absher or Muqeem? Press **Renew** and enter the new date and the cost.",
+					why=("النظام مابيجددش في الجهات الحكومية، هو بيسجّل بس. جدد هناك الأول.", "The system does not renew anything with the government, it only records. Renew there first."),
+					screen="renewal", at="new", put={"new": "01-06-2028", "cost": "650"},
+				),
+				step(
+					"دوس **Submit**.",
+					"Press **Submit**.",
+					why=("التاريخ بيتحدّث في ملف الموظف، والتنبيهات بتبدأ من جديد على 2028. وتكلفة السنة بتتجمع في التقرير.", "The date is updated on the employee, and the alerts start again for 2028. The report adds up the cost of the year."),
+					at="submit", show=["done"], hide=["submit"],
+				),
 			],
-		},
+			remember=[
+				("تاريخ مكتوب = تنبيه. تاريخ ناقص = مفيش حد هيفكّرك", "A date = an alert. No date = nobody reminds you"),
+				("جدد في أبشر أو مقيم، وبعدها سجّل هنا", "Renew in Absher or Muqeem, then record it here"),
+				("استخدم **Renew** بدل تعديل التاريخ بإيدك، عشان التكلفة تتحفظ", "Use **Renew** instead of editing the date, so the cost is kept"),
+			],
+		),
+	],
+	"board": [
+		demo(
+			("يومك في 4 أرقام: لوحة الموظفين", "Your day in 4 numbers: People Board"),
+			ask=(
+				"أول ما تفتح الصبح: مين غايب، وإيه اللي هينتهي، ومين مستنيك؟ كله في صفحة واحدة.",
+				"First thing in the morning: who is away, what is about to end, and who is waiting for you? It is all on one page.",
+			),
+			plan=[
+				("4 أرقام بتلخص اليوم", "4 numbers that sum up the day"),
+				("دوس على أي رقم تشوف الأسماء", "Press a number to see the names"),
+				("تتصرف من نفس الصفحة", "Act from the same page"),
+			],
+			screens={
+				"board": {
+					"title": "People Board",
+					"blocks": [
+						field("away", "On Leave", "6"),
+						field("documents", "Documents to Renew", "3"),
+						field("insurance", "Insurance", amount(share(SAUDI, 0) + share(SAUDI, 1) + share(NON_SAUDI, 1))),
+						field("tickets", "Tickets Ready", "4"),
+					],
+				},
+				"away": {
+					"title": "On Leave",
+					"blocks": [
+						table(
+							"departments",
+							["Department", "On Leave", ("موجود", "At work")],
+							[("d1", [("المبيعات", "Sales"), "4", "3"], 1), ("d2", [("الحسابات", "Accounts"), "1", "5"], 1), ("d3", [("المخازن", "Stores"), "1", "28"], 1)],
+						),
+						note("short", ("المبيعات: أكتر من نص القسم في إجازة", "Sales: more than half the department is away"), "orange"),
+					],
+				},
+				"documents": {
+					"title": "Documents to Renew",
+					"blocks": [
+						table("soon", ["Employee", "Document", ("باقي", "Left")], [("x1", [KHALED, "Iqama", ("12 يوم", "12 days")], 1), ("x2", [NOURA, "Passport", ("5 شهور", "5 months")], 1)]),
+						inside("renew", "Renew", True),
+					],
+				},
+				"tickets": {
+					"title": "Tickets Ready",
+					"blocks": [
+						table("ready", ["Employee", "Tickets For", ("مستني من", "Waiting for")], [("t1", [KHALED, "Employee and Family", ("موافقتك", "Your approval")], 1), ("t2", [FAHD, "Employee Only", ("هو لسه ماطلبش", "Not asked for yet")], 1)]),
+					],
+				},
+			},
+			steps=[
+				step(
+					"افتح **People Board**. الأربع أرقام فوق هم ملخص اليوم.",
+					"Open **People Board**. The four numbers at the top sum up the day.",
+					why=("بتتحدّث لوحدها كل 5 دقايق، فتقدر تسيبها مفتوحة على شاشة.", "They refresh every 5 minutes, so the page can stay open on a screen."),
+					screen="board", mark=["away", "documents", "insurance", "tickets"],
+				),
+				step(
+					"دوس على **On Leave**: مين في إجازة، قسم قسم.",
+					"Press **On Leave**: who is away, by department.",
+					why=("6 من الشركة كلها عادي، بس 4 من 7 في المبيعات مشكلة. شوفها قبل ما توافق على إجازة جديدة هناك.", "6 in the whole company is fine, but 4 of 7 in Sales is a problem. See it before you approve another leave there."),
+					screen="away", show=["d1", "d2", "d3", "short"],
+				),
+				step(
+					"دوس على **Documents to Renew**: الأقرب للانتهاء فوق.",
+					"Press **Documents to Renew**: what ends first is at the top.",
+					why=("ابدأ من فوق. زرار **Renew** بيفتح التجديد واسم الموظف والمستند مكتوبين.", "Start at the top. **Renew** opens the renewal with the employee and the document filled in."),
+					screen="documents", at="renew", show=["x1", "x2"],
+				),
+				step(
+					"دوس على **Tickets Ready**: مين ليه تذكرة، وواقفة عند مين.",
+					"Press **Tickets Ready**: who has a ticket, and who it is waiting for.",
+					why=("فيه فرق بين اللي مستني موافقتك واللي لسه ماطلبش. نبّه التاني قبل ما الصلاحية تخلص.", "Some wait for your approval, others have not asked yet. Remind those before the ticket runs out."),
+					screen="tickets", show=["t1", "t2"],
+				),
+				step(
+					"رقم **Insurance** هو المطلوب للتأمينات الشهر ده.",
+					"The **Insurance** number is what GOSI gets this month.",
+					why=("من الموظفين ومن الشركة مع بعض، وتحته آخر يوم للسداد.", "From the employees and the company together, with the last day to pay under it."),
+					screen="board", at="insurance",
+				),
+			],
+			remember=[
+				("افتحها أول حاجة الصبح", "Open it first thing in the morning"),
+				("كل رقم بيفتح أسماءه", "Every number opens its names"),
+				("غيّر التاريخ فوق تشوف أي يوم فات أو جاي", "Change the date at the top to see any other day"),
+			],
+		),
+	],
+	"pages": [
+		demo(
+			("إجازة من الموبايل: من الموظف لمديره", "A leave from the phone: from employee to manager"),
+			ask=(
+				"أحمد عايز إجازة وهو مش على مكتبه. يطلبها إزاي، ومديره يوافق منين؟",
+				"Ahmed wants a leave and is not at his desk. How does he ask, and where does his manager approve?",
+			),
+			plan=[
+				("الموظف يشوف رصيده ويطلب", "The employee sees the balance and asks"),
+				("المدير يوافق من موبايله", "The manager approves on the phone"),
+				("الـ HR يشوفها على طول", "HR sees it right away"),
+			],
+			screens={
+				"home": {
+					"title": ("تطبيق الموظفين", "The employee app"),
+					"phone": 1,
+					"blocks": [
+						field("balance", ("رصيد الإجازات", "Leave balance"), "12.5"),
+						inside("apply", ("تقديم طلب إجازة", "Apply for leave"), True),
+					],
+				},
+				"apply": {
+					"title": ("تقديم طلب إجازة", "Apply for leave"),
+					"phone": 1,
+					"blocks": [
+						field("type", ("نوع الإجازة", "Leave type"), ("إجازة سنوية", "Annual Leave")),
+						field("from", ("من", "From")),
+						field("to", ("إلى", "To")),
+						field("after", ("الرصيد بعد الطلب", "Balance after")),
+						inside("send", ("إرسال الطلب", "Send request"), True),
+					],
+				},
+				"inbox": {
+					"title": ("الوارد عند المدير", "The manager's inbox"),
+					"phone": 1,
+					"blocks": [
+						table("asked", [("للاعتماد", "To approve"), ""], [("a1", [AHMED, ("5 أيام", "5 days")], 1)]),
+						inside("approve", ("اعتماد", "Approve"), True),
+						note("ok", ("تم الاعتماد", "Approved"), "green"),
+					],
+				},
+				"board": {
+					"title": "People Board",
+					"blocks": [
+						table("leaving", ["Leaving Within 14 Days", ("من", "From"), ("راجع", "Back")], [("b1", [AHMED, "07-02-2027", "12-02-2027"], 1)]),
+					],
+				},
+			},
+			steps=[
+				step(
+					"أحمد بيفتح التطبيق، وأول حاجة قدامه رصيده.",
+					"Ahmed opens the app, and the first thing he sees is his balance.",
+					why=("ده نفس الرصيد اللي على النظام، فمش محتاج يسأل الـ HR «فاضلي كام؟».", "It is the same balance as in the system, so he need not ask HR how much is left."),
+					screen="home", mark=["balance"],
+				),
+				step(
+					"بيدوس «تقديم طلب إجازة».",
+					"He presses Apply for leave.",
+					at="apply",
+				),
+				step(
+					"بيختار التواريخ، والرصيد بعد الطلب بيظهر قبل ما يبعت.",
+					"He picks the dates, and sees the balance after it before sending.",
+					why=("12.5 − 5 = 7.5. لو الرصيد مايكفيش، التطبيق بيقوله ده على طول.", "12.5 − 5 = 7.5. If the balance is not enough, the app says so right away."),
+					screen="apply", at="from", put={"from": "07-02-2027", "to": "11-02-2027", "after": "7.5"},
+				),
+				step(
+					"بيبعت الطلب.",
+					"He sends the request.",
+					why=("بيروح للشخص المكتوب كموافق على إجازاته في ملف الموظف. لو الخانة فاضية، كمّلها الأول.", "It goes to the leave approver on his employee record. If that field is empty, fill it in first."),
+					at="send",
+				),
+				step(
+					"المدير بيلاقي الطلب في «الوارد» ويعتمده.",
+					"The manager finds it in the Inbox and approves it.",
+					why=("بيشوف طلبات اللي هو مسؤول عنهم بس. وأحمد بيعرف الرد من نفس التطبيق.", "He sees only the requests he is responsible for, and Ahmed gets the answer in the same app."),
+					screen="inbox", at="approve", show=["a1", "ok"], hide=["approve"],
+				),
+				step(
+					"الـ HR بيلاقيها في **People Board** على الكمبيوتر.",
+					"HR finds it in **People Board** on the computer.",
+					why=("الموبايل والكمبيوتر نفس النظام ونفس البيانات. الرصيد اتخصم، والإجازة ظهرت، ومحدش نقل حاجة بإيده.", "The phone and the computer are one system with the same data. The balance is lower, the leave is there, and nobody copied anything."),
+					screen="board", show=["b1"],
+				),
+			],
+			remember=[
+				("الموظف محتاج حساب مربوط بملفه في خانة User ID", "The employee needs a user, linked in User ID on the record"),
+				("الرابط: موقعك/ess، وتلاقيه جاهز للنسخ في تاب **Mobile App**", "The link: your site/ess, ready to copy on the **Mobile App** tab"),
+				("إنت اللي بتحدد الشاشات اللي تظهر من جدول **Screens**", "You decide which screens appear, in the **Screens** table"),
+			],
+		),
+	],
+	"help": [
+		demo(
+			("رصيد موظف شكله غلط؟ اعرف السبب", "A balance looks wrong? Find out why"),
+			ask=(
+				"أحمد بيقولك: أبريل نزلي 1.458 مش 1.75. ليه؟ بدل ما تحسبها بإيدك، خلي النظام يشرح.",
+				"Ahmed says: April gave me 1.458, not 1.75. Why? Instead of working it out by hand, let the system explain.",
+			),
+			plan=[
+				("النظام يشرح حساب موظف وشهر", "The system explains one employee and month"),
+				("مفيش حد نزله رصيد: تبص على إيه", "Nobody got any days: what to look at"),
+				("واحد بس مانزلوش: تبص على إيه", "Only one got none: what to look at"),
+			],
+			screens={
+				"explain": {
+					"title": "Explain One Employee",
+					"blocks": [
+						field("employee", "Employee"),
+						field("day", "Any Day of the Month"),
+						inside("calculate", "Calculate", True),
+						table(
+							"why",
+							["Month", "2027-04"],
+							[("w1", ["Calculated", "1.458"], 1), ("w2", ["Unpaid days", "5"], 1)],
+						),
+						maths("sum", ("", "1.75", ("شهر كامل", "a full month")), ("×", "25 ÷ 30", ("أيام محسوبة", "days that count")), ("=", "1.458", ("أبريل", "April"))),
+					],
+				},
+				"settings": {
+					"title": "KSA HR Settings",
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [tick("enabled", "Enabled", 1), field("mode", "Mode", "Preview")],
+				},
+				"checks": {
+					"title": ("مراجعة قبل التشغيل", "The checks before going live"),
+					"blocks": [
+						table(
+							"kinds",
+							["Employee", "Kind", ("النظام بيضيف عليه؟", "Does the system add to it?")],
+							[("n1", [AHMED, "KSA accrual", "✓"], 1), ("n2", [NOURA, "Leave Policy (skipped)", "✗"], 1), ("n3", [FAHD, "Manual", "✗"], 1)],
+						),
+						tick("adopt", "Add accrual to existing manual allocations"),
+					],
+				},
+			},
+			steps=[
+				step(
+					"من شاشة الإعدادات، قايمة **Accrual**، دوس **Explain One Employee**. اختار أحمد وأي يوم في أبريل.",
+					"In the settings, **Accrual** menu, press **Explain One Employee**. Choose Ahmed and any day of April.",
+					why=("الزرار ده للشرح بس، ومابيغيّرش أي رصيد.", "This button only explains. It changes no balance."),
+					screen="explain", at="calculate", put={"employee": AHMED, "day": "15-04-2027"}, show=["w1", "w2"],
+				),
+				step(
+					"السبب ظهر: 5 أيام بدون راتب.",
+					"There is the reason: 5 unpaid days.",
+					why=("أحمد أخد 35 يوم بدون راتب من 6 أبريل. أول 20 يوم من الإجازة بيتحسبوا (المادة 116)، فمن الـ 25 بتوع أبريل وقف 5 بس.", "He took 35 unpaid days from 6 April. The first 20 of the leave still count (Article 116), so of the 25 in April only 5 stopped."),
+					show=["sum"], mark=["w2"],
+				),
+				step(
+					"مفيش ولا موظف نزله رصيد؟ بص على **Enabled** و **Mode**.",
+					"Nobody got any days? Look at **Enabled** and **Mode**.",
+					why=("**Preview** بيحسب ومابينزّلش. حوّلها **Live** لما تتأكد من الأرقام.", "**Preview** calculates but adds nothing. Set it to **Live** once the numbers are right."),
+					screen="settings", at="mode", put={"mode": "Live"},
+				),
+				step(
+					"واحد بس مانزلوش؟ بص على نوع رصيده في المراجعة.",
+					"Only one got none? Look at the kind of balance they have.",
+					why=("النظام مابيضيفش على رصيد حد عمله بإيده، ولا على رصيد جاي من سياسة إجازة في HRMS، عشان الأيام ماتتحسبش مرتين.", "The system does not add to a balance somebody made by hand or one from an HRMS leave policy, so that no day is counted twice."),
+					screen="checks", show=["n1", "n2", "n3"],
+				),
+				step(
+					"الرصيد اليدوي صح وعايز النظام يكمّل عليه؟ علّم الخيار ده.",
+					"Is the manual balance right, and should the system go on from it? Tick this.",
+					why=("مناسب لو سجّلت الأرصدة القديمة بإيدك أول مرة. راجع الأسماء في القايمة الأول.", "This suits old balances you entered by hand at the start. Check the names in the list first."),
+					at="adopt", put={"adopt": 1},
+				),
+			],
+			remember=[
+				("**Explain One Employee** بيجاوب «ليه الرقم ده»", "**Explain One Employee** answers why it is this number"),
+				("محدش نزله؟ الإعدادات. واحد بس؟ رصيده هو", "Nobody? The settings. Only one? Their own balance"),
+				("باقي المشاكل ورسايلها في الجدول تحت", "Other problems and messages are in the table below"),
+			],
+		),
 	],
 }
 
@@ -455,7 +1574,7 @@ def for_topic(name: str, lang: str, as_on_the_screen) -> list[dict]:
 			return [words(v) if isinstance(v, dict) else text(v) for v in value]
 		if isinstance(value, list):
 			return [words(v) for v in value]
-		if key == "say":
+		if key in ("say", "why"):
 			return caption(text(value))
 		return text(value) if key in NAMES else value
 
