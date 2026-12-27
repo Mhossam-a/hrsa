@@ -4760,12 +4760,6 @@ msgstr "يحتاج متابعة"
 msgid "Needs a Tax Slab"
 msgstr "يحتاج شريحة ضريبة"
 
-#. Description of the 'Send the Alerts by Email Too' (Check) field in DocType
-#. 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:531
-msgid "Needs an outgoing email account."
-msgstr "يحتاج حساب بريد صادر."
-
 #. Label of a Currency field in DocType 'KSA Leave Salary Advance'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.json:202
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_leave_salary_advance_register/ksa_leave_salary_advance_register.py:23
@@ -6584,11 +6578,6 @@ msgstr "اختر الموظف"
 msgid "Select the company and posting date first"
 msgstr "اختر الشركة وتاريخ الترحيل أولاً"
 
-#. Label of a Check field in DocType 'KSA HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:528
-msgid "Send the Alerts by Email Too"
-msgstr "إرسال التنبيهات بالبريد أيضاً"
-
 #: ksa_leave_tickets/ksa_leave_tickets/report/ksa_social_insurance/ksa_social_insurance.js:4
 msgid "September"
 msgstr "سبتمبر"
@@ -7344,8 +7333,8 @@ msgid "The rule says Current Slab. Sum of all previous slabs: each slab's years 
 msgstr "القاعدة مضبوطة على «الشريحة الحالية». مجموع كل الشرائح السابقة: سنوات كل شريحة × نسبتها، كما في نظام العمل. حسب قاعدة المكافأة: كل السنوات × نسبة آخر شريحة."
 
 #: ksa_leave_tickets/contracts/plan.py:241
-msgid "The salary changes inside a month. HRMS pays that whole month with the new salary; choose the first day of a month to avoid it."
-msgstr "الراتب يتغير في وسط الشهر، والنظام يحسب الشهر كله بالراتب الجديد. اختر أول يوم في الشهر لتجنب ذلك."
+msgid "The salary changes inside a month. HRMS pays that whole month with the old salary, and the new one from the next month."
+msgstr "الراتب يتغير في وسط الشهر، والنظام يصرف الشهر كله بالراتب القديم، ويبدأ الجديد من الشهر التالي."
 
 #. Description of the 'Insured Wage: Basic and Housing' (Table MultiSelect)
 #. field in DocType 'KSA HR Settings'
@@ -9110,3 +9099,90 @@ msgstr "قاعدة تذكرة العودة لمواطني الخليج لم تُ
 
 msgid "The return ticket rule for GCC citizens is not decided yet. Keep this decision as a draft."
 msgstr "قاعدة تذكرة العودة لمواطني الخليج لم تُحدد بعد. اترك هذا القرار كمسودة."
+
+msgid "KSA Contract Salary Amount"
+msgstr "مبلغ راتب في العقد"
+
+msgid "One amount of the salary in a contract: a field HR added to the Salary Structure Assignment (housing, transport, ...)."
+msgstr "مبلغ واحد من راتب العقد: حقل أضافته الموارد البشرية إلى تعيين هيكل الراتب (السكن، النقل، ...)."
+
+msgid "Allowances and Other Amounts"
+msgstr "البدلات والمبالغ الأخرى"
+
+msgid "The amounts you added to the Salary Structure Assignment. The formula of a component reads its amount by the field name."
+msgstr "المبالغ التي أضفتها إلى تعيين هيكل الراتب. معادلة البند تقرأ مبلغه باسم الحقل."
+
+msgid "{0} is not paid yet: no formula in {1} reads it. Write {2} in the formula of its component."
+msgstr "{0} لن يُصرف بعد: لا توجد معادلة في {1} تقرؤه. اكتب {2} في معادلة البند الخاص به."
+
+msgid "{0} also has a field named {1}, and HRMS reads that one in the salary slip instead of this amount."
+msgstr "يوجد في {0} حقل بالاسم نفسه {1}، والنظام يقرؤه في قسيمة الراتب بدلاً من هذا المبلغ."
+
+msgid "The employee has no salary in the system yet, so it starts on {0}: HRMS can't pay a month that began without one."
+msgstr "ليس للموظف راتب على النظام بعد، لذلك يبدأ من {0}: النظام لا يصرف شهراً بدأ دون راتب."
+
+msgid "The Salary Structure changes inside a month, and HRMS refuses the salary slip of that month. Apply it from the first day of a month."
+msgstr "هيكل الراتب يتغير في وسط الشهر، والنظام يرفض قسيمة راتب ذلك الشهر. طبّقه من أول يوم في شهر."
+
+msgid "Sender of the Alerts"
+msgstr "مرسل التنبيهات"
+
+msgid "Send From"
+msgstr "الإرسال من"
+
+msgid "The email account the alerts are sent from. Empty = the default outgoing account of the site."
+msgstr "حساب البريد الذي تُرسل منه التنبيهات. فارغ = حساب الإرسال الافتراضي للموقع."
+
+msgid "Alerts Sent by Email Too"
+msgstr "تنبيهات تُرسل بالبريد أيضاً"
+
+msgid "Contracts and Probations"
+msgstr "العقود وفترات التجربة"
+
+msgid "Residency and Documents"
+msgstr "الإقامات والمستندات"
+
+msgid "Your user has no email address."
+msgstr "لا يوجد بريد إلكتروني لمستخدمك."
+
+msgid "Test email from KSA HR Settings"
+msgstr "رسالة تجربة من إعدادات الموارد البشرية السعودية"
+
+msgid "The alerts of contracts and residency documents will arrive from this address."
+msgstr "تنبيهات العقود ومستندات الإقامة ستصل من هذا العنوان."
+
+msgid "The email was not sent. The mail server said: {0}"
+msgstr "لم تُرسل الرسالة. رد خادم البريد: {0}"
+
+msgid "Attention"
+msgstr "تنبيه"
+
+msgid "{0} no longer sends email, so the default account is used."
+msgstr "{0} لم يعد يرسل البريد، لذلك يُستخدم الحساب الافتراضي."
+
+msgid "Sent from: {0}"
+msgstr "الإرسال من: {0}"
+
+msgid "No account sends email yet. Add one with Enable Outgoing, then choose it here."
+msgstr "لا يوجد حساب يرسل البريد بعد. أضف حساباً مع تفعيل Enable Outgoing، ثم اختره هنا."
+
+msgid "No account sends email yet. Ask the System Manager to add an Email Account with Enable Outgoing."
+msgstr "لا يوجد حساب يرسل البريد بعد. اطلب من مدير النظام إضافة حساب بريد مع تفعيل Enable Outgoing."
+
+msgid "Sent to every HR Manager: {0}"
+msgstr "تُرسل إلى كل مدير موارد بشرية: {0}"
+
+msgid "Nobody gets the alerts: no enabled user with the HR Manager role has an email address."
+msgstr "لن تصل التنبيهات إلى أحد: لا يوجد مستخدم مفعّل بدور HR Manager وله بريد إلكتروني."
+
+msgid "Send Me a Test Email"
+msgstr "أرسل لي رسالة تجربة"
+
+msgid "Add an Email Account"
+msgstr "إضافة حساب بريد"
+
+msgid "Sent to {0}. Check the inbox, and the spam folder."
+msgstr "أُرسلت إلى {0}. راجع البريد الوارد ومجلد الرسائل غير المرغوبة."
+
+msgid "Monthly Amount"
+msgstr "المبلغ الشهري"

@@ -18,6 +18,9 @@ frappe.ui.form.on("KSA Employment Contract", {
 		frm.set_query("ticket_policy", () => ({
 			filters: { disabled: 0, company: ["in", ["", frm.doc.company || ""]] },
 		}));
+		// the rows are the fields of the Salary Structure Assignment: only the amounts are typed
+		frm.set_df_property("salary_amounts", "cannot_add_rows", 1);
+		frm.set_df_property("salary_amounts", "cannot_delete_rows", 1);
 		if (!frappe.model.can_read("Holiday List") && !frappe.model.can_select("Holiday List")) {
 			// ERPNext 15 opens the holiday lists to HR Managers only, and an HR User prepares contracts too
 			frm.set_query("holiday_list", () => ({ query: `${CONTRACT}.holiday_lists` }));
@@ -61,7 +64,9 @@ frappe.ui.form.on("KSA Employment Contract", {
 		}
 		const today = frappe.datetime.get_today();
 		// a contract that started before today does not move back what is already running
-		values.effective_from = frm.keep_today && start < today ? today : start;
+		if (frm.keep_today !== undefined) values.effective_from = frm.keep_today && start < today ? today : start;
+		// a saved draft or a copy: the date somebody chose stays while it is inside the contract
+		else if (!frm.doc.effective_from || frm.doc.effective_from < start) values.effective_from = start;
 		frm.set_value(values).then(() => preview(frm));
 	},
 
@@ -86,6 +91,8 @@ frappe.ui.form.on("KSA Employee Dependent", {
 	ticket_eligible: (frm) => preview(frm),
 });
 
+frappe.ui.form.on("KSA Contract Salary Amount", { amount: (frm) => preview(frm) });
+
 const esc = (text) => frappe.utils.escape_html(String(text == null ? "" : text));
 
 // what the employee has now, with the dates of a new contract, a renewal or a change
@@ -97,11 +104,13 @@ function prefill(frm, action) {
 	});
 	return Promise.resolve(asked)
 		.then((r) => {
-			const { family, __keep_today, ...values } = r.message;
+			const { family, salary_amounts, __keep_today, ...values } = r.message;
 			frm.keep_today = Boolean(__keep_today);
-			frm.clear_table("family");
-			(family || []).forEach((row) => frm.add_child("family", row));
-			frm.refresh_field("family");
+			Object.entries({ family, salary_amounts }).forEach(([field, rows]) => {
+				frm.clear_table(field);
+				(rows || []).forEach((row) => frm.add_child(field, row));
+				frm.refresh_field(field);
+			});
 			return frm.set_value(values);
 		})
 		.finally(() => {

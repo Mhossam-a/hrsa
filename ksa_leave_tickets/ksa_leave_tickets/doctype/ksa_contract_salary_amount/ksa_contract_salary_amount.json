@@ -1,0 +1,52 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 12:00:00.000000",
+ "description": "One amount of the salary in a contract: a field HR added to the Salary Structure Assignment (housing, transport, ...).",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "amount_name",
+  "amount",
+  "amount_field"
+ ],
+ "fields": [
+  {
+   "columns": 6,
+   "fieldname": "amount_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Item",
+   "read_only": 1
+  },
+  {
+   "columns": 4,
+   "fieldname": "amount",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Monthly Amount",
+   "precision": "2"
+  },
+  {
+   "fieldname": "amount_field",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Field",
+   "print_hide": 1,
+   "read_only": 1,
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-27 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Contract Salary Amount",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

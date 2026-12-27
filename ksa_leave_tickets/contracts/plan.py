@@ -4,6 +4,8 @@
 what happens; ``problems`` stop the submission, ``notes`` only inform. A part left empty in the
 contract is not touched."""
 
+import re
+
 import frappe
 from frappe import _
 from frappe.utils import add_days, add_years, cint, flt, fmt_money, get_first_day, getdate, today
@@ -154,7 +156,7 @@ def dates(doc, emp, plan):
 # ----------------------------------------------------------------------------------------- salary
 
 
-def salary_text(structure, base, variable, currency):
+def salary_text(structure, base, variable, currency, amounts=None):
 	if not structure:
 		return ""
 	parts = [structure]
@@ -162,6 +164,10 @@ def salary_text(structure, base, variable, currency):
 		parts.append(fmt_money(base, currency=currency))
 	if flt(variable):
 		parts.append(_("Variable") + " " + fmt_money(variable, currency=currency))
+	for df in now.amount_fields():
+		amount = flt((amounts or {}).get(df.fieldname))
+		if amount:
+			parts.append(f"{_(df.label)} " + (fmt_money(amount, currency=currency) if df.fieldtype == "Currency" else f"{amount:g}"))
 	return " · ".join(parts)
 
 
@@ -169,6 +175,38 @@ def needs_tax_slab(structure):
 	from hrms.payroll.doctype.salary_structure_assignment.salary_structure_assignment import get_tax_component
 
 	return bool(structure and get_tax_component(structure))
+
+
+def first_paid_day(emp, on):
+	"""HRMS pays a month on the salary that already runs on its first day, or on the date of joining."""
+	first = getdate(get_first_day(on))
+	return max(first, getdate(emp.date_of_joining)) if emp.date_of_joining else first
+
+
+def amount_notes(structure, amounts, plan):
+	"""An amount reaches the salary slip only through a formula, so say it when none reads it."""
+	rows = frappe.get_all(
+		"Salary Detail",
+		filters={"parent": structure, "parenttype": "Salary Structure"},
+		fields=["condition", "formula", "amount_based_on_formula"],
+	)
+	formulas = " ".join(f"{r.condition or ''} {r.formula or '' if r.amount_based_on_formula else ''}" for r in rows)
+	for df in now.amount_fields():
+		if not amounts[df.fieldname]:
+			continue
+		if not re.search(rf"\b{re.escape(df.fieldname)}\b", formulas):
+			plan.notes.append(
+				_("{0} is not paid yet: no formula in {1} reads it. Write {2} in the formula of its component.").format(
+					_(df.label), structure, df.fieldname
+				)
+			)
+		for doctype in ("Employee", "Salary Slip"):
+			if frappe.get_meta(doctype).has_field(df.fieldname):
+				plan.notes.append(
+					_("{0} also has a field named {1}, and HRMS reads that one in the salary slip instead of this amount.").format(
+						_(doctype), df.fieldname
+					)
+				)
 
 
 def salary(doc, emp, plan):
@@ -179,21 +217,26 @@ def salary(doc, emp, plan):
 		"Salary Structure", doc.salary_structure, ["company", "docstatus", "is_active", "currency"], as_dict=True
 	)
 	old = now.assignment_on(doc.employee, on) or frappe._dict()
+	paid_from = first_paid_day(emp, on)
+	start = on if old else min(on, paid_from)
+	amounts = now.amounts_in(doc, old)
 	same = (
 		old.salary_structure == doc.salary_structure
 		and flt(old.base, 2) == flt(doc.base, 2)
 		and flt(old.variable, 2) == flt(doc.variable, 2)
+		and all(flt(old.get(field), 4) == flt(amount, 4) for field, amount in amounts.items())
 	)
 	add(
 		plan,
 		"salary",
 		_("Salary"),
-		salary_text(old.salary_structure, old.base, old.variable, old.currency),
-		salary_text(doc.salary_structure, doc.base, doc.variable, structure.currency),
-		on,
+		salary_text(old.salary_structure, old.base, old.variable, old.currency, old),
+		salary_text(doc.salary_structure, doc.base, doc.variable, structure.currency, amounts),
+		start,
 		action=None if same else _("New Salary Structure Assignment"),
 		kind="salary",
 		copy_from=old.name,
+		amounts=amounts,
 	)
 	if same:
 		return
@@ -215,6 +258,7 @@ def salary(doc, emp, plan):
 		)
 	if not flt(doc.base):
 		plan.notes.append(_("The basic salary is 0. This is right only if the structure has fixed amounts."))
+	amount_notes(doc.salary_structure, amounts, plan)
 	later = frappe.db.get_value(
 		now.ASSIGNMENT,
 		{"employee": doc.employee, "docstatus": 1, "from_date": (">", on)},
@@ -235,12 +279,23 @@ def salary(doc, emp, plan):
 		plan.notes.append(
 			_("Salary Slip {0} (to {1}) is already submitted, so it keeps the old salary.").format(slip.name, day(slip.end_date))
 		)
-	elif old and on != getdate(get_first_day(on)):
+	elif not old and start < on:
 		plan.notes.append(
-			_(
-				"The salary changes inside a month. HRMS pays that whole month with the new salary; choose the first day of a month to avoid it."
+			_("The employee has no salary in the system yet, so it starts on {0}: HRMS can't pay a month that began without one.").format(
+				day(start)
 			)
 		)
+	elif old and on > paid_from:
+		if old.salary_structure != doc.salary_structure:
+			plan.problems.append(
+				_(
+					"The Salary Structure changes inside a month, and HRMS refuses the salary slip of that month. Apply it from the first day of a month."
+				)
+			)
+		else:
+			plan.notes.append(
+				_("The salary changes inside a month. HRMS pays that whole month with the old salary, and the new one from the next month.")
+			)
 
 
 # ------------------------------------------------------------------------------------ annual leave

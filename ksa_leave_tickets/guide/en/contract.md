@@ -18,7 +18,7 @@ One screen instead of five or six: write the employee's terms once and, when you
 | In the contract | What the submission does |
 |---|---|
 | **From / To**, notice and probation | Contract End Date, Notice (days) and Confirmation Date on the Employee |
-| **Salary Structure** and basic salary | A new Salary Structure Assignment |
+| **Salary Structure**, basic salary and [other amounts](#salary-amounts) | A new Salary Structure Assignment |
 | **Leave Category** | A new row in the employee's leave categories from the Apply From date |
 | **Tickets For**: Employee and Family, Employee Only, or No Tickets | Ticket policy, destination and family table on the Employee |
 | **Shift** | A new Shift Assignment; the old one ends the day before |
@@ -39,8 +39,32 @@ The date on which the salary, leave, shift and holidays start.
 
 - **A new employee:** the first day of the contract.
 - **An existing employee whose contract you record for the first time:** today, so the past doesn't change.
-- **Salary:** use the first day of a month. HRMS calculates the **whole** month on the last assignment that starts before the month ends, so a change on the 15th changes the whole month.
+- **Salary:** use the first day of a month. HRMS pays the **whole** month on the salary that was running on its first day:
+  - A raise on the 15th: this month is paid with the old salary, and the new one starts with the next month.
+  - Another **Salary Structure** in the middle of a month: refused, because HRMS refuses the salary slip of that month.
+  - An employee with no salary in the system yet: the salary starts by itself on the first of the month (or the date of joining), even when Apply From is later.
 - **A date in the future:** the salary, leave category and shift (and the holiday list on 16) are created at once with their date. The tickets (and the holiday list on 15) are Employee fields without a date, so they stay **Waiting** and the system applies them on their day.
+
+<a id="salary-amounts"></a>
+
+## Housing, transport and other amounts
+
+If you added amount fields to the **Salary Structure Assignment** (with **Customize Form**), they appear by themselves in the contract under the salary, in the **Allowances and Other Amounts** table: one line for each field, and you only type the amount.
+
+- On submission the amounts are written to the new Salary Structure Assignment.
+- They are filled with what the employee has now, also in a renewal. Changing one amount makes a new salary assignment.
+- The field must be a Currency, Float, Int or Percent, and not hidden or read only.
+
+**An amount reaches the salary slip through a formula.** In the **Salary Structure**, open the housing line, tick **Amount based on formula** and write the field name. For a field named `housing_amount`:
+
+| You want | Formula |
+|---|---|
+| Only the amount you type | `housing_amount` |
+| **Sometimes an amount, sometimes a share:** the amount when you type one, and 25% of the basic when it is zero | `housing_amount or base * 0.25` |
+
+If you type an amount and no formula reads it, the review table says so **before** you submit.
+
+When housing is a separate amount, set **Monthly Wage Comes From** = **Gratuity Rule Components** in the **Salary** tab, so the leave wage includes housing and not only the basic ([explained here](salary.md#wage)).
 
 ## Renew and Change Terms
 
@@ -81,15 +105,37 @@ In **KSA HR Settings**, **Contracts** tab:
 |---|---|---|
 | **Contract End (Days Before)** | An alert to every HR Manager this many days before a fixed term ends. Once per contract, and not when it is already renewed | 60 |
 | **Probation End (Days Before)** | The same before a probation ends | 14 |
-| **Send the Alerts by Email Too** | Also sends the alert by email. Needs an outgoing email account | Your choice |
+
+Want the alert by email too? Use the [Email tab](start.md#email).
 
 **The end of a contract doesn't stop the salary or the leave by itself.** If the employee is leaving, set the **Relieving Date** on the Employee.
 
-## Recording the contracts of current employees
+<a id="current-employees"></a>
+
+## Existing employees: record only the current contract
+
+**Don't enter the old contracts.** Record only the one running now; the earlier service is counted from **Date of Joining** on the Employee (leave and end of service).
+
+**Before the contract, check on the Employee:** the original date of joining (not the start of the current contract).
+
+**One by one:**
 
 1. Open the **KSA Employment Contracts** report and choose **Employees Without a Contract**.
-2. Open each employee and press **Contract**: everything the employee has is filled in, and you only enter the contract dates.
-3. Check the table: every line except the contract end date should say **No change**. Submit.
+2. Open the employee and press **Contract**: everything the employee has is filled in. Enter **From** and **To** of the current contract.
+3. Enter **First Contract Started On** (filled with the date of joining) and **Times Renewed** so far, so that [Article 55](#contract) is counted correctly.
+4. **Apply From** is today when the employee already has a salary in the system, so the past doesn't change.
+5. Check the table. If all the employee's data is in the system, every line except the dates should say **No change**. Submit.
+
+**An employee with no salary in the system yet?** Enter the salary structure, the basic salary and the amounts in the same contract, and the salary assignment is made for you.
+
+**Many at once:** in the list of contracts, **Menu**, then **Import** (needs the **System Manager** role). The columns: **Employee**, **This Contract Is** = New Contract, **Contract Type**, **From**, **To**, **First Contract Started On** and **Times Renewed**. Leave the other fields out, so nothing but the dates changes. Try one employee first.
+
+**Old balances outside the contract, once for each employee:**
+
+| What | Where |
+|---|---|
+| The leave balance they already have | [A balance from before the system](leave.md#leave-settings) |
+| An end of service provision already in the books | An **Opening** document ([explained here](leaving.md#eosb)) |
 
 This screen is for the system only; it doesn't document the contract with any government body. The number of the documented contract and the signed copy have fields at the bottom.
 

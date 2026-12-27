@@ -59,6 +59,7 @@ The screen opens with the **basic settings**. The **Unpaid Leave** and **Advance
 | **Travel Tickets** | Ticket policies | [Tickets](tickets.md#ticket-policy) |
 | **Contracts** | The alert before a contract or probation ends | [Contracts](contract.md#contract) |
 | **Insurance and Residency** | GOSI rates, and the alerts before Iqamas end | [Insurance](insurance.md#insurance), [Iqamas](residency.md#residency) |
+| **Email** | The email account the alerts are sent from | [Email](#email) |
 | **End of Service** | The award, the provision and the accounts | [End of service](leaving.md#eosb) |
 | **My Page** | The employee's page | [My Page](pages.md#my-page) |
 | **Mobile App** | The app's link, look and screens | [Mobile](pages.md#mobile) |
@@ -66,6 +67,19 @@ The screen opens with the **basic settings**. The **Unpaid Leave** and **Advance
 | **Advanced** | What seldom changes | |
 
 **HR Manager** edits every tab. **Accounts Manager** edits only **End of Service**.
+
+<a id="email"></a>
+
+## The email account that sends the alerts
+
+**KSA HR Settings**, **Email** tab:
+
+1. If no account sends email yet, press **Add an Email Account**: enter the address and password and tick **Enable Outgoing**. Only a **System Manager** can do this, and the password is kept there, not on our screen. Gmail and Microsoft usually need an **App Password** instead of the normal one.
+2. Choose the account in **Send From**. **Empty** means the site's default outgoing account. You can change it at any time.
+3. Tick what should also arrive by email: **Contracts and Probations**, and **Residency and Documents**.
+4. Save, and press **Send Me a Test Email**. If something is wrong, you see the answer of the mail server itself.
+
+The name the reader sees is the **name of the account** (for example "HR – your company"). The alerts go to every **HR Manager**, and the tab lists them. The alert inside the system always arrives, even when email stops.
 
 <a id="employee"></a>
 

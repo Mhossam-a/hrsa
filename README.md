@@ -77,6 +77,8 @@ bench --site <site> uninstall-app eosb_provision
 
 - زرار **العقد** في ملف الموظف، أو **KSA HR** ثم **العقود**. الخانات بتيجي مليانة باللي عند الموظف دلوقتي، وانت بتغيّر المختلف بس.
 - الجدول اللي تحت بيوريك كل حاجة هتتغير قبل ما تعتمد. **HR User** بيجهّز، و **HR Manager** بيعتمد.
+- السكن والنقل وأي مبالغ ضفتها على Salary Structure Assignment بتظهر في العقد وتكتبها فيه ([الشرح](ksa_leave_tickets/guide/ar/contract.md#salary-amounts)).
+- عندك موظفين قدامى؟ سجّل العقد الحالي بس، واحد واحد أو بملف Import ([الخطوات](ksa_leave_tickets/guide/ar/contract.md#current-employees)).
 - لو حصل خطأ مفيش حاجة بتتعمل خالص، والإلغاء بيرجّع كل حاجة. وبيترفض لو فيه قسيمة راتب أو حضور متسجلين على العقد.
 - [الشرح الكامل](ksa_leave_tickets/guide/ar/contract.md#contract)
 
@@ -302,6 +304,9 @@ bench --site <site> uninstall-app eosb_provision
 | 40 | في الإصدار 16 بالعربي، أي صفحة فيها رسمة أعمدة بتتمط يمين وشمال عشر شاشات | Frappe بيقيس عناوين الرسمة في مربع مخفي ناحية الشمال، والناحية دي بتتسكرول في العربي. لوحة الموارد البشرية الأصلية فيها نفس المشكلة | سطر تنسيق في التطبيق بينقل المربع للناحية التانية (اتلقت في تجربة المتصفح) |
 | 41 | رسمة استحقاقات التذاكر في 15 بتعرض كود HTML تحت الأسماء | Frappe بيكتب القيمة المنسقة في مفتاح الرسم الدائري زي ما هي | الرسم الدائري بقى ياخد الرقم من غير تنسيق (اتلقت في تجربة المتصفح) |
 | 42 | موظف مشي في نص شهر بعد ما رصيد الشهر ده كان نزل، والتسوية ضيّعت أيام الشهر الأخير | رصيد الشهر بيبان من آخر يوم فيه، فيوم الخروج مش بيشوفه، والتسوية كانت بتعتبره محسوب | التسوية بتحسب اللي ظاهر فعلاً في الرصيد يوم الخروج بس (اتلقت في اختبار) |
+| 43 | عقد موظف قديم مالوش راتب على النظام، والتطبيق في نص الشهر: قسيمة الشهر بتترفض | HRMS بيصرف الشهر على الراتب اللي شغال أول يوم فيه، والعقد كان بيبدأ الراتب من يوم التطبيق | أول راتب للموظف بيبدأ من أول الشهر (أو يوم التعيين)، والجدول بيقول كده قبل الاعتماد (اتلقت بقسايم راتب فعلية) |
+| 44 | الدليل كان بيقول إن زيادة نص الشهر بتتصرف على الشهر كله، والصح إن الشهر بالراتب القديم. وتغيير هيكل الراتب في نص الشهر بيوقف القسيمة | نفس السبب | الشرح والتنبيه اتصلحوا، وتغيير الهيكل في نص الشهر بيترفض في العقد. والإلغاء مابقاش بيترفض بسبب قسيمة اتصرفت بالراتب القديم |
+| 45 | تعديل بداية عقد محفوظ (Draft) كان بيغيّر «التطبيق من تاريخ» لوحده | الشاشة بتنسى اختيارك بعد إعادة الفتح | التاريخ بيفضل زي ما هو طول ما هو جوه العقد |
 
 ### اللي اتأكدنا منه واللي لأ
 
@@ -401,6 +406,8 @@ bench --site <site> uninstall-app eosb_provision
 
 - The **Contract** button on the Employee, or **KSA HR** then **Contracts**. The fields are filled with what the employee has now; change only what is different.
 - The table at the bottom shows every change before you submit. An **HR User** prepares it and an **HR Manager** submits it.
+- Housing, transport and any amounts you added to the Salary Structure Assignment appear in the contract and are typed there ([explained here](ksa_leave_tickets/guide/en/contract.md#salary-amounts)).
+- Existing employees: record only the current contract, one by one or with an import file ([steps](ksa_leave_tickets/guide/en/contract.md#current-employees)).
 - If anything fails, nothing is created. Cancelling puts everything back, and is refused once a salary slip or attendance depends on the contract.
 - [Full explanation](ksa_leave_tickets/guide/en/contract.md#contract)
 
@@ -550,6 +557,9 @@ The same list as the Arabic table above:
 40. On an Arabic desk of version 16, every page with a bar chart became ten screens wide: Frappe measures the labels in a hidden box on the left, the side that scrolls in Arabic. The standard Human Resource dashboard has the same problem. One style rule in this app moves the box to the other side. Found in the browser.
 41. The ticket entitlements chart on 15 showed HTML code under the labels, because Frappe writes the formatted value into the legend of a donut as it is. Donuts now get the plain number. Found in the browser.
 42. When an employee left in the middle of a month that was already in the balance, the settlement lost the days of that month: they show in the balance only from the last day of the month, but the settlement took them as counted. It now takes only what the balance shows on the relieving date. Found by a test.
+43. The contract of an employee with no salary in the system yet, applied inside a month, left that month without a salary slip: HRMS pays a month on the salary that runs on its first day, and the contract started the salary on Apply From. The first salary now starts on the first of the month (or the date of joining), and the table says so before the submission. Found with real salary slips.
+44. The guide said that a raise inside a month is paid for the whole month, while HRMS pays that month with the old salary; and another salary structure inside a month stops the slip. The text and the note are corrected, the contract refuses the second case, and a slip paid on the old salary no longer blocks a cancellation.
+45. Changing the start of a saved draft also changed its Apply From. The date now stays while it is inside the contract.
 
 ### Verified / not verified
 
