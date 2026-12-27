@@ -122,6 +122,9 @@ def terms_on(employee, on):
 	if not running:
 		shift = frappe._dict(shift_type=emp.get("default_shift"))
 	return {
+		"nationality_group": emp.get("ksa_nationality_group"),
+		"id_number": emp.get("ksa_id_number"),
+		"iqama_expiry": emp.get("ksa_iqama_expiry"),
 		"salary_structure": salary.salary_structure,
 		"base": flt(salary.base),
 		"variable": flt(salary.variable),

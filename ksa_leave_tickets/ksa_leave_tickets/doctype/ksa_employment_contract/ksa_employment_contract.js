@@ -3,6 +3,7 @@ const RENEWAL = "Renewal";
 const CHANGE = "Change of Terms";
 // a change in any of these can change the preview
 const WATCHED = [
+	"id_number", "iqama_expiry",
 	"contract_action", "contract_type", "end_date", "effective_from", "probation_days", "notice_days", "renewal_no",
 	"first_contract_start", "income_tax_slab", "base", "variable", "leave_category", "tickets_for", "ticket_policy",
 	"ticket_destination", "shift_type", "shift_location", "holiday_list",
@@ -21,6 +22,8 @@ frappe.ui.form.on("KSA Employment Contract", {
 		// the rows follow the salary structure: only the amounts are typed
 		frm.set_df_property("salary_amounts", "cannot_add_rows", 1);
 		frm.set_df_property("salary_amounts", "cannot_delete_rows", 1);
+		frappe.meta.docfield_map["KSA Contract Salary Amount"].paid_as.formatter = (value) =>
+			value === "Not Paid" ? `<b style="color:var(--red-600)">${__("Not Paid")}</b>` : esc(value);
 		if (!frappe.model.can_read("Holiday List") && !frappe.model.can_select("Holiday List")) {
 			// ERPNext 15 opens the holiday lists to HR Managers only, and an HR User prepares contracts too
 			frm.set_query("holiday_list", () => ({ query: `${CONTRACT}.holiday_lists` }));
@@ -37,6 +40,7 @@ frappe.ui.form.on("KSA Employment Contract", {
 	},
 
 	refresh(frm) {
+		frm.salary_shown = null;
 		frm.add_custom_button(__("Settings Guide"), () => frappe.set_route("ksa-settings-guide", "contract"));
 		show_leave_days(frm);
 		if (frm.doc.docstatus === 0) {
@@ -45,6 +49,26 @@ frappe.ui.form.on("KSA Employment Contract", {
 			return;
 		}
 		show_result(frm);
+	},
+
+	// the salary slip would be short, so submitting asks first
+	async before_submit(frm) {
+		const shown = frm.salary_shown || (await frappe.xcall(`${CONTRACT}.preview`, { doc: frm.doc })).salary; // still on its way
+		const { not_paid = [], net } = shown || {};
+		if (!not_paid.length) return;
+		const what = not_paid.map((x) => `<b>${esc(x.label)} ${esc(x.amount)}</b>`).join(comma());
+		const says = [__("Not in this salary: {0}.", [what])];
+		if (net) says.push(__("The net salary is {0}.", [`<b>${esc(net)}</b>`]));
+		return new Promise((done) => {
+			frappe.confirm(
+				`${says.join(" ")}<br>${__("Submit the contract anyway?")}`,
+				done,
+				() => {
+					frappe.validated = false;
+					done();
+				}
+			);
+		});
 	},
 
 	employee(frm) {
@@ -105,6 +129,7 @@ frappe.ui.form.on("KSA Contract Salary Amount", {
 });
 
 const esc = (text) => frappe.utils.escape_html(String(text == null ? "" : text));
+const comma = () => (frappe.utils.is_rtl() ? "، " : ", ");
 
 // what the employee has now, with the dates of a new contract, a renewal or a change
 function prefill(frm, action) {
@@ -161,29 +186,76 @@ const table = (head, rows) => `
 		<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
 		<tbody>${rows.join("")}</tbody></table></div>`;
 const pill = (color, text) => `<span class="indicator-pill ${color}" style="white-space:nowrap">${esc(text)}</span>`;
-const box = (color, title, lines) => `
+const box = (color, title, lines, list = "ul") => `
 	<div style="border-inline-start:3px solid var(--${color}-500);padding:8px 12px;margin-bottom:10px;background:var(--subtle-fg)">
 		<div style="font-weight:600;margin-bottom:4px">${title}</div>
-		<ul style="margin:0;padding-inline-start:18px">${lines.map((l) => `<li>${frappe.dom.remove_script_and_style(l)}</li>`).join("")}</ul>
+		<${list} style="margin:0;padding-inline-start:18px">${lines.map((l) => `<li>${frappe.dom.remove_script_and_style(l)}</li>`).join("")}</${list}>
 	</div>`;
 
 // the rows change with the structure; what is typed stays, and so does the cell somebody is in
 function show_amounts(frm, rows) {
 	if (!rows) return;
 	const fields = (list) => (list || []).map((row) => row.amount_field).join();
-	if (fields(rows) === fields(frm.doc.salary_amounts)) return;
-	frm.clear_table("salary_amounts");
-	rows.forEach((row) => frm.add_child("salary_amounts", row));
-	frm.refresh_field("salary_amounts");
+	if (frm.doc.docstatus === 0 && fields(rows) !== fields(frm.doc.salary_amounts)) {
+		frm.clear_table("salary_amounts");
+		rows.forEach((row) => frm.add_child("salary_amounts", row));
+		frm.refresh_field("salary_amounts");
+		return;
+	}
+	const { grid } = frm.get_field("salary_amounts");
+	(frm.doc.salary_amounts || []).forEach((mine) => {
+		const row = rows.find((x) => x.amount_field === mine.amount_field);
+		// the name too: it was saved in the language of whoever made the contract
+		for (const field of ["amount_name", "paid_as"]) {
+			if (!row || (mine[field] || "") === row[field]) continue;
+			mine[field] = row[field];
+			const shown = grid.grid_rows_by_docname[mine.name];
+			if (shown) shown.refresh_field(field);
+		}
+	});
+}
+
+// money that is typed and never reaches the salary slip, with what to correct
+function missing_from(salary, structure) {
+	const link = (doctype, x) => `<a href="${frappe.utils.get_form_link(doctype, x.name)}">${esc(x.label)}</a>`;
+	const hrms = (text, ...rest) => __(text, ...rest); // named as on the HRMS screen, so not translated again here
+	return (salary.not_paid || [])
+		.map((x) => {
+			const code = `<code>${esc(x.field)}</code>`;
+			const [tick, formula] = [hrms("Amount based on formula"), hrms("Formula")].map((text) => `<b>${esc(text)}</b>`);
+			const sync = `<b>${hrms("Update Salary Structures")} › ${hrms("Sync {0}", [hrms("Formula")])}</b>`;
+			let steps = x.conditions.map((c) =>
+				__("{0} is paid only to whoever meets its condition: {1}", [link("Salary Component", c), `<code>${esc(c.condition)}</code>`])
+			);
+			if (x.waiting.length) {
+				steps = [
+					__("Open the component that should pay it ({0}): its amount is fixed, so what is typed here does not reach it.", [x.waiting.map((c) => link("Salary Component", c)).join(comma())]),
+					__("Tick {0}, write {1} in {2}, and save.", [tick, code, formula]),
+					__("Press {0}. It changes every salary structure it lists, so check the list first.", [sync]),
+					__("Come back here: the amount shows in the earnings."),
+				];
+			} else if (!steps.length) {
+				const open = link("Salary Structure", { name: structure, label: structure });
+				steps = [__("No component of {0} reads it. Write {1} in the formula of the one that should pay it.", [open, code])];
+			}
+			return box("red", __("{0} {1} is not in this salary", [esc(x.label), esc(x.amount)]), steps, x.waiting.length ? "ol" : "ul");
+		})
+		.join("");
 }
 
 function show_salary(frm, salary) {
 	const wrapper = frm.get_field("salary_html").$wrapper;
+	frm.salary_shown = salary;
 	if (!salary) return wrapper.empty();
 	const how = (x) => {
 		if (x.later) return __("Calculated in the salary slip");
 		if (x.gosi) return x.problem || (x.how ? `${__("Added automatically")} · ${x.how}` : __("Added automatically"));
-		const from = x.how ? `<bdi dir="ltr">${esc(x.how)}</bdi>` : __("Fixed amount");
+		const waits = salary.not_paid.some((y) => y.waiting.some((c) => c.label === x.name));
+		const from = x.how
+			? `<bdi dir="ltr">${esc(x.how)}</bdi>`
+			: waits
+				? `<span style="color:var(--red-600)">${__("Fixed amount: it reads nothing from the table")}</span>`
+				: __("Fixed amount");
 		return x.outside ? `${__("Shown only, not in the total")} · ${from}` : from;
 	};
 	const side = (title, rows, label, total) => `
@@ -200,9 +272,10 @@ function show_salary(frm, salary) {
 			}</div>
 			<div style="display:flex;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--border-color);font-weight:600"><span>${label}</span><span>${esc(total)}</span></div>
 		</div>`;
-	const unused = salary.not_read.map((x) => `<bdi>${esc(x.label)} (<code>${esc(x.field)}</code>)</bdi>`).join(frappe.utils.is_rtl() ? "، " : ", ");
+	const unused = salary.not_read.map((x) => `<bdi>${esc(x.label)} (<code>${esc(x.field)}</code>)</bdi>`).join(comma());
 	wrapper.html(
-		(salary.error
+		missing_from(salary, frm.doc.salary_structure) +
+			(salary.error
 			? box("orange", __("The salary can't be calculated"), [esc(salary.error)])
 			: `<div class="text-muted small" style="margin-bottom:8px">${__("A full month without absence or additional salaries. The salary slip calculates the same way.")}</div>
 				<div style="display:flex;flex-wrap:wrap;gap:12px">
@@ -253,7 +326,8 @@ const preview = frappe.utils.debounce((frm) => {
 function show_result(frm) {
 	const wrapper = frm.get_field("result_html").$wrapper;
 	frappe.call({ method: `${CONTRACT}.result`, args: { name: frm.doc.name } }).then((r) => {
-		const { rows, next, salary } = r.message;
+		const { rows, next, amounts, salary } = r.message;
+		show_amounts(frm, amounts);
 		show_salary(frm, salary);
 		add_buttons(frm, next);
 		if (!rows.length) {

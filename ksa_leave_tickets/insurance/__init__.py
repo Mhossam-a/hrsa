@@ -6,6 +6,7 @@ GROUPS = (SAUDI, SAUDI_NEW, GCC, NON_SAUDI)
 AUTOMATIC = "Add It Automatically"
 BY_DAYS = "By Days"
 DUE_DAY = 15  # GOSI collects a month by the 15th of the next one
+BASIC_WORDS = ("basic", "أساسي", "اساسي")  # how the component of the basic salary is named
 
 # From GOSI: pension 9% + SANED 0.75% each, and 2% occupational hazards on the employer. In the new
 # system (first insured on or after 3 July 2024) the pension part of each side grows by half a point

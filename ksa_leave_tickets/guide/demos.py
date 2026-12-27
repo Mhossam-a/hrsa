@@ -103,6 +103,8 @@ GOSI_WAGE = 10000
 # the component of the guide that shows what the company pays, on a basic with a housing of 25%
 COMPANY_SHARE = ("تأمينات على الشركة", "GOSI paid by the company")
 SHOWN_FORMULA = (f"base * 1.25 * {HAZARDS / 100:g}",) * 2  # the same in both languages
+# a contract whose basic component is a fixed amount of 0; test_contract_amounts pays a slip with it
+BASE, HOUSING, OTHER = 4000, 1000, 500
 
 
 def amount(value):
@@ -646,7 +648,7 @@ DEMOS = {
 			),
 			plan=[
 				("تعرف مين لسه مالوش عقد على النظام", "See who has no contract in the system yet"),
-				("تكتب التواريخ والراتب", "Enter the dates and the salary"),
+				("تكتب الإقامة والتواريخ والراتب", "Enter the Iqama, the dates and the salary"),
 				("تراجع اللي هيتغير قبل ما تعتمد", "Check what will change before you submit"),
 			],
 			screens={
@@ -666,6 +668,8 @@ DEMOS = {
 					"title": "KSA Employment Contract",
 					"buttons": [button("submit", SUBMIT, True)],
 					"blocks": [
+						field("id", "National ID or Iqama Number"),
+						field("iqama", "Iqama Expiry"),
 						field("from", "From"),
 						field("to", "To"),
 						field("first", "First Contract Started On", "01-06-2018"),
@@ -673,8 +677,12 @@ DEMOS = {
 						field("structure", "Salary Structure"),
 						table(
 							"amounts",
-							["Item", "Monthly Amount"],
-							[("basic", ["Basic Salary (Base)", {"id": "base", "value": "0"}]), ("housing", [("السكن", "Housing"), {"id": "housing_amount", "value": "0"}]), ("transport", [("النقل", "Transport"), {"id": "transport_amount", "value": "0"}])],
+							["Item", "Monthly Amount", "Name on the Salary Slip"],
+							[
+								("basic", ["Basic Salary (Base)", {"id": "base", "value": "0"}, ("الأساسي", "Basic")]),
+								("housing", [("السكن", "Housing"), {"id": "housing_amount", "value": "0"}, ("بدل سكن", "Housing allowance")]),
+								("transport", [("النقل", "Transport"), {"id": "transport_amount", "value": "0"}, ("بدل نقل", "Transport allowance")]),
+							],
 							label="Salary Amounts",
 						),
 					],
@@ -718,10 +726,16 @@ DEMOS = {
 					screen="employee", at="contract", mark=["joined"],
 				),
 				step(
+					"راجع رقم الإقامة وتاريخ انتهائها.",
+					"Check the Iqama number and its expiry date.",
+					why=("بييجوا من ملفه. لو ناقصين اكتبهم هنا: بينزلوا في الملف، والتنبيهات بتشتغل عليهم. وللسعودي رقم الهوية بس.", "They come from his record. If they are missing, enter them here: they go to the record, and the alerts work on them. For a Saudi, only the ID number."),
+					screen="contract", at="id", put={"id": "2xxxxxxxxx", "iqama": "01-06-2027"},
+				),
+				step(
 					"اكتب بداية ونهاية العقد الحالي بس.",
 					"Enter the start and end of the current contract only.",
 					why=("العقود القديمة خلصت، وخدمته كلها محسوبة أصلاً من تاريخ التعيين.", "The old contracts are over, and all of his service is already counted from the date of joining."),
-					screen="contract", at="from", put={"from": "01-06-2026", "to": "31-05-2028"},
+					at="from", put={"from": "01-06-2026", "to": "31-05-2028"},
 				),
 				step(
 					"اكتب في **Times Renewed** العقد اتجدد كام مرة قبل كده.",
@@ -732,7 +746,7 @@ DEMOS = {
 				step(
 					"اختار هيكل الراتب، واكتب المبالغ في الجدول.",
 					"Choose the salary structure, and type the amounts in the table.",
-					why=("الجدول بيجيب الخانات اللي معادلات الهيكل بتستخدمها بس. مش لاقي النقل؟ يبقى مفيش معادلة في الهيكل بتقراه.", "The table lists only what the formulas of the structure use. No transport row? Then no formula in it reads transport."),
+					why=("العمود الأخير بيقولك كل مبلغ هينزل في القسيمة باسم إيه. والجدول بيجيب بس الخانات اللي معادلات الهيكل بتقراها.", "The last column says under which name each amount is on the slip. The table lists only what the formulas of the structure read."),
 					at="structure", put={"structure": ("راتب شهري", "Monthly Pay"), "base": "8,000", "housing_amount": "2,000", "transport_amount": "600"},
 				),
 				step(
@@ -758,6 +772,105 @@ DEMOS = {
 				("العقد الحالي بس، والخدمة من تاريخ التعيين", "Only the current contract; the service counts from joining"),
 				("خانة ناقصة في الجدول = مش مستخدمة في هيكل الراتب", "A missing row = the salary structure does not use it"),
 				("راجع «قبل وبعد» قبل الاعتماد", "Check before and after, then submit"),
+			],
+		),
+		demo(
+			(f"كاتب أساسي {amount(BASE)} والصافي {amount(HOUSING + OTHER)} بس؟", f"A basic of {amount(BASE)}, and a net of only {amount(HOUSING + OTHER)}?"),
+			ask=(
+				f"كتبت لخالد أساسي {amount(BASE)} وسكن {amount(HOUSING)} وبدلات {amount(OTHER)}. ليه الصافي طالع {amount(HOUSING + OTHER)} بس؟",
+				f"You typed a basic of {amount(BASE)}, a housing of {amount(HOUSING)} and other pay of {amount(OTHER)} for Khaled. Why is the net only {amount(HOUSING + OTHER)}?",
+			),
+			plan=[
+				("تعرف أنهي مبلغ مش بيتصرف", "See which amount is not paid"),
+				("تصلّح بند الأساسي مرة واحدة", "Correct the basic component, once"),
+				("تتأكد إن الصافي بقى مظبوط", "Check that the net is right"),
+			],
+			screens={
+				"contract": {
+					"title": "KSA Employment Contract",
+					"blocks": [
+						table(
+							"amounts",
+							["Item", "Monthly Amount", "Name on the Salary Slip"],
+							[
+								("a1", ["Basic Salary (Base)", amount(BASE), {"id": "paid", "value": "Not Paid"}]),
+								("a2", [("السكن", "Housing"), amount(HOUSING), ("بدل سكن", "Housing allowance")]),
+								("a3", ["Variable", amount(OTHER), ("بدلات أخرى", "Other pay")]),
+							],
+							label="Salary Amounts",
+						),
+						note("missing", (f"الراتب الأساسي {amount(BASE)} غير داخل في هذا الراتب", f"Basic Salary (Base) {amount(BASE)} is not in this salary"), "red"),
+						table(
+							"earnings",
+							["Earnings", ""],
+							[
+								("e1", [("الأساسي", "Basic"), {"id": "basic", "value": "0"}], 1),
+								("e2", [("بدل سكن", "Housing allowance"), amount(HOUSING)], 1),
+								("e3", [("بدلات أخرى", "Other pay"), amount(OTHER)], 1),
+								("e4", ["Net Salary", {"id": "net", "value": amount(HOUSING + OTHER)}], 1),
+							],
+						),
+						maths("sum", ("", amount(BASE), ("الأساسي", "basic")), ("+", amount(HOUSING), ("السكن", "housing")), ("+", amount(OTHER), ("البدلات", "other pay")), ("=", amount(BASE + HOUSING + OTHER), ("الصافي", "net"))),
+					],
+				},
+				"component": {
+					"title": "Salary Component",
+					"buttons": [button("sync", "Update Salary Structures"), button("save", SAVE, True)],
+					"blocks": [
+						field("name", "Name", ("الأساسي", "Basic")),
+						field("amount", "Amount", "0"),
+						tick("based", "Amount based on formula"),
+						field("formula", "Formula"),
+						table("list", ["Salary Structure"], [("l1", [("راتب شهري", "Monthly Pay")], 1), ("l2", [("رواتب المقيمين", "Residents")], 1)]),
+						note("all", ("كل الهياكل دي هتتغير، بكل اللي عليها", "All of these change, for everybody on them"), "orange"),
+					],
+				},
+			},
+			steps=[
+				step(
+					"بص على عمود **Name on the Salary Slip**.",
+					"Look at the column **Name on the Salary Slip**.",
+					why=("**Not Paid** قدام الأساسي: المبلغ مكتوب في العقد، بس مفيش بند في هيكل الراتب بياخده.", "**Not Paid** next to the basic: the amount is in the contract, but no component of the salary structure takes it."),
+					screen="contract", mark=["paid"], show=["missing"],
+				),
+				step(
+					"شوف الاستحقاقات تحت: الأساسي صفر.",
+					"See the earnings below: the basic is zero.",
+					why=(
+						f"بند الأساسي في الهيكل مبلغ ثابت قيمته صفر، ومابيبصش على اللي كتبته. لو اعتمدت كده، خالد هيقبض {amount(HOUSING + OTHER)} بدل {amount(BASE + HOUSING + OTHER)}.",
+						f"The basic component is a fixed amount of zero, and never looks at what you typed. Submit it like this, and Khaled is paid {amount(HOUSING + OTHER)} instead of {amount(BASE + HOUSING + OTHER)}.",
+					),
+					show=["e1", "e2", "e3", "e4"], mark=["basic"],
+				),
+				step(
+					"افتح بند الأساسي من الرابط اللي في الصندوق الأحمر، وعلّم **Amount based on formula**.",
+					"Open the basic component from the link in the red box, and tick **Amount based on formula**.",
+					why=("كده المبلغ بييجي من معادلة، مش من رقم ثابت.", "Now the amount comes from a formula, not from a fixed number."),
+					screen="component", at="based", put={"based": 1},
+				),
+				step(
+					"اكتب base في **Formula**، واحفظ.",
+					"Write base in **Formula**, and save.",
+					why=("base هو اسم خانة الأساسي في النظام. يعني: هات الرقم المكتوب في العقد.", "base is the name of the basic salary field. It means: take the number that is in the contract."),
+					at="save", put={"formula": ("base",) * 2},
+				),
+				step(
+					"دوس **Update Salary Structures**، واختار **Sync Formula**.",
+					"Press **Update Salary Structures**, and choose **Sync Formula**.",
+					why=("المعادلة بتتكتب في كل هيكل فيه البند ده، حتى المعتمد. عشان كده راجع القايمة قبل ما توافق.", "The formula is written into every structure with this component, submitted ones too. So check the list before you confirm."),
+					at="sync", show=["l1", "l2", "all"],
+				),
+				step(
+					"ارجع للعقد: الأساسي بقى له اسم في القسيمة، والصافي اتصلّح.",
+					"Go back to the contract: the basic has a name on the slip now, and the net is right.",
+					why=("ده نفس الرقم اللي هيطلع في قسيمة الراتب. دلوقتي اعتمد العقد.", "This is the figure the salary slip will show. Now submit the contract."),
+					screen="contract", put={"paid": ("الأساسي", "Basic"), "basic": amount(BASE), "net": amount(BASE + HOUSING + OTHER)}, hide=["missing"], show=["sum"],
+				),
+			],
+			remember=[
+				("**Not Paid** = المبلغ مكتوب، بس مش هيوصل للموظف", "**Not Paid** = typed, but it never reaches the employee"),
+				("كل بند لازم يقرا خانته بمعادلة، مش بمبلغ ثابت", "A component reads its field with a formula, not with a fixed amount"),
+				("بص على الصافي قبل ما تعتمد أي عقد", "Look at the net salary before you submit any contract"),
 			],
 		),
 	],
@@ -1230,13 +1343,27 @@ DEMOS = {
 				"employee": {
 					"title": KHALED,
 					"buttons": [button("save", SAVE, True)],
-					"blocks": [field("iqama", ("انتهاء الإقامة", "Iqama ends on")), field("permit", ("انتهاء رخصة العمل", "Work permit ends on"))],
+					"blocks": [
+						field("iqama", "Iqama Expiry"),
+						field("permit", "Work Permit Expiry"),
+						field("medical", "Medical Insurance Expiry"),
+						table(
+							"documents",
+							["Document", "Expiry Date", "Status"],
+							[
+								("d1", ["Iqama", {"id": "date1", "value": "—"}, {"id": "state1", "value": "No Date"}]),
+								("d2", ["Work Permit", {"id": "date2", "value": "—"}, {"id": "state2", "value": "No Date"}]),
+								("d3", ["Medical Insurance", {"id": "date3", "value": "—"}, {"id": "state3", "value": "No Date"}]),
+							],
+						),
+					],
 				},
 				"alerts": {
 					"title": ("تنبيهات إقامة خالد", "The alerts for Khaled's Iqama"),
 					"blocks": [
 						line("time", [("one", 14, "02-04-2027", ("قبلها بـ 60 يوم", "60 days before")), ("two", 47, "18-05-2027", ("قبلها بـ 14 يوم", "14 days before")), ("three", 80, "01-06-2027", ("يوم الانتهاء", "Last day"))]),
 						note("bell", ("إقامة خالد هتنتهي يوم 01-06-2027", "The Iqama of Khaled ends on 01-06-2027"), "orange"),
+						note("late", ("كتبت تاريخ فاضل عليه 3 أيام؟ التنبيه بيوصل تاني يوم", "Entered a date that is 3 days away? You are told the next day"), "red"),
 					],
 				},
 				"renewal": {
@@ -1254,10 +1381,20 @@ DEMOS = {
 			},
 			steps=[
 				step(
-					"في ملف الموظف، تاب **Saudi HR**، اكتب تواريخ الانتهاء.",
-					"On the employee, **Saudi HR** tab, enter the dates.",
-					why=("من غير تاريخ مفيش تنبيه. تقرير الإقامات بيوريك مين ناقص تاريخه.", "Without a date there is no alert. The residency report shows whose date is missing."),
-					screen="employee", at="iqama", put={"iqama": "01-06-2027", "permit": "01-06-2027"},
+					"في ملف الموظف، تاب **Saudi HR**، بص على جدول المستندات.",
+					"On the employee, **Saudi HR** tab, look at the table of documents.",
+					why=("**No Date** يعني مفيش تاريخ، فمفيش حد هيتنبّه. وتقرير الإقامات بيوريك كل اللي ناقصهم تاريخ.", "**No Date** means that nobody will be alerted. The residency report lists everybody with a missing date."),
+					screen="employee", mark=["state1", "state2", "state3"],
+				),
+				step(
+					"اكتب تواريخ الانتهاء بالميلادي.",
+					"Enter the expiry dates, in the Gregorian calendar.",
+					why=("التأمين الطبي مطلوب لكل الموظفين، والسعودي كمان. والجواز ليه خانته في تاب **Personal Details**.", "Every employee needs medical insurance, Saudis too. The passport has its own field in the **Personal Details** tab."),
+					at="iqama",
+					put={
+						"iqama": "01-06-2027", "permit": "01-06-2027", "medical": "31-12-2027",
+						"date1": "01-06-2027", "state1": "Valid", "date2": "01-06-2027", "state2": "Valid", "date3": "31-12-2027", "state3": "Valid",
+					},
 				),
 				step(
 					"قبلها بـ 60 يوم، كل **HR Manager** بيوصله تنبيه.",
@@ -1270,6 +1407,12 @@ DEMOS = {
 					"Not renewed? Another 14 days before, and the last on the day it ends.",
 					why=("3 تنبيهات بس لكل مستند، عشان ماتتعودش تتجاهلهم.", "Only 3 for each document, so you don't learn to ignore them."),
 					show=["two", "three"],
+				),
+				step(
+					"كتبت التاريخ متأخر؟ التنبيه بيوصل تاني يوم.",
+					"Entered the date late? You are told the next day.",
+					why=("مابيستناش الميعاد اللي بعده. واللي انتهى أو فاضله 14 يوم أو أقل بيظهر بالأحمر في ملف الموظف.", "It does not wait for the next of the three dates. What ended, or has 14 days or less, is red on the employee."),
+					show=["late"],
 				),
 				step(
 					"جددتها في أبشر أو مقيم؟ دوس **Renew**، واكتب التاريخ الجديد والتكلفة.",

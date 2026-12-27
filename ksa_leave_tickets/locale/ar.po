@@ -9106,8 +9106,8 @@ msgstr "مبلغ راتب في العقد"
 msgid "One amount of the salary in a contract: a field HR added to the Salary Structure Assignment (housing, transport, ...)."
 msgstr "مبلغ واحد من راتب العقد: حقل أضافته الموارد البشرية إلى تعيين هيكل الراتب (السكن، النقل، ...)."
 
-msgid "{0} is not paid yet: no formula in {1} reads it. Write {2} in the formula of its component."
-msgstr "{0} لن يُصرف بعد: لا توجد معادلة في {1} تقرؤه. اكتب {2} في معادلة البند الخاص به."
+msgid "{0} is not paid yet: no component of {1} pays it. Write {2} in the formula of its component."
+msgstr "{0} لا يُصرف حالياً: لا يوجد مكوّن في {1} يصرفه. اكتب {2} في معادلة المكوّن الخاص به."
 
 msgid "{0} also has a field named {1}, and HRMS reads that one in the salary slip instead of this amount."
 msgstr "يوجد في {0} حقل بالاسم نفسه {1}، والنظام يقرؤه في قسيمة الراتب بدلاً من هذا المبلغ."
@@ -9242,3 +9242,117 @@ msgstr "للعرض فقط، غير محسوب في الإجمالي"
 #, python-brace-format
 msgid "{0} is outside the total of the salary slip, so it takes nothing from the employee. Choose the component of the employee share here, not the one that shows the company share."
 msgstr "{0} غير محسوب في إجمالي قسيمة الراتب، فلا يُخصم به شيء من الموظف. اختر هنا مكوّن نصيب الموظف، وليس المكوّن الذي يعرض نصيب الشركة."
+
+msgid "Check the ID number: its last digit does not fit the others, so one of the digits may be wrong."
+msgstr "راجع رقم الهوية: الرقم الأخير لا يتوافق مع بقية الأرقام، فقد يكون أحدها خطأ."
+
+#, python-brace-format
+msgid "{0} ({1}) has the same ID number."
+msgstr "{0} ({1}) لديه رقم الهوية نفسه."
+
+#, python-brace-format
+msgid "{0}: {1} looks like a Hijri date. Enter the Gregorian date."
+msgstr "{0}: يبدو أن {1} تاريخ هجري. أدخل التاريخ الميلادي."
+
+#, python-brace-format
+msgid "{0} of {1} ends today ({2})."
+msgstr "{0} لـ {1} ينتهي اليوم ({2})."
+
+msgid "The new expiry date has already passed, so the document will still show as Expired."
+msgstr "تاريخ الانتهاء الجديد قد مضى، لذلك سيبقى المستند ظاهراً كمنتهٍ."
+
+msgid "Document Alerts Sent"
+msgstr "تنبيهات المستندات المُرسلة"
+
+msgid "Choose the nationality group."
+msgstr "اختر فئة الجنسية."
+
+msgid "It decides which documents this employee needs."
+msgstr "هي التي تحدد المستندات المطلوبة لهذا الموظف."
+
+msgid "Renew now:"
+msgstr "جدّد الآن:"
+
+msgid "No date yet:"
+msgstr "بدون تاريخ:"
+
+msgid "Nobody is alerted about them until a date is entered."
+msgstr "لن يصل أي تنبيه عنها حتى يُدخل تاريخها."
+
+msgid "Enter the Number"
+msgstr "أدخل الرقم"
+
+msgid "Enter the Date"
+msgstr "أدخل التاريخ"
+
+msgid "ID and Iqama"
+msgstr "الهوية والإقامة"
+
+msgid "One field for both: a national ID starts with 1, and an Iqama with 2."
+msgstr "حقل واحد للاثنين: الهوية الوطنية تبدأ بـ 1، والإقامة تبدأ بـ 2."
+
+msgid "Written on the employee, where the app follows it and alerts HR before it ends."
+msgstr "يُكتب في ملف الموظف، حيث يتابعه التطبيق وينبّه الموارد البشرية قبل انتهائه."
+
+#, python-brace-format
+msgid "The Iqama ended on {0}."
+msgstr "انتهت الإقامة في {0}."
+
+#, python-brace-format
+msgid "The Iqama ends on {0} ({1} days left). Renew it."
+msgstr "تنتهي الإقامة في {0} (باقي {1} يوم). جدّدها."
+
+#, python-brace-format
+msgid "The employee already has a later Iqama expiry ({0}), so that one stays."
+msgstr "لدى الموظف تاريخ أحدث لانتهاء الإقامة ({0})، لذلك سيبقى كما هو."
+
+msgid "Name on the Salary Slip"
+msgstr "الاسم في قسيمة الراتب"
+
+msgid "Not Paid"
+msgstr "لا يُصرف"
+
+#, python-brace-format
+msgid "{0} {1} is not in this salary"
+msgstr "{0} {1} غير داخل في هذا الراتب"
+
+#, python-brace-format
+msgid "Open the component that should pay it ({0}): its amount is fixed, so what is typed here does not reach it."
+msgstr "افتح المكوّن الذي يُفترض أن يصرفه ({0}): مبلغه ثابت، فلا يصل إليه ما يُكتب هنا."
+
+#, python-brace-format
+msgid "Tick {0}, write {1} in {2}, and save."
+msgstr "فعّل {0}، واكتب {1} في {2}، ثم احفظ."
+
+#, python-brace-format
+msgid "Press {0}. It changes every salary structure it lists, so check the list first."
+msgstr "اضغط {0}. سيغيّر كل هياكل الراتب التي يعرضها، فراجع القائمة أولاً."
+
+msgid "Come back here: the amount shows in the earnings."
+msgstr "ارجع إلى هنا: سيظهر المبلغ ضمن الاستحقاقات."
+
+#, python-brace-format
+msgid "{0} is paid only to whoever meets its condition: {1}"
+msgstr "{0} يُصرف فقط لمن ينطبق عليه شرطه: {1}"
+
+#, python-brace-format
+msgid "No component of {0} reads it. Write {1} in the formula of the one that should pay it."
+msgstr "لا يقرؤه أي مكوّن في {0}. اكتب {1} في معادلة المكوّن الذي يُفترض أن يصرفه."
+
+msgid "Fixed amount: it reads nothing from the table"
+msgstr "مبلغ ثابت: لا يقرأ شيئاً من الجدول"
+
+#, python-brace-format
+msgid "Not in this salary: {0}."
+msgstr "غير داخل في هذا الراتب: {0}."
+
+#, python-brace-format
+msgid "The net salary is {0}."
+msgstr "صافي الراتب {0}."
+
+msgid "Submit the contract anyway?"
+msgstr "هل تريد اعتماد العقد رغم ذلك؟"
+
+#. The button of HRMS on the Salary Component ("Sync {0}" with "Formula"), as the guide names it
+msgid "Sync Formula"
+msgstr "مزامنة صيغة"

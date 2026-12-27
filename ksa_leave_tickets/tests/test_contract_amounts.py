@@ -8,7 +8,8 @@ import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import add_days, add_months, fmt_money, get_first_day, get_last_day, getdate, today
 
-from ksa_leave_tickets.contracts import CONTRACT, plan
+from ksa_leave_tickets.contracts import CONTRACT, plan, salary
+from ksa_leave_tickets.guide import demos
 from ksa_leave_tickets.ksa_end_of_service import calculation as eosb
 from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_employment_contract import (
 	ksa_employment_contract as screen,
@@ -211,6 +212,103 @@ class TestContractAmounts(BaseTestCase):
 		money = lambda amount: fmt_money(amount, currency="SAR")  # noqa: E731
 		self.assertEqual([(x["amount"], x["outside"]) for x in shown["deductions"]], [(money(200), 1)])
 		self.assertEqual((shown["deducted"], shown["net"]), (money(0), money(10000)))
+
+	# ------------------------------------------------------- where each amount goes on the slip
+
+	def structure(self, name, *lines):
+		"""A structure of ``lines``: (component, table, values)."""
+		doc = frappe.copy_doc(frappe.get_doc("Salary Structure", STRUCTURE))
+		doc.update({"name": name, "__newname": name, "docstatus": 0, "earnings": [], "deductions": []})
+		for n, (component, table, values) in enumerate(lines):
+			abbr = f"_KT{n}{len(name)}"
+			if not frappe.db.exists("Salary Component", component):
+				only_calculated = values.get("statistical_component", 0)
+				about = {"type": "Earning" if table == "earnings" else "Deduction", "depends_on_payment_days": 0}
+				ensure_component(component, abbr, statistical_component=only_calculated, **about)
+			formula = {"amount_based_on_formula": 1} if "formula" in values else {}
+			doc.append(table, {"salary_component": component, "abbr": frappe.db.get_value("Salary Component", component, "salary_component_abbr"), **formula, **values})
+		doc.insert()
+		doc.submit()
+		return doc
+
+	def test_a_basic_salary_no_earning_reads_is_said_with_the_component_to_correct(self):
+		"""The figures of the guide's animation: the basic component is a fixed amount of 0."""
+		name = "_KSA Fixed Basic"
+		self.structure(
+			name,
+			("_KSA Zero Basic", "earnings", {"amount": 0}),
+			("_KSA Housing", "earnings", {"formula": HOUSING}),
+			("_KSA Other Pay", "earnings", {"formula": "variable"}),
+			("_KSA Absence", "deductions", {"amount": 0}),
+		)
+		emp = make_employee("2024-01-01").name
+		values = {"salary_structure": name, "base": demos.BASE, "variable": demos.OTHER, "salary_amounts": rows(**{HOUSING: demos.HOUSING})}
+		short, whole = demos.HOUSING + demos.OTHER, demos.BASE + demos.HOUSING + demos.OTHER
+		money = lambda amount: fmt_money(amount, currency="SAR")  # noqa: E731
+		paid_as = lambda amounts: {r.get("amount_field"): r.get("paid_as") for r in amounts}  # noqa: E731
+
+		out = self.on_screen(emp, **values)
+		self.assertEqual(paid_as(out["amounts"]), {"base": "Not Paid", "variable": "_KSA Other Pay", HOUSING: "_KSA Housing"})
+		[missing] = out["salary"]["not_paid"]
+		self.assertEqual((missing["field"], missing["amount"], [c["name"] for c in missing["waiting"]]), ("base", money(demos.BASE), ["_KSA Zero Basic"]))
+		self.assertEqual((out["salary"]["net"], out["salary"]["earnings"][0]["amount"]), (money(short), money(0)))
+		self.assertEqual(len([n for n in out["notes"] if "not paid yet" in n and "base" in n]), 1)
+		draft = make_contract(emp, submit=False, **values)
+		self.assertEqual(paid_as(draft.salary_amounts)["base"], "Not Paid")
+
+		# what the screen tells HR to do: the formula on the component, then Sync Formula of HRMS
+		component = frappe.get_doc("Salary Component", "_KSA Zero Basic")
+		component.update({"amount_based_on_formula": 1, "formula": "base"})
+		component.save()
+		component.update_salary_structures("formula", "base")
+		out = self.on_screen(emp, **values)
+		self.assertEqual((paid_as(out["amounts"])["base"], out["salary"]["not_paid"], out["salary"]["net"]), ("_KSA Zero Basic", [], money(whole)))
+		draft.reload()
+		draft.submit()  # saved before the correction, so it still said Not Paid
+		self.assertEqual(paid_as(draft.salary_amounts)["base"], "_KSA Zero Basic")
+		self.assertEqual(slip(emp).net_pay, whole)
+
+	def test_which_component_pays_an_amount(self):
+		paid_by = lambda structure, **values: {r["amount_field"]: r["paid_as"] for r in salary.rows_for(structure, values)}  # noqa: E731
+		self.assertEqual(paid_by(ALLOWANCES, base=8000), {"base": BASIC, HOUSING: "_KSA Housing"})
+		# fixed amounts: the same basic salary, or their total, is what the structure pays
+		self.structure("_KSA All Fixed", ("_KSA Fixed One", "earnings", {"amount": 3000}), ("_KSA Fixed Two", "earnings", {"amount": 1000}))
+		said = [paid_by("_KSA All Fixed", base=base)["base"] for base in (0, 3000, 4000, 3500)]
+		self.assertEqual(said, ["", "_KSA Fixed One", "_KSA Fixed One, _KSA Fixed Two", "Not Paid"])
+		# a deduction worked out from the basic doesn't pay it, and is where another amount goes
+		self.structure("_KSA Only Deducted", ("_KSA Fixed One", "earnings", {"amount": 1000}), ("_KSA From Basic", "deductions", {"formula": "base * 0.1"}), ("_KSA Loan", "deductions", {"formula": TRANSPORT}))
+		self.assertEqual(paid_by("_KSA Only Deducted", base=8000, **{TRANSPORT: 50}), {"base": "Not Paid", TRANSPORT: "_KSA Loan"})
+		# a component that is only calculated pays nothing itself: the one that reads it does
+		through = self.structure("_KSA Through", ("_KSA Package", "earnings", {"formula": "base", "statistical_component": 1}), ("_KSA Fixed Two", "earnings", {"amount": 10}))
+		self.assertEqual(paid_by(through.name, base=8000)["base"], "Not Paid")
+		self.structure("_KSA Through It", ("_KSA Package", "earnings", {"formula": "base", "statistical_component": 1}), ("_KSA Part", "earnings", {"formula": f"{through.earnings[0].abbr} * 0.6"}))
+		self.assertEqual(paid_by("_KSA Through It", base=8000)["base"], "_KSA Part")
+
+	def test_a_fixed_basic_is_said_when_the_housing_is_a_share_of_the_base(self):
+		"""The housing reads the base, and the basic itself still pays another amount."""
+		waiting = lambda structure, **values: [(x["field"], [c["name"] for c in x["waiting"]]) for x in salary.not_paid(structure, values)]  # noqa: E731
+		share = ("_KSA Housing", "earnings", {"formula": "base * 0.25"})
+		for name, held, says in (("_KSA Zero And Share", 0, "Not Paid"), ("_KSA Other And Share", 3500, "Not Paid"), ("_KSA Same And Share", 3000, "_KSA Basic Fixed")):
+			# the bonus is fixed at 0 too, but the basic is the one to correct
+			self.structure(name, ("_KSA Basic Fixed", "earnings", {"amount": held}), share, ("_KSA Bonus", "earnings", {"amount": 0}))
+			self.assertEqual(salary.rows_for(name, {"base": 3000})[0]["paid_as"], says, name)
+			self.assertEqual(waiting(name, base=3000), [] if says != "Not Paid" else [("base", ["_KSA Basic Fixed"])], name)
+		self.assertEqual(waiting("_KSA Same And Share", base=3000, variable=200), [("variable", ["_KSA Bonus"])])
+		# a package that is divided: every part reads the base
+		self.structure("_KSA Package Parts", ("_KSA Basic Part", "earnings", {"formula": "base * 0.8"}), ("_KSA Housing", "earnings", {"formula": "base * 0.2"}))
+		self.assertEqual(waiting("_KSA Package Parts", base=3000), [])
+
+	def test_an_amount_whose_condition_the_employee_does_not_meet_is_said(self):
+		self.structure(
+			"_KSA With Condition",
+			("_KSA Whole Basic", "earnings", {"formula": "base"}),
+			("_KSA Housing", "earnings", {"formula": HOUSING, "condition": "gender == 'Female'"}),
+		)
+		values = {"salary_structure": "_KSA With Condition", "base": 3000, "salary_amounts": rows(**{HOUSING: 500})}
+		not_paid = lambda gender: self.on_screen(make_employee("2024-01-01", gender=gender).name, **values)["salary"]["not_paid"]  # noqa: E731
+		self.assertEqual(not_paid("Female"), [])
+		[missing] = not_paid("Male")
+		self.assertEqual((missing["field"], [c["condition"] for c in missing["conditions"]], missing["waiting"]), (HOUSING, ["gender == 'Female'"], []))
 
 	def test_the_automatic_insurance_is_shown_on_its_components(self):
 		from ksa_leave_tickets.insurance import AUTOMATIC

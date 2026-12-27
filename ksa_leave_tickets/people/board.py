@@ -140,6 +140,7 @@ def residency(company):
 				"label": _(r.document),
 				"expiry": str(r.expiry),
 				"days_left": r.days_left,
+				"urgent": r.urgent,
 			}
 			for r in shown[:ROWS]
 		],

@@ -4,9 +4,10 @@ cancelling puts the old one back, unless somebody changed it since."""
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import getdate
+from frappe.utils import getdate, today
 
 from ksa_leave_tickets.residency import DOCUMENTS, IQAMA
+from ksa_leave_tickets.residency.documents import check_dates
 
 
 class KSADocumentRenewal(Document):
@@ -14,8 +15,12 @@ class KSADocumentRenewal(Document):
 		if self.document != IQAMA:
 			self.dependent = None
 		self.currency = frappe.get_cached_value("Company", self.company, "default_currency") if self.company else None
+		check_dates([(_(self.document), self.new_expiry)])
 		if self.docstatus == 0:
 			self.old_expiry = self.current(frappe.get_doc("Employee", self.employee))[0]
+			if getdate(self.new_expiry) < getdate(today()):  # allowed: an old renewal, recorded for its cost
+				text = _("The new expiry date has already passed, so the document will still show as Expired.")
+				frappe.msgprint(text, alert=True, indicator="orange")
 		if self.old_expiry and getdate(self.new_expiry) <= getdate(self.old_expiry):
 			frappe.throw(
 				_("The new expiry date must be after the current one ({0}).").format(frappe.format(self.old_expiry, "Date"))

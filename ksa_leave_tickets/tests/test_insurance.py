@@ -134,6 +134,21 @@ class TestInsurance(BaseTestCase):
 		chosen = make_employee(ksa_id_number="2012345679", ksa_nationality_group="GCC Citizen")
 		self.assertEqual(chosen.ksa_nationality_group, "GCC Citizen")
 
+	def test_a_wrong_or_repeated_id_number_is_said_and_still_saved(self):
+		notes = employee.number_notes
+		self.assertEqual([notes("2098765437", "Non-Saudi"), notes("1012345672", "Saudi"), notes("9876", "GCC Citizen")], [[], [], []])
+		self.assertIn("last digit", notes("2098765473", "Non-Saudi")[0])  # two digits swapped
+		for number, group in (("1012345672", "Non-Saudi"), ("20987", ""), ("3098765437", "Saudi")):
+			self.assertIn("10 digits", notes(number, group)[0])
+		first = make_employee(ksa_id_number="2098765437")
+		self.assertEqual(notes("2098765437", "Non-Saudi", first.name), [])  # not a repeat of itself
+		frappe.clear_messages()
+		make_employee(ksa_id_number="2098765437")
+		self.assertIn(first.name, str(frappe.get_message_log()))
+		frappe.db.set_value("Employee", {"ksa_id_number": "2098765437"}, "status", "Left")
+		frappe.db.set_value("Employee", first.name, "status", "Left")
+		self.assertNotIn(first.name, str(notes("2098765437", "Non-Saudi")))
+
 	# --------------------------------------------------------------------------- the salary slip
 
 	def test_the_share_is_added_only_when_the_settings_say_so(self):

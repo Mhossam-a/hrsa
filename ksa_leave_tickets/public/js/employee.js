@@ -57,7 +57,8 @@ frappe.ui.form.on("Employee", {
 	},
 });
 
-// Iqama, work permit, medical insurance, passport: the days left on each, and a button to renew it
+// Iqama, work permit, medical insurance, passport: the days left on each, what to renew now, and a way
+// to the fields that are still empty (the passport ones are ERPNext's own, in another tab)
 frappe.ui.form.on("Employee", {
 	refresh: show_documents,
 	ksa_nationality_group: show_documents,
@@ -69,23 +70,37 @@ function show_documents(frm) {
 	const wrapper = field.$wrapper;
 	frappe.call({ method: "ksa_leave_tickets.residency.documents.for_employee", args: { employee: frm.doc.name } }).then((r) => {
 		const rows = r.message || [];
-		if (!rows.length) {
-			wrapper.html(`<p class="text-muted small">${__("Enter the expiry dates above, and the app warns HR before each one ends.")}</p>`);
-			return;
-		}
 		const esc = frappe.utils.escape_html;
-		const color = { Expired: "red", "Expires Soon": "orange", Valid: "green", "No Date": "gray" };
+		const comma = frappe.utils.is_rtl() ? "، " : ", ";
+		const color = (x) => (x.urgent ? "red" : { "Expires Soon": "orange", Valid: "green" }[x.state] || "gray");
 		const can_renew = frappe.model.can_create("KSA Document Renewal");
-		wrapper.html(`<table class="table table-bordered" style="margin-bottom:12px"><thead><tr>
-				<th>${__("Document")}</th><th>${__("Number")}</th><th>${__("Expiry Date")}</th><th>${__("Days Left")}</th><th>${__("Status")}</th>${can_renew ? '<th style="width:1%"></th>' : ""}
-			</tr></thead><tbody>${rows
-				.map(
-					(x, i) => `<tr><td>${esc(x.label)}${x.dependent ? ` <span class="text-muted">(${esc(x.dependent)})</span>` : ""}</td>
-						<td>${esc(x.number || "")}</td><td>${x.expiry ? esc(frappe.datetime.str_to_user(x.expiry)) : ""}</td><td>${x.days_left == null ? "" : x.days_left}</td>
-						<td><span class="indicator-pill ${color[x.state]}" style="white-space:nowrap">${esc(x.state_label)}</span></td>
-						${can_renew ? `<td><button class="btn btn-default btn-xs" data-renew="${i}">${__("Renew")}</button></td>` : ""}</tr>`
-				)
-				.join("")}</tbody></table>`);
+		const button = (data, text) => `<button class="btn btn-default btn-xs" style="white-space:nowrap" ${data}>${text}</button>`;
+		// an employee can open their own record, and only read it
+		const go = (to, text) => (to && frm.perm[0]?.write ? button(`data-go="${esc(to)}"`, text) : "");
+		const left = (x) =>
+			x.days_left < 0 ? __("Expired {0} days ago", [-x.days_left]) : x.days_left === 0 ? __("Ends today") : __("{0} days left", [x.days_left]);
+		const name = (x) => esc(x.label) + (x.dependent ? ` (${esc(x.dependent)})` : "");
+		const line = (tone, title, text) =>
+			`<div class="small" style="margin-bottom:8px;padding:8px 12px;border-inline-start:3px solid var(--${tone}-500);background:var(--subtle-fg)"><b>${title}</b> ${text}</div>`;
+
+		const urgent = rows.filter((x) => x.urgent).map((x) => `${name(x)}: ${left(x)}`);
+		const empty = rows.filter((x) => x.state === "No Date").map(name);
+		const says = [];
+		if (!frm.doc.ksa_nationality_group) says.push(line("orange", __("Choose the nationality group."), __("It decides which documents this employee needs.")));
+		if (urgent.length) says.push(line("red", __("Renew now:"), urgent.join(comma)));
+		if (empty.length) says.push(line("gray", __("No date yet:"), `${empty.join(comma)}. ${__("Nobody is alerted about them until a date is entered.")}`));
+
+		const head = [__("Document"), __("Number"), __("Expiry Date"), __("Days Left"), __("Status")].map((x) => `<th>${x}</th>`).join("");
+		const body = rows.map((x, i) => {
+			const number = esc(x.number || "") || go(x.number_field, __("Enter the Number")) || "—";
+			const action = !x.expiry ? go(x.field, __("Enter the Date")) : can_renew ? button(`data-renew="${i}"`, __("Renew")) : "";
+			return `<tr><td>${name(x)}</td><td>${number}</td><td style="white-space:nowrap">${x.expiry ? esc(frappe.datetime.str_to_user(x.expiry)) : "—"}</td>
+				<td>${x.days_left == null ? "—" : x.days_left}</td><td><span class="indicator-pill ${color(x)}" style="white-space:nowrap">${esc(x.state_label)}</span></td><td>${action}</td></tr>`;
+		});
+		const table = `<div style="overflow-x:auto"><table class="table table-bordered" style="margin-bottom:12px;min-width:560px"><thead><tr>${head}<th style="width:1%"></th></tr></thead><tbody>${body.join("")}</tbody></table></div>`;
+		wrapper.html(says.join("") + (rows.length ? table : `<p class="text-muted small">${__("Enter the expiry dates above, and the app warns HR before each one ends.")}</p>`));
+
+		wrapper.find("[data-go]").on("click", (e) => frm.scroll_to_field(e.currentTarget.dataset.go));
 		wrapper.find("[data-renew]").on("click", (e) => {
 			const { document, dependent } = rows[Number(e.currentTarget.dataset.renew)];
 			frappe.new_doc("KSA Document Renewal", { employee: frm.doc.name, document, dependent: dependent || "" });

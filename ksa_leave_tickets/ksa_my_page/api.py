@@ -189,7 +189,7 @@ def documents_card(emp) -> list:
 	doc = frappe.get_doc("Employee", emp.name)
 	rows = [r for r in of_employee(doc, family=doc.get("ksa_dependents")) if r.expiry]
 	return [
-		{"label": _(r.document), "dependent": r.dependent, "expiry": str(r.expiry), "days_left": r.days_left, "state": r.state}
+		{"label": _(r.document), "dependent": r.dependent, "expiry": str(r.expiry), "days_left": r.days_left, "state": r.state, "urgent": r.urgent}
 		for r in sorted(rows, key=lambda r: r.expiry)
 	]
 

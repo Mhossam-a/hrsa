@@ -451,7 +451,7 @@ export const PLAYER_STYLE = `
 .kd-button.kd-off { display: none; }
 .kd-tell.kd-off { transform: translateY(6px); }
 .kd-tell { padding: 8px 13px; border-radius: 9px; font-weight: 500; background: color-mix(in srgb, var(--tint) 14%, transparent); }
-.kd-blue { --tint: var(--blue); } .kd-green { --tint: #2a9d63; } .kd-orange { --tint: #d9861f; }
+.kd-blue { --tint: var(--blue); } .kd-green { --tint: #2a9d63; } .kd-orange { --tint: #d9861f; } .kd-red { --tint: #d64545; }
 .kd-bars { display: grid; gap: 11px; }
 .kd-bars > div > div { display: flex; align-items: center; gap: 11px; }
 .kd-bars i { height: 24px; width: calc(var(--size) * .58); border-radius: 6px; background: var(--blue); transition: width .7s cubic-bezier(.2, .8, .3, 1); }

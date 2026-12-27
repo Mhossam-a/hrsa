@@ -2,7 +2,7 @@
 
 **In short**
 
-1. Enter the expiry dates on the employee, **Saudi HR** tab: Iqama, work permit and medical insurance. The passport has its usual field (**Valid Up To**).
+1. Enter the expiry dates on the employee, **Saudi HR** tab: Iqama, work permit and medical insurance. The passport has its usual field (**Valid Upto** in the **Personal Details** tab).
 2. The system alerts HR by itself before a document ends.
 3. When you renew, click **Renew**: the new date goes to the employee, and the cost and attachment are kept.
 
@@ -18,6 +18,8 @@ Each document is mentioned **only 3 times**: when it enters its alert period, 14
 | **Medical Insurance** | 30 days | |
 | **Passport** | 180 days | Many countries ask for 6 months |
 | **Alert Again Before the End (Days)** | 14 | The second alert |
+
+**Entered a date late?** An Iqama with 3 days left, or one that already ended: you are told the next day, without waiting for the next of the three dates.
 
 They are in **KSA HR Settings**, **Insurance and Residency** tab. Every **HR Manager** is alerted about the employees they may see. With more than 5 documents on one day there is one alert with a link to the report. To get them by email too, use the [Email tab](start.md#email).
 
@@ -37,8 +39,21 @@ The **Dependents** table on the employee has an **Iqama Expiry** for each person
 
 ## Who is followed?
 
-- **A non-Saudi:** Iqama, work permit and passport. A missing date shows as **No Date**.
-- **A Saudi or GCC citizen:** only what you enter a date for.
+- **Everybody, Saudis too:** medical insurance, because it is mandatory for every private-sector employee.
+- **A non-Saudi:** Iqama, work permit and passport as well.
+- Any other date you enter is followed too, such as the passport of a Saudi employee.
+
+On the employee, under the dates, a table shows each document:
+
+| What you see | Meaning |
+|---|---|
+| **Expired** or **Expires Soon** in red | Renew it now: it ended, or has 14 days or less |
+| **Expires Soon** in orange | It entered its alert period |
+| **No Date** | No date, so no alert. Click **Enter the Date** to go straight to the field |
+
+**National ID or Iqama number:** the system warns you, and still saves, when the number looks wrong or belongs to another employee too. **Dates are Gregorian:** a Hijri date is refused.
+
+You can also enter the number and the Iqama date in the [contract](contract.md#contract), and they are written here.
 
 ## The report
 

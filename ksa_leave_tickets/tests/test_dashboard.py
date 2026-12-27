@@ -418,7 +418,8 @@ class TestDashboardAndGuide(BaseTestCase):
 		"""A name in English is one the desk has, so an Arabic desk shows it in Arabic."""
 		with open(os.path.join(APP_DIR, "locale", "ar.po"), encoding="utf-8") as f:
 			known = set(re.findall(r'^msgid "(.+)"$', f.read(), re.M))
-		known |= {"Approve", "Duplicate", "Email", "Submit"}  # Frappe's own
+		known |= {"Approve", "Duplicate", "Email", "Name", "Personal Details", "Submit"}  # of Frappe and ERPNext
+		known |= {"Update Salary Structures"}  # the button of HRMS on the component; Sync Formula is in it
 		component = frappe.get_meta("Salary Component")  # the screen of HRMS the insurance animation fills in
 		known |= {df.label for df in component.fields if df.label} | set(component.get_options("type").split())
 		names = set()
@@ -436,7 +437,7 @@ class TestDashboardAndGuide(BaseTestCase):
 				names.add(value)
 
 		collect(DEMOS)
-		self.assertEqual(names - known, {"HR Alerts", "1xxxxxxxxx"})  # an email account and a number
+		self.assertEqual(names - known, {"HR Alerts", "1xxxxxxxxx", "2xxxxxxxxx"})  # an email account and two numbers
 
 	def test_guide_is_for_hr(self):
 		user = "_ksa_guide_employee@example.com"

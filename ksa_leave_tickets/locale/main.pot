@@ -9008,3 +9008,117 @@ msgstr ""
 #, python-brace-format
 msgid "{0} is outside the total of the salary slip, so it takes nothing from the employee. Choose the component of the employee share here, not the one that shows the company share."
 msgstr ""
+
+msgid "Check the ID number: its last digit does not fit the others, so one of the digits may be wrong."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} ({1}) has the same ID number."
+msgstr ""
+
+#, python-brace-format
+msgid "{0}: {1} looks like a Hijri date. Enter the Gregorian date."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} of {1} ends today ({2})."
+msgstr ""
+
+msgid "The new expiry date has already passed, so the document will still show as Expired."
+msgstr ""
+
+msgid "Document Alerts Sent"
+msgstr ""
+
+msgid "Choose the nationality group."
+msgstr ""
+
+msgid "It decides which documents this employee needs."
+msgstr ""
+
+msgid "Renew now:"
+msgstr ""
+
+msgid "No date yet:"
+msgstr ""
+
+msgid "Nobody is alerted about them until a date is entered."
+msgstr ""
+
+msgid "Enter the Number"
+msgstr ""
+
+msgid "Enter the Date"
+msgstr ""
+
+msgid "ID and Iqama"
+msgstr ""
+
+msgid "One field for both: a national ID starts with 1, and an Iqama with 2."
+msgstr ""
+
+msgid "Written on the employee, where the app follows it and alerts HR before it ends."
+msgstr ""
+
+#, python-brace-format
+msgid "The Iqama ended on {0}."
+msgstr ""
+
+#, python-brace-format
+msgid "The Iqama ends on {0} ({1} days left). Renew it."
+msgstr ""
+
+#, python-brace-format
+msgid "The employee already has a later Iqama expiry ({0}), so that one stays."
+msgstr ""
+
+msgid "Name on the Salary Slip"
+msgstr ""
+
+msgid "Not Paid"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} {1} is not in this salary"
+msgstr ""
+
+#, python-brace-format
+msgid "Open the component that should pay it ({0}): its amount is fixed, so what is typed here does not reach it."
+msgstr ""
+
+#, python-brace-format
+msgid "Tick {0}, write {1} in {2}, and save."
+msgstr ""
+
+#, python-brace-format
+msgid "Press {0}. It changes every salary structure it lists, so check the list first."
+msgstr ""
+
+msgid "Come back here: the amount shows in the earnings."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is paid only to whoever meets its condition: {1}"
+msgstr ""
+
+#, python-brace-format
+msgid "No component of {0} reads it. Write {1} in the formula of the one that should pay it."
+msgstr ""
+
+msgid "Fixed amount: it reads nothing from the table"
+msgstr ""
+
+#, python-brace-format
+msgid "Not in this salary: {0}."
+msgstr ""
+
+#, python-brace-format
+msgid "The net salary is {0}."
+msgstr ""
+
+msgid "Submit the contract anyway?"
+msgstr ""
+
+#. The button of HRMS on the Salary Component ("Sync {0}" with "Formula"), as the guide names it
+msgid "Sync Formula"
+msgstr ""

@@ -4,7 +4,8 @@ IQAMA, WORK_PERMIT, MEDICAL, PASSPORT = "Iqama", "Work Permit", "Medical Insuran
 RENEWAL = "KSA Document Renewal"
 
 # document: the date on the Employee, its number, the days before the alert (KSA HR Settings), and
-# whether it is only for residents. The passport and medical insurance fields are ERPNext's own.
+# whether only residents need it: medical insurance is for every employee of a private company. The
+# passport and the insurance number are ERPNext's own fields.
 DOCUMENTS = {
 	IQAMA: {"expiry": "ksa_iqama_expiry", "number": "ksa_id_number", "days": "iqama_alert_days", "residents": True},
 	WORK_PERMIT: {"expiry": "ksa_work_permit_expiry", "number": None, "days": "work_permit_alert_days", "residents": True},

@@ -36,7 +36,7 @@ frappe.query_reports["KSA Residency and Documents"] = {
 			return `<button class="btn btn-default btn-xs" data-ksa-renew="${frappe.utils.escape_html(about)}">${__("Renew")}</button>`;
 		}
 		value = default_formatter(value, row, column, data);
-		const color = data && { Expired: "red", "Expires Soon": "orange" }[data.state];
+		const color = data && (data.urgent ? "red" : { "Expires Soon": "orange" }[data.state]);
 		if (color && ["days_left", "state_label", "expiry"].includes(column.fieldname)) {
 			return `<span style="color:var(--${color}-600);font-weight:600">${value}</span>`;
 		}
