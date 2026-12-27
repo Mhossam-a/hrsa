@@ -429,6 +429,7 @@ def _safe_eval(code, data):
 
 
 def _period(structure, on_date, company):
+	said = len(frappe.local.message_log)
 	try:
 		from hrms.payroll.doctype.payroll_entry.payroll_entry import get_start_end_dates
 
@@ -437,6 +438,8 @@ def _period(structure, on_date, company):
 	except Exception:
 		from frappe.utils import get_first_day, get_last_day
 
+		# السنة المالية لسه مااتعملتش: الشهر معروف من غيرها، فمفيش داعي لرسالة على الشاشة
+		del frappe.local.message_log[said:]
 		return getdate(get_first_day(on_date)), getdate(get_last_day(on_date))
 
 
@@ -450,7 +453,15 @@ def evaluate_ssa_earnings(ssa_name, employee, company, on_date, trace=None):
 	عشان نعرف ليه مكوّن مش ظاهر في النتيجة."""
 	ssa = frappe.get_doc("Salary Structure Assignment", ssa_name)
 	structure = frappe.get_cached_doc("Salary Structure", ssa.salary_structure)
+	data = formula_data(structure, frappe.get_cached_doc("Employee", employee), ssa.as_dict(), company, on_date)
+	out = {}
+	for row, amount in evaluate_rows(structure, "earnings", data, trace):
+		out[row.salary_component] = flt(out.get(row.salary_component, 0) + amount, 2)
+	return out
 
+
+def formula_data(structure, employee, assignment, company, on_date):
+	"""القيم اللي المعادلات بتقراها. assignment: حقول الـ Assignment (سجل موجود، أو اللي مكتوب في عقد لسه مااتعتمدش)."""
 	data = frappe._dict()
 	for abbr in frappe.get_all("Salary Component", pluck="salary_component_abbr"):
 		if abbr:
@@ -460,15 +471,15 @@ def evaluate_ssa_earnings(ssa_name, employee, company, on_date, trace=None):
 			data.setdefault(df.fieldname, None)
 	# الموظف الأول وبعده الـ Assignment: HRMS بيعمل self.update(ssa) على الـ Salary Slip نفسها فبتكسب على الموظف،
 	# وبدون كده أي حقل custom على الـ Employee اسمه base أو variable (قيمته صفر) كان بيصفّر كل المعادلات
-	data.update(frappe.get_cached_doc("Employee", employee).as_dict())
-	data.update(ssa.as_dict())
+	data.update(employee.as_dict())
+	data.update(assignment)
 	start, end = _period(structure, on_date, company)
 	days = date_diff(end, start) + 1
 	data.update(
 		{
-			"employee": employee,
+			"employee": employee.name,
 			"company": company,
-			"salary_structure": ssa.salary_structure,
+			"salary_structure": structure.name,
 			"payroll_frequency": structure.payroll_frequency,
 			"start_date": start,
 			"end_date": end,
@@ -480,9 +491,13 @@ def evaluate_ssa_earnings(ssa_name, employee, company, on_date, trace=None):
 			"unmarked_days": 0,
 		}
 	)
+	return data
 
-	out = {}
-	for row in structure.get("earnings") or []:
+
+def evaluate_rows(structure, table, data, trace=None):
+	"""[(السطر, المبلغ)] لجدول earnings أو deductions. كل مبلغ بيتكتب في data باختصاره عشان المعادلات اللي بعده."""
+	out = []
+	for row in structure.get(table) or []:
 		condition, formula = _sanitize(row.condition), _sanitize(row.formula)
 		try:
 			if condition and not _safe_eval(condition, data):
@@ -504,7 +519,7 @@ def evaluate_ssa_earnings(ssa_name, employee, company, on_date, trace=None):
 			if trace is not None:
 				trace.append((row.salary_component, _("Statistical Component (not counted in salary)")))
 			continue
-		out[row.salary_component] = flt(out.get(row.salary_component, 0) + amount, 2)
+		out.append((row, amount))
 	return out
 
 

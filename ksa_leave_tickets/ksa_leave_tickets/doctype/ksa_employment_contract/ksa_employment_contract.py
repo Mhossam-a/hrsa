@@ -13,6 +13,7 @@ from ksa_leave_tickets.contracts import current as now
 from ksa_leave_tickets.contracts.apply import apply, undo
 from ksa_leave_tickets.contracts.daily import refresh, status_of
 from ksa_leave_tickets.contracts.plan import build, day, days_text, needs_tax_slab
+from ksa_leave_tickets.contracts.salary import breakdown, rows_for
 
 NEW_HIRE_DAYS = 90
 
@@ -91,11 +92,10 @@ class KSAEmploymentContract(Document):
 			self.income_tax_slab = None
 
 	def list_amounts(self):
-		"""One row for each amount field of the assignment, also when HR adds a field after the draft."""
+		"""The rows this salary structure needs. The basic and the variable have fields of their own too,
+		for the imports, the lists and the reports: what is typed in the table is written there."""
 		amounts = now.amounts_in(self, now.assignment_on(self.employee, self.effective_from or today()))
-		rows = now.amount_rows(amounts)
-		if [r.amount_field for r in self.get("salary_amounts") or []] != [r["amount_field"] for r in rows]:
-			self.set("salary_amounts", rows)
+		self.set("salary_amounts", rows_for(self.salary_structure, {"base": self.base, "variable": self.variable, **amounts}))
 
 	def validate_dates(self):
 		self.probation_end = (
@@ -221,7 +221,7 @@ def preview(doc: str | dict):
 	doc = frappe.get_doc({**values, "doctype": "KSA Employment Contract"})
 	doc.docstatus = 0
 	if not doc.employee or not doc.start_date:
-		return {"rows": [], "problems": [], "notes": []}
+		return {"rows": [], "problems": [], "notes": [], "amounts": None, "salary": None}
 	doc.set_employee()
 	doc.follow_previous()
 	doc.effective_from = doc.effective_from or doc.start_date
@@ -233,6 +233,8 @@ def preview(doc: str | dict):
 		],
 		"problems": plan.problems,
 		"notes": plan.notes,
+		"amounts": [{f: r.get(f) for f in ("amount_field", "amount_name", "amount")} for r in doc.salary_amounts],
+		"salary": breakdown(doc) if doc.salary_structure else None,
 	}
 
 
@@ -260,7 +262,7 @@ def result(name: str):
 			}
 		)
 	after = now.next_contract(name)
-	return {"rows": rows, "next": after and after.name}
+	return {"rows": rows, "next": after and after.name, "salary": breakdown(doc) if doc.salary_structure else None}
 
 
 @frappe.whitelist()

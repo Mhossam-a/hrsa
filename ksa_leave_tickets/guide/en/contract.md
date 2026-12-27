@@ -49,7 +49,11 @@ The date on which the salary, leave, shift and holidays start.
 
 ## Housing, transport and other amounts
 
-If you added amount fields to the **Salary Structure Assignment** (with **Customize Form**), they appear by themselves in the contract under the salary, in the **Allowances and Other Amounts** table: one line for each field, and you only type the amount.
+Everything you type is in one table, **Salary Amounts**, and it follows the **Salary Structure**: the basic, and every amount the formulas of that structure read. Choose another structure and the lines change with it.
+
+Under the table you see the salary of a full month: the **earnings**, the **deductions** (GOSI included) and the **net**. They are read only, because the structure calculates them.
+
+The amounts are fields you added to the **Salary Structure Assignment** (with **Customize Form**).
 
 - On submission the amounts are written to the new Salary Structure Assignment.
 - They are filled with what the employee has now, also in a renewal. Changing one amount makes a new salary assignment.
@@ -62,7 +66,7 @@ If you added amount fields to the **Salary Structure Assignment** (with **Custom
 | Only the amount you type | `housing_amount` |
 | **Sometimes an amount, sometimes a share:** the amount when you type one, and 25% of the basic when it is zero | `housing_amount or base * 0.25` |
 
-If you type an amount and no formula reads it, the review table says so **before** you submit.
+A field that no formula of the structure reads is not in the table. The line under the net salary names it, and if it holds an amount, the review table says so **before** you submit.
 
 When housing is a separate amount, set **Monthly Wage Comes From** = **Gratuity Rule Components** in the **Salary** tab, so the leave wage includes housing and not only the basic ([explained here](salary.md#wage)).
 

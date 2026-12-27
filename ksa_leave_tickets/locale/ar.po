@@ -3571,8 +3571,8 @@ msgstr "الأجر الخاضع"
 
 #. Label of a Table MultiSelect field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:552
-msgid "Insured Wage: Basic and Housing"
-msgstr "الأجر الخاضع: الأساسي والسكن"
+msgid "Components GOSI Is Calculated On"
+msgstr "المكوّنات التي تُحسب عليها التأمينات"
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:236
 #, python-brace-format
@@ -7336,11 +7336,11 @@ msgstr "القاعدة مضبوطة على «الشريحة الحالية». م
 msgid "The salary changes inside a month. HRMS pays that whole month with the old salary, and the new one from the next month."
 msgstr "الراتب يتغير في وسط الشهر، والنظام يصرف الشهر كله بالراتب القديم، ويبدأ الجديد من الشهر التالي."
 
-#. Description of the 'Insured Wage: Basic and Housing' (Table MultiSelect)
+#. Description of the 'Components GOSI Is Calculated On' (Table MultiSelect)
 #. field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:554
-msgid "The salary components counted by GOSI. Normally the basic salary and the housing allowance."
-msgstr "مكوّنات الراتب الخاضعة للتأمينات. عادةً الراتب الأساسي وبدل السكن."
+msgid "Choose every earning GOSI counts, one after the other. Normally the basic salary and the housing allowance."
+msgstr "اختر كل الاستحقاقات الخاضعة للتأمينات، واحداً بعد الآخر. عادةً الراتب الأساسي وبدل السكن."
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:514
 #, python-brace-format
@@ -9106,12 +9106,6 @@ msgstr "مبلغ راتب في العقد"
 msgid "One amount of the salary in a contract: a field HR added to the Salary Structure Assignment (housing, transport, ...)."
 msgstr "مبلغ واحد من راتب العقد: حقل أضافته الموارد البشرية إلى تعيين هيكل الراتب (السكن، النقل، ...)."
 
-msgid "Allowances and Other Amounts"
-msgstr "البدلات والمبالغ الأخرى"
-
-msgid "The amounts you added to the Salary Structure Assignment. The formula of a component reads its amount by the field name."
-msgstr "المبالغ التي أضفتها إلى تعيين هيكل الراتب. معادلة البند تقرأ مبلغه باسم الحقل."
-
 msgid "{0} is not paid yet: no formula in {1} reads it. Write {2} in the formula of its component."
 msgstr "{0} لن يُصرف بعد: لا توجد معادلة في {1} تقرؤه. اكتب {2} في معادلة البند الخاص به."
 
@@ -9186,3 +9180,58 @@ msgstr "أُرسلت إلى {0}. راجع البريد الوارد ومجلد �
 
 msgid "Monthly Amount"
 msgstr "المبلغ الشهري"
+
+#. Action of the KSA Ticket Request workflow
+#: ksa_leave_tickets/setup/install.py
+msgid "Send for Approval"
+msgstr "إرسال للموافقة"
+
+#. Action of the KSA Ticket Request workflow
+#: ksa_leave_tickets/setup/install.py
+msgid "Mark Issued"
+msgstr "تسجيل الإصدار"
+
+msgid "Salary Amounts"
+msgstr "مبالغ الراتب"
+
+msgid "The amounts this Salary Structure needs. Choose another structure and the rows follow it."
+msgstr "المبالغ التي يحتاجها هيكل الراتب المختار. عند اختيار هيكل آخر تتغير الصفوف تبعاً له."
+
+msgid "Earnings and Deductions"
+msgstr "الاستحقاقات والاستقطاعات"
+
+msgid "Earnings"
+msgstr "الاستحقاقات"
+
+msgid "Deductions"
+msgstr "الاستقطاعات"
+
+msgid "Total Earnings"
+msgstr "إجمالي الاستحقاقات"
+
+msgid "Total Deductions"
+msgstr "إجمالي الاستقطاعات"
+
+msgid "Net Salary"
+msgstr "صافي الراتب"
+
+msgid "Fixed amount"
+msgstr "مبلغ ثابت"
+
+msgid "Nothing"
+msgstr "لا يوجد"
+
+msgid "Added automatically"
+msgstr "تُضاف تلقائياً"
+
+msgid "Calculated in the salary slip"
+msgstr "تُحسب في قسيمة الراتب"
+
+msgid "The salary can't be calculated"
+msgstr "تعذّر حساب الراتب"
+
+msgid "A full month without absence or additional salaries. The salary slip calculates the same way."
+msgstr "شهر كامل بدون غياب ولا رواتب إضافية. قسيمة الراتب تحسب بالطريقة نفسها."
+
+msgid "Not used by this structure: {0}. To pay one, write its field name in the formula of its component."
+msgstr "غير مستخدم في هذا الهيكل: {0}. لصرف أي منها، اكتب اسم الحقل في معادلة المكوّن الخاص به."

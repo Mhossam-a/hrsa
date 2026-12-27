@@ -4,8 +4,6 @@
 what happens; ``problems`` stop the submission, ``notes`` only inform. A part left empty in the
 contract is not touched."""
 
-import re
-
 import frappe
 from frappe import _
 from frappe.utils import add_days, add_years, cint, flt, fmt_money, get_first_day, getdate, today
@@ -23,6 +21,7 @@ from ksa_leave_tickets.contracts import (
 	RENEWAL,
 )
 from ksa_leave_tickets.contracts import current as now
+from ksa_leave_tickets.contracts.salary import formulas_of, is_read
 from ksa_leave_tickets.tickets.entitlements import covered, fare_for, summarize
 
 
@@ -185,16 +184,11 @@ def first_paid_day(emp, on):
 
 def amount_notes(structure, amounts, plan):
 	"""An amount reaches the salary slip only through a formula, so say it when none reads it."""
-	rows = frappe.get_all(
-		"Salary Detail",
-		filters={"parent": structure, "parenttype": "Salary Structure"},
-		fields=["condition", "formula", "amount_based_on_formula"],
-	)
-	formulas = " ".join(f"{r.condition or ''} {r.formula or '' if r.amount_based_on_formula else ''}" for r in rows)
+	formulas = formulas_of(structure)
 	for df in now.amount_fields():
 		if not amounts[df.fieldname]:
 			continue
-		if not re.search(rf"\b{re.escape(df.fieldname)}\b", formulas):
+		if not is_read(df.fieldname, formulas):
 			plan.notes.append(
 				_("{0} is not paid yet: no formula in {1} reads it. Write {2} in the formula of its component.").format(
 					_(df.label), structure, df.fieldname

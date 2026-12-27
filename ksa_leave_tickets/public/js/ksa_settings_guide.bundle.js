@@ -2,6 +2,7 @@
 // section that opens on a click. Links and the page's address open the right tab and section.
 import { icon } from "./my_page/icons.js";
 import { has_margins } from "./my_page/page.js";
+import { Player, PLAYER_STYLE } from "./settings_guide/player.js";
 
 const esc = (text) => frappe.utils.escape_html(String(text == null ? "" : text));
 const WORDS = {
@@ -21,7 +22,7 @@ frappe.ksa_settings_guide = class SettingsGuide {
 	constructor(page) {
 		this.page = page;
 		const style = document.createElement("style");
-		style.textContent = STYLE;
+		style.textContent = STYLE + PLAYER_STYLE;
 		this.box = document.createElement("div");
 		this.box.className = has_margins(page) ? "kg" : "kg kg-flush";
 		page.main[0].append(style, this.box);
@@ -98,12 +99,18 @@ frappe.ksa_settings_guide = class SettingsGuide {
 			wrap.append(table);
 		}
 		for (const link of panel.querySelectorAll('a[href^="http"]')) Object.assign(link, { target: "_blank", rel: "noopener" });
+		for (const demo of topic.demos) {
+			const { box } = new Player(demo, this.lang);
+			const card = demo.section && panel.querySelector(`details[data-anchors~="${demo.section}"] > .kg-text`);
+			if (card) card.prepend(box);
+			else lead.after(box);
+		}
 		const cards = [...panel.querySelectorAll("details")];
 		if (cards.length > 2) {
 			const all = document.createElement("button");
 			all.className = "kg-all";
 			all.textContent = this.words.all;
-			lead.after(all);
+			cards[0].before(all);
 		}
 		if (cards.length) cards[0].open = true;
 	}

@@ -10,6 +10,7 @@ import frappe
 from ksa_leave_tickets import dashboard
 from ksa_leave_tickets.accrual import engine
 from ksa_leave_tickets.guide import TOPICS, get_guide
+from ksa_leave_tickets.guide.demos import DEMOS
 from ksa_leave_tickets.guide import topic as guide_topic
 from ksa_leave_tickets.ksa_leave_tickets.dashboard_chart_source.ksa_status_breakdown.ksa_status_breakdown import (
 	get as status_breakdown,
@@ -321,6 +322,69 @@ class TestDashboardAndGuide(BaseTestCase):
 			self.assertIn(f'<strong title="HR Manager">{frappe._("HR Manager", "ar")}</strong>', html)
 		with patch.object(frappe.local, "lang", "en"):
 			self.assertIn("<strong>HR Manager</strong>", guide_topic("contract", "ar")["html"])
+
+	def test_guide_animations_are_complete(self):
+		"""What a step touches is on the screen it happens on, in both languages."""
+		self.assertTrue(set(DEMOS) <= set(TOPICS))
+		shapes = []
+		for lang in ("ar", "en"):
+			shape = []
+			for topic in get_guide(lang)["topics"]:
+				for demo in topic["demos"]:
+					if demo.get("section"):
+						self.assertIn(f'id="{demo["section"]}"', topic["html"])
+					ids = {name: self.blocks_of(screen) for name, screen in demo["screens"].items()}
+					used, now = set(), None
+					for step in demo["steps"]:
+						now = step.get("screen", now)
+						used.add(now)
+						touched = [step["at"]] if "at" in step else []
+						for key in ("put", "show", "hide", "mark"):
+							touched += list(step.get(key, []))
+						self.assertTrue(set(touched) <= set(ids[now]), (demo["title"], now, touched))
+						for block, value in step.get("put", {}).items():
+							self.assertEqual(isinstance(value, int), ids[now][block] == "tick", block)
+						self.assertTrue(step["say"])
+						self.assertNotIn("**", step["say"])
+						self.assertEqual(bool(re.search("[\u0621-\u064a]", step["say"])), lang == "ar", step["say"])
+					self.assertEqual(used, set(ids))  # no screen that nobody sees
+					shape.append((topic["name"], len(demo["steps"]), ids))
+			shapes.append(shape)
+		self.assertEqual(shapes[0], shapes[1])
+		self.assertGreaterEqual(len(shapes[0]), 9)
+
+	def blocks_of(self, screen):
+		found = [(button["id"], "button") for button in screen.get("buttons", [])]
+		for block in screen["blocks"]:
+			if "id" in block:
+				found.append((block["id"], block["kind"]))
+			for part in [*block.get("rows", []), *block.get("items", []), *block.get("points", [])]:
+				found.append((part["id"], "part"))
+				found += [(cell["id"], "cell") for cell in part.get("cells", []) if isinstance(cell, dict)]
+		self.assertEqual(len(found), len(dict(found)), screen["title"])
+		return dict(found)
+
+	def test_guide_animations_name_what_is_on_the_screen(self):
+		"""A name in English is one the desk has, so an Arabic desk shows it in Arabic."""
+		with open(os.path.join(APP_DIR, "locale", "ar.po"), encoding="utf-8") as f:
+			known = set(re.findall(r'^msgid "(.+)"$', f.read(), re.M))
+		known |= {"Approve", "Email", "Submit"}  # Frappe's own
+		names = set()
+
+		def collect(value, key=None):
+			if isinstance(value, tuple):
+				names.update(name for text in value for name in re.findall(r"\*\*(.+?)\*\*", text))
+			elif isinstance(value, dict):
+				for k, v in value.items():
+					collect(v, "value" if key == "put" else k)
+			elif isinstance(value, list):
+				for v in value:
+					collect(v, key)
+			elif isinstance(value, str) and key in ("title", "label", "value", "text", "head", "cells") and re.search("[A-Za-z]{3}", value):
+				names.add(value)
+
+		collect(DEMOS)
+		self.assertEqual(names - known, {"HR Alerts", "1xxxxxxxxx"})  # an email account and a number
 
 	def test_guide_is_for_hr(self):
 		user = "_ksa_guide_employee@example.com"

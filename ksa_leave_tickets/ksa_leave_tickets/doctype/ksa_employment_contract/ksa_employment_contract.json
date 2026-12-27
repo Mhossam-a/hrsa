@@ -31,15 +31,16 @@
   "renewal_no",
   "salary_section",
   "salary_structure",
-  "income_tax_slab",
   "column_break_4",
+  "income_tax_slab",
   "base",
-  "column_break_5",
   "variable",
   "currency",
   "needs_tax_slab",
   "amounts_section",
   "salary_amounts",
+  "breakdown_section",
+  "salary_html",
   "leave_section",
   "leave_category",
   "column_break_6",
@@ -245,6 +246,10 @@
    "options": "Salary Structure"
   },
   {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
    "depends_on": "needs_tax_slab",
    "fieldname": "income_tax_slab",
    "fieldtype": "Link",
@@ -252,28 +257,20 @@
    "options": "Income Tax Slab"
   },
   {
-   "fieldname": "column_break_4",
-   "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "salary_structure",
    "fieldname": "base",
    "fieldtype": "Currency",
    "label": "Basic Salary (Base)",
    "non_negative": 1,
-   "options": "currency"
+   "options": "currency",
+   "hidden": 1
   },
   {
-   "fieldname": "column_break_5",
-   "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "salary_structure",
    "fieldname": "variable",
    "fieldtype": "Currency",
    "label": "Variable",
    "non_negative": 1,
-   "options": "currency"
+   "options": "currency",
+   "hidden": 1
   },
   {
    "fetch_from": "salary_structure.currency",
@@ -293,17 +290,28 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.salary_structure && (doc.salary_amounts || []).length",
+   "depends_on": "eval:doc.salary_structure",
    "fieldname": "amounts_section",
    "fieldtype": "Section Break",
    "hide_border": 1
   },
   {
-   "description": "The amounts you added to the Salary Structure Assignment. The formula of a component reads its amount by the field name.",
+   "description": "The amounts this Salary Structure needs. Choose another structure and the rows follow it.",
    "fieldname": "salary_amounts",
    "fieldtype": "Table",
-   "label": "Allowances and Other Amounts",
+   "label": "Salary Amounts",
    "options": "KSA Contract Salary Amount"
+  },
+  {
+   "depends_on": "eval:doc.salary_structure",
+   "fieldname": "breakdown_section",
+   "fieldtype": "Section Break",
+   "hide_border": 1
+  },
+  {
+   "fieldname": "salary_html",
+   "fieldtype": "HTML",
+   "label": "Earnings and Deductions"
   },
   {
    "fieldname": "leave_section",
@@ -492,7 +500,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-27 12:00:00.000000",
+ "modified": "2026-12-27 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Employment Contract",
