@@ -17,6 +17,7 @@ One screen instead of five or six: write the employee's terms once and, when you
 
 | In the contract | What the submission does |
 |---|---|
+| **National ID or Iqama Number**, and **Iqama Expiry** for a non-Saudi | Both are written on the Employee, and the [alerts](residency.md#residency) work on them |
 | **From / To**, notice and probation | Contract End Date, Notice (days) and Confirmation Date on the Employee |
 | **Salary Structure**, basic salary and [other amounts](#salary-amounts) | A new Salary Structure Assignment |
 | **Leave Category** | A new row in the employee's leave categories from the Apply From date |
@@ -51,6 +52,8 @@ The date on which the salary, leave, shift and holidays start.
 
 Everything you type is in one table, **Salary Amounts**, and it follows the **Salary Structure**: the basic, and every amount the formulas of that structure read. Choose another structure and the lines change with it.
 
+The **Name on the Salary Slip** column tells you under which name each amount is paid. **Not Paid** in red means that the amount is in the contract but never reaches the employee ([how to fix it](#not-paid)).
+
 Under the table you see the salary of a full month: the **earnings**, the **deductions** (GOSI included) and the **net**. They are read only, because the structure calculates them.
 
 The amounts are fields you added to the **Salary Structure Assignment** (with **Customize Form**).
@@ -66,9 +69,24 @@ The amounts are fields you added to the **Salary Structure Assignment** (with **
 | Only the amount you type | `housing_amount` |
 | **Sometimes an amount, sometimes a share:** the amount when you type one, and 25% of the basic when it is zero | `housing_amount or base * 0.25` |
 
-A field that no formula of the structure reads is not in the table. The line under the net salary names it, and if it holds an amount, the review table says so **before** you submit.
+A field that no formula of the structure reads is not in the table, and the line under the net salary names it. If it holds an amount, it is shown with **Not Paid**.
 
 When housing is a separate amount, set **Monthly Wage Comes From** = **Gratuity Rule Components** in the **Salary** tab, so the leave wage includes housing and not only the basic ([explained here](salary.md#wage)).
+
+<a id="not-paid"></a>
+
+## Not Paid next to an amount?
+
+No component of the salary structure takes that amount. The usual case: the basic salary is in the contract, and the basic component of the structure is a **fixed amount of zero**, so the net salary holds only the allowances.
+
+1. Open the basic **Salary Component**. Its link is in the red box under the table.
+2. Tick **Amount based on formula**, write `base` in **Formula**, and save. If another amount is missing, write the name of its field instead of `base`.
+3. Click **Update Salary Structures**, then **Sync Formula**. **Check the list first:** the formula is written into every structure that has this component, submitted ones too, and changes the pay of everybody on them.
+4. Go back to the contract: the basic is in the earnings now, and the net salary is right.
+
+**The net did not change?** Your HRMS version is old. **Duplicate** the structure, fix the line in the copy, submit it, and choose it in the contract.
+
+If you submit while an amount is still missing, the system tells you the net salary and asks first.
 
 ## Renew and Change Terms
 

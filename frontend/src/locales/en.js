@@ -43,7 +43,7 @@ export default {
 
 	// payslips
 	"pay.total_year": "Net pay in {y}", "pay.count": "{n} payslips", "pay.none": "No payslips yet", "pay.none_hint": "Published payslips will appear here.",
-	"pay.net": "Net pay", "pay.earnings": "Earnings", "pay.deductions": "Deductions", "pay.payment_days": "Payment days", "pay.lwp": "Leave without pay",
+	"pay.net": "Net pay", "pay.earnings": "Earnings", "pay.deductions": "Deductions", "pay.outside": "Shown only, not in the total", "pay.payment_days": "Payment days", "pay.lwp": "Leave without pay",
 	"pay.structure": "Salary structure", "pay.posting": "Posted on", "pay.download": "Download PDF",
 
 	// custody

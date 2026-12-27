@@ -43,6 +43,7 @@
 | A settlement's days look wrong | Leaves or unpaid days changed after it was saved | Save the draft again (it recalculates), or cancel and amend a submitted one |
 | An employee is not counted in the insurance | No nationality group, a GCC citizen without rates, or no basic and housing | The Needs Attention column of the insurance report says what is missing for each one |
 | The share in the salary slip is not the report's | An old formula in the structure, or another registered wage | Correct the formula, or enter Wage Registered at GOSI on the employee |
+| The net salary in the contract is short | The basic component of the salary structure is a fixed amount, and does not read what you typed in the contract | The steps are in [Not Paid](contract.md#not-paid) |
 | No alert about an Iqama | No date entered, alert days = 0, or the scheduler is off | Open the residency report on No Date, and check the alert days |
 | The employee requested a ticket alone and the family's tickets are gone | The policy does not let the family travel separately | Turn on Family Can Travel Separately in the policy: their tickets are available again if the entitlement has not expired |
 

@@ -8,11 +8,12 @@
  "field_order": [
   "amount_name",
   "amount",
+  "paid_as",
   "amount_field"
  ],
  "fields": [
   {
-   "columns": 6,
+   "columns": 4,
    "fieldname": "amount_name",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -20,12 +21,22 @@
    "read_only": 1
   },
   {
-   "columns": 4,
+   "columns": 3,
    "fieldname": "amount",
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Monthly Amount",
    "precision": "2"
+  },
+  {
+   "columns": 3,
+   "fieldname": "paid_as",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name on the Salary Slip",
+   "length": 500,
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "amount_field",
@@ -40,7 +51,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-27 12:00:00.000000",
+ "modified": "2026-12-27 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Contract Salary Amount",

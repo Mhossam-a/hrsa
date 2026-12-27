@@ -17,6 +17,11 @@
   "previous_contract",
   "date_of_joining",
   "status",
+  "identity_section",
+  "id_number",
+  "column_break_11",
+  "iqama_expiry",
+  "nationality_group",
   "period_section",
   "contract_type",
   "start_date",
@@ -153,6 +158,38 @@
    "label": "Status",
    "no_copy": 1,
    "options": "Draft\nNot Started\nActive\nEnded\nReplaced\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "identity_section",
+   "fieldtype": "Section Break",
+   "label": "ID and Iqama"
+  },
+  {
+   "description": "One field for both: a national ID starts with 1, and an Iqama with 2.",
+   "fieldname": "id_number",
+   "fieldtype": "Data",
+   "label": "National ID or Iqama Number",
+   "length": 20
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:!(doc.id_number || '').startsWith('1') && !['Saudi', 'GCC Citizen'].includes(doc.nationality_group)",
+   "description": "Written on the employee, where the app follows it and alerts HR before it ends.",
+   "fieldname": "iqama_expiry",
+   "fieldtype": "Date",
+   "label": "Iqama Expiry"
+  },
+  {
+   "fieldname": "nationality_group",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Nationality Group",
+   "length": 20,
+   "print_hide": 1,
    "read_only": 1
   },
   {
@@ -500,7 +537,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-27 18:00:00.000000",
+ "modified": "2026-12-27 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Employment Contract",

@@ -6,7 +6,7 @@ contract is not touched."""
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, add_years, cint, flt, fmt_money, get_first_day, getdate, today
+from frappe.utils import add_days, add_years, cint, date_diff, flt, fmt_money, get_first_day, getdate, today
 
 from ksa_leave_tickets import ksa_law
 from ksa_leave_tickets.accrual import calc
@@ -21,7 +21,10 @@ from ksa_leave_tickets.contracts import (
 	RENEWAL,
 )
 from ksa_leave_tickets.contracts import current as now
-from ksa_leave_tickets.contracts.salary import formulas_of, is_read
+from ksa_leave_tickets.contracts.salary import NOT_PAID, rows_for
+from ksa_leave_tickets.insurance.employee import number_notes
+from ksa_leave_tickets.residency import EXPIRED, IQAMA, SOON
+from ksa_leave_tickets.residency.documents import followed, state_of
 from ksa_leave_tickets.tickets.entitlements import covered, fare_for, summarize
 
 
@@ -152,6 +155,51 @@ def dates(doc, emp, plan):
 		)
 
 
+# --------------------------------------------------------------------------------- ID and Iqama
+
+
+def identity(doc, emp, plan):
+	"""Kept on the Employee with the other documents, so they are written at once too."""
+	number = (doc.id_number or "").strip()
+	if number:
+		old = emp.get("ksa_id_number") or ""
+		add(
+			plan,
+			"identity",
+			employee_label(emp, "ksa_id_number"),
+			old,
+			number,
+			action=_("Updates the employee") if number != old else None,
+			kind="employee",
+			values={"ksa_id_number": number},
+		)
+		if number != old:
+			plan.notes += number_notes(number, emp.get("ksa_nationality_group"), emp.name)
+	if not doc.iqama_expiry:
+		return
+	end = getdate(doc.iqama_expiry)
+	old = getdate(emp.ksa_iqama_expiry) if emp.get("ksa_iqama_expiry") else None
+	renewed = bool(old and old > end)  # after this draft was filled in
+	add(
+		plan,
+		"identity",
+		employee_label(emp, "ksa_iqama_expiry"),
+		day(old),
+		day(end),
+		action=None if renewed or old == end else _("Updates the employee"),
+		note=_("The employee already has a later Iqama expiry ({0}), so that one stays.").format(day(old)) if renewed else None,
+		kind="employee",
+		values={"ksa_iqama_expiry": str(end)},
+	)
+	days = followed().get(IQAMA)
+	if days and not renewed:
+		state = state_of(end, days)
+		if state == EXPIRED:
+			plan.notes.append(_("The Iqama ended on {0}.").format(day(end)))
+		elif state == SOON:
+			plan.notes.append(_("The Iqama ends on {0} ({1} days left). Renew it.").format(day(end), date_diff(end, today())))
+
+
 # ----------------------------------------------------------------------------------------- salary
 
 
@@ -184,16 +232,16 @@ def first_paid_day(emp, on):
 
 def amount_notes(structure, amounts, plan):
 	"""An amount reaches the salary slip only through a formula, so say it when none reads it."""
-	formulas = formulas_of(structure)
+	for row in rows_for(structure, amounts):
+		if row["paid_as"] == NOT_PAID:
+			plan.notes.append(
+				_("{0} is not paid yet: no component of {1} pays it. Write {2} in the formula of its component.").format(
+					row["amount_name"], structure, row["amount_field"]
+				)
+			)
 	for df in now.amount_fields():
 		if not amounts[df.fieldname]:
 			continue
-		if not is_read(df.fieldname, formulas):
-			plan.notes.append(
-				_("{0} is not paid yet: no formula in {1} reads it. Write {2} in the formula of its component.").format(
-					_(df.label), structure, df.fieldname
-				)
-			)
 		for doctype in ("Employee", "Salary Slip"):
 			if frappe.get_meta(doctype).has_field(df.fieldname):
 				plan.notes.append(
@@ -252,7 +300,7 @@ def salary(doc, emp, plan):
 		)
 	if not flt(doc.base):
 		plan.notes.append(_("The basic salary is 0. This is right only if the structure has fixed amounts."))
-	amount_notes(doc.salary_structure, amounts, plan)
+	amount_notes(doc.salary_structure, {"base": doc.base, "variable": doc.variable, **amounts}, plan)
 	later = frappe.db.get_value(
 		now.ASSIGNMENT,
 		{"employee": doc.employee, "docstatus": 1, "from_date": (">", on)},
@@ -579,6 +627,7 @@ def open_ended_state(doc):
 
 
 PARTS = {
+	"identity": identity,
 	"dates": dates,
 	"salary": salary,
 	"leave": leave_category,

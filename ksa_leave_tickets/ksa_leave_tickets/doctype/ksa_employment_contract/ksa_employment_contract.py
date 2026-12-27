@@ -14,8 +14,12 @@ from ksa_leave_tickets.contracts.apply import apply, undo
 from ksa_leave_tickets.contracts.daily import refresh, status_of
 from ksa_leave_tickets.contracts.plan import build, day, days_text, needs_tax_slab
 from ksa_leave_tickets.contracts.salary import breakdown, rows_for
+from ksa_leave_tickets.insurance import GCC, SAUDI
+from ksa_leave_tickets.residency import IQAMA
+from ksa_leave_tickets.residency.documents import check_dates
 
 NEW_HIRE_DAYS = 90
+AMOUNT_FIELDS = ("amount_field", "amount_name", "amount", "paid_as")
 
 
 class KSAEmploymentContract(Document):
@@ -29,6 +33,7 @@ class KSAEmploymentContract(Document):
 		self.status = status_of(self)
 
 	def before_submit(self):
+		self.name_on_the_slip()  # the structure may be corrected after the draft was saved
 		apply(self)
 		if self.contract_action != NEW:
 			frappe.msgprint(_("Contract {0} is replaced from {1}.").format(self.previous_contract, day(self.effective_from)), alert=True)
@@ -53,7 +58,10 @@ class KSAEmploymentContract(Document):
 	def set_employee(self):
 		"""Always from the employee, so an import or an old draft never carries another company."""
 		emp = frappe.db.get_value(
-			"Employee", self.employee, ["employee_name", "company", "department", "designation", "date_of_joining"], as_dict=True
+			"Employee",
+			self.employee,
+			["employee_name", "company", "department", "designation", "date_of_joining", "ksa_nationality_group as nationality_group"],
+			as_dict=True,
 		)
 		self.update(emp or {})
 
@@ -73,6 +81,9 @@ class KSAEmploymentContract(Document):
 		"""Hidden fields must not keep a value the reader can't see, nor a copy what the original did."""
 		self.changes = []
 		self.waiting_from = self.end_alert_on = self.probation_alert_on = None
+		self.id_number = (self.id_number or "").strip() or None
+		if self.nationality_group in (SAUDI, GCC) or (self.id_number or "").startswith("1"):
+			self.iqama_expiry = None
 		if self.contract_type == OPEN:
 			self.end_date = None
 		if self.tickets_for != FAMILY:
@@ -97,7 +108,14 @@ class KSAEmploymentContract(Document):
 		amounts = now.amounts_in(self, now.assignment_on(self.employee, self.effective_from or today()))
 		self.set("salary_amounts", rows_for(self.salary_structure, {"base": self.base, "variable": self.variable, **amounts}))
 
+	def name_on_the_slip(self):
+		values = {r.amount_field: r.amount for r in self.salary_amounts}
+		names = {r["amount_field"]: r["paid_as"] for r in rows_for(self.salary_structure, values)}
+		for row in self.salary_amounts:
+			row.paid_as = names.get(row.amount_field, row.paid_as)
+
 	def validate_dates(self):
+		check_dates([(_(IQAMA), self.iqama_expiry)])
 		self.probation_end = (
 			add_days(self.start_date, cint(self.probation_days) - 1) if cint(self.probation_days) and self.start_date else None
 		)
@@ -233,7 +251,7 @@ def preview(doc: str | dict):
 		],
 		"problems": plan.problems,
 		"notes": plan.notes,
-		"amounts": [{f: r.get(f) for f in ("amount_field", "amount_name", "amount")} for r in doc.salary_amounts],
+		"amounts": [{f: r.get(f) for f in AMOUNT_FIELDS} for r in doc.salary_amounts],
 		"salary": breakdown(doc) if doc.salary_structure else None,
 	}
 
@@ -262,7 +280,13 @@ def result(name: str):
 			}
 		)
 	after = now.next_contract(name)
-	return {"rows": rows, "next": after and after.name, "salary": breakdown(doc) if doc.salary_structure else None}
+	doc.name_on_the_slip()  # as the structure is today
+	return {
+		"rows": rows,
+		"next": after and after.name,
+		"amounts": [{f: r.get(f) for f in AMOUNT_FIELDS} for r in doc.salary_amounts],
+		"salary": breakdown(doc) if doc.salary_structure else None,
+	}
 
 
 @frappe.whitelist()

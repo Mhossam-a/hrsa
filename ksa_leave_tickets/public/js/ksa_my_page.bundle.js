@@ -219,7 +219,7 @@ class MyPage {
 		const name = (r) => `${r.label}${r.dependent ? ` (${r.dependent})` : ""}`; // line() escapes it
 		const body = `<div class="mp-big mp-num">${first.days_left < 0 ? day(first.expiry) : number(first.days_left)} <small>${left}</small></div>
 			<p class="mp-muted">${esc(name(first))}</p>
-			<div class="mp-lines mp-num">${rows.map((r) => line(name(r), ["Expired", "Expires Soon"].includes(r.state) ? `<b style="color:var(--${r.state === "Expired" ? "red" : "orange"}-600)">${day(r.expiry)}</b>` : day(r.expiry))).join("")}</div>`;
+			<div class="mp-lines mp-num">${rows.map((r) => line(name(r), ["Expired", "Expires Soon"].includes(r.state) ? `<b style="color:var(--${r.urgent ? "red" : "orange"}-600)">${day(r.expiry)}</b>` : day(r.expiry))).join("")}</div>`;
 		return this.card("documents", "id-card", __("My Documents"), body);
 	}
 

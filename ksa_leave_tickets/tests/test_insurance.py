@@ -1,8 +1,11 @@
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import getdate
 
 from ksa_leave_tickets.insurance import calc, employee, entry, monthly
 from ksa_leave_tickets.insurance.setup import rate_rows
+from ksa_leave_tickets.ksa_mobile_app.api import payroll
 from ksa_leave_tickets.tests.utils import (
 	BASIC,
 	COMPANY,
@@ -131,6 +134,21 @@ class TestInsurance(BaseTestCase):
 		chosen = make_employee(ksa_id_number="2012345679", ksa_nationality_group="GCC Citizen")
 		self.assertEqual(chosen.ksa_nationality_group, "GCC Citizen")
 
+	def test_a_wrong_or_repeated_id_number_is_said_and_still_saved(self):
+		notes = employee.number_notes
+		self.assertEqual([notes("2098765437", "Non-Saudi"), notes("1012345672", "Saudi"), notes("9876", "GCC Citizen")], [[], [], []])
+		self.assertIn("last digit", notes("2098765473", "Non-Saudi")[0])  # two digits swapped
+		for number, group in (("1012345672", "Non-Saudi"), ("20987", ""), ("3098765437", "Saudi")):
+			self.assertIn("10 digits", notes(number, group)[0])
+		first = make_employee(ksa_id_number="2098765437")
+		self.assertEqual(notes("2098765437", "Non-Saudi", first.name), [])  # not a repeat of itself
+		frappe.clear_messages()
+		make_employee(ksa_id_number="2098765437")
+		self.assertIn(first.name, str(frappe.get_message_log()))
+		frappe.db.set_value("Employee", {"ksa_id_number": "2098765437"}, "status", "Left")
+		frappe.db.set_value("Employee", first.name, "status", "Left")
+		self.assertNotIn(first.name, str(notes("2098765437", "Non-Saudi")))
+
 	# --------------------------------------------------------------------------- the salary slip
 
 	def test_the_share_is_added_only_when_the_settings_say_so(self):
@@ -167,6 +185,35 @@ class TestInsurance(BaseTestCase):
 		self.assertEqual((row.deducted, row.difference), (0, -975))
 		self.assertTrue(row.problem)
 		self.assertFalse(row.blocked)
+
+	def test_the_company_share_can_be_shown_and_never_deducted(self):
+		"""What the guide says: a Deduction component with both ticks shows the 2% and changes no money."""
+		shown = "_KSA GOSI Company"
+		ticks = {"do_not_include_in_total": 1, "do_not_include_in_accounts": 1}
+		ensure_component(shown, "_KGC", type="Deduction", depends_on_payment_days=0, **ticks)
+		structure = frappe.copy_doc(frappe.get_doc("Salary Structure", STRUCTURE))
+		structure.update({"name": "_KSA Company Share", "__newname": "_KSA Company Share", "docstatus": 0})
+		structure.append(
+			"deductions",
+			{"salary_component": shown, "abbr": "_KGC", "condition": 'ksa_nationality_group == "Non-Saudi"', "amount_based_on_formula": 1, "formula": "base * 1.25 * 0.02", **ticks},
+		)
+		structure.insert()
+		structure.submit()
+		for group, joining, lines, net in (("Non-Saudi", "2024-01-01", [200], 8000), ("Non-Saudi", "2026-11-16", [200], 4000), ("Saudi", "2024-01-01", [], 8000)):
+			name = make_employee(joining, ksa_nationality_group=group).name
+			frappe.get_doc(
+				{"doctype": "Salary Structure Assignment", "employee": name, "salary_structure": structure.name, "company": COMPANY, "from_date": joining, "base": 8000, "currency": "SAR"}
+			).insert().submit()
+			doc = slip_for(name)
+			self.assertEqual([r.amount for r in doc.deductions], lines, (group, joining))
+			self.assertEqual((doc.total_deduction, doc.net_pay), (0, net), (group, joining))
+			with patch("ksa_leave_tickets.ksa_mobile_app.api.payroll.require_employee", return_value=frappe._dict(name=name)):
+				self.assertEqual([(r["amount"], r["outside"]) for r in payroll.slip(doc.name)["deductions"]], [(x, 1) for x in lines])
+			# chosen by mistake on an older version: the report still knows nothing was taken
+			frappe.db.set_single_value(SETTINGS, "gosi_component", shown)
+			frappe.clear_document_cache(SETTINGS, SETTINGS)
+			self.assertEqual(self.row(name).deducted, 0)
+		self.assertRaises(frappe.ValidationError, configure, component=shown)
 
 	# --------------------------------------------------------------------------- the entry
 

@@ -588,7 +588,7 @@
    "fieldtype": "Section Break",
    "label": "Rates",
    "collapsible": 1,
-   "description": "The row with the latest From Date counts. Add a row when GOSI changes a rate; old months keep the old rate."
+   "description": "The row with the latest From Date counts. Add a row when GOSI changes a rate; old months keep the old rate. The company's rate includes 2% for occupational hazards, which is never deducted from an employee."
   },
   {
    "fieldname": "gosi_rates",
@@ -1235,7 +1235,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-27 18:00:00.000000",
+ "modified": "2026-12-27 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",

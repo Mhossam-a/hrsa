@@ -144,6 +144,7 @@ doc_events = {
 		"validate": [
 			"ksa_leave_tickets.accrual.events.validate_employee_categories",
 			"ksa_leave_tickets.insurance.employee.validate",
+			"ksa_leave_tickets.residency.documents.validate_employee",
 		],
 		"on_update": "ksa_leave_tickets.accrual.events.on_employee_update",
 	},

@@ -255,9 +255,10 @@ frappe.ksa_people_board = class PeopleBoard {
 			const over = x.days_left < 0;
 			const left = over ? __("Expired {0} days ago", [-x.days_left]) : x.days_left === 0 ? __("Ends today") : __("{0} days left", [x.days_left]);
 			const renew = r.can_renew ? `<button class="pb-btn" data-do="renew" data-at="${i}">${icon("refresh-cw", 14)}${__("Renew")}</button>` : "";
-			return `<div class="pb-item"><span class="pb-ico" style="--c:var(--${over ? "bad" : "warn"})">${icon(icons[x.document], 18)}</span>
+			const tone = x.urgent ? "bad" : "warn";
+			return `<div class="pb-item"><span class="pb-ico" style="--c:var(--${tone})">${icon(icons[x.document], 18)}</span>
 				<div><button data-do="form" data-doctype="Employee" data-name="${esc(x.employee)}"><b>${esc(x.employee_name)}</b></button><span>${esc(x.label)}${x.dependent ? ` · ${__("Family")}: ${esc(x.dependent)}` : ""} · ${day(x.expiry)}</span></div>
-				<span class="pb-pill" style="--c:var(--${over ? "bad" : "warn"})">${left}</span>${renew}</div>`;
+				<span class="pb-pill" style="--c:var(--${tone})">${left}</span>${renew}</div>`;
 		});
 		const missing = r.counts["No Date"];
 		const note = missing ? `<div class="pb-note">${icon("file-pen-line", 18)}<span>${__("{0} documents have no expiry date yet, so nobody is warned about them.", [missing])}</span><button class="pb-btn" data-do="report" data-report="KSA Residency and Documents" data-show="No Date">${__("Show Them")}</button></div>` : "";

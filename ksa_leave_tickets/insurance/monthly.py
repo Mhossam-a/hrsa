@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, get_first_day, get_last_day, getdate, today
 
-from ksa_leave_tickets.insurance import AUTOMATIC, DUE_DAY, GROUPS
+from ksa_leave_tickets.insurance import AUTOMATIC, BASIC_WORDS, DUE_DAY, GROUPS
 from ksa_leave_tickets.insurance.calc import FIELDS, components, contribution, get_settings, rate_on
 from ksa_leave_tickets.insurance.slip import SLIP, deducted, full_month_wage
 
@@ -169,6 +169,6 @@ def companies_without_account(component):
 def guess_components():
 	"""Earnings whose name says basic or housing, for one click in the settings."""
 	frappe.has_permission("KSA HR Settings", "write", throw=True)
-	words = ("basic", "housing", "أساسي", "اساسي", "سكن")
+	words = (*BASIC_WORDS, "housing", "سكن")
 	names = frappe.get_all("Salary Component", filters={"type": "Earning", "disabled": 0}, pluck="name", order_by="name")
 	return [n for n in names if any(w in n.casefold() for w in words)]

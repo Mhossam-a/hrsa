@@ -2,7 +2,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import cint, flt
 
 from ksa_leave_tickets.ksa_mobile_app.api.leave import existing_fields
 from ksa_leave_tickets.ksa_mobile_app.utils import can, get_settings, is_hr_admin, require_employee
@@ -81,6 +81,7 @@ def slip(name):
 				"component": r.salary_component,
 				"abbr": r.get("abbr"),
 				"amount": flt(r.amount),
+				"outside": cint(r.do_not_include_in_total),  # shown on the slip, and not in its total
 			}
 			for r in doc.get(table) or []
 			if flt(r.amount)

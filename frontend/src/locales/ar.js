@@ -43,7 +43,7 @@ export default {
 
 	// payslips
 	"pay.total_year": "صافي الراتب في {y}", "pay.count": "{n} كشف راتب", "pay.none": "لا توجد كشوف رواتب", "pay.none_hint": "ستظهر هنا كشوف الرواتب المعتمدة.",
-	"pay.net": "صافي الراتب", "pay.earnings": "الاستحقاقات", "pay.deductions": "الاستقطاعات", "pay.payment_days": "أيام الدفع", "pay.lwp": "إجازة بدون راتب",
+	"pay.net": "صافي الراتب", "pay.earnings": "الاستحقاقات", "pay.deductions": "الاستقطاعات", "pay.outside": "للعرض فقط، غير محسوب في الإجمالي", "pay.payment_days": "أيام الدفع", "pay.lwp": "إجازة بدون راتب",
 	"pay.structure": "هيكل الراتب", "pay.posting": "تاريخ الإصدار", "pay.download": "تحميل PDF",
 
 	// custody

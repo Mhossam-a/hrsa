@@ -185,6 +185,32 @@ class TestContracts(BaseTestCase):
 		again.submit()
 		self.assertEqual(len(salaries(emp.name)), 1)
 
+	def test_the_id_and_the_iqama_are_written_on_the_employee(self):
+		emp = make_employee("2024-01-01").name
+		card = lambda: frappe.db.get_value("Employee", emp, ["ksa_id_number", "ksa_iqama_expiry", "ksa_nationality_group"])  # noqa: E731
+		soon, later = add_days(getdate(today()), 3), add_days(getdate(today()), 400)
+		doc = make_contract(emp, id_number=" 2098765437 ", iqama_expiry=soon)
+		self.assertEqual(card(), ("2098765437", soon, "Non-Saudi"))
+		self.assertEqual([(r.part, r.result) for r in doc.changes if r.part == "identity"], [("identity", "Done")] * 2)
+		self.assertIn("3 days left", " ".join(plan.build(doc).notes))
+		doc.cancel()
+		self.assertEqual(card()[:2], (None, None))
+
+		# a new contract shows them, and one filled in before a renewal doesn't bring the old date back
+		frappe.db.set_value("Employee", emp, {"ksa_id_number": "2098765437", "ksa_iqama_expiry": soon})
+		self.assertEqual([str(screen.prefill(emp)[f]) for f in ("id_number", "iqama_expiry")], ["2098765437", str(soon)])
+		draft = make_contract(emp, submit=False, id_number="2098765437", iqama_expiry=soon)
+		self.assertEqual([r.action for r in plan.build(draft).rows if r.part == "identity"], ["", ""])
+		frappe.db.set_value("Employee", emp, "ksa_iqama_expiry", later)
+		self.assertIn("later Iqama expiry", " ".join(plan.build(draft).notes))
+		draft.submit()
+		self.assertEqual(card()[1], later)
+
+	def test_a_saudi_contract_keeps_no_iqama(self):
+		doc = make_contract(make_employee("2024-01-01").name, submit=False, id_number="1012345672", iqama_expiry=add_days(today(), 90))
+		self.assertEqual((doc.id_number, doc.iqama_expiry), ("1012345672", None))
+		self.assertRaisesRegex(frappe.ValidationError, "Hijri", make_contract, make_employee("2024-01-01").name, iqama_expiry="1448-07-20")
+
 	def test_empty_parts_are_not_touched(self):
 		emp = make_employee(MONTH, ksa_ticket_policy=POLICY, ksa_dependents=[dict(r) for r in FAMILY])
 		assign_salary(emp.name, 5000, MONTH)

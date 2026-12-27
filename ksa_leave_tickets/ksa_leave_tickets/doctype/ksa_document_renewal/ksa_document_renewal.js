@@ -22,8 +22,11 @@ function load(frm) {
 	});
 }
 
-// an Iqama is normally renewed for a year from its old date
+// an Iqama is normally renewed for a year from its old date; one that ended long ago, for more
 function suggest(frm) {
 	if (frm.doc.docstatus || !frm.is_new() || !frm.doc.old_expiry || frm.doc.document === "Passport") return;
-	frm.set_value("new_expiry", frappe.datetime.add_months(frm.doc.old_expiry, 12));
+	let years = 1;
+	const after = () => frappe.datetime.add_months(frm.doc.old_expiry, 12 * years);
+	while (after() <= frappe.datetime.get_today()) years++;
+	frm.set_value("new_expiry", after());
 }

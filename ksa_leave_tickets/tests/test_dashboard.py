@@ -3,15 +3,20 @@
 import json
 import os
 import re
+from datetime import date, timedelta
 from unittest.mock import patch
 
 import frappe
 
-from ksa_leave_tickets import dashboard
-from ksa_leave_tickets.accrual import engine
+from ksa_leave_tickets import dashboard, ksa_law
+from ksa_leave_tickets.accrual import calc, engine
 from ksa_leave_tickets.guide import TOPICS, get_guide
-from ksa_leave_tickets.guide.demos import DEMOS
 from ksa_leave_tickets.guide import topic as guide_topic
+from ksa_leave_tickets.guide.demos import DEMOS, HAZARDS
+from ksa_leave_tickets.insurance import DEFAULT_RATES
+from ksa_leave_tickets.insurance.calc import contribution
+from ksa_leave_tickets.insurance.setup import rate_rows
+from ksa_leave_tickets.ksa_end_of_service import award
 from ksa_leave_tickets.ksa_leave_tickets.dashboard_chart_source.ksa_status_breakdown.ksa_status_breakdown import (
 	get as status_breakdown,
 )
@@ -325,14 +330,12 @@ class TestDashboardAndGuide(BaseTestCase):
 
 	def test_guide_animations_are_complete(self):
 		"""What a step touches is on the screen it happens on, in both languages."""
-		self.assertTrue(set(DEMOS) <= set(TOPICS))
+		self.assertEqual(list(DEMOS), list(TOPICS))  # a new topic comes with its animation
 		shapes = []
 		for lang in ("ar", "en"):
 			shape = []
 			for topic in get_guide(lang)["topics"]:
 				for demo in topic["demos"]:
-					if demo.get("section"):
-						self.assertIn(f'id="{demo["section"]}"', topic["html"])
 					ids = {name: self.blocks_of(screen) for name, screen in demo["screens"].items()}
 					used, now = set(), None
 					for step in demo["steps"]:
@@ -344,14 +347,17 @@ class TestDashboardAndGuide(BaseTestCase):
 						self.assertTrue(set(touched) <= set(ids[now]), (demo["title"], now, touched))
 						for block, value in step.get("put", {}).items():
 							self.assertEqual(isinstance(value, int), ids[now][block] == "tick", block)
-						self.assertTrue(step["say"])
-						self.assertNotIn("**", step["say"])
-						self.assertEqual(bool(re.search("[\u0621-\u064a]", step["say"])), lang == "ar", step["say"])
+						for said in [step["say"], *([step["why"]] if "why" in step else [])]:
+							self.assertNotIn("**", said)
+							if re.search("[A-Za-z\u0621-\u064a]", re.sub("<strong>.*?</strong>", "", said)):
+								self.assertEqual(bool(re.search("[\u0621-\u064a]", said)), lang == "ar", said)
+					# it asks a question, explains nearly every step, and ends with what to remember
+					self.assertEqual(sum("why" not in step for step in demo["steps"][1:-1]) <= 1, True, demo["title"])
+					self.assertEqual((demo["steps"][0]["screen"], demo["steps"][-1]["screen"]), ("first", "last"))
 					self.assertEqual(used, set(ids))  # no screen that nobody sees
 					shape.append((topic["name"], len(demo["steps"]), ids))
 			shapes.append(shape)
 		self.assertEqual(shapes[0], shapes[1])
-		self.assertGreaterEqual(len(shapes[0]), 9)
 
 	def blocks_of(self, screen):
 		found = [(button["id"], "button") for button in screen.get("buttons", [])]
@@ -364,11 +370,58 @@ class TestDashboardAndGuide(BaseTestCase):
 		self.assertEqual(len(found), len(dict(found)), screen["title"])
 		return dict(found)
 
+	def test_guide_animations_show_the_figures_of_the_app(self):
+		"""When a rule or a rate changes, the animation that explains it has to change too."""
+		text = {name: json.dumps(value, ensure_ascii=False) for name, value in DEMOS.items()}
+
+		# leave: what is on 20 February with 21 days a year, joined on a 15th, zero on 1 January
+		joined, start, today = date(2024, 3, 15), date(2027, 1, 1), date(2027, 2, 20)
+		for timing, shown in ((calc.END_OF_MONTH, "1.75"), (calc.START_OF_MONTH, "3.5"), (calc.JOINING_DAY, "2.54"), (calc.EVERY_DAY, "2.938")):
+			through = calc.granted_through(today, timing, joined)
+			total = sum(calc.accrue_period(p, joined, through=through).accrued for p in calc.uncovered(start, through, [], timing, joined))
+			self.assertAlmostEqual(total, float(shown), places=2, msg=timing)
+			self.assertIn(f'"{shown}"', text["leave"])
+
+		# 10 unpaid days in April, in the five ways
+		april = date(2027, 4, 1)
+		ten = {date(2027, 4, day): 1 for day in range(6, 16)}
+		for method, shown in ((calc.ARTICLE_116, "1.75"), (calc.PROPORTIONAL, "1.167"), (calc.THRESHOLD, "1.458"), (calc.STOP_ABOVE, "0"), (calc.WHOLE_MONTH, "1.75")):
+			unpaid = calc.split_article_116(ten, 20)[0] if method == calc.ARTICLE_116 else ten
+			rules = calc.Rules(unpaid_method=method, unpaid_threshold_days=5)
+			self.assertEqual(calc.accrue_month(april, joined, unpaid=unpaid, rules=rules).accrued, float(shown), method)
+			self.assertRegex(text["leave"], rf'"label": "{method}", "size": \d+, "text": "{shown}"')
+
+		# Help: 35 unpaid days from 6 April, with Article 116
+		leave = {date(2027, 4, 6) + timedelta(days=n): 1 for n in range(35)}
+		unpaid = calc.split_article_116(leave, 20)[0]
+		month = calc.accrue_month(april, joined, unpaid=unpaid, rules=calc.Rules(unpaid_method=calc.ARTICLE_116))
+		self.assertEqual((month.accrued, month.unpaid_days), (1.458, 5))
+		self.assertIn('["Calculated", "1.458"], "hidden": true}, {"id": "w2", "cells": ["Unpaid days", "5"]', text["help"])
+
+		# GOSI: only the company pays for occupational hazards
+		rates = {row[0]: row[2:4] for row in reversed(DEFAULT_RATES)}
+		self.assertEqual(rates["Saudi"][1] - rates["Saudi"][0], HAZARDS)
+		self.assertEqual(rates["Non-Saudi"], (0, HAZARDS))
+		for group, shares in (("Saudi", (975, 1175)), ("Non-Saudi", (0, 200))):
+			paid = contribution(frappe._dict(ksa_nationality_group=group), 10000, april, frappe._dict(gosi_rates=[frappe._dict(row) for row in rate_rows()], gosi_partial_months=""))
+			self.assertEqual((paid.employee_share, paid.employer_share), shares)
+			self.assertTrue(all(f"{share:,}" in text["insurance"] for share in shares))
+
+		self.assertIn("base * 1.25 * 0.02", text["insurance"])  # test_insurance pays a slip with it
+
+		# the award after 7 years, and after a resignation
+		steps = [frappe._dict(condition=c, years=y, share=s) for c, y, s in ksa_law.ARTICLE_85]
+		self.assertEqual(round((5 * 5000 + 2 * 10000) * award.share_fraction(award.share_for(7, steps))), 30000)
+		self.assertIn("30,000", text["leaving"])
+
 	def test_guide_animations_name_what_is_on_the_screen(self):
 		"""A name in English is one the desk has, so an Arabic desk shows it in Arabic."""
 		with open(os.path.join(APP_DIR, "locale", "ar.po"), encoding="utf-8") as f:
 			known = set(re.findall(r'^msgid "(.+)"$', f.read(), re.M))
-		known |= {"Approve", "Email", "Submit"}  # Frappe's own
+		known |= {"Approve", "Duplicate", "Email", "Name", "Personal Details", "Submit"}  # of Frappe and ERPNext
+		known |= {"Update Salary Structures"}  # the button of HRMS on the component; Sync Formula is in it
+		component = frappe.get_meta("Salary Component")  # the screen of HRMS the insurance animation fills in
+		known |= {df.label for df in component.fields if df.label} | set(component.get_options("type").split())
 		names = set()
 
 		def collect(value, key=None):
@@ -384,7 +437,7 @@ class TestDashboardAndGuide(BaseTestCase):
 				names.add(value)
 
 		collect(DEMOS)
-		self.assertEqual(names - known, {"HR Alerts", "1xxxxxxxxx"})  # an email account and a number
+		self.assertEqual(names - known, {"HR Alerts", "1xxxxxxxxx", "2xxxxxxxxx"})  # an email account and two numbers
 
 	def test_guide_is_for_hr(self):
 		user = "_ksa_guide_employee@example.com"

@@ -1,5 +1,6 @@
-// The animations of the settings guide: a small screen that fills in by itself, with a caption for
-// each step. What happens is data (guide/demos.py); this file draws a step and moves through time.
+// The animations of the settings guide: a small screen that fills in by itself. Each step says what
+// to do, shows it, and then says why. What happens is data (guide/demos.py); this file draws a step
+// and moves through time.
 //
 // A step is drawn from the start each time: the screen as the steps before it left it, then a list of
 // [time, change]. So any step can be opened directly, and pausing only stops the clock.
@@ -12,38 +13,57 @@ const draw_icon = (paths, size) =>
 const PLAY = '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>';
 const PAUSE = '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>';
 
+const VOICE = '<path fill="none" d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path fill="none" d="M16 9a5 5 0 0 1 0 6"/><path fill="none" d="M19.4 18.4a9 9 0 0 0 0-12.7"/>';
+const MUTE = '<path fill="none" d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>';
+
 const WORDS = {
-	ar: { watch: "شوفها خطوة خطوة", steps: (n, s) => `${n} خطوات · ${s} ثانية`, play: "تشغيل", pause: "إيقاف", next: "الخطوة الجاية", back: "الخطوة اللي قبلها", again: "من الأول", close: "إغلاق", step: (n) => `الخطوة ${n}`, of: (n, all) => `${n} من ${all}`, note: "مثال توضيحي، مش بيانات من نظامك" },
-	en: { watch: "Watch it step by step", steps: (n, s) => `${n} steps · ${s} seconds`, play: "Play", pause: "Pause", next: "Next step", back: "Previous step", again: "Start again", close: "Close", step: (n) => `Step ${n}`, of: (n, all) => `${n} of ${all}`, note: "An example, not data from your system" },
+	ar: { watch: "شوفها خطوة خطوة", steps: (n, time) => `${n} خطوات · ${time}`, play: "تشغيل", pause: "إيقاف", next: "الخطوة الجاية", back: "الخطوة اللي قبلها", again: "من الأول", close: "إغلاق", step: (n) => `الخطوة ${n}`, of: (n, all) => `${n} من ${all}`, speed: "السرعة", voice: "اقرا الشرح بصوت", mute: "وقّف الصوت", note: "مثال توضيحي، مش بيانات من نظامك" },
+	en: { watch: "Watch it step by step", steps: (n, time) => `${n} steps · ${time}`, play: "Play", pause: "Pause", next: "Next step", back: "Previous step", again: "Start again", close: "Close", step: (n) => `Step ${n}`, of: (n, all) => `${n} of ${all}`, speed: "Speed", voice: "Read it aloud", mute: "Stop reading aloud", note: "An example, not data from your system" },
 };
 const MOVE = 650; // the pointer on its way
 const LETTER = 55;
+const REVEAL = 550; // between two lines that appear
+const READ = 56; // to read a letter of the caption
+const SPEEDS = [1, 1.5, 2, 0.75];
+const mine = { speed: 1, voice: false }; // kept from one animation to the next
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const plain = (html) => html.replace(/<[^>]*>/g, "");
+const plain = (html) => {
+	const box = document.createElement("div");
+	box.innerHTML = html;
+	return box.textContent;
+};
+const minutes = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 5000) * 5 % 60).padStart(2, "0")}`;
+// the device's own voice, when it has one for this language
+const voice_of = (lang) => (window.speechSynthesis ? speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang)) : null);
 
 export class Player {
 	constructor(demo, lang) {
 		this.demo = demo;
 		this.words = WORDS[lang];
+		this.lang = lang;
 		this.rtl = lang === "ar";
 		this.at = 0;
 		this.box = document.createElement("div");
 		this.box.className = "kd";
 		this.times = demo.steps.map((step) => this.length(step));
-		const seconds = Math.round(this.times.reduce((a, b) => a + b, 0) / 5000) * 5;
+		const time = minutes(this.times.reduce((a, b) => a + b, 0));
 		this.box.innerHTML = `
 			<button type="button" class="kd-open" aria-expanded="false">
 				<span class="kd-big">${draw_icon(PLAY, 18)}</span>
-				<span class="kd-name"><b>${esc(demo.title)}</b><small>${esc(this.words.watch)} · ${esc(this.words.steps(demo.steps.length, seconds))}</small></span>
+				<span class="kd-name"><b>${esc(demo.title)}</b><small>${esc(this.words.watch)} · ${esc(this.words.steps(demo.steps.length, time))}</small></span>
 			</button>`;
 		this.box.querySelector(".kd-open").onclick = () => this.open();
 	}
 
-	// long enough to read the caption, and for what moves to end
+	// long enough to read what it says, and for what moves to end
 	length(step) {
+		const text = plain(step.say).length + plain(step.why || "").length;
+		return Math.max(3500, 1500 + text * READ, this.moves(step) + 1500);
+	}
+
+	moves(step) {
 		const letters = Object.values(step.put || {}).reduce((n, v) => n + (typeof v === "string" ? v.length : 4), 0);
-		const moves = (step.at ? MOVE + 300 : 300) + letters * LETTER + (step.show || []).length * 350;
-		return Math.max(3200, 1300 + plain(step.say).length * 52, moves + 1500);
+		return (step.at ? MOVE + 550 : 250) + letters * LETTER + (step.show || []).length * REVEAL;
 	}
 
 	open() {
@@ -58,8 +78,10 @@ export class Player {
 				<button type="button" data-do="back" title="${esc(words.back)}" aria-label="${esc(words.back)}">${icon("chevron-left", 19)}</button>
 				<button type="button" data-do="play" class="kd-play"></button>
 				<button type="button" data-do="next" title="${esc(words.next)}" aria-label="${esc(words.next)}">${icon("chevron-right", 19)}</button>
-				<div class="kd-steps">${demo.steps.map((_, i) => `<button type="button" data-step="${i}" title="${esc(words.step(i + 1))}" aria-label="${esc(words.step(i + 1))}"><i></i></button>`).join("")}</div>
+				<div class="kd-steps">${demo.steps.map((_, i) => `<button type="button" data-step="${i}" title="${esc(plain(demo.steps[i].say))}" aria-label="${esc(words.step(i + 1))}"><i></i></button>`).join("")}</div>
 				<span class="kd-count"></span>
+				<button type="button" data-do="speed" class="kd-speed" dir="ltr" title="${esc(words.speed)}"></button>
+				<button type="button" data-do="voice" class="kd-voice" hidden></button>
 			</div>
 			<p class="kd-note">${esc(words.note)}</p>`;
 		const find = (selector) => this.box.querySelector(selector);
@@ -67,6 +89,8 @@ export class Player {
 		this.box.onclick = (e) => this.click(e);
 		this.keep_height();
 		this.width = this.stage.clientWidth;
+		this.settings();
+		if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => this.settings(); // some browsers list them late
 		this.watch = [new ResizeObserver(() => this.resized()), new IntersectionObserver(([x]) => !x.isIntersecting && this.pause())];
 		for (const watcher of this.watch) watcher.observe(this.stage);
 		this.go(0, !still());
@@ -92,14 +116,61 @@ export class Player {
 			close: () => this.close(),
 			back: () => this.go(Math.max(0, this.at - 1), this.playing),
 			next: () => this.go(Math.min(last, this.at + 1), this.playing),
+			speed: () => {
+				mine.speed = SPEEDS[(SPEEDS.indexOf(mine.speed) + 1) % SPEEDS.length];
+				this.settings();
+			},
+			voice: () => {
+				mine.voice = !mine.voice;
+				this.settings();
+				if (mine.voice && this.playing) this.speak();
+				else this.hush();
+			},
 			play: () => (this.playing ? this.pause() : ended ? this.go(0, true) : this.play()),
 		})[button.dataset.do]();
+	}
+
+	settings() {
+		const speed = this.box.querySelector(".kd-speed");
+		const voice = this.box.querySelector(".kd-voice");
+		if (!speed) return;
+		speed.textContent = `${mine.speed}×`;
+		speed.setAttribute("aria-label", `${this.words.speed} ${mine.speed}`);
+		const name = this.words[mine.voice ? "mute" : "voice"];
+		voice.hidden = !voice_of(this.lang);
+		voice.innerHTML = draw_icon(mine.voice ? VOICE : MUTE, 18);
+		voice.title = name;
+		voice.setAttribute("aria-label", name);
+		voice.setAttribute("aria-pressed", mine.voice);
+	}
+
+	// ---------------------------------------------------------------------------- the voice
+
+	speak() {
+		this.hush();
+		const voice = voice_of(this.lang);
+		if (!mine.voice || !voice) return;
+		const step = this.demo.steps[this.at];
+		const words = new SpeechSynthesisUtterance([step.say, step.why].filter(Boolean).map(plain).join(" "));
+		Object.assign(words, { voice, lang: voice.lang, rate: Math.min(mine.speed, 1.5) });
+		words.onend = words.onerror = () => {
+			if (this.speaking === words) this.speaking = null;
+		};
+		this.speaking = words;
+		speechSynthesis.speak(words);
+	}
+
+	hush() {
+		if (!this.speaking) return;
+		this.speaking = null;
+		speechSynthesis.cancel();
 	}
 
 	// ---------------------------------------------------------------------------- the clock
 
 	play() {
 		this.playing = true;
+		this.speak();
 		this.last = null;
 		this.controls();
 		cancelAnimationFrame(this.frame);
@@ -108,6 +179,7 @@ export class Player {
 
 	pause() {
 		this.playing = false;
+		this.hush();
 		cancelAnimationFrame(this.frame);
 		this.controls();
 	}
@@ -115,12 +187,13 @@ export class Player {
 	tick(time) {
 		if (!this.playing) return;
 		if (!this.box.isConnected) return this.pause(); // the guide was drawn again in the other language
-		this.now += this.last === null ? 0 : Math.min(time - this.last, 100);
+		this.now += this.last === null ? 0 : Math.min(time - this.last, 100) * mine.speed;
 		this.last = time;
 		this.run_due();
 		const length = this.times[this.at];
 		this.bar.style.width = `${Math.min(100, (this.now / length) * 100)}%`;
-		if (this.now >= length) {
+		// the voice may need longer than the eyes, but a voice that never ends does not stop the rest
+		if (this.now >= length && (!this.speaking || this.now > length * 3)) {
 			if (this.at === this.demo.steps.length - 1) return this.pause();
 			return this.go(this.at + 1, true);
 		}
@@ -167,8 +240,11 @@ export class Player {
 		this.now = 0;
 		this.screen.innerHTML = this.draw({ ...state, screen });
 		this.screen.classList.toggle("kd-new", screen !== shown);
+		this.screen.classList.toggle("kd-phone", Boolean(this.demo.screens[screen].phone));
+		this.screen.classList.remove("kd-focus");
+		if (screen !== shown) this.stage.scrollTop = 0;
 		this.drawn = screen;
-		this.say.innerHTML = `<b>${n + 1}</b><span>${step.say}</span>`;
+		this.say.innerHTML = this.caption(step, n);
 		this.count.textContent = this.words.of(n + 1, this.demo.steps.length);
 		this.box.querySelectorAll("[data-step]").forEach((dot, i) => {
 			dot.firstChild.style.width = i < n ? "100%" : "0";
@@ -179,6 +255,12 @@ export class Player {
 		this.plan(step);
 		if (play && !still()) this.play();
 		else this.finish();
+	}
+
+	caption(step, n) {
+		const last = this.demo.steps.length - 1;
+		const mark = n === 0 ? (this.rtl ? "؟" : "?") : n === last ? icon("check", 15) : n + 1;
+		return `<b>${mark}</b><div><p>${step.say}</p>${step.why ? `<p class="kd-why">${icon("lightbulb", 16)}<span>${step.why}</span></p>` : ""}</div>`;
 	}
 
 	// opened by hand while paused (or without motion): the step as it ends
@@ -197,6 +279,13 @@ export class Player {
 	plan(step) {
 		const todo = [];
 		let time = 250;
+		// what the step is about stays clear, and the rest of the screen steps back
+		for (const id of [step.at, ...(step.mark || []), ...(step.show || []), ...Object.keys(step.put || {})]) {
+			const block = id && this.find(id).closest(".kd-form > *");
+			if (block) block.classList.add("kd-now");
+		}
+		if (this.screen.querySelector(".kd-now")) todo.push([time, () => this.screen.classList.add("kd-focus")]);
+		if (!step.at && step.mark) todo.push([time, () => this.follow(step.mark[0])]);
 		for (const id of step.mark || []) todo.push([time, () => this.find(id).classList.add("kd-mark")]);
 		if (step.at) {
 			todo.push([time, () => this.point(step.at)]);
@@ -207,27 +296,46 @@ export class Player {
 			this.hand.classList.remove("kd-seen");
 		}
 		for (const [id, value] of Object.entries(step.put || {})) {
+			todo.push([time, () => this.follow(id)]);
 			if (typeof value !== "string") {
 				todo.push([time, () => this.find(id).classList.toggle("kd-ticked", Boolean(value))]);
 				time += 4 * LETTER;
 				continue;
 			}
-			const text = () => this.find(id).querySelector(".kd-value") || this.find(id);
+			const text = () => this.find(id).querySelector(".kd-value bdi") || this.find(id);
 			for (let n = 1; n <= value.length; n++) {
 				todo.push([time, () => (text().textContent = value.slice(0, n))]);
 				time += LETTER;
 			}
 			todo.push([time, () => this.find(id).classList.add("kd-mark")]);
 		}
-		for (const id of step.hide || []) todo.push([time, () => this.find(id).classList.add("kd-off")]);
+		for (const id of step.hide || []) {
+			todo.push([time, () => this.find(id).classList.add("kd-off")]);
+			if (id === step.at) todo.push([time, () => this.hand.classList.remove("kd-seen")]); // nothing left to point at
+		}
 		for (const id of step.show || []) {
-			todo.push([time, () => this.find(id).classList.remove("kd-off")]);
-			time += 350;
+			todo.push([time, () => (this.find(id).classList.remove("kd-off"), this.follow(id))]);
+			time += REVEAL;
+		}
+		const why = this.say.querySelector(".kd-why");
+		if (why) {
+			why.classList.add("kd-off");
+			todo.push([Math.max(time, 1100), () => why.classList.remove("kd-off")]);
 		}
 		this.todo = todo;
 	}
 
+	// brings a block into view when the screen is taller than its frame
+	follow(id) {
+		const block = this.find(id).getBoundingClientRect();
+		const frame = this.stage.getBoundingClientRect();
+		const over = block.top - 40 - frame.top;
+		const under = block.bottom + 22 - frame.bottom;
+		if (over < 0 || under > 0) this.stage.scrollBy({ top: over < 0 ? over : Math.min(over, under), behavior: this.playing ? "smooth" : "auto" });
+	}
+
 	point(id) {
+		this.follow(id);
 		const to = this.find(id).getBoundingClientRect();
 		const from = this.stage.getBoundingClientRect();
 		// on the start side of a field, so the pointer does not cover what is written
@@ -235,7 +343,7 @@ export class Player {
 		const tick = this.find(id).matches(".kd-tick");
 		const x = tick ? (this.rtl ? to.right - 9 : to.left + 9) : wide ? (this.rtl ? to.left + 46 : to.right - 46) : to.left + to.width / 2;
 		this.hand.classList.add("kd-seen");
-		this.hand.style.transform = `translate(${x - from.left}px, ${to.top + to.height * (wide ? 0.62 : 0.8) - from.top}px)`;
+		this.hand.style.transform = `translate(${x - from.left}px, ${to.top + to.height * (wide ? 0.62 : 0.8) - from.top + this.stage.scrollTop}px)`;
 	}
 
 	press(id) {
@@ -246,17 +354,25 @@ export class Player {
 		this.hand.classList.add("kd-press");
 	}
 
-	// the tallest screen decides, so the text under it does not jump
+	// the tallest screen and the longest text decide, so nothing jumps between two steps. A screen
+	// that leaves no room for its text on a phone gets less, and the view follows what happens on it
 	keep_height() {
 		this.screen.classList.add("kd-measure");
-		this.stage.style.minHeight = "";
-		let most = 0;
-		for (let n = 1; n <= this.demo.steps.length; n++) {
-			this.screen.innerHTML = this.draw(this.before(n));
-			most = Math.max(most, this.stage.offsetHeight);
-		}
+		for (const box of [this.stage, this.say]) box.style.minHeight = box.style.maxHeight = "";
+		let screen = 0;
+		let text = 0;
+		this.demo.steps.forEach((step, n) => {
+			const state = this.before(n + 1);
+			this.screen.classList.toggle("kd-phone", Boolean(this.demo.screens[state.screen].phone));
+			this.screen.innerHTML = this.draw(state);
+			this.say.innerHTML = this.caption(step, n);
+			screen = Math.max(screen, this.stage.offsetHeight);
+			text = Math.max(text, this.say.offsetHeight);
+		});
 		this.screen.classList.remove("kd-measure");
-		this.stage.style.minHeight = `${most}px`;
+		const room = Math.max(270, window.innerHeight - text - 265); // the bars above it, its head and its buttons
+		this.stage.style.minHeight = this.stage.style.maxHeight = `${Math.min(screen, room)}px`;
+		this.say.style.minHeight = `${text}px`;
 	}
 
 	resized() {
@@ -275,10 +391,12 @@ export class Player {
 		const button = (x) => `<span class="kd-button${x.main ? " kd-main" : ""}${off(x)}" data-id="${x.id}">${esc(x.label)}</span>`;
 		const cell = (x) => (typeof x === "object" ? `<td class="kd-cell" data-id="${x.id}">${esc(value(x))}</td>` : `<td>${esc(x)}</td>`);
 		const kinds = {
-			field: (x) => `<div class="kd-field${x.flat ? " kd-flat" : ""}${off(x)}" data-id="${x.id}"><small>${esc(x.label)}</small><div class="kd-value">${esc(value(x))}</div></div>`,
+			field: (x) => `<div class="kd-field${x.flat ? " kd-flat" : ""}${off(x)}" data-id="${x.id}"><small>${esc(x.label)}</small><div class="kd-value"><bdi>${esc(value(x))}</bdi></div></div>`,
 			tick: (x) => `<div class="kd-tick${value(x) ? " kd-ticked" : ""}${off(x)}" data-id="${x.id}"><i>${icon("check", 12)}</i>${esc(x.label)}</div>`,
 			button: (x) => `<div class="kd-wide">${button(x)}</div>`,
 			note: (x) => `<div class="kd-wide kd-tell kd-${x.color}${off(x)}" data-id="${x.id}">${esc(x.text)}</div>`,
+			maths: (x) => `<div class="kd-wide kd-maths${off(x)}" data-id="${x.id}" dir="ltr">${x.parts.map((p) => `${p.sign ? `<i>${esc(p.sign)}</i>` : ""}<span><b>${esc(p.figure)}</b><small dir="auto">${esc(p.text)}</small></span>`).join("")}</div>`,
+			points: (x) => `<div class="kd-wide kd-points">${x.items.map((p, i) => `<div class="${off(p, true)}" data-id="${p.id}"><i>${x.mark === "number" ? i + 1 : icon("check", 13)}</i><span>${p.say}</span></div>`).join("")}</div>`,
 			table: (x) => `<div class="kd-wide">${x.label ? `<small>${esc(x.label)}</small>` : ""}<div class="kd-scroll"><table><thead><tr>${x.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
 				<tbody>${x.rows.map((r) => `<tr class="${off(r)}" data-id="${r.id}">${r.cells.map(cell).join("")}</tr>`).join("")}</tbody></table></div></div>`,
 			bars: (x) => `<div class="kd-wide kd-bars">${x.items.map((b) => `<div class="${off(b, true)}" data-id="${b.id}"><small>${esc(b.label)}</small><div><i style="--size:${Number(b.size)}%"></i><b dir="ltr">${esc(b.text)}</b></div></div>`).join("")}</div>`,
@@ -302,8 +420,8 @@ export const PLAYER_STYLE = `
 .kd-head b { flex: 1; font-weight: 600; font-size: 15px; }
 .kg .kd-head button, .kg .kd-bar > button { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; color: var(--text-muted); }
 .kg .kd-head button:hover, .kg .kd-bar > button:hover { background: var(--soft); color: var(--text-color); }
-.kd-stage { position: relative; overflow: hidden; padding: 20px; background: color-mix(in srgb, var(--blue) 11%, var(--card-bg)); }
-.kd-screen { max-width: 680px; margin: 0 auto; background: var(--card-bg); border-radius: 11px; box-shadow: 0 1px 2px rgb(20 40 70 / 12%), 0 10px 28px rgb(20 40 70 / 11%); font-size: 13px; line-height: 1.6; }
+.kd-stage { position: relative; display: grid; overflow: hidden auto; scrollbar-width: thin; padding: 20px; background: color-mix(in srgb, var(--blue) 11%, var(--card-bg)); }
+.kd-screen { width: 100%; max-width: 680px; margin: auto; background: var(--card-bg); border-radius: 11px; box-shadow: 0 1px 2px rgb(20 40 70 / 12%), 0 10px 28px rgb(20 40 70 / 11%); font-size: 13px; line-height: 1.6; }
 .kd-new { animation: kd-in .3s ease-out; }
 @keyframes kd-in { from { opacity: 0; transform: translateY(7px); } }
 .kd-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 49px; padding: 9px 16px; border-bottom: 1px solid var(--line); }
@@ -333,7 +451,7 @@ export const PLAYER_STYLE = `
 .kd-button.kd-off { display: none; }
 .kd-tell.kd-off { transform: translateY(6px); }
 .kd-tell { padding: 8px 13px; border-radius: 9px; font-weight: 500; background: color-mix(in srgb, var(--tint) 14%, transparent); }
-.kd-blue { --tint: var(--blue); } .kd-green { --tint: #2a9d63; } .kd-orange { --tint: #d9861f; }
+.kd-blue { --tint: var(--blue); } .kd-green { --tint: #2a9d63; } .kd-orange { --tint: #d9861f; } .kd-red { --tint: #d64545; }
 .kd-bars { display: grid; gap: 11px; }
 .kd-bars > div > div { display: flex; align-items: center; gap: 11px; }
 .kd-bars i { height: 24px; width: calc(var(--size) * .58); border-radius: 6px; background: var(--blue); transition: width .7s cubic-bezier(.2, .8, .3, 1); }
@@ -354,7 +472,29 @@ export const PLAYER_STYLE = `
 .kd-hand.kd-press::before { animation: kd-press .5s ease-out; }
 @keyframes kd-press { from { opacity: .5; transform: scale(.3); } to { opacity: 0; transform: scale(1.25); } }
 .kd-measure, .kd-measure * { transition: none !important; animation: none !important; }
-.kd-say { display: flex; gap: 11px; min-height: 76px; padding: 14px 18px 4px; font-size: 15px; line-height: 1.7; }
+.kd-focus .kd-form > :not(.kd-now):not(.kd-off) { opacity: .38; }
+.kd-form > * { transition: opacity .35s, transform .35s; }
+.kd-maths { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 4px 13px; padding: 9px 12px; border-radius: 9px; background: var(--soft); }
+.kd-maths.kd-off { transform: translateY(6px); }
+.kd-maths span { display: grid; justify-items: center; }
+.kd-maths b { font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; }
+.kd-maths i { font-style: normal; font-size: 17px; color: var(--text-muted); }
+.kd-maths span:last-child b { color: var(--blue); }
+.kd-points { display: grid; gap: 11px; padding: 5px 0; font-size: 14.5px; }
+.kd-points > div { display: flex; gap: 11px; transition: opacity .35s, transform .35s; }
+.kd-points > .kd-off { transform: translateY(6px); }
+.kd-points i { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, transparent); }
+.kd-phone { max-width: 320px; border-radius: 26px; border: 6px solid color-mix(in srgb, var(--text-color) 82%, transparent); }
+.kd-phone .kd-form { grid-template-columns: 1fr; }
+.kd-phone .kd-wide .kd-button { display: block; padding: 8px 12px; text-align: center; }
+.kg-demos { display: grid; gap: 10px; margin-bottom: 16px; }
+.kg-demos .kd { margin: 0; }
+.kd-say { display: flex; gap: 11px; padding: 15px 18px 6px; font-size: 15.5px; line-height: 1.7; }
+.kd-say p { margin: 0; }
+.kd-say > div > p:first-child { font-weight: 500; }
+.kg .kd-why { display: flex; gap: 8px; margin-top: 5px; font-size: 14.5px; color: var(--text-muted); transition: opacity .35s; }
+.kd-why svg { flex: none; margin-top: 4px; color: #d9861f; }
+.kd-why strong { color: var(--text-color); font-weight: 500; }
 .kd-say > b { display: grid; place-items: center; flex: none; width: 25px; height: 25px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 13px; font-weight: 600; }
 .kd-bar { display: flex; align-items: center; gap: 3px; padding: 4px 14px 6px; }
 .kg .kd-bar > button.kd-play { background: var(--blue); color: #fff; }
@@ -364,9 +504,12 @@ export const PLAYER_STYLE = `
 .kg .kd-steps button { flex: 1; height: 24px; display: flex; align-items: center; position: relative; }
 .kd-steps button::before { content: ""; position: absolute; inset-inline: 0; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--text-color) 13%, transparent); }
 .kd-steps i { position: relative; width: 0; height: 5px; border-radius: 3px; background: var(--blue); }
+.kg .kd-bar > button[hidden] { display: none; }
+.kg .kd-bar > button.kd-speed { width: auto; min-width: 40px; padding: 0 7px; border-radius: 17px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.kg .kd-bar > button.kd-voice[aria-pressed=true] { color: var(--blue); }
 .kd-count { color: var(--text-muted); font-size: 12.5px; white-space: nowrap; }
 .kg .kd-note { margin: 0; padding: 0 18px 12px; font-size: 12px; color: var(--text-muted); }
-.kg-searching section > .kd { display: none; }
+.kg-searching .kg-demos { display: none; }
 @media (max-width: 600px) {
 	.kd-stage { padding: 11px; }
 	.kd-form { grid-template-columns: 1fr; gap: 9px; padding: 12px; }
@@ -375,7 +518,13 @@ export const PLAYER_STYLE = `
 	.kd-bars > div > div { flex-wrap: wrap; gap: 2px 9px; }
 	.kd-bars i { height: 16px; width: var(--size); }
 	.kd-line { font-size: 11.5px; }
-	.kd-say { min-height: 104px; font-size: 14.5px; }
+	.kd-say { padding: 12px 13px 4px; font-size: 14.5px; }
+	.kg .kd-why { font-size: 13.5px; }
+	.kd-maths { gap: 4px 9px; padding: 8px; }
+	.kd-maths b, .kd-maths i { font-size: 15px; }
+	.kd-points { font-size: 13.5px; }
+	.kd-steps { gap: 3px; margin-inline: 5px; }
+	.kd-bar { padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .kd-new, .kd-hand::before { animation: none !important; } }
 `;
