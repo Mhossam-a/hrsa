@@ -38,7 +38,7 @@ Payroll Entry, Additional Salary) and never replaces them.
 | شاشة إعدادات واحدة | **KSA HR Settings** فيها كل حاجة في تابات: الإجازة السنوية، الإجازة بدون راتب، الراتب، التذاكر، التأمينات والإقامات، نهاية الخدمة، تطبيق الموبايل، والمقارنة بالنظام. الأيام والسنين والمادة 116 وعدد أيام الشهر ويوم صرف الراتب ومصدر الأجر، وإن الراتب المقدم يتعمل بزرار أو لوحده عند الموافقة. القيم الافتراضية هي نظام العمل السعودي، وجدول في الإعدادات بيقارن قيمك بيه وزرار يرجّعها. |
 | 15 تقرير | الموجودين والإجازات حسب القسم، التأمينات، الإقامات والمستندات، العقود، كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، سجل صرف الراتب مقدماً، رصيد مخصص نهاية الخدمة، وفحص تعيين الرواتب. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
 | لوحة متابعة | 11 كارت أرقام و 7 رسومات في الـ Workspace وفي لوحة **KSA Leave & Tickets**. |
-| دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، متقسمة 11 تاب بالموضوع، كل تاب بيبدأ بملخص، وفيها بحث. وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
+| دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، متقسمة 11 تاب بالموضوع، كل تاب بيبدأ بملخص، وفيها بحث. و 8 تابات فيها أنيميشن قصير بيوري الخطوات. وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
 
 ### التثبيت
 
@@ -77,7 +77,7 @@ bench --site <site> uninstall-app eosb_provision
 
 - زرار **العقد** في ملف الموظف، أو **KSA HR** ثم **العقود**. الخانات بتيجي مليانة باللي عند الموظف دلوقتي، وانت بتغيّر المختلف بس.
 - الجدول اللي تحت بيوريك كل حاجة هتتغير قبل ما تعتمد. **HR User** بيجهّز، و **HR Manager** بيعتمد.
-- السكن والنقل وأي مبالغ ضفتها على Salary Structure Assignment بتظهر في العقد وتكتبها فيه ([الشرح](ksa_leave_tickets/guide/ar/contract.md#salary-amounts)).
+- الأساسي والسكن والنقل وباقي المبالغ في جدول واحد بيمشي على هيكل الراتب المختار، وتحته الاستحقاقات والاستقطاعات والصافي ([الشرح](ksa_leave_tickets/guide/ar/contract.md#salary-amounts)).
 - عندك موظفين قدامى؟ سجّل العقد الحالي بس، واحد واحد أو بملف Import ([الخطوات](ksa_leave_tickets/guide/ar/contract.md#current-employees)).
 - لو حصل خطأ مفيش حاجة بتتعمل خالص، والإلغاء بيرجّع كل حاجة. وبيترفض لو فيه قسيمة راتب أو حضور متسجلين على العقد.
 - [الشرح الكامل](ksa_leave_tickets/guide/ar/contract.md#contract)
@@ -377,7 +377,7 @@ bench --site <site> uninstall-app eosb_provision
 | One settings screen | **KSA HR Settings** has everything in tabs: annual leave, unpaid leave, salary, tickets, insurance and residency, end of service, the mobile app and the Labor Law check. Days, years, Article 116, days in a month, payday, where the wage comes from, and whether the salary in advance is made by a button or on approval. The defaults are the Saudi Labor Law; a table in the settings compares your values with it, and a button puts them back. |
 | 15 reports | Presence by department, social insurance, residency and documents, employment contracts, accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register, EOSB provision balance, salary assignment check. Each has summary numbers on top and a chart. |
 | Dashboard | 11 number cards and 7 charts on the workspace and on the **KSA Leave & Tickets** dashboard. |
-| Settings guide | An in-app **Settings Guide** page in Arabic and English, in 11 tabs by topic, each starting with a short summary, with a search. It has a button on the settings form and on each ticket policy. |
+| Settings guide | An in-app **Settings Guide** page in Arabic and English, in 11 tabs by topic, each starting with a short summary, with a search. Eight of the tabs have a short animation that shows the steps. It has a button on the settings form and on each ticket policy. |
 
 ### Install
 
@@ -406,7 +406,7 @@ bench --site <site> uninstall-app eosb_provision
 
 - The **Contract** button on the Employee, or **KSA HR** then **Contracts**. The fields are filled with what the employee has now; change only what is different.
 - The table at the bottom shows every change before you submit. An **HR User** prepares it and an **HR Manager** submits it.
-- Housing, transport and any amounts you added to the Salary Structure Assignment appear in the contract and are typed there ([explained here](ksa_leave_tickets/guide/en/contract.md#salary-amounts)).
+- The basic, housing, transport and other amounts are in one table that follows the chosen Salary Structure, with the earnings, deductions and net salary under it ([explained here](ksa_leave_tickets/guide/en/contract.md#salary-amounts)).
 - Existing employees: record only the current contract, one by one or with an import file ([steps](ksa_leave_tickets/guide/en/contract.md#current-employees)).
 - If anything fails, nothing is created. Cancelling puts everything back, and is refused once a salary slip or attendance depends on the contract.
 - [Full explanation](ksa_leave_tickets/guide/en/contract.md#contract)

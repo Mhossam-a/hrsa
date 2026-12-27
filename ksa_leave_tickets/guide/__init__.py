@@ -8,6 +8,8 @@ import frappe
 from frappe import _
 from frappe.utils import escape_html, md_to_html
 
+from ksa_leave_tickets.guide import demos
+
 GUIDE_DIR = os.path.dirname(__file__)
 ROLES = ("HR User", "HR Manager", "System Manager")
 # topic -> icon, in the order of the tabs
@@ -44,7 +46,18 @@ def topic(name: str, lang: str) -> dict:
 	html = html.replace(title[0], "", 1)
 	# a link to another topic is a link to its file on GitHub, and to its section here
 	html = re.sub(r'href="[a-z]+\.md#', 'href="#', html)
-	return {"name": name, "title": title[1], "icon": TOPICS[name], "html": as_on_the_screen(html)}
+	return {
+		"name": name,
+		"title": title[1],
+		"icon": TOPICS[name],
+		"html": as_on_the_screen(html),
+		"demos": demos.for_topic(name, lang, screen_name),
+	}
+
+
+def screen_name(name: str) -> str:
+	"""A field, button or choice as the desk of this user writes it."""
+	return _(name) if (frappe.local.lang or "").startswith("ar") else name
 
 
 def as_on_the_screen(html: str) -> str:

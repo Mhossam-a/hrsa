@@ -1,7 +1,6 @@
 """What an employee has on a date, read from the HRMS records and the Employee."""
 
 import frappe
-from frappe import _
 from frappe.utils import cint, flt, getdate
 
 from ksa_leave_tickets.contracts import ALONE, CONTRACT, FAMILY
@@ -34,13 +33,6 @@ def amounts_in(doc, salary):
 	"""{field: amount} of a contract. An amount the contract doesn't list yet stays as it is."""
 	typed = {r.amount_field: flt(r.amount) for r in doc.get("salary_amounts") or []}
 	return {df.fieldname: typed.get(df.fieldname, flt((salary or {}).get(df.fieldname))) for df in amount_fields()}
-
-
-def amount_rows(amounts):
-	return [
-		{"amount_field": df.fieldname, "amount_name": _(df.label), "amount": flt(amounts.get(df.fieldname))}
-		for df in amount_fields()
-	]
 
 
 def assignment_on(employee, on):
@@ -112,6 +104,8 @@ def tickets_for(policy, family):
 def terms_on(employee, on):
 	"""The contract fields filled with what the employee has on ``on``. A new employee gets the
 	salary of the Employee Grade."""
+	from ksa_leave_tickets.contracts.salary import rows_for
+
 	emp = frappe.get_doc("Employee", employee)
 	salary = assignment_on(employee, on)
 	if not salary and emp.get("grade"):
@@ -131,7 +125,7 @@ def terms_on(employee, on):
 		"salary_structure": salary.salary_structure,
 		"base": flt(salary.base),
 		"variable": flt(salary.variable),
-		"salary_amounts": amount_rows(salary),
+		"salary_amounts": rows_for(salary.salary_structure, salary),
 		"income_tax_slab": salary.income_tax_slab,
 		"leave_category": category.leave_category if category else None,
 		"tickets_for": tickets_for(emp.get("ksa_ticket_policy"), family),

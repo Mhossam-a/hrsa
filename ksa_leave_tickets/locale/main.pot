@@ -3575,7 +3575,7 @@ msgstr ""
 
 #. Label of a Table MultiSelect field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:552
-msgid "Insured Wage: Basic and Housing"
+msgid "Components GOSI Is Calculated On"
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.js:236
@@ -7358,10 +7358,10 @@ msgstr ""
 msgid "The salary changes inside a month. HRMS pays that whole month with the new salary; choose the first day of a month to avoid it."
 msgstr ""
 
-#. Description of the 'Insured Wage: Basic and Housing' (Table MultiSelect)
+#. Description of the 'Components GOSI Is Calculated On' (Table MultiSelect)
 #. field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:554
-msgid "The salary components counted by GOSI. Normally the basic salary and the housing allowance."
+msgid "Choose every earning GOSI counts, one after the other. Normally the basic salary and the housing allowance."
 msgstr ""
 
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_salary_advance/ksa_leave_salary_advance.py:514
@@ -8945,4 +8945,59 @@ msgstr ""
 #: ksa_leave_tickets/ksa_end_of_service/calculation.py
 #, python-brace-format
 msgid "From {0} to {1} years: {2} days × {3}"
+msgstr ""
+
+#. Action of the KSA Ticket Request workflow
+#: ksa_leave_tickets/setup/install.py
+msgid "Send for Approval"
+msgstr ""
+
+#. Action of the KSA Ticket Request workflow
+#: ksa_leave_tickets/setup/install.py
+msgid "Mark Issued"
+msgstr ""
+
+msgid "Salary Amounts"
+msgstr ""
+
+msgid "The amounts this Salary Structure needs. Choose another structure and the rows follow it."
+msgstr ""
+
+msgid "Earnings and Deductions"
+msgstr ""
+
+msgid "Earnings"
+msgstr ""
+
+msgid "Deductions"
+msgstr ""
+
+msgid "Total Earnings"
+msgstr ""
+
+msgid "Total Deductions"
+msgstr ""
+
+msgid "Net Salary"
+msgstr ""
+
+msgid "Fixed amount"
+msgstr ""
+
+msgid "Nothing"
+msgstr ""
+
+msgid "Added automatically"
+msgstr ""
+
+msgid "Calculated in the salary slip"
+msgstr ""
+
+msgid "The salary can't be calculated"
+msgstr ""
+
+msgid "A full month without absence or additional salaries. The salary slip calculates the same way."
+msgstr ""
+
+msgid "Not used by this structure: {0}. To pay one, write its field name in the formula of its component."
 msgstr ""
