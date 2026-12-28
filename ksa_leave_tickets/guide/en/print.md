@@ -107,4 +107,6 @@ This is the usual screen of HRMS, and the app adds what an offer in Saudi Arabia
 
 **Do you have your own form of an offer?** It stays the one that opens. Ours is called `KSA Job Offer`, and you choose it on the print screen.
 
+**Are you on version 16?** Printing and the email are in the last tab of the offer. You can attach a picture of your signature there, and it is printed where the company signs.
+
 **An offer is not a contract.** Both sides still sign a contract after it, and the offer says so itself.

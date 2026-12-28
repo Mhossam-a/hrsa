@@ -689,12 +689,23 @@ def ensure_ticket_workflow():
 	).insert(ignore_permissions=True)
 
 
+def drop_what_frappe_leaves():
+	"""The daily jobs would fail every day until the next migrate, and the workflow is of a DocType that goes."""
+	for doctype, filters in (
+		("Scheduled Job Type", {"method": ("like", "ksa_leave_tickets.%")}),
+		("Workflow", {"document_type": "KSA Ticket Request"}),
+	):
+		for name in frappe.get_all(doctype, filters=filters, pluck="name"):
+			frappe.delete_doc(doctype, name, ignore_permissions=True, force=True)
+
+
 def before_uninstall():
 	eosb_setup.before_uninstall()
 	mobile_setup.before_uninstall()
 	my_page_setup.before_uninstall()
 	leaves_setup.before_uninstall()
 	offers_setup.before_uninstall()
+	drop_what_frappe_leaves()
 	for doctype, fields in get_custom_fields().items():
 		for field in fields:
 			name = frappe.db.get_value("Custom Field", {"dt": doctype, "fieldname": field["fieldname"]})

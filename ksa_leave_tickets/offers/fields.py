@@ -135,9 +135,12 @@ def standard_fields() -> set:
 	return set(frappe.get_all("DocField", filters={"parent": OFFER, "parenttype": "DocType"}, pluck="fieldname"))
 
 
-def drop_standard_ones():
+def drop_standard_ones() -> list:
 	"""After an upgrade HRMS has some of them itself. The column and its values stay."""
+	dropped = []
 	for name in standard_fields() & set(STANDARD_LATER):
 		custom = frappe.db.get_value("Custom Field", {"dt": OFFER, "fieldname": name, "module": MODULE})
 		if custom:
 			frappe.delete_doc("Custom Field", custom, ignore_permissions=True, force=True)
+			dropped.append(name)
+	return dropped

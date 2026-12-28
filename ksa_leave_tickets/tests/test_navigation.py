@@ -80,6 +80,18 @@ class TestNavigation(BaseTestCase):
 		parent = frappe.db.get_value("Workspace", install.WORKSPACE, "parent_page")
 		self.assertEqual(parent, "HR" if frappe.db.exists("Workspace", "HR") else "")
 
+	def test_no_job_or_workflow_stays_after_an_uninstall(self):
+		def left():
+			jobs = frappe.get_all("Scheduled Job Type", {"method": ("like", "ksa_leave_tickets.%")}, pluck="method")
+			return len(jobs), frappe.db.count("Workflow", {"document_type": "KSA Ticket Request"})
+
+		install.ensure_ticket_workflow()
+		self.assertEqual(left(), (len(frappe.get_hooks("scheduler_events", app_name="ksa_leave_tickets")["daily_long"]), 1))
+		others = frappe.db.count("Scheduled Job Type")
+		install.drop_what_frappe_leaves()
+		self.assertEqual(left(), (0, 0))
+		self.assertTrue(frappe.db.count("Scheduled Job Type") >= others - 4 > 0)
+
 	def test_connections_on_hrms_forms(self):
 		for doctype, expected in (("Employee", "KSA Leave Settlement"), ("Leave Application", "KSA Leave Salary Advance")):
 			shown = [i for t in frappe.get_meta(doctype).get_dashboard_data().transactions for i in t["items"]]

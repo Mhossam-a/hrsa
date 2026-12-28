@@ -293,6 +293,23 @@ class TestJobOffer(PaperCase):
 		self.assertFalse(frappe.db.exists("Property Setter", {**setters, "property": "default_print_format"}))
 		frappe.clear_cache(doctype=OFFER)
 
+	def test_an_offer_that_comes_from_frappe_15_keeps_its_paper(self):
+		emailed_in = setup.EMAILED_IN
+		if not frappe.get_meta(OFFER).has_field(emailed_in):
+			self.skipTest("Only HRMS 16 has the field")
+		offer = make_offer()
+		written = lambda: frappe.db.get_value(OFFER, offer.name, emailed_in)  # noqa: E731
+		self.assertEqual(written(), PAPER)
+		frappe.db.set_value(OFFER, offer.name, emailed_in, "Job Offer Classic")
+		setup.after_migrate()
+		self.assertEqual(written(), "Job Offer Classic")  # chosen on HRMS 16
+		with patch.object(setup, "drop_standard_ones", return_value=["working_hours"]):  # the first migrate on it
+			setup.after_migrate()
+		self.assertEqual(written(), PAPER)
+		setup.before_uninstall()  # and without the app, HRMS's own
+		self.assertEqual(written(), "Job Offer Classic")
+		frappe.clear_cache(doctype=OFFER)
+
 	# ------------------------------------------------------------------------ to the contract
 
 	def test_an_accepted_offer_fills_the_contract(self):

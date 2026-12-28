@@ -63,7 +63,7 @@ def columns(show):
 		{"fieldname": "start_date", "label": _("From"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "end_date", "label": _("To"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "days_left", "label": _("Days Left"), "fieldtype": "Int", "width": 115},
-		{"fieldname": "refuse_by", "label": _("Last Day to Refuse the Renewal"), "fieldtype": "Date", "width": 130},
+		{"fieldname": "refuse_by", "label": _("Last Day to Refuse the Renewal"), "fieldtype": "Date", "width": 175},
 		{"fieldname": "renewal_no", "label": _("Times Renewed"), "fieldtype": "Int", "width": 100},
 		{"fieldname": "probation_end", "label": _("Probation Ends On"), "fieldtype": "Date", "width": 120},
 		{"fieldname": "law", "label": _("Article 55"), "fieldtype": "Data", "width": 230},
