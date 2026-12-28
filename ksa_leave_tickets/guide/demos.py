@@ -124,6 +124,10 @@ OFFERED, OFFER_DATE, OFFER_NO = (5000, 1250, 500), getdate("2027-03-01"), "HR-OF
 # a contract that renews by itself, with the usual notice
 RENEWS_ON, NOTICE = getdate("2027-12-31"), ksa_law.NOTICE_BY_COMPANY
 REFUSE_BY = last_day_to_refuse(RENEWS_ON, NOTICE)
+# four balances on a day, and Ahmed's on a day ahead; test_leave_balances opens the report with them
+BALANCES_ON, AHEAD_ON, WANTED = getdate("2027-05-01"), getdate("2027-08-01"), 10
+BALANCES = {"ahmed": (6, 7, 5, 0), "khaled": (22, 10, 0, 0), "noura": (0, 7, 10, 0), "fahd": (2, 7, 4, 3)}  # carried, added, taken, booked
+TO_COME = 5.25
 # the leaves of the Labor Law, and a sick leave that starts on 2 May; test_leaves_pay pays its slips
 LAW_DAYS = {name: str(days) for name, days, _article, _who in ksa_law.LEAVES}
 (FULL, _all), (PART, PART_PAY), (UNPAID, _none) = ksa_law.SICK_PAY
@@ -163,6 +167,17 @@ def branches(group):
 			("total", ["Total", percent(mine) if insured else "0%", percent(company)], 1),
 		],
 	)
+
+
+def days_text(days):
+	"""With a mark that keeps the minus before the number in Arabic."""
+	return f"\u200e{days}" if days < 0 else str(days)
+
+
+def left_of(who):
+	"""The balance of an employee of ``BALANCES``, and what is left of it to book."""
+	carried, added, taken, booked = BALANCES[who]
+	return carried + added - taken, carried + added - taken - booked
 
 
 # ----------------------------------------------------------------------------------- the demos
@@ -2241,6 +2256,108 @@ DEMOS = {
 				("افتحها أول حاجة الصبح", "Open it first thing in the morning"),
 				("كل رقم بيفتح أسماءه", "Every number opens its names"),
 				("غيّر التاريخ فوق تشوف أي يوم فات أو جاي", "Change the date at the top to see any other day"),
+			],
+		),
+		demo(
+			("رصيد كل الموظفين، ورصيد أحمد في أغسطس", "Everyone's balance, and Ahmed's in August"),
+			ask=(
+				f"أحمد عايز {WANTED} أيام في أغسطس، ورصيده النهارده {left_of('ahmed')[0]} بس. هيكفي ولا لأ؟ والباقيين أرصدتهم عاملة إيه؟",
+				f"Ahmed wants {WANTED} days in August and has only {left_of('ahmed')[0]} today. Will it be enough? And how is everyone else?",
+			),
+			plan=[
+				("كل الأرصدة في شاشة واحدة", "Every balance on one screen"),
+				("مين محتاج تتصرف معاه", "Who needs you to act"),
+				("رصيد أي موظف في تاريخ لسه جاي", "Anyone's balance on a date ahead"),
+			],
+			screens={
+				"report": {
+					"title": "KSA Leave Balances",
+					"blocks": [
+						field("show", "Show", "Everyone"),
+						field("on", "As On", written(BALANCES_ON)),
+						table(
+							"rows",
+							["Employee", "Leave Balance", "Left to Book", "Needs Attention"],
+							[
+								(who, [name, {"id": f"{who}_has", "value": days_text(left_of(who)[0])}, {"id": f"{who}_left", "value": days_text(left_of(who)[1])}, {"id": f"{who}_look", "value": why}])
+								for who, name, why in (  # the two that need nothing are last, so that no gap is left when they go
+									("khaled", KHALED, ("أكثر من استحقاق سنة | بلا إجازة منذ سنة", "More than a year's days | No leave for a year")),
+									("noura", NOURA, ("الرصيد بالسالب: 3 يوم", "3 days below zero")),
+									("ahmed", AHMED, ""),
+									("fahd", FAHD, ""),
+								)
+							],
+						),
+					],
+				},
+				"made": {
+					"title": ("رصيد أحمد جه منين", "What Ahmed's balance is made of"),
+					"blocks": [
+						maths(
+							"today",
+							("", str(BALANCES["ahmed"][0]), "Carried Forward"), ("+", str(BALANCES["ahmed"][1]), "Days Added"),
+							("−", str(BALANCES["ahmed"][2]), "Days Taken"), ("=", str(left_of("ahmed")[0]), "Leave Balance"),
+						),
+					],
+				},
+				"ahead": {
+					"title": ("رصيد أحمد في أغسطس", "Ahmed's balance in August"),
+					"blocks": [
+						field("day", "As On", written(BALANCES_ON)),
+						maths(
+							"then",
+							("", str(left_of("ahmed")[0]), "Leave Balance"), ("+", str(TO_COME), "To Be Added by Then"),
+							("=", str(left_of("ahmed")[0] + TO_COME), "Expected Balance"),
+						),
+						note("enough", (f"{WANTED} أيام في أغسطس هيكفوا، وهيفضل {left_of('ahmed')[0] + TO_COME - WANTED}", f"{WANTED} days in August fit, and {left_of('ahmed')[0] + TO_COME - WANTED} are left"), "green"),
+					],
+				},
+			},
+			steps=[
+				step(
+					"افتح **KSA Leave Balances** من القايمة. كل موظف في سطر.",
+					"Open **KSA Leave Balances** from the menu. Each employee has a row.",
+					why=("بدل ما تفتح الموظفين واحد واحد. والأرقام هي نفسها اللي النظام بيراجع عليها طلب الإجازة.", "Otherwise you would open the employees one by one. The figures are the ones the system checks a leave request against."),
+					screen="report", mark=["ahmed_has", "khaled_has", "noura_has", "fahd_has"],
+				),
+				step(
+					f"فهد رصيده {left_of('fahd')[0]}، بس **Left to Book** عنده {left_of('fahd')[1]}.",
+					f"Fahd has {left_of('fahd')[0]}, but **Left to Book** says {left_of('fahd')[1]}.",
+					why=(
+						f"عنده {BALANCES['fahd'][3]} أيام معتمدين الشهر الجاي. لما موظف يطلب إجازة، بص على **Left to Book** مش على الرصيد.",
+						f"{BALANCES['fahd'][3]} days are approved for next month. When somebody asks for a leave, look at **Left to Book**, not at the balance.",
+					),
+					mark=["fahd_has", "fahd_left"],
+				),
+				step(
+					"من **Show** اختار **Needs Attention**.",
+					"In **Show**, choose **Needs Attention**.",
+					why=("بيسيب اللي محتاجين تصرّف بس، والسبب مكتوب قدامهم: خالد رصيده بيتراكم، ونورة أخدت أكتر من رصيدها.", "Only the ones to act on stay, with the reason next to them: Khaled's days pile up, and Noura took more than she had."),
+					at="show", put={"show": "Needs Attention"}, hide=["ahmed", "fahd"], mark=["khaled_look", "noura_look"],
+				),
+				step(
+					"عايز تعرف رقم جه منين؟ كمّل في نفس السطر.",
+					"Where does a balance come from? Read on in the same row.",
+					why=("ودوس على **Days Added** تشوفها شهر بشهر، أو على **Days Taken** تفتح الإجازات نفسها.", "Press **Days Added** to see them month by month, or **Days Taken** to open the leaves themselves."),
+					screen="made", show=["today"],
+				),
+				step(
+					f"نرجع لسؤال أحمد: غيّر **As On** لـ {written(AHEAD_ON)}.",
+					f"Back to Ahmed's question: change **As On** to {written(AHEAD_ON)}.",
+					why=(f"التقرير بيزوّد اللي هينزل لحد التاريخ ده: مايو ويونيو ويوليو، 1.75 × 3 = {TO_COME}.", f"The report adds what he earns until then: May, June and July, 1.75 × 3 = {TO_COME}."),
+					screen="ahead", at="day", put={"day": written(AHEAD_ON)}, show=["then"],
+				),
+				step(
+					"يبقى تقدر توعده من دلوقتي.",
+					"So you can promise it now.",
+					why=("أما الطلب نفسه، فالنظام بيقبله لما الأيام تنزل فعلاً. هنا يقدّمه من أول يوليو.", "The request itself is accepted once the days are really there. Here he can send it from 1 July."),
+					show=["enough"],
+				),
+			],
+			remember=[
+				("**Left to Book** هو اللي توافق على أساسه", "**Left to Book** is what you approve on"),
+				("افتح **Needs Attention** مرة كل شهر", "Open **Needs Attention** once a month"),
+				("تاريخ جاي في **As On** = الرصيد المتوقع يومها", "A date ahead in **As On** shows the balance expected then"),
 			],
 		),
 	],
