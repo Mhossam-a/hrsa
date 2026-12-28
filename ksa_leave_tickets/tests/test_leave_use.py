@@ -157,6 +157,22 @@ class TestLeaveSettlement(LeaveUseCase):
 		self.assertNotEqual(amended.additional_salary, add.name)
 		self.assertEqual(frappe.db.get_value("Additional Salary", amended.additional_salary, "docstatus"), 1)
 
+	def test_a_year_that_is_in_the_balance_is_paid_once(self):
+		"""The allocation of a policy holds the year, so the months the accrual skips are not paid on top."""
+		for policy in ("KSA-TEST-LPA", None):
+			with self.subTest(policy=policy):
+				emp = make_employee("2020-01-01", relieving_date="2026-06-15")
+				allocate(emp.name, days=12)
+				frappe.db.set_value("Leave Allocation", {"employee": emp.name}, "leave_policy_assignment", policy)
+				doc = frappe.get_doc({"doctype": SETTLEMENT, "employee": emp.name}).insert()
+				self.assertEqual((doc.posted_balance, doc.pending_days, doc.days_to_pay), (12, 0, 12))
+				self.assertIn(policy or "made by hand", doc.breakdown)
+
+		doc.delete()
+		configure(leave_payout_component=PAYOUT, accept_existing_allocations=1)  # HR says it is an opening balance
+		doc = frappe.get_doc({"doctype": SETTLEMENT, "employee": emp.name}).insert()
+		self.assertEqual((doc.posted_balance, doc.pending_days), (12, 13.75))
+
 	def test_no_more_annual_leave_after_settlement(self):
 		doc = self.settlement()
 		doc.submit()

@@ -187,8 +187,7 @@ class TestAccrualEngine(BaseTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			configure(annual_leave_type="_KSA Unpaid")
 
-	def test_policy_allocation_is_never_topped_up(self):
-		emp = make_employee("2024-01-01")
+	def give_policy(self, employee):
 		policy = frappe.get_doc(
 			{
 				"doctype": "Leave Policy",
@@ -200,16 +199,43 @@ class TestAccrualEngine(BaseTestCase):
 		frappe.get_doc(
 			{
 				"doctype": "Leave Policy Assignment",
-				"employee": emp.name,
+				"employee": employee,
 				"leave_policy": policy.name,
 				"effective_from": "2026-01-01",
 				"effective_to": "2026-12-31",
 			}
 		).submit()
+
+	def test_policy_allocation_is_never_topped_up(self):
+		emp = make_employee("2024-01-01")
+		self.give_policy(emp.name)
 		configure(accept_existing_allocations=1)  # even with the tick, policy allocations are left alone
 		run("2026-04-05", [emp.name])
 		self.assertEqual([r.status for r in logs(emp.name)], ["Skipped"] * 3)
 		self.assertEqual(flt(allocations(emp.name)[0].total_leaves_allocated), 21)
+
+	def test_a_year_from_a_policy_is_not_added_again_after_the_new_year(self):
+		"""The months of a policy, or of a manual allocation nobody accepted, stay skipped once the accrual
+		makes the allocation of the next year."""
+		for manual in (False, True):
+			with self.subTest(manual=manual):
+				emp = make_employee("2024-01-01")
+				configure()
+				if manual:
+					frappe.get_doc(
+						{
+							"doctype": "Leave Allocation", "employee": emp.name, "leave_type": ANNUAL, "new_leaves_allocated": 21,
+							"from_date": "2026-01-01", "to_date": "2026-12-31",
+						}
+					).insert().submit()
+				else:
+					self.give_policy(emp.name)
+				run("2026-12-31", [emp.name])
+				self.assertEqual(balance(emp.name, "2026-12-31"), 21)
+				for day in ("2027-01-01", "2027-01-02", "2027-02-01", "2027-02-02"):
+					run(day, [emp.name])
+				self.assertAlmostEqual(balance(emp.name, "2027-02-02"), 21 + 1.75)
+				self.assertEqual({r.status for r in logs(emp.name, period_start=("<", "2027-01-01"))}, {"Skipped"})
 
 	def test_manual_allocation_needs_confirmation(self):
 		emp = make_employee("2024-01-01")
