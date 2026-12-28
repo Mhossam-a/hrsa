@@ -679,64 +679,58 @@ def allocation_period(settings, emp, month: date):
 	return max(start, getdate(emp.date_of_joining)), end
 
 
-def find_target_allocation(emp, leave_type, period_end: date):
-	"""The allocation a month's days belong to, or None when one must be created.
+def find_target_allocation(emp, settings, period_end: date):
+	"""(allocation, rolled over): the allocation a month's days belong to, or None when one must be
+	created.
 
 	If a newer carry-forward allocation exists, HRMS already moved the old balance into it and
 	zeroed the old allocation, so the days go to the newest one."""
+	common = {"employee": emp.name, "leave_type": settings.annual_leave_type, "docstatus": 1}
 	fields = ["name", "from_date", "to_date", "leave_policy_assignment", MANAGED_FIELD, "expired", "carry_forward"]
-	newer = frappe.get_all(
-		"Leave Allocation",
-		filters={
-			"employee": emp.name,
-			"leave_type": leave_type,
-			"docstatus": 1,
-			"from_date": (">", period_end),
-			"carry_forward": 1,
-		},
-		fields=fields,
-		order_by="from_date desc",
-		limit=1,
-	)
-	if newer:
-		return newer[0], True
 	covering = frappe.get_all(
 		"Leave Allocation",
-		filters={
-			"employee": emp.name,
-			"leave_type": leave_type,
-			"docstatus": 1,
-			"from_date": ("<=", period_end),
-			"to_date": (">=", period_end),
-		},
+		filters={**common, "from_date": ("<=", period_end), "to_date": (">=", period_end)},
 		fields=fields,
 		order_by="from_date desc",
 		limit=1,
 	)
-	return (covering[0] if covering else None), False
+	covering = covering[0] if covering else None
+	if covering and refusal(covering, settings):
+		return covering, False  # its year is already complete, also after the balance was carried forward
+	newer = frappe.get_all(
+		"Leave Allocation",
+		filters={**common, "from_date": (">", period_end), "carry_forward": 1},
+		fields=fields,
+		order_by="from_date desc",
+		limit=1,
+	)
+	return (newer[0], True) if newer else (covering, False)
+
+
+def refusal(allocation, settings) -> str | None:
+	"""Why the accrual stays out of ``allocation``."""
+	if allocation.leave_policy_assignment:
+		return _(
+			"Allocation {0} comes from Leave Policy Assignment {1}, which already grants the yearly days. Not adding accrual on top (double count)."
+		).format(allocation.name, allocation.leave_policy_assignment)
+	if not allocation.get(MANAGED_FIELD) and not settings.accept_existing_allocations:
+		return _(
+			"Allocation {0} was made by hand. Check it, then tick 'Add accrual to existing manual allocations' in KSA HR Settings."
+		).format(allocation.name)
+	return None
 
 
 def post_delta(emp, settings, res, delta, entry_type, summary, growing=None):
 	leave_type = settings.annual_leave_type
-	target, rolled_over = find_target_allocation(emp, leave_type, res.period_end)
+	target, rolled_over = find_target_allocation(emp, settings, res.period_end)
 
 	def skip(reason):
 		insert_log(emp, settings, res, delta, "Skipped", entry_type=entry_type, remarks=reason)
 		summary.skipped += 1
 
-	if target:
-		if target.leave_policy_assignment:
-			return skip(
-				_(
-					"Allocation {0} comes from Leave Policy Assignment {1}, which already grants the yearly days. Not adding accrual on top (double count)."
-				).format(target.name, target.leave_policy_assignment)
-			)
-		if not target.get(MANAGED_FIELD) and not settings.accept_existing_allocations:
-			return skip(
-				_(
-					"Allocation {0} was made by hand. Check it, then tick 'Add accrual to existing manual allocations' in KSA HR Settings."
-				).format(target.name)
-			)
+	reason = target and refusal(target, settings)
+	if reason:
+		return skip(reason)
 
 	remark = ""
 	if target and target.expired and not rolled_over:
@@ -990,47 +984,82 @@ def is_live_for(emp, settings, leave_type):
 def unposted_accrual(emp, settings, leave_type, until):
 	"""(days, lines): accrual up to ``until`` minus what the balance on that date already has.
 	``emp`` needs name, company, date_of_joining, relieving_date and the two KSA fields."""
-	if not is_live_for(emp, settings, leave_type):
-		return 0.0, []
-	joining = getdate(emp.date_of_joining)
-	until = getdate(until)
-	relieving = min(until, getdate(emp.relieving_date)) if emp.relieving_date else until
-	first = first_day(emp, settings)
-	if first > relieving:
-		return 0.0, []
-	posted = {
-		start: row
-		for start, row in (posted_periods([emp.name], leave_type).get(emp.name) or {}).items()
-		if start <= until and row.period.end >= first
-	}
-	covered = [(row.period.start, row.period.end) for row in posted.values()]
-	periods = [row.period for row in posted.values()]
-	periods += calc.uncovered(first, relieving, covered, settings.timing, joining)
-	excused = {}
-	unpaid = get_unpaid_days([emp.name], first, until, settings, excused=excused).get(emp.name, {})
-	timeline = get_timeline(emp.name)
-	total, lines = 0.0, []
-	for period in sorted(periods, key=lambda p: p.start):
-		res = calc.accrue_period(
-			period,
-			joining_date=joining,
-			service_start=getdate(emp.ksa_service_start_date) if emp.ksa_service_start_date else joining,
-			relieving_date=relieving,
-			unpaid=unpaid,
-			rules=settings.rules,
-			excused=excused.get(emp.name),
-			timeline=timeline,
-			through=until,
-		)
-		# days posted with a later date (the month's last day) are not in the balance on ``until``
-		row = posted.get(period.start)
-		done = sum(days for days, since in row.parts if not since or since <= until) if row else 0
-		delta = flt(res.accrued - done, calc.PRECISION)
-		if abs(delta) < MIN_DELTA:
+	return unposted_accruals([emp], settings, leave_type, {emp.name: until}).get(emp.name, (0.0, []))
+
+
+def unposted_accruals(employees, settings, leave_type, until: dict) -> dict:
+	"""``unposted_accrual`` for many employees at once. ``until``: {employee: date}."""
+	staff = []
+	for emp in employees:
+		if not is_live_for(emp, settings, leave_type):
 			continue
-		total += delta
-		lines.append(f"{calc.period_label(period.start, period.end)}: {delta:+g} ({res.breakdown})")
-	return flt(total, calc.PRECISION), lines
+		last = getdate(until[emp.name])
+		relieving = min(last, getdate(emp.relieving_date)) if emp.relieving_date else last
+		first = first_day(emp, settings)
+		if first <= relieving:
+			staff.append((emp, first, relieving, last))
+	if not staff:
+		return {}
+	names = [emp.name for emp, *_dates in staff]
+	all_posted = posted_periods(names, leave_type)
+	refused = refused_spans(names, settings)
+	timelines = get_timelines(names)
+	excused = {}
+	unpaid = get_unpaid_days(names, min(x[1] for x in staff), max(x[3] for x in staff), settings, excused=excused)
+
+	out = {}
+	for emp, first, relieving, last in staff:
+		joining = getdate(emp.date_of_joining)
+		posted = {
+			start: row
+			for start, row in (all_posted.get(emp.name) or {}).items()
+			if start <= last and row.period.end >= first
+		}
+		covered = [(row.period.start, row.period.end) for row in posted.values()]
+		periods = [row.period for row in posted.values()]
+		periods += calc.uncovered(first, relieving, covered, settings.timing, joining)
+		total, lines, reasons = 0.0, [], {}
+		for period in sorted(periods, key=lambda p: p.start):
+			row = posted.get(period.start)
+			reason = None if row else next((r for a, b, r in refused.get(emp.name, []) if a <= period.end <= b), None)
+			if reason:
+				reasons[reason] = True  # the accrual never adds this month: see find_target_allocation
+				continue
+			res = calc.accrue_period(
+				period,
+				joining_date=joining,
+				service_start=getdate(emp.ksa_service_start_date) if emp.ksa_service_start_date else joining,
+				relieving_date=relieving,
+				unpaid=unpaid.get(emp.name, {}),
+				rules=settings.rules,
+				excused=excused.get(emp.name),
+				timeline=timelines.get(emp.name, []),
+				through=last,
+			)
+			# days posted with a later date (the month's last day) are not in the balance on ``last``
+			done = sum(days for days, since in row.parts if not since or since <= last) if row else 0
+			delta = flt(res.accrued - done, calc.PRECISION)
+			if abs(delta) < MIN_DELTA:
+				continue
+			total += delta
+			lines.append(f"{calc.period_label(period.start, period.end)}: {delta:+g} ({res.breakdown})")
+		out[emp.name] = (flt(total, calc.PRECISION), lines + list(reasons))
+	return out
+
+
+def refused_spans(employees, settings) -> dict:
+	"""{employee: [(from, to, why)]} of the allocations the accrual stays out of, the newest first."""
+	out = {}
+	for row in frappe.get_all(
+		"Leave Allocation",
+		filters={"employee": ("in", employees), "leave_type": settings.annual_leave_type, "docstatus": 1},
+		fields=["name", "employee", "from_date", "to_date", "leave_policy_assignment", MANAGED_FIELD],
+		order_by="from_date desc",
+	):
+		reason = refusal(row, settings)
+		if reason:
+			out.setdefault(row.employee, []).append((getdate(row.from_date), getdate(row.to_date), reason))
+	return out
 
 
 # --------------------------------------------------------------------------- pre-flight

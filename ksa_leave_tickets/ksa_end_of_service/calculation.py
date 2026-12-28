@@ -679,7 +679,7 @@ def get_unpaid_days(employees, calc_dates):
 def get_unposted_leave(employees, leave_type, calc_dates):
 	"""أيام الإجازة المستحقة لحد تاريخ المخصص ولسه الاستحقاق الشهري ماضافهاش للرصيد (كسر الشهر مثلاً)."""
 	from ksa_leave_tickets.accrual.engine import get_settings as get_leave_settings
-	from ksa_leave_tickets.accrual.engine import unposted_accrual
+	from ksa_leave_tickets.accrual.engine import unposted_accruals
 
 	leave_settings = get_leave_settings()
 	rows = frappe.get_all(
@@ -687,7 +687,7 @@ def get_unposted_leave(employees, leave_type, calc_dates):
 		filters={"name": ("in", employees)},
 		fields=["name", "company", "date_of_joining", "relieving_date", "ksa_service_start_date", "ksa_exclude_from_accrual"],
 	)
-	return {r.name: unposted_accrual(r, leave_settings, leave_type, calc_dates[r.name])[0] for r in rows}
+	return {name: days for name, (days, _lines) in unposted_accruals(rows, leave_settings, leave_type, calc_dates).items()}
 
 
 def get_leave_balances(employees, leave_types, as_of, ksa_type=None):

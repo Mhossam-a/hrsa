@@ -38,6 +38,13 @@ def follow(days, steps) -> list:
 	return out
 
 
+def used_on(days, on, steps):
+	"""(sick days used on ``on``, in the year that started with the first one; pay of the next day)"""
+	last = follow([d for d in days if d[0] <= on], steps)[-1:]
+	used = last[0].used if last and on < getdate(add_years(last[0].year, 1)) else 0.0
+	return used, pay_share(used, 1, steps)
+
+
 def steps_of(settings=None) -> list:
 	rows = (settings or frappe.get_cached_doc(SETTINGS)).get("sick_pay_steps")
 	return [(flt(r.days), flt(r.pay_percent)) for r in rows] if rows else list(ksa_law.SICK_PAY)
@@ -73,14 +80,22 @@ def dates(row, until=None):
 def sick_days(employee, until, extra=None, exclude=None) -> list:
 	"""[(date, 1 or 0.5)] of the approved sick leaves until a date, and of ``extra``, a request that is
 	still on the screen."""
-	types = types_of(SICK)
-	if not types:
+	if not types_of(SICK):
 		return []
-	rows = frappe.get_all(
+	rows = applications([employee], until, exclude).get(employee, [])
+	if extra:
+		rows = sorted([*rows, extra], key=lambda r: getdate(r.from_date))
+	return [day for row in rows for day in dates(row, getdate(until))]
+
+
+def applications(employees, until, exclude=None) -> dict:
+	"""{employee: the approved sick leaves that started by ``until``, the oldest first}"""
+	out = {}
+	for row in frappe.get_all(
 		APPLICATION,
 		filters={
-			"employee": employee,
-			"leave_type": ("in", types),
+			"employee": ("in", employees),
+			"leave_type": ("in", types_of(SICK)),
 			"docstatus": 1,
 			"status": "Approved",
 			"from_date": ("<=", until),
@@ -88,10 +103,9 @@ def sick_days(employee, until, extra=None, exclude=None) -> list:
 		},
 		fields=["employee", "leave_type", "from_date", "to_date", "half_day", "half_day_date"],
 		order_by="from_date",
-	)
-	if extra:
-		rows = sorted([*rows, extra], key=lambda r: getdate(r.from_date))
-	return [day for row in rows for day in dates(row, getdate(until))]
+	):
+		out.setdefault(row.employee, []).append(row)
+	return out
 
 
 def for_slip(slip):

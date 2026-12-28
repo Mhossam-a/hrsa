@@ -6,6 +6,7 @@
 - Some people get 21 days and others 30? Add a **leave category** and tick its employees.
 - You choose when the days are added: **at the start of the month, at its end, on the joining day, or every day**.
 - Start in **Preview** to see the result without changing a balance, then switch to **Live**.
+- Want everybody's balance at once, or somebody's on a date ahead? [The leave balances report](board.md#leave-balances).
 - Sick leave, marriage, bereavement and the rest have [their own topic](sick.md#other-leaves).
 
 <a id="leave-settings"></a>

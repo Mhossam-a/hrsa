@@ -9861,6 +9861,110 @@ msgstr ""
 msgid "Open the Signed Copy"
 msgstr ""
 
+msgid "KSA Leave Balances"
+msgstr ""
+
+msgid "Yearly Entitlement"
+msgstr ""
+
+msgid "Days Added"
+msgstr ""
+
+msgid "Days Taken"
+msgstr ""
+
+msgid "Days Ended"
+msgstr ""
+
+msgid "To Be Added by Then"
+msgstr ""
+
+msgid "Not Carried Over"
+msgstr ""
+
+msgid "Expected Balance"
+msgstr ""
+
+msgid "Booked Ahead"
+msgstr ""
+
+msgid "Left to Book"
+msgstr ""
+
+msgid "Last Leave Ended On"
+msgstr ""
+
+msgid "Next Leave"
+msgstr ""
+
+msgid "Sick Days Used"
+msgstr ""
+
+msgid "Pay of the Next Sick Day"
+msgstr ""
+
+msgid "Below Zero"
+msgstr ""
+
+msgid "Asked for More Than the Balance"
+msgstr ""
+
+msgid "Days That End Soon"
+msgstr ""
+
+msgid "More Than a Year's Days"
+msgstr ""
+
+msgid "No Leave for a Year"
+msgstr ""
+
+msgid "Without a Balance"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} days below zero"
+msgstr ""
+
+#, python-brace-format
+msgid "Asked for {0} days, and {1} are left"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} days end after {1}"
+msgstr ""
+
+msgid "More than a year's days"
+msgstr ""
+
+msgid "Expected Balance (Days)"
+msgstr ""
+
+msgid "No leave for a year"
+msgstr ""
+
+msgid "No balance on this date"
+msgstr ""
+
+msgid "Choose a date in the next two years."
+msgstr ""
+
+msgid "Average per Employee (Days)"
+msgstr ""
+
+msgid "Waiting for Approval (Days)"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} to {1} days"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} days or more"
+msgstr ""
+
+msgid "A date ahead adds the days earned by then"
+msgstr ""
+
 #. Label of a number card
 #: ksa_leave_tickets/ksa_leave_tickets/number_card/leave_accrued_this_year_days/leave_accrued_this_year_days.json
 msgid "Leave Accrued This Year (Days)"
