@@ -32,7 +32,7 @@ from ksa_leave_tickets.contracts.salary import rows_for
 from ksa_leave_tickets.insurance import NON_SAUDI
 from ksa_leave_tickets.insurance.employee import group_from_country, group_from_id, number_notes
 from ksa_leave_tickets.offers import ACCEPTED, OFFER, VALID_DAYS
-from ksa_leave_tickets.printing import both, country, day, is_arabic, length, months_between, sides
+from ksa_leave_tickets.printing import both, country, day, is_arabic, length, months_between, pdf_notes, sides
 
 # the same names on the Employee
 SAME = (
@@ -204,7 +204,7 @@ def state(offer) -> dict:
 	return {
 		"missing": [describe(*pair) for pair in missing(f)],
 		"wishes": [describe(*pair) for pair in wishes(f, (OFFER, "ksa_other_name"), f.names)],
-		"notes": notes(offer, c, f),
+		"notes": notes(offer, c, f) + pdf_notes(OFFER),
 		"can_fill": can_fill(),
 		"designation": offer.designation,
 		"destination": f.destination,

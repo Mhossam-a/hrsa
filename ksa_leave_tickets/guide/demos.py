@@ -1397,6 +1397,7 @@ DEMOS = {
 						field("employee", "Employee", KHALED),
 						field("structure", "Salary Structure", ("راتب شهري", "Monthly Pay")),
 						note("full", ("لا ينقص العقد المطبوع شيء.", "Nothing is missing on the printed contract."), "green"),
+						note("signed", ("النسخة الموقعة مرفقة، لذلك يبقى المطبوع كما وُقّع.", "The signed copy is attached, so what is printed on it stays as it was signed."), "green"),
 						field("copy", "Signed Copy"),
 						field("qiwa", "Contract Number"),
 					],
@@ -1472,7 +1473,10 @@ DEMOS = {
 				step(
 					"اطبع نسختين، والطرفين يوقّعوا على الاتنين.",
 					"Print two copies, and both sides sign both of them.",
-					why=("كل طرف بياخد نسخة (المادة 51).", "Each side keeps one (Article 51)."),
+					why=(
+						"كل طرف بياخد نسخة (المادة 51). وتحت كل صفحة رقمها ومكان توقيع مختصر للطرفين، عشان ماحدش يبدّل صفحة بعد كده.",
+						"Each side keeps one (Article 51). At the foot of every page are its number and a place for the initials of both sides, so nobody can swap a page later.",
+					),
 					put={"p7_is": ("✓ الشركة", "✓ The company"), "p8_is": ("✓ خالد", "✓ Khaled")},
 				),
 				step(
@@ -1482,7 +1486,7 @@ DEMOS = {
 						"من ساعتها اللي اتطبع مش بيتغير، فاللي على النظام هو اللي اتوقّع عليه. عايز تغيّر شرط بعدها؟ **Change Terms** بيعمل ملحق يتوقّع لوحده.",
 						"From then on what was printed can't change, so the system holds what was signed. To change a term later, **Change Terms** makes an amendment that is signed by itself.",
 					),
-					screen="ready", at="copy", put={"copy": ("عقد خالد موقّع.pdf", "Khaled signed.pdf")},
+					screen="ready", at="copy", put={"copy": ("عقد خالد موقّع.pdf", "Khaled signed.pdf")}, hide=["full"], show=["signed"],
 				),
 				step(
 					"وثّق العقد على قوى، واكتب رقمه في **Contract Number**.",

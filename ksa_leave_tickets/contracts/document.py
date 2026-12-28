@@ -39,6 +39,7 @@ from ksa_leave_tickets.printing import (
 	length,
 	money,
 	number,
+	pdf_notes,
 	sides,
 )
 from ksa_leave_tickets.tickets.entitlements import covered
@@ -368,7 +369,7 @@ def state(doc) -> dict:
 	return {
 		"missing": [describe(*pair) for pair in missing(f)],
 		"wishes": [describe(*pair) for pair in wishes(f, (EMPLOYEE, "ksa_other_name"), f.person.names)],
-		"notes": work_notes(f, doc),
+		"notes": work_notes(f, doc) + pdf_notes(doc.doctype),
 		"can_fill": {EMPLOYEE: frappe.has_permission(EMPLOYEE, "write", doc.employee), **can_fill()},
 		"designation": f.designation,
 		"destination": f.destination,

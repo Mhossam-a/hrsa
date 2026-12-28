@@ -309,20 +309,26 @@ const show_print = frappe.utils.debounce((frm) => {
 	frappe.call({ method: `${CONTRACT}.print_state`, args: { doc }, type: "POST", quiet: true }).then((r) => {
 		if (asked !== frm.print_no) return;
 		const label = (field) => `<b>${__(frappe.meta.get_label(frm.doctype, field))}</b>`;
+		const signed = doc.docstatus === 1 && doc.signed_copy;
+		const qiwa = __("Document the contract on Qiwa and write its number in {0}. The paper does not replace that.", [label("contract_number")]);
 		const steps = {
 			draft: [__("This is a draft, so the paper says it is for review. Submit the contract, then print the one to sign.")],
-			signed: [__("The signed copy is attached, so what is printed on it stays as it was signed.")],
+			signed: [...(doc.contract_number ? [] : [qiwa]), __("If you print it again, the details of the employee and the company are the ones of today.")],
 			ready: [
 				`1. ${__("Print two copies, and both sides sign them.")}`,
 				`2. ${__("Scan a signed copy and attach it in {0}.", [label("signed_copy")])}`,
-				`3. ${__("Document the contract on Qiwa and write its number in {0}. The paper does not replace that.", [label("contract_number")])}`,
+				`3. ${qiwa}`,
 			],
-		}[doc.docstatus === 0 ? "draft" : doc.signed_copy ? "signed" : "ready"];
+		}[doc.docstatus === 0 ? "draft" : signed ? "signed" : "ready"];
 		ksa.paper.show(frm, "print_html", {
-			state: r.message,
+			// what was still empty was written by hand before they signed
+			state: signed ? { ...r.message, missing: [], wishes: [], notes: [] } : r.message,
+			file: signed,
 			own: __("This contract"),
 			person: doc.employee_name,
-			ready: __("Nothing is missing on the printed contract."),
+			ready: signed
+				? __("The signed copy is attached, so what is printed on it stays as it was signed.")
+				: __("Nothing is missing on the printed contract."),
 			steps,
 			fill: (values) => frappe.xcall(`${CONTRACT}.fill_in`, { doc: frm.doc, values }),
 			reload: () => show_print(frm),

@@ -7,7 +7,9 @@ from functools import lru_cache
 
 import frappe
 from babel import Locale
+from frappe import _
 from frappe.utils import add_days, add_months, cint, flt, getdate
+from frappe.utils.caching import redis_cache
 from markupsafe import Markup, escape
 from num2words import num2words
 
@@ -56,6 +58,64 @@ def font_faces() -> str:
 			f"src:/**/url(data:font/woff;base64,{data}) format('woff')}}"
 		)
 	return "".join(faces)
+
+
+def ksa_print_page(right, center, left=""):
+	"""The Print button prints from the browser, where Frappe gives the footer once, at the end, and no page
+	numbers. Here every page gets its own line in the margin. ``center`` has {page} and {pages}. Firefox and
+	Safari don't know these margins yet, so there the line at the end stays."""
+	request = getattr(frappe.local, "request", None)
+	if not request or request.path.startswith("/api/"):  # a PDF is made in a call or in the background
+		return ""
+	middle = css_text(center).replace("{page}", '" counter(page) "').replace("{pages}", '" counter(pages) "')
+	boxes = (("right", "38%", css_text(right)), ("center", "24%", middle), ("left", "38%", css_text(left)))
+	return Markup(
+		"<style>@page{margin:11mm 12mm 15mm;"
+		+ "".join(
+			f"@bottom-{side}{{content:{text};width:{width};text-align:{side};direction:rtl;vertical-align:top;"
+			"margin-top:3mm;padding-top:3pt;border-top:0.8pt solid #0f4c5c;"
+			"font:7.6pt/1.5 'KSA Print',Tahoma,Arial,sans-serif;color:#41545d}"
+			for side, width, text in boxes
+		)
+		+ "}@media print{.ksa-margins .ksa-paper.foot{display:none}}</style>"
+		"<script>if(window.CSSMarginRule)document.documentElement.classList.add('ksa-margins')</script>"
+	)
+
+
+def css_text(text) -> str:
+	"""Text for the ``content`` of CSS: what is not a letter, a digit or simple punctuation is written as its code."""
+	return '"' + re.sub(r"[^\w \-./{}]", lambda m: f"\\{ord(m[0]):x} ", str(text or "")) + '"'
+
+
+def pdf_notes(doctype) -> list:
+	"""Frappe asks for a wkhtmltopdf "with patched Qt". Ubuntu has one of the same name without it, which
+	cuts the page and prints the Arabic over itself. Frappe says so on its print screen, when somebody
+	opens the PDF; nobody says so before the paper goes out by email."""
+	if pdf_program(doctype) != "wkhtmltopdf" or right_wkhtmltopdf():
+		return []
+	return [
+		_("A PDF made on this server comes out cut, and so does the one sent by email: its PDF program is not the one Frappe needs. Ask whoever runs the server to install {0}. Until then, print from the browser.").format(
+			"wkhtmltopdf 0.12.6 (with patched qt)"
+		)
+	]
+
+
+def pdf_program(doctype) -> str:
+	"""What makes the PDF of the paper that opens by itself."""
+	name = frappe.get_meta(doctype).default_print_format
+	print_format = frappe.get_cached_doc("Print Format", name) if name and frappe.db.exists("Print Format", name) else None
+	try:
+		from frappe.utils.print_utils import resolve_pdf_generator
+	except ImportError:  # Frappe 15
+		return (print_format and print_format.get("pdf_generator")) or "wkhtmltopdf"
+	return resolve_pdf_generator(print_format)
+
+
+@redis_cache(ttl=600)
+def right_wkhtmltopdf() -> bool:
+	from frappe.utils.pdf import is_wkhtmltopdf_valid
+
+	return is_wkhtmltopdf_valid()
 
 
 def is_arabic(text) -> bool:

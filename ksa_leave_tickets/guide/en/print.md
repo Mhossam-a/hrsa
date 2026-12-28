@@ -16,11 +16,13 @@ At the end of the [contract](contract.md#contract), in the section **Printed Con
 1. Look at the box. If it is orange, some fields will print as dots, and it says where each one belongs.
 2. Press **Fill In** and write what is missing. Everything is saved in its own place: the details of the employee on the employee, the job title on the **Designation**, the [city of the ticket](tickets.md#destinations) on its own screen, and the company in the settings. So you write it **only once**.
 3. Check **City of Work**, **Other Benefits** and the [additional terms](#contract-terms).
-4. Submit the contract, press **Print**, and print **two copies**. Both sides sign both of them, and each keeps one (Article 51).
-5. Scan a signed copy and attach it in **Signed Copy**. From then on, what was printed can't change. Do the terms change? Use **Change Terms**.
+4. Submit the contract, press **Print**, and print **two copies**. Both sides sign both of them, and each keeps one (Article 51). At the foot of every page are its number and a place for the initials of both sides, so nobody can swap a page.
+5. Scan a signed copy and attach it in **Signed Copy**. From then on, what was printed can't change, and **Open the Signed Copy** opens it from the same place. Do the terms change? Use **Change Terms**.
 6. Document the contract on Qiwa, and write its number in **Contract Number**. The number is printed too.
 
 **Want to review it before submitting?** A draft prints as usual, and says on top that it is not for signing.
+
+**Is the PDF cut, or is the Arabic printed over itself?** The server needs another version of its PDF program, called `wkhtmltopdf 0.12.6 (with patched qt)`, and the box tells you so. Until it is installed, press **Print** on the print screen: it prints from the browser, and comes out right.
 
 | Print format | How it looks |
 |---|---|

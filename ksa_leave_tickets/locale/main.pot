@@ -9851,6 +9851,16 @@ msgstr ""
 msgid "In English if the destination is in Arabic, or the other way round. The contract and the job offer are printed in both."
 msgstr ""
 
+#, python-brace-format
+msgid "A PDF made on this server comes out cut, and so does the one sent by email: its PDF program is not the one Frappe needs. Ask whoever runs the server to install {0}. Until then, print from the browser."
+msgstr ""
+
+msgid "If you print it again, the details of the employee and the company are the ones of today."
+msgstr ""
+
+msgid "Open the Signed Copy"
+msgstr ""
+
 #. Label of a number card
 #: ksa_leave_tickets/ksa_leave_tickets/number_card/leave_accrued_this_year_days/leave_accrued_this_year_days.json
 msgid "Leave Accrued This Year (Days)"

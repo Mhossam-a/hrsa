@@ -12,8 +12,9 @@ frappe.provide("ksa.paper");
 			${lines.map((line) => `<div style="margin-top:4px">${line}</div>`).join("")}
 		</div>`;
 
-	// ``state`` comes from the server; ``own`` is what the form itself is called, and its fields are filled on it
-	ksa.paper.show = (frm, field, { state, own, person, ready, steps, fill, reload, email, guide }) => {
+	// ``state`` comes from the server; ``own`` is what the form itself is called, and its fields are filled on it;
+	// ``file`` is the signed copy
+	ksa.paper.show = (frm, field, { state, own, person, ready, steps, fill, reload, email, guide, file }) => {
 		const wrapper = frm.get_field(field).$wrapper.empty();
 		if (!state) return;
 		// whose fields they are
@@ -58,6 +59,9 @@ frappe.provide("ksa.paper");
 			button(__("Fill In"), () => ksa.paper.fill_in(here, names, fill).then(reload), state.missing.length ? "primary" : "default");
 		}
 		if (frm.is_new()) return;
+		if (file && /^(\/|https?:)/i.test(file)) {
+			button(__("Open the Signed Copy"), () => window.open(frappe.utils.get_file_link(file)), "primary");
+		}
 		const saved = (action) => () => (frm.is_dirty() ? frappe.msgprint(__("Save your changes first.")) : action());
 		if (frappe.model.can_print(frm.doctype, frm)) button(__("Print"), saved(() => frm.print_doc()));
 		if (email && frappe.model.can_email(frm.doctype, frm)) button(email.label, saved(() => ksa.paper.send(frm, email)));

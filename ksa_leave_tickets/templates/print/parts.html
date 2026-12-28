@@ -119,10 +119,12 @@ wkhtmltopdf then leaves an empty space under a paragraph that moved to the next 
 
 {#- every page: whose paper this is, its number, and the initials of the two parties -#}
 {%- macro foot(right, right_en, initials, footer, no_letterhead, print_settings) -%}
+{%- set initials_line = "توقيع الطرف الأول " ~ "." * 14 ~ " الطرف الثاني " ~ "." * 14 if initials else "" -%}
+{{ ksa_print_page(right ~ (" " ~ right_en if right_en and not arabic_only else ""), "صفحة {page} من {pages}", initials_line) }}
 <div {% if print_settings.repeat_header_footer %}id="footer-html" class="visible-pdf"{% endif %}>
 	<div class="ksa-foot"><div class="ksa-paper foot"><table><tbody><tr>
 		<td style="width: 36%">{{ right | e }}{% if not arabic_only and right_en %} <span dir="ltr">{{ right_en | e }}</span>{% endif %}</td>
-		<td style="width: 24%; text-align: center">{% if print_settings.repeat_header_footer %}صفحة <span class="page"></span> من <span class="topage"></span>{% endif %}</td>
+		<td style="width: 24%; text-align: center">{% if print_settings.repeat_header_footer %}<span class="visible-pdf">صفحة <span class="page"></span> من <span class="topage"></span></span>{% endif %}</td>
 		<td style="width: 40%; text-align: left">{% if initials %}توقيع الطرف الأول {{ dots(10) }} الطرف الثاني {{ dots(10) }}{% endif %}</td>
 	</tr></tbody></table></div>
 	{% if footer and not no_letterhead %}<div class="letter-head-footer">{{ footer }}</div>{% endif %}</div>

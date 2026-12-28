@@ -12,12 +12,21 @@ frappe.provide("ksa.salary");
 			<${list} style="margin:0;padding-inline-start:18px">${lines.map((l) => `<li>${frappe.dom.remove_script_and_style(l)}</li>`).join("")}</${list}>
 		</div>`;
 
+	// The names in a submitted document stay as they were saved: a changed one is refused with whatever is saved
+	// after it, such as the signed copy. So what they are called today, on this desk, is only shown.
+	const called = {};
+	const name_of = (row, column) => ((row && called[row.name]) || {})[column] ?? ((row && row[column]) || "");
+
 	// only the amounts are typed: the rows come from the structure
 	ksa.salary.setup = (frm, field) => {
 		frm.set_df_property(field, "cannot_add_rows", 1);
 		frm.set_df_property(field, "cannot_delete_rows", 1);
-		frappe.meta.docfield_map["KSA Contract Salary Amount"].paid_as.formatter = (value) =>
-			value === "Not Paid" ? `<b style="color:var(--red-600)">${__("Not Paid")}</b>` : esc(value);
+		const columns = frappe.meta.docfield_map["KSA Contract Salary Amount"];
+		columns.amount_name.formatter = (value, df, options, row) => esc(name_of(row, "amount_name") || value);
+		columns.paid_as.formatter = (value, df, options, row) => {
+			const names = row ? name_of(row, "paid_as") : value;
+			return names === "Not Paid" ? `<b style="color:var(--red-600)">${__("Not Paid")}</b>` : esc(names);
+		};
 	};
 
 	// the rows change with the structure; what is typed stays, and so does the cell somebody is in
@@ -35,8 +44,9 @@ frappe.provide("ksa.salary");
 			const row = rows.find((x) => x.amount_field === mine.amount_field);
 			// the name too: it was saved in the language of whoever made the document
 			for (const column of ["amount_name", "paid_as"]) {
-				if (!row || (mine[column] || "") === row[column]) continue;
-				mine[column] = row[column];
+				if (!row || name_of(mine, column) === row[column]) continue;
+				if (frm.doc.docstatus === 0) mine[column] = row[column];
+				else called[mine.name] = { ...called[mine.name], [column]: row[column] };
 				const shown = grid.grid_rows_by_docname[mine.name];
 				if (shown) shown.refresh_field(column);
 			}

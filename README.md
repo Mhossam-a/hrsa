@@ -53,6 +53,7 @@ bench --site <site> migrate
 
 - اسم الـ repo **hrsa**، بس اسم التطبيق جوه Frappe **ksa_leave_tickets**. bench بيعرف الاسم لوحده من `pyproject.toml`، فأمر install-app بيكون بـ `ksa_leave_tickets`.
 - بيشتغل على ERPNext و HRMS الإصدار 15 و 16.
+- **ملفات الـ PDF (العقد وعرض العمل):** لو السيرفر بتاعك، ركّب عليه `wkhtmltopdf 0.12.6` نسخة **with patched qt** من [صفحة البرنامج](https://github.com/wkhtmltopdf/packaging/releases). النسخة اللي بتيجي مع Ubuntu بتقطع الصفحة وبتركّب العربي على بعضه.
 - **الشاشات فين؟** جوه الموارد البشرية باسم **KSA HR** (الموارد البشرية السعودية). في الإصدار 16: افتح **Frappe HR** وهتلاقيه آخر أيقونة في الشريط الجانبي. في الإصدار 15: في القايمة الجانبية، افتح السهم جنب **HR**.
 
 **لو عندك `ess_hub` أو `eosb_provision` القديم:** الاتنين بقوا جوه التطبيق ده. خد Backup، وحدّث hrsa واعمل migrate **الأول**، وبعدها شيل القديم:
@@ -425,6 +426,7 @@ bench --site <site> migrate
 
 - The repository is **hrsa**; the Frappe app inside it is **ksa_leave_tickets**. bench reads the app name from `pyproject.toml`, so install-app uses `ksa_leave_tickets`.
 - Works with ERPNext and HRMS versions 15 and 16.
+- **PDF files (the contract and the job offer):** on a server of your own, install `wkhtmltopdf 0.12.6` **with patched qt** from [its releases](https://github.com/wkhtmltopdf/packaging/releases). The one that comes with Ubuntu cuts the page and prints the Arabic over itself.
 - **Where are the screens?** Inside HR, as **KSA HR**. On version 16, open **Frappe HR**: it is the last icon on the side rail. On version 15, open the arrow next to **HR** in the sidebar.
 
 **If you have the old `ess_hub` or `eosb_provision` app:** both are now inside this app. Take a backup, update hrsa and migrate **first**, then remove the old apps:

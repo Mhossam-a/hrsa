@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, add_months, getdate
+from frappe.utils import add_days, add_months, getdate, set_request
 
-from ksa_leave_tickets import ksa_law
+from ksa_leave_tickets import ksa_law, printing
 from ksa_leave_tickets.contracts import CONTRACT, company, daily, document, last_day_to_refuse, term_on, terms
 from ksa_leave_tickets.contracts.plan import day
 from ksa_leave_tickets.insurance import AUTOMATIC
@@ -135,6 +135,9 @@ class PaperCase(BaseTestCase):
 		frappe.set_user("Administrator")
 		ensure_paper_records()
 		company_details()
+		right = patch.object(printing, "right_wkhtmltopdf", return_value=True)  # whatever this server has
+		right.start()
+		self.addCleanup(right.stop)
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -278,6 +281,30 @@ class TestContractPaper(PaperCase):
 		notes = " ".join(document.state(self.full(person=saudi))["notes"])
 		self.assertIn("social insurance (GOSI)", notes)
 		self.assertNotIn("social insurance (GOSI)", " ".join(document.state(self.full())["notes"]))
+
+	def test_a_server_that_cuts_the_pdf_is_told_of(self):
+		doc = self.full()
+		for program, right, told in (("wkhtmltopdf", False, True), ("wkhtmltopdf", True, False), ("chrome", False, False)):
+			with (
+				patch.object(printing, "pdf_program", return_value=program),
+				patch.object(printing, "right_wkhtmltopdf", return_value=right),
+			):
+				self.assertEqual("with patched qt" in " ".join(document.state(doc)["notes"]), told, (program, right))
+		self.assertIn(printing.pdf_program(CONTRACT), ("wkhtmltopdf", "chrome", "PlutoPrint"))
+
+	def test_every_page_from_the_browser_has_its_line(self):
+		"""The Print button prints from the browser, where Frappe gives no page numbers"""
+		doc = self.full(submit=True)
+		self.assertFalse(getattr(frappe.local, "request", None))
+		self.addCleanup(frappe.local.__delattr__, "request")
+		for path, there in (("/printview", True), ("/api/method/frappe.utils.print_format.download_pdf", False)):
+			set_request(method="GET", path=path)
+			paper = frappe.get_print(CONTRACT, doc.name, "KSA Employment Contract", no_letterhead=1)
+			for part in (f'content:"عقد رقم {doc.name}"', 'content:"صفحة " counter(page) " من " counter(pages) ""', 'content:"توقيع الطرف الأول'):
+				self.assertEqual(part in paper, there, (path, part))
+			# the line at the end has no numbers in a browser: Frappe shows this class in a PDF only
+			self.assertIn('<span class="visible-pdf">صفحة', paper)
+		self.assertEqual(printing.css_text('A"}</style>\\'), '"A\\22 }\\3c /style\\3e \\5c "')
 
 	# ------------------------------------------------------------ which contract it is
 

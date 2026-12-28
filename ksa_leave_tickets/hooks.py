@@ -36,6 +36,7 @@ doctype_js = {
 jinja = {
 	"methods": [
 		"ksa_leave_tickets.printing.ksa_print_font",
+		"ksa_leave_tickets.printing.ksa_print_page",
 		"ksa_leave_tickets.contracts.document.ksa_contract",
 		"ksa_leave_tickets.offers.document.ksa_job_offer",
 	]
