@@ -61,7 +61,7 @@ Each report has summary numbers on top and a chart.
 | **KSA Presence by Department** | How many are on leave and at work in each department, on any day | Employees, at work, on leave, day off |
 | **KSA Residency and Documents** | Which Iqama, permit, insurance or passport to renew | Expired, soon, valid, no date, cost of the year |
 | **KSA Social Insurance** | The insurance due for a month: employee and company, and the difference from the slip | Due and its date, employees' share, company's share, needs attention |
-| **KSA Employment Contracts** | Whose contract ends soon, whose ended without a renewal, and who has no contract recorded | Running, ending, ended, in probation, without a contract |
+| **KSA Employment Contracts** | Whose contract ends soon, whose ended without a renewal, and who has no contract recorded. A [contract that renews by itself](print.md#renews-itself) shows the last day to refuse the renewal | Running, ending, ended, in probation, without a contract |
 | **KSA Leave Accrual Statement** | What each employee accrued each month, and why | Employees, entitlement, posted, not posted, unpaid days |
 | **KSA Leave Balance Reconciliation** | Does the log match the Leave Allocations? | Allocations, need checking, balance |
 | **KSA Unpaid Leave Impact** | Days lost to unpaid leave | Unpaid days, days not accrued |

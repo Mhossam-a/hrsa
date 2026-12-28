@@ -19,6 +19,7 @@ TOPICS = {
 	"sick": "stethoscope",
 	"tickets": "plane",
 	"contract": "file-signature",
+	"print": "printer",
 	"salary": "banknote",
 	"leaving": "hand-coins",
 	"insurance": "shield",

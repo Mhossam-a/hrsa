@@ -16,6 +16,7 @@ from frappe.utils import cint
 
 from ksa_leave_tickets import wages
 from ksa_leave_tickets.ksa_end_of_service import calculation as calc
+from ksa_leave_tickets.language import speaking
 from ksa_leave_tickets.setup import takeover
 
 LEGACY_APP = "eosb_provision"
@@ -107,10 +108,10 @@ def merge_month_days(old):
 		return
 	used = old if now == wages.MONTH_DAYS else now
 	frappe.db.set_single_value(calc.SETTINGS, "wage_days_in_month", used)
-	note = _(
-		"Days in a Month was {0} for the end of service provision and {1} for leave. It is one setting now: {2} is used for both. Please check it.",
-		lang=frappe.db.get_single_value("System Settings", "language"),  # migrate itself runs in English
-	)
+	with speaking(frappe.db.get_single_value("System Settings", "language") or "en"):  # migrate itself runs in English
+		note = _(
+			"Days in a Month was {0} for the end of service provision and {1} for leave. It is one setting now: {2} is used for both. Please check it."
+		)
 	frappe.get_doc(calc.SETTINGS).add_comment("Comment", note.format(old, now, used))
 
 

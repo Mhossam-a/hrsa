@@ -15,10 +15,13 @@ of blocks with an id, and a step says what happens to them:
 A text is either (Arabic, English), or one English name that is on the desk: whoever has the desk in
 Arabic reads that name as their screen writes it, like the rest of the guide."""
 
-from frappe.utils import escape_html
+from frappe.utils import add_days, escape_html, getdate
 
 from ksa_leave_tickets import ksa_law
+from ksa_leave_tickets.contracts import last_day_to_refuse
+from ksa_leave_tickets.contracts.daily import DECIDE_DAYS
 from ksa_leave_tickets.insurance import DEFAULT_RATES, NON_SAUDI, SAUDI
+from ksa_leave_tickets.offers import VALID_DAYS
 
 # ---------------------------------------------------------------------------------- the blocks
 
@@ -34,6 +37,15 @@ def tick(id, label, value=0, **more):
 def table(id, head, rows, **more):
 	"""``rows``: [(row id, cells, hidden)]"""
 	return {"kind": "table", "id": id, "head": head, "rows": [{"id": r[0], "cells": r[1], "hidden": len(r) > 2} for r in rows], **more}
+
+
+def paper(id, title, rows, **more):
+	"""A printed page: Arabic on the right and English on the left, on every desk. ``title``: (Arabic,
+	English), ``rows``: [(row id, Arabic, English, value, hidden)]. The value is the cell ``<row id>_is``,
+	and an empty one is printed as dots."""
+	same = lambda text: (text, text)  # noqa: E731
+	lines = [{"id": r[0], "cells": [same(r[1]), {"id": f"{r[0]}_is", "value": same(r[3])}, same(r[2])], "hidden": len(r) > 4} for r in rows]
+	return {"kind": "paper", "id": id, "title": [same(text) for text in title], "rows": lines, **more}
 
 
 def bars(id, items, **more):
@@ -106,6 +118,12 @@ COMPANY_SHARE = ("تأمينات على الشركة", "GOSI paid by the company
 SHOWN_FORMULA = (f"base * 1.25 * {HAZARDS / 100:g}",) * 2  # the same in both languages
 # a contract whose basic component is a fixed amount of 0; test_contract_amounts pays a slip with it
 BASE, HOUSING, OTHER = 4000, 1000, 500
+# a candidate from abroad: test_offers prints an offer with this wage
+KARIM, EGYPT, ENGINEER = ("كريم", "Karim"), ("مصر", "Egypt"), ("مهندس", "Engineer")
+OFFERED, OFFER_DATE, OFFER_NO = (5000, 1250, 500), getdate("2027-03-01"), "HR-OFF-2027-00007"  # basic, housing, transport
+# a contract that renews by itself, with the usual notice
+RENEWS_ON, NOTICE = getdate("2027-12-31"), ksa_law.NOTICE_BY_COMPANY
+REFUSE_BY = last_day_to_refuse(RENEWS_ON, NOTICE)
 # the leaves of the Labor Law, and a sick leave that starts on 2 May; test_leaves_pay pays its slips
 LAW_DAYS = {name: str(days) for name, days, _article, _who in ksa_law.LEAVES}
 (FULL, _all), (PART, PART_PAY), (UNPAID, _none) = ksa_law.SICK_PAY
@@ -114,6 +132,10 @@ WAGE, SICK_DAYS = 9000, 40
 
 def amount(value):
 	return f"{value:,.2f}".removesuffix(".00")
+
+
+def written(day):
+	return day.strftime("%d-%m-%Y")
 
 
 def percent(value):
@@ -1150,6 +1172,419 @@ DEMOS = {
 			],
 		),
 	],
+	"print": [
+		demo(
+			("من عرض العمل للعقد، من غير ما تكتب حاجة مرتين", "From the job offer to the contract, typing nothing twice"),
+			ask=(
+				"كريم نجح في المقابلة، واتفقتوا على الراتب. تكتب بياناته في العرض، وتاني في ملف الموظف، وتالت في العقد؟ لأ، مرة واحدة.",
+				"Karim passed the interview, and you agreed on the salary. Do you type it all in the offer, again on the employee, and a third time in the contract? No, only once.",
+			),
+			plan=[
+				("تكتب العرض وتراجع الصافي", "Write the offer, and check the net salary"),
+				("تبعته مطبوع بالعربي والإنجليزي", "Send it, printed in Arabic and English"),
+				("الموظف والعقد يتملوا منه", "The employee and the contract are filled from it"),
+			],
+			screens={
+				"offer": {
+					"title": "Job Offer",
+					"buttons": [button("hire", "Create Employee", hidden=True), button("make", "Make the Contract", True, hidden=True), button("submit", SUBMIT, True)],
+					"blocks": [
+						field("candidate", "Applicant Name"),
+						field("status", "Status", "Awaiting Response"),
+						field("valid", "Offer Valid Till"),
+						field("city", "City of Work"),
+						field("nationality", "Nationality"),
+						field("joined", "Date of Joining"),
+						field("type", "Contract Type"),
+						field("months", "Contract Length (Months)"),
+						field("structure", "Salary Structure"),
+						table(
+							"amounts",
+							["Item", "Monthly Amount"],
+							[
+								("basic", ["Basic Salary (Base)", {"id": "base", "value": "0"}]),
+								("housing", [("السكن", "Housing"), {"id": "housing_amount", "value": "0"}]),
+								("transport", [("النقل", "Transport"), {"id": "transport_amount", "value": "0"}]),
+							],
+							label="Salary Amounts",
+						),
+						maths(
+							"net",
+							("", amount(OFFERED[0]), ("الأساسي", "basic")), ("+", amount(OFFERED[1]), ("السكن", "housing")),
+							("+", amount(OFFERED[2]), ("النقل", "transport")), ("=", amount(sum(OFFERED)), ("الصافي", "net")),
+						),
+					],
+				},
+				"paper": {
+					"title": "Printed Offer",
+					"buttons": [button("print", "Print", True)],
+					"blocks": [
+						paper(
+							"sheet",
+							("عرض عمل", "Job Offer"),
+							[
+								("p1", "العرض صالح حتى", "Valid Until", written(getdate(add_days(OFFER_DATE, VALID_DAYS))), 1),
+								("p2", "اسم المرشح", "Candidate", "كريم · Karim", 1),
+								("p3", "المسمى الوظيفي", "Job Title", "مهندس · Engineer", 1),
+								("p4", "نوع العقد ومدته", "Contract Type and Length", "محدد المدة، سنة واحدة", 1),
+								("p5", "إجمالي الأجر", "Total Wage", amount(sum(OFFERED)), 1),
+								("p6", "توقيع المرشح", "Candidate's Signature", ""),
+							],
+						),
+					],
+				},
+				"employee": {
+					"title": KARIM,
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [
+						field("nationality", "Nationality", EGYPT),
+						field("designation", "Designation", ENGINEER),
+						field("joined", "Date of Joining", "01-04-2027"),
+						field("gender", "Gender"),
+						field("birth", "Date of Birth"),
+					],
+				},
+				"contract": {
+					"title": "KSA Employment Contract",
+					"buttons": [button("submit", SUBMIT, True)],
+					"blocks": [
+						field("employee", "Employee", KARIM),
+						field("offer", "Job Offer", (OFFER_NO, OFFER_NO)),
+						field("from", "From", "01-04-2027"),
+						field("to", "To", "31-03-2028"),
+						table(
+							"amounts",
+							["Item", "Monthly Amount"],
+							[
+								("a1", ["Basic Salary (Base)", {"id": "base", "value": amount(OFFERED[0])}]),
+								("a2", [("السكن", "Housing"), amount(OFFERED[1])]),
+								("a3", [("النقل", "Transport"), amount(OFFERED[2])]),
+							],
+							label="Salary Amounts",
+						),
+						note("differs", (f"يختلف عن العرض المقبول {OFFER_NO} في: الراتب.", f"Not as in the accepted offer {OFFER_NO}: Salary."), "orange"),
+					],
+				},
+			},
+			steps=[
+				step(
+					"اعمل **Job Offer** جديد، واختار المرشح.",
+					"Make a new **Job Offer**, and choose the applicant.",
+					why=(
+						f"صلاحية العرض ({VALID_DAYS} أيام) ومدينة العمل وقائمة العطل بييجوا جاهزين، وتقدر تغيّرهم.",
+						f"The validity ({VALID_DAYS} days), the city and the holiday list are filled in, and you can change them.",
+					),
+					screen="offer", at="candidate",
+					put={"candidate": KARIM, "valid": written(getdate(add_days(OFFER_DATE, VALID_DAYS))), "city": ("الرياض", "Riyadh")},
+				),
+				step(
+					"اكتب الجنسية وتاريخ التعيين، ونوع العقد ومدته.",
+					"Enter the nationality and the date of joining, and the type and length of the contract.",
+					why=(
+						"الجنسية بتحدد كلام الورقة. كريم مقيم، فالعرض بيقول إن رسوم الإقامة ورخصة العمل وتذكرة العودة على الشركة (المادة 40).",
+						"The nationality decides what the paper says. Karim is a resident, so the offer says that the company pays the Iqama, the work permit and the return ticket (Article 40).",
+					),
+					at="nationality", put={"nationality": EGYPT, "joined": "01-04-2027", "type": "Fixed Term", "months": "12"},
+				),
+				step(
+					"اختار هيكل الراتب، واكتب المبالغ.",
+					"Choose the salary structure, and type the amounts.",
+					why=(
+						"ده نفس جدول العقد ونفس حسبة قسيمة الراتب. فالمرشح بيشوف الرقم اللي هيقبضه فعلاً.",
+						"It is the table of the contract and the sum of the salary slip, so the candidate sees the figure that will really be paid.",
+					),
+					at="structure",
+					put={
+						"structure": ("راتب شهري", "Monthly Pay"), "base": amount(OFFERED[0]), "housing_amount": amount(OFFERED[1]),
+						"transport_amount": amount(OFFERED[2]),
+					},
+					show=["net"],
+				),
+				step(
+					"اعتمد العرض، واطبعه أو ابعته بالإيميل.",
+					"Submit the offer, and print it or email it.",
+					why=(
+						"كل سطر بيتطبع عربي وإنجليزي. ولو خانة لسه فاضية، بتطلع نقط، والصندوق اللي فوق زرار الطباعة بيقولك عليها قبل ما تبعت.",
+						"Every line prints in Arabic and English. What is still empty comes out as dots, and the box over the print button tells you before you send it.",
+					),
+					screen="paper", at="print", show=["p1", "p2", "p3", "p4", "p5"], mark=["p6_is"],
+				),
+				step(
+					"رجع موقّع؟ ارفعه، وغيّر **Status** لـ **Accepted**.",
+					"Is it back, signed? Attach it, and change **Status** to **Accepted**.",
+					why=(
+						"العقد بيبدأ من عرض مقبول بس. من غير الخطوة دي، الراتب والمدة مش هينزلوا في العقد.",
+						"A contract starts only from an accepted offer. Without this step, the salary and the length do not reach the contract.",
+					),
+					screen="offer", at="status", put={"status": "Accepted"}, hide=["submit"], show=["hire"],
+				),
+				step(
+					"دوس **Create Employee**، وكمّل النوع وتاريخ الميلاد.",
+					"Press **Create Employee**, and add the gender and the date of birth.",
+					why=(
+						"الجنسية والوظيفة وتاريخ التعيين جم من العرض. الناقص بس هو اللي مابيتكتبش في عرض عمل.",
+						"The nationality, the job and the date of joining came from the offer. Only what nobody writes in an offer is missing.",
+					),
+					screen="employee", at="gender", put={"gender": ("ذكر", "Male"), "birth": "14-05-1996"},
+				),
+				step(
+					"ارجع للعرض، ودوس **Make the Contract**.",
+					"Go back to the offer, and press **Make the Contract**.",
+					why=(
+						"العقد بيتفتح بالراتب والمدة وفترة التجربة والتذاكر اللي في العرض.",
+						"The contract opens with the salary, the length, the probation and the tickets of the offer.",
+					),
+					screen="offer", mark=["make"], hide=["hire"], show=["make"],
+				),
+				step(
+					"راجع العقد. لو غيّرت رقم عن اللي في العرض، بيقولك.",
+					"Check the contract. If you change a figure from the offer, it tells you.",
+					why=(
+						"مسموح تغيّر. بس كريم وقّع على رقم تاني، فالتنبيه موجود عشان الفرق مايبقاش غلطة كتابة.",
+						"You may change it. But Karim signed for another figure, so the note is there in case the difference is a typing mistake.",
+					),
+					screen="contract", at="base", put={"base": amount(OFFERED[0] - 500)}, show=["differs"],
+				),
+			],
+			remember=[
+				("العرض بيتكتب مرة، والموظف والعقد بيتملوا منه", "Write the offer once; the employee and the contract are filled from it"),
+				("شروط العرض بتنزل في العقد لما يبقى **Accepted**", "The terms reach the contract once the offer is **Accepted**"),
+				("العرض مش عقد: لازم بعده عقد يتوقّع", "An offer is not a contract: a contract is still signed after it"),
+			],
+		),
+		demo(
+			("اطبع العقد، ووقّعه، ووثّقه", "Print the contract, sign it and document it"),
+			ask=(
+				"عقد خالد متسجل على النظام. تطبعه إزاي، وإنت متأكد إن مفيش خانة هتطلع فاضية؟",
+				"Khaled's contract is in the system. How do you print it, sure that no line comes out empty?",
+			),
+			plan=[
+				("تعرف إيه الناقص على الورقة", "See what the paper still needs"),
+				("تكمّله مرة واحدة، في مكانه", "Complete it once, in its own place"),
+				("تطبع نسختين، وتوقّعوا، وترفع، وتوثّق", "Print two copies, sign, attach and document"),
+			],
+			screens={
+				"contract": {
+					"title": "KSA Employment Contract",
+					"blocks": [
+						note("empty", ("بيانات ما زالت فارغة على الورقة: 4", "Still empty on the paper: 4"), "orange"),
+						table(
+							"needs",
+							["Printed Contract", ""],
+							[
+								("n1", ["Employee", ("الجنسية، العنوان الوطني المختصر", "Nationality, Short National Address")], 1),
+								("n2", ["Designation", ("الاسم باللغة الأخرى", "Name in the Other Language")], 1),
+								("n3", ["Company", ("الرقم الوطني الموحد", "Unified National Number")], 1),
+							],
+						),
+						inside("fill", "Fill In", True),
+					],
+				},
+				"window": {
+					"title": "Fill In",
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [
+						field("nationality", "Nationality"),
+						field("address", "Short National Address"),
+						field("job", "Name in the Other Language"),
+						field("unified", "Unified National Number"),
+					],
+				},
+				"ready": {
+					"title": "KSA Employment Contract",
+					"buttons": [button("submit", SUBMIT, True)],
+					"blocks": [
+						field("employee", "Employee", KHALED),
+						field("structure", "Salary Structure", ("راتب شهري", "Monthly Pay")),
+						note("full", ("لا ينقص العقد المطبوع شيء.", "Nothing is missing on the printed contract."), "green"),
+						field("copy", "Signed Copy"),
+						field("qiwa", "Contract Number"),
+					],
+				},
+				"paper": {
+					"title": "Printed Contract",
+					"buttons": [button("print", "Print", True)],
+					"blocks": [
+						paper(
+							"sheet",
+							("عقد عمل محدد المدة", "Fixed-term Employment Contract"),
+							[
+								("p1", "اسم المنشأة", "Establishment Name", "شركة الواحة · Alwaha", 1),
+								("p2", "الرقم الوطني الموحد", "Unified National No.", "7001234567", 1),
+								("p3", "اسم العامل", "Employee Name", "خالد · Khaled", 1),
+								("p4", "الجنسية", "Nationality", "مصر · Egypt", 1),
+								("p5", "إجمالي الأجر", "Total Wage", "10,600", 1),
+								("p6", "رسوم الإقامة وتذكرة العودة", "Iqama Fees and Return Ticket", "على الطرف الأول · The First Party", 1),
+								("p7", "توقيع الطرف الأول", "First Party's Signature", ""),
+								("p8", "توقيع الطرف الثاني", "Second Party's Signature", ""),
+							],
+						),
+					],
+				},
+			},
+			steps=[
+				step(
+					"افتح العقد، وانزل لقسم **Printed Contract**.",
+					"Open the contract, and go down to **Printed Contract**.",
+					why=(
+						"الصندوق بيعدّ الخانات اللي هتطلع نقط على الورقة، وبيقولك كل واحدة تبع مين: الموظف، ولا الوظيفة، ولا الشركة.",
+						"The box counts the lines that would print as dots, and says where each one belongs: the employee, the job or the company.",
+					),
+					screen="contract", show=["empty", "n1", "n2", "n3"],
+				),
+				step(
+					"دوس **Fill In**.",
+					"Press **Fill In**.",
+					why=(
+						"بيجمعلك كل الناقص في شباك واحد، بدل ما تفتح ملف الموظف والوظيفة والإعدادات واحد واحد.",
+						"It puts everything that is missing in one window, so you don't open the employee, the job and the settings one by one.",
+					),
+					at="fill",
+				),
+				step(
+					"اكتب الناقص واحفظ.",
+					"Write what is missing, and save.",
+					why=(
+						"كل خانة بتروح لمكانها: الجنسية لملف خالد، والرقم الموحد لإعدادات الشركة. فعقد أحمد بعده مش هيسألك عن الشركة تاني.",
+						"Each value goes to its own place: the nationality to Khaled's record, the unified number to the company settings. So Ahmed's contract, the next one, won't ask about the company again.",
+					),
+					screen="window", at="save",
+					put={"nationality": EGYPT, "address": ("RRRD2929",) * 2, "job": ("Engineer",) * 2, "unified": "7001234567"},
+				),
+				step(
+					"الصندوق بقى أخضر. دلوقتي اعتمد العقد.",
+					"The box is green now. Submit the contract.",
+					why=(
+						"تقدر تطبع المسودة عشان تراجعها، بس مكتوب عليها إنها مش للتوقيع. نسخة التوقيع بتتطبع بعد الاعتماد.",
+						"You can print a draft to review it, but it says that it is not for signing. The one to sign is printed after submitting.",
+					),
+					screen="ready", at="submit", hide=["submit"], show=["full"],
+				),
+				step(
+					"دوس **Print**، وشوف الورقة: عربي وإنجليزي جنب بعض.",
+					"Press **Print**, and see the paper: Arabic and English, side by side.",
+					why=(
+						"نفس بنود نموذج وزارة الموارد البشرية. والكلام بيمشي مع العقد: خالد مقيم، فرسوم إقامته وتذكرة عودته على الشركة (المادة 40).",
+						"It has the clauses of the form of the Ministry of Human Resources, and the words follow the contract: Khaled is a resident, so the company pays the Iqama and the return ticket (Article 40).",
+					),
+					screen="paper", at="print", show=["p1", "p2", "p3", "p4", "p5", "p6"],
+				),
+				step(
+					"اطبع نسختين، والطرفين يوقّعوا على الاتنين.",
+					"Print two copies, and both sides sign both of them.",
+					why=("كل طرف بياخد نسخة (المادة 51).", "Each side keeps one (Article 51)."),
+					put={"p7_is": ("✓ الشركة", "✓ The company"), "p8_is": ("✓ خالد", "✓ Khaled")},
+				),
+				step(
+					"صوّر نسخة موقّعة، وارفعها في **Signed Copy**.",
+					"Scan a signed copy, and attach it in **Signed Copy**.",
+					why=(
+						"من ساعتها اللي اتطبع مش بيتغير، فاللي على النظام هو اللي اتوقّع عليه. عايز تغيّر شرط بعدها؟ **Change Terms** بيعمل ملحق يتوقّع لوحده.",
+						"From then on what was printed can't change, so the system holds what was signed. To change a term later, **Change Terms** makes an amendment that is signed by itself.",
+					),
+					screen="ready", at="copy", put={"copy": ("عقد خالد موقّع.pdf", "Khaled signed.pdf")},
+				),
+				step(
+					"وثّق العقد على قوى، واكتب رقمه في **Contract Number**.",
+					"Document the contract on Qiwa, and write its number in **Contract Number**.",
+					why=(
+						"الورقة الموقّعة مش بديل عن التوثيق. ولو طبعت العقد تاني، الرقم هيبقى عليه.",
+						"The signed paper does not replace documenting it. If you print the contract again, the number is on it.",
+					),
+					at="qiwa", put={"qiwa": "10203040"},
+				),
+			],
+			remember=[
+				("صندوق أخضر = مفيش خانة فاضية على الورقة", "A green box = nothing is empty on the paper"),
+				("بيانات الشركة بتتكتب مرة واحدة لكل العقود", "The company is written once, for all the contracts"),
+				("نسختين موقّعين، وبعدهم التوثيق على قوى", "Two signed copies, and then Qiwa"),
+			],
+		),
+		demo(
+			("عقد بيتجدد لوحده: آخر يوم تقول فيه لأ", "A contract that renews by itself: the last day to say no"),
+			ask=(
+				"عقد نورة بيخلص 31-12-2027، ومكتوب فيه إنه بيتجدد لوحده. لو مش ناوي تجدد، تستنى لحد ديسمبر؟ لأ، هيكون فات الوقت.",
+				"Noura's contract ends on 31-12-2027, and it renews by itself. If you don't want to renew, can you wait until December? No, it would be too late.",
+			),
+			plan=[
+				("تعلّم إن العقد بيتجدد لوحده", "Tick that the contract renews by itself"),
+				("تعرف آخر يوم للرفض", "Learn the last day to refuse"),
+				("تسجّل المدة الجديدة لما يتجدد", "Record the new term when it renews"),
+			],
+			screens={
+				"contract": {
+					"title": "KSA Employment Contract",
+					"buttons": [button("renew", "Renew", True, hidden=True)],
+					"blocks": [
+						field("employee", "Employee", NOURA),
+						field("type", "Contract Type", "Fixed Term"),
+						field("from", "From", "01-01-2027"),
+						field("to", "To", written(RENEWS_ON)),
+						tick("renews", "Renews by Itself"),
+						field("notice", "Notice Before It Renews (Days)"),
+						note("begun", ("تجدد عقد نورة تلقائياً في 01-01-2028. اضغط «تجديد» في العقد لتسجيل المدة الجديدة.", "The contract of Noura renewed by itself on 01-01-2028. Press Renew on it to write down the new term."), "blue"),
+					],
+				},
+				"dates": {
+					"title": NOURA,
+					"blocks": [
+						line(
+							"year",
+							[
+								("t1", 12, written(getdate(add_days(REFUSE_BY, -DECIDE_DAYS))), ("تنبيه ليك", "An alert to you")),
+								("t2", 48, written(REFUSE_BY), ("آخر يوم للرفض", "The last day to refuse")),
+								("t3", 86, written(RENEWS_ON), ("نهاية العقد", "The end of the contract")),
+							],
+						),
+						maths("days", ("", written(RENEWS_ON), ("النهاية", "the end")), ("−", str(NOTICE), ("يوم", "days")), ("=", written(REFUSE_BY), ("آخر يوم للرفض", "last day to refuse"))),
+					],
+				},
+			},
+			steps=[
+				step(
+					"في عقد محدد المدة، علّم **Renews by Itself**.",
+					"In a fixed-term contract, tick **Renews by Itself**.",
+					why=(
+						f"البند بيتطبع في العقد: يتجدد لنفس المدة، إلا لو طرف رفض كتابةً وفي وقته. و{NOTICE} يوم هي المهلة، وبتتطبع هي كمان.",
+						f"The clause is printed in the contract: it renews for the same period, unless one side refuses in writing and in time. The {NOTICE} days are how early that is, and they are printed too.",
+					),
+					screen="contract", at="renews", put={"renews": 1, "notice": str(NOTICE)},
+				),
+				step(
+					"احسب آخر يوم للرفض.",
+					"Work out the last day to refuse.",
+					why=(
+						f"نهاية العقد ناقص {NOTICE} يوم. بعد اليوم ده العقد هيتجدد، حتى لو ماكنتش عايز.",
+						f"It is the end of the contract less {NOTICE} days. After that day the contract renews, even if you don't want it.",
+					),
+					screen="dates", show=["t2", "t3", "days"],
+				),
+				step(
+					"مش لازم تفتكره: النظام بينبّهك قبله.",
+					"You don't have to remember it: the system alerts you before it.",
+					why=(
+						f"التنبيه بيوصل قبل آخر يوم للرفض بـ {DECIDE_DAYS} يوم. مش عايز تجدد؟ بلّغ نورة كتابةً في الوقت ده.",
+						f"The alert comes {DECIDE_DAYS} days before the last day to refuse. If you don't want to renew, tell Noura in writing in that time.",
+					),
+					show=["t1"], mark=["t2"],
+				),
+				step(
+					"اتجدد؟ دوس **Renew** على العقد.",
+					"Did it renew? Press **Renew** on the contract.",
+					why=(
+						"بيوصلك تنبيه إن المدة الجديدة بدأت. و**Renew** بيسجّلها، وبيعدّ التجديدات. الراتب والإجازات ماشيين طول الوقت.",
+						"An alert tells you that the new term began. **Renew** records it and counts the renewals. The salary and the leave go on all the time.",
+					),
+					screen="contract", show=["begun", "renew"], mark=["renew"],
+				),
+			],
+			remember=[
+				("مش عايز تجدد؟ بلّغ كتابةً قبل آخر يوم للرفض", "Don't want to renew? Say so in writing before the last day to refuse"),
+				("سعودي: بعد 3 تجديدات أو 4 سنين، العقد بيبقى غير محدد المدة (المادة 55)", "A Saudi: after 3 renewals or 4 years, the contract becomes open-ended (Article 55)"),
+				("غير السعودي: عقده بيفضل محدد المدة (المادة 37)", "A non-Saudi: the contract stays fixed-term (Article 37)"),
+			],
+		),
+	],
 	"salary": [
 		demo(
 			("راتب قبل الإجازة: 9,000 وإجازة شهر", "Salary before a leave: 9,000 and a month off"),
@@ -1989,7 +2424,7 @@ def for_topic(name: str, lang: str, as_on_the_screen) -> list[dict]:
 			if key == "put":
 				return {k: text(v) for k, v in value.items()}
 			return {k: words(v, k) for k, v in value.items()}
-		if isinstance(value, list) and key in ("head", "cells"):
+		if isinstance(value, list) and key in ("head", "cells", "title"):
 			return [words(v) if isinstance(v, dict) else text(v) for v in value]
 		if isinstance(value, list):
 			return [words(v) for v in value]

@@ -1471,11 +1471,6 @@ msgstr "الشرط غير متحقق: {0}"
 msgid "Contract"
 msgstr "العقد"
 
-#. Label of a Section Break field in DocType 'KSA Employment Contract'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:421
-msgid "Contract Copy and Notes"
-msgstr "نسخة العقد والملاحظات"
-
 #. Label of a Int field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:506
 msgid "Contract End (Days Before)"
@@ -1872,8 +1867,8 @@ msgid "December"
 msgstr "ديسمبر"
 
 #: ksa_leave_tickets/setup/install.py:321
-msgid "Decides the social insurance rates and whether an Iqama is followed. Filled from the ID number when it is empty."
-msgstr "تحدد نسب التأمينات ومتابعة الإقامة. تُملأ من رقم الهوية إذا كانت فارغة."
+msgid "Decides the social insurance rates and whether an Iqama is followed. Filled from the nationality or the ID number when it is empty."
+msgstr "تحدد نسب التأمينات ومتابعة الإقامة. تُملأ من الجنسية أو من رقم الهوية إذا كانت فارغة."
 
 #. Label of a Link field in DocType 'EOSB Company Account'
 #: ksa_leave_tickets/ksa_end_of_service/doctype/eosb_company_account/eosb_company_account.json:35
@@ -3326,12 +3321,6 @@ msgstr "لمدير الموارد البشرية فقط."
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:364
 msgid "HR User"
 msgstr ""
-
-#. Description of the 'Contract End (Days Before)' (Int) field in DocType 'KSA
-#. HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:510
-msgid "HR managers get an alert once, this many days before a fixed-term contract ends. 0 = no alert."
-msgstr "يصل تنبيه واحد لمديري الموارد البشرية قبل نهاية العقد المحدد المدة بهذا العدد من الأيام. 0 = بدون تنبيه."
 
 #. Description of the 'Leave Exception' (Check) field in DocType 'KSA Ticket
 #. Request'
@@ -9654,6 +9643,447 @@ msgstr "تاريخ إرسال تنبيه الإجازات"
 #. Between the items of a list, before a space
 msgid ","
 msgstr "،"
+
+msgid "Printed Contract"
+msgstr "طباعة العقد"
+
+msgid "Printed Offer"
+msgstr "طباعة العرض"
+
+msgid "Before Printing"
+msgstr "قبل الطباعة"
+
+#, python-brace-format
+msgid "Still empty on the paper: {0}"
+msgstr "بيانات ما زالت فارغة على الورقة: {0}"
+
+msgid "They are printed as dots until somebody fills them."
+msgstr "تُطبع مكانها نقاط إلى أن تُملأ."
+
+msgid "an HR Manager fills these"
+msgstr "يملؤها مدير الموارد البشرية"
+
+msgid "you have no permission to change it"
+msgstr "ليست لديك صلاحية لتعديلها"
+
+msgid "Fill In"
+msgstr "ملء البيانات"
+
+msgid "Nothing is missing on the printed contract."
+msgstr "لا ينقص العقد المطبوع شيء."
+
+msgid "Nothing is missing on the printed offer."
+msgstr "لا ينقص العرض المطبوع شيء."
+
+msgid "This contract"
+msgstr "هذا العقد"
+
+msgid "This offer"
+msgstr "هذا العرض"
+
+msgid "This is a draft, so the paper says it is for review. Submit the contract, then print the one to sign."
+msgstr "هذه مسودة، لذلك تظهر على الورقة عبارة أنها للمراجعة. اعتمد العقد، ثم اطبع النسخة التي ستُوقَّع."
+
+msgid "This is a draft, so the paper says it is for review. Submit the offer, then print it or email it."
+msgstr "هذه مسودة، لذلك تظهر على الورقة عبارة أنها للمراجعة. اعتمد العرض، ثم اطبعه أو أرسله بالبريد."
+
+msgid "Print two copies, and both sides sign them."
+msgstr "اطبع نسختين، ويوقعهما الطرفان."
+
+#, python-brace-format
+msgid "Scan a signed copy and attach it in {0}."
+msgstr "صوّر نسخة موقعة وأرفقها في {0}."
+
+#, python-brace-format
+msgid "Document the contract on Qiwa and write its number in {0}. The paper does not replace that."
+msgstr "وثّق العقد في منصة قوى واكتب رقمه في {0}. الورقة لا تغني عن التوثيق."
+
+msgid "The signed copy is attached, so what is printed on it stays as it was signed."
+msgstr "النسخة الموقعة مرفقة، لذلك يبقى المطبوع كما وُقّع."
+
+msgid "The signed copy is attached, so what is printed on it can't change. Use Change Terms, or remove the signed copy first."
+msgstr "النسخة الموقعة مرفقة، لذلك لا يمكن تغيير ما هو مطبوع فيها. استخدم «تعديل الشروط»، أو احذف النسخة الموقعة أولاً."
+
+msgid "Contract Is Signed"
+msgstr "العقد موقّع"
+
+msgid "Email It to the Employee"
+msgstr "إرساله للموظف بالبريد"
+
+#, python-brace-format
+msgid "Employment contract {0}"
+msgstr "عقد العمل {0}"
+
+msgid "Please review the attached employment contract."
+msgstr "نرجو مراجعة عقد العمل المرفق."
+
+msgid "Please find your employment contract attached."
+msgstr "تجدون عقد العمل مرفقاً."
+
+#, python-brace-format
+msgid "This print format is for {0} only"
+msgstr "نموذج الطباعة هذا مخصص لمستند «{0}» فقط"
+
+#, python-brace-format
+msgid "A Saudi pays a share of the social insurance (GOSI), and this salary has no deduction for it, so the paper doesn't mention it. Set it in {0} › {1}."
+msgstr "على السعودي حصة في التأمينات الاجتماعية، وهذا الراتب ليس فيه استقطاع لها، لذلك لا تذكرها الورقة. اضبطها من {0} › {1}."
+
+#, python-brace-format
+msgid "The holiday list {0} has no weekly days off, so the days of work stay empty on the paper. Add them in the list: {1}, then {2}."
+msgstr "قائمة العطل {0} ليس فيها أيام الراحة الأسبوعية، لذلك تبقى أيام العمل فارغة على الورقة. أضفها في القائمة: {1}، ثم {2}."
+
+#, python-brace-format
+msgid "More than {0} working hours a day: the hours above that are overtime (Article 98)."
+msgstr "أكثر من {0} ساعات عمل في اليوم: ما زاد عليها عمل إضافي (المادة 98)."
+
+msgid "Working Hours per Day"
+msgstr "ساعات العمل في اليوم"
+
+msgid "Working Hours per Day must be between 0 and 24"
+msgstr "يجب أن يكون عدد ساعات العمل في اليوم بين 0 و24"
+
+msgid "Empty: the Standard Working Hours of HR Settings."
+msgstr "فارغ: «ساعات العمل القياسية» في إعدادات الموارد البشرية العامة (HR Settings)."
+
+msgid "City of Work"
+msgstr "مدينة العمل"
+
+msgid "Empty: the city of the company in KSA HR Settings."
+msgstr "فارغ: مدينة الشركة في إعدادات الموارد البشرية."
+
+msgid "Signing Date"
+msgstr "تاريخ التوقيع"
+
+msgid "Empty: a line to write it by hand."
+msgstr "فارغ: سطر لكتابته بخط اليد."
+
+msgid "Other Benefits"
+msgstr "مزايا أخرى"
+
+msgid "A car, housing, a phone... one in each line. The travel tickets print by themselves. In two languages: Arabic | English"
+msgstr "سيارة أو سكن أو جوال... كل ميزة في سطر. تذاكر السفر تُطبع وحدها. للطباعة باللغتين: العربية | English"
+
+msgid "After both sign: scan it and attach it here. What is printed can't change after that."
+msgstr "بعد توقيع الطرفين: صوّر العقد وأرفقه هنا. بعدها لا يمكن تغيير ما هو مطبوع."
+
+msgid "Of the contract documented on Qiwa. It is printed too."
+msgstr "رقم العقد الموثق في منصة قوى. يُطبع أيضاً."
+
+msgid "The accepted offer this contract started from."
+msgstr "العرض المقبول الذي بدأ منه هذا العقد."
+
+#, python-brace-format
+msgid "Not as in the accepted offer {0}: {1}."
+msgstr "يختلف عن العرض المقبول {0} في: {1}."
+
+msgid "Contract Length"
+msgstr "مدة العقد"
+
+msgid "Renews by Itself"
+msgstr "يتجدد تلقائياً"
+
+msgid "renews by itself"
+msgstr "يتجدد تلقائياً"
+
+msgid "For the same period again, unless one side refuses in time. HR gets a reminder before the last day."
+msgstr "لمدة مماثلة، ما لم يرفض أحد الطرفين في الموعد. يصل تذكير للموارد البشرية قبل آخر يوم."
+
+msgid "Notice Before It Renews (Days)"
+msgstr "مهلة الإشعار قبل التجديد (أيام)"
+
+msgid "How long before the end each side can still refuse the renewal, in writing."
+msgstr "من لا يرغب في التجديد يُشعر الطرف الآخر كتابةً قبل نهاية العقد بهذه المدة."
+
+msgid "Notice Before It Renews (Days) is longer than the contract itself."
+msgstr "مهلة الإشعار قبل التجديد (أيام) أطول من مدة العقد نفسه."
+
+msgid "Last Day to Refuse the Renewal"
+msgstr "آخر يوم لرفض التجديد"
+
+msgid "Renewed by itself: press Renew"
+msgstr "تجدد تلقائياً: اضغط «تجديد»"
+
+#, python-brace-format
+msgid "The contract of {0} renews by itself on {1}. If you don't want that, tell the employee in writing by {2}."
+msgstr "يتجدد عقد {0} تلقائياً في {1}. إذا كنت لا ترغب في ذلك، فأشعر الموظف كتابةً في موعد أقصاه {2}."
+
+#, python-brace-format
+msgid "The contract of {0} renews by itself on {1}. The last day to refuse was {2}."
+msgstr "يتجدد عقد {0} تلقائياً في {1}. كان آخر يوم لرفض التجديد {2}."
+
+#, python-brace-format
+msgid "{0} contracts will renew by themselves"
+msgstr "عقود ستتجدد تلقائياً: {0}"
+
+#, python-brace-format
+msgid "The contract of {0} renewed by itself on {1}. Press Renew on it to write down the new term."
+msgstr "تجدد عقد {0} تلقائياً في {1}. اضغط «تجديد» في العقد لتسجيل المدة الجديدة."
+
+#, python-brace-format
+msgid "{0} contracts renewed by themselves"
+msgstr "عقود تجددت تلقائياً: {0}"
+
+msgid "HR managers get an alert once, this many days before a fixed-term contract ends. If the contract renews by itself: 30 days before the last day to refuse. 0 = no alert."
+msgstr "يصل تنبيه واحد لمديري الموارد البشرية قبل نهاية العقد المحدد المدة بهذا العدد من الأيام. وإذا كان العقد يتجدد تلقائياً: قبل آخر يوم لرفض التجديد بـ 30 يوماً. 0 = بدون تنبيه."
+
+msgid "Term"
+msgstr "شرط"
+
+msgid "Additional Terms"
+msgstr "الشروط الإضافية"
+
+msgid "Usual Terms"
+msgstr "الشروط المعتادة"
+
+msgid "Add the Usual Terms"
+msgstr "إضافة الشروط المعتادة"
+
+msgid "Add Saved Terms"
+msgstr "إضافة شروط محفوظة"
+
+msgid "All of them are in the table already."
+msgstr "كلها موجودة في الجدول."
+
+msgid "Written inside the limits of the Labor Law. Let your lawyer read them, and change what does not fit your work."
+msgstr "مكتوبة في حدود نظام العمل. اعرضها على محاميك، وعدّل ما لا يناسب عملك."
+
+msgid "Added. Open a row to read or change its text, then save."
+msgstr "أُضيفت. افتح السطر لقراءة نصه أو تعديله، ثم احفظ."
+
+msgid "Every saved term is in this contract already."
+msgstr "كل الشروط المحفوظة موجودة في هذا العقد."
+
+#, python-brace-format
+msgid "No terms are saved yet. Add them once in {0}, and every contract can use them."
+msgstr "لا توجد شروط محفوظة بعد. أضفها مرة واحدة في {0}، وتستخدمها كل العقود."
+
+msgid "They are written in clause 15 of the printed contract. A term must not go against the Labor Law, or it has no effect."
+msgstr "تُكتب في البند 15 من العقد المطبوع. الشرط الذي يخالف نظام العمل لا أثر له."
+
+msgid "KSA Contract Term"
+msgstr "شرط في العقد"
+
+msgid "Title in Arabic"
+msgstr "العنوان بالعربية"
+
+msgid "Title in English"
+msgstr "العنوان بالإنجليزية"
+
+msgid "In New Contracts"
+msgstr "في العقود الجديدة"
+
+msgid "Every new contract gets it. Without it HR adds the term from the contract."
+msgstr "يُضاف إلى كل عقد جديد. وبدونه تضيف الموارد البشرية الشرط من العقد نفسه."
+
+msgid "Text in Arabic"
+msgstr "النص بالعربية"
+
+msgid "Text in English"
+msgstr "النص بالإنجليزية"
+
+msgid "Company on the Printed Contract"
+msgstr "بيانات الشركة في العقد المطبوع"
+
+msgid "The printed contract and the job offer take the details of the first party from here. An HR Manager can also fill them from the contract itself."
+msgstr "يأخذ العقد المطبوع وعرض العمل بيانات الطرف الأول من هنا. ويمكن لمدير الموارد البشرية ملؤها من شاشة العقد أيضاً."
+
+msgid "KSA Company Details"
+msgstr "بيانات الشركة"
+
+msgid "Name in Arabic"
+msgstr "الاسم بالعربية"
+
+msgid "As in the commercial register. Empty: the name of the Company."
+msgstr "كما في السجل التجاري. فارغ: اسم الشركة في النظام."
+
+msgid "Name in English"
+msgstr "الاسم بالإنجليزية"
+
+msgid "Establishment Type"
+msgstr "نوع المنشأة"
+
+msgid "Limited Liability Company"
+msgstr "شركة ذات مسؤولية محدودة"
+
+msgid "Joint Stock Company"
+msgstr "شركة مساهمة"
+
+msgid "Simplified Joint Stock Company"
+msgstr "شركة مساهمة مبسطة"
+
+msgid "General Partnership"
+msgstr "شركة تضامن"
+
+msgid "Limited Partnership"
+msgstr "شركة توصية بسيطة"
+
+msgid "Professional Company"
+msgstr "شركة مهنية"
+
+msgid "Sole Proprietorship"
+msgstr "مؤسسة فردية"
+
+msgid "Branch of a Foreign Company"
+msgstr "فرع شركة أجنبية"
+
+msgid "Non-Profit Organization"
+msgstr "منظمة غير ربحية"
+
+msgid "Unified National Number"
+msgstr "الرقم الوطني الموحد"
+
+msgid "10 digits that start with 7."
+msgstr "10 أرقام تبدأ بالرقم 7."
+
+msgid "The unified national number has 10 digits and starts with 7."
+msgstr "الرقم الوطني الموحد 10 أرقام ويبدأ بالرقم 7."
+
+msgid "Number at the Ministry of Human Resources"
+msgstr "رقم المنشأة في وزارة الموارد البشرية"
+
+msgid "The number of the file of the establishment at the ministry."
+msgstr "رقم ملف المنشأة في الوزارة."
+
+msgid "Address and Contact"
+msgstr "العنوان والتواصل"
+
+msgid "Mobile Number"
+msgstr "رقم الجوال"
+
+msgid "Short National Address"
+msgstr "العنوان الوطني المختصر"
+
+msgid "4 letters and 4 digits, for example RRRD2929."
+msgstr "4 أحرف و4 أرقام، مثل RRRD2929."
+
+msgid "The short national address has 4 letters and 4 digits, for example RRRD2929."
+msgstr "العنوان الوطني المختصر 4 أحرف و4 أرقام، مثل RRRD2929."
+
+msgid "Empty: the phone of the Company."
+msgstr "فارغ: هاتف الشركة في النظام."
+
+msgid "Empty: the email of the Company."
+msgstr "فارغ: بريد الشركة في النظام."
+
+msgid "Who Signs the Contracts"
+msgstr "من يوقّع العقود"
+
+msgid "Signatory Name"
+msgstr "اسم الموقّع"
+
+msgid "Signatory ID Number"
+msgstr "رقم هوية الموقّع"
+
+msgid "Signatory Position"
+msgstr "صفة الموقّع"
+
+msgid "For example: general manager, HR manager."
+msgstr "مثل: المدير العام، مدير الموارد البشرية."
+
+msgid "Document of the Position"
+msgstr "مستند الصفة"
+
+msgid "The commercial register or the authorization that allows this person to sign. It can be empty."
+msgstr "السجل التجاري أو التفويض الذي يخوّله التوقيع. يمكن تركه فارغاً."
+
+msgid "Only an HR Manager can change the company details."
+msgstr "لا يعدّل بيانات الشركة إلا مدير الموارد البشرية."
+
+msgid "Nationality"
+msgstr "الجنسية"
+
+msgid "It is printed on the contract, and fills the nationality group."
+msgstr "تُطبع في العقد، وتملأ فئة الجنسية."
+
+#, python-brace-format
+msgid "Check the nationality: it is {0}, and the nationality group is {1}."
+msgstr "راجع الجنسية: الجنسية {0}، وفئة الجنسية {1}."
+
+msgid "Name in the Other Language"
+msgstr "الاسم باللغة الأخرى"
+
+msgid "In English if the full name is in Arabic, or the other way round. The contract is printed in both."
+msgstr "بالإنجليزية إذا كان الاسم الكامل بالعربية، والعكس. العقد يُطبع باللغتين."
+
+msgid "In Arabic if the designation is in English, or the other way round. The contract and the job offer are printed in both."
+msgstr "بالعربية إذا كان المسمى الوظيفي بالإنجليزية، والعكس. العقد وعرض العمل يُطبعان باللغتين."
+
+msgid "Candidate"
+msgstr "المرشح"
+
+msgid "Decides the social insurance and the conditions printed on the offer."
+msgstr "تحدد التأمينات الاجتماعية والشروط المطبوعة في العرض."
+
+msgid "Empty for a candidate outside the Kingdom."
+msgstr "يُترك فارغاً لمرشح خارج المملكة."
+
+msgid "In English if the applicant name is in Arabic, or the other way round. The offer is printed in both."
+msgstr "بالإنجليزية إذا كان اسم المتقدم بالعربية، والعكس. العرض يُطبع باللغتين."
+
+msgid "Job and Start Date"
+msgstr "الوظيفة وبداية العمل"
+
+msgid "Offer Valid Till"
+msgstr "العرض صالح حتى"
+
+msgid "The offer can't end before its own date."
+msgstr "لا يمكن أن تنتهي صلاحية العرض قبل تاريخه."
+
+msgid "Probation Period (Days)"
+msgstr "فترة التجربة (أيام)"
+
+msgid "Contract Length (Months)"
+msgstr "مدة العقد (أشهر)"
+
+msgid "Empty: the days in KSA HR Settings."
+msgstr "فارغ: الأيام المحددة في إعدادات الموارد البشرية."
+
+msgid "Tickets and Benefits"
+msgstr "التذاكر والمزايا"
+
+msgid "One in each line. To print it in both languages, write the Arabic, then | and the English."
+msgstr "كل ميزة في سطر. للطباعة باللغتين اكتب العربية، ثم | ثم الإنجليزية."
+
+msgid "The contract of a non-Saudi must be for a fixed term. If it names none, the law counts one year from the first day of work (Article 37)."
+msgstr "يجب أن يكون عقد غير السعودي محدد المدة. وإذا خلا من بيان مدته، عدّه النظام سنة واحدة من تاريخ المباشرة الفعلية للعمل (المادة 37)."
+
+msgid "The date of joining is before the date of the offer."
+msgstr "تاريخ التعيين أقدم من تاريخ العرض."
+
+msgid "Email It to the Candidate"
+msgstr "إرساله للمرشح بالبريد"
+
+#, python-brace-format
+msgid "Job offer {0}"
+msgstr "عرض العمل {0}"
+
+msgid "Please find your job offer attached. If you accept it, sign it and send it back to us."
+msgstr "تجدون عرض العمل مرفقاً. في حال الموافقة عليه، نرجو توقيعه وإعادته إلينا."
+
+msgid "Print the offer or email it to the candidate."
+msgstr "اطبع العرض أو أرسله إلى المرشح بالبريد."
+
+#, python-brace-format
+msgid "When the signed copy comes back, attach it here and change the status to {0}."
+msgstr "عندما تعود النسخة الموقعة، أرفقها هنا وغيّر الحالة إلى {0}."
+
+#, python-brace-format
+msgid "Press {0}. The contract of the employee then starts with the terms of this offer."
+msgstr "اضغط {0}. بعدها يبدأ عقد الموظف بشروط هذا العرض."
+
+#, python-brace-format
+msgid "The employee {0} was made from this offer. The contract starts with the terms of the offer."
+msgstr "أُنشئ الموظف {0} من هذا العرض. يبدأ العقد بشروط العرض."
+
+#, python-brace-format
+msgid "The employee {0} was made from this offer, and the contract is {1}."
+msgstr "أُنشئ الموظف {0} من هذا العرض، وعقده {1}."
+
+msgid "Make the Contract"
+msgstr "إنشاء العقد"
+
+msgid "In English if the destination is in Arabic, or the other way round. The contract and the job offer are printed in both."
+msgstr "بالإنجليزية إذا كانت الوجهة بالعربية، والعكس. العقد وعرض العمل يُطبعان باللغتين."
 
 #. Label of a number card
 #: ksa_leave_tickets/ksa_leave_tickets/number_card/leave_accrued_this_year_days/leave_accrued_this_year_days.json

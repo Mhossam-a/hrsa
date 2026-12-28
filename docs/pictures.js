@@ -113,7 +113,8 @@ async function take(contexts, shot) {
 	const errors = [];
 	page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
 	await page.setViewportSize(phone ? { width: 390, height: shot.height || 844 } : { width: shot.width || 1000, height: shot.height || 5000 });
-	await page.goto(SITE + (phone ? "/ess" : "/desk") + shot.path, { waitUntil: "domcontentloaded" });
+	// "url" is a page outside the desk, for example a printed contract
+	await page.goto(SITE + (shot.url || (phone ? "/ess" : "/desk") + shot.path), { waitUntil: "domcontentloaded" });
 	if (shot.path_form !== false && !phone && (shot.sections || shot.tab || shot.fields)) await page.waitForFunction(() => window.cur_frm && cur_frm.layout && cur_frm.doc, null, { timeout: 40000 });
 	await page.waitForTimeout(shot.wait || 3500);
 	await page.addStyleTag({ content: CSS + (shot.alone === false || phone ? "" : ALONE) + (shot.css || "") });

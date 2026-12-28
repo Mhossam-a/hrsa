@@ -19,6 +19,8 @@ Payroll Entry, Additional Salary) and never replaces them.
 | الجزء | الوظيفة |
 |---|---|
 | عقد الموظف في شاشة واحدة | **KSA Employment Contract**: تواريخ العقد، والراتب، والإجازة السنوية وباقي الإجازات، وتذاكر الموظف وعائلته، والوردية، وقائمة العطل. لما تعتمده بيتعملوا كلهم مرة واحدة على شاشات HRMS العادية، وجدول قبل الاعتماد بيوريك إيه اللي هيتغير. تجديد وتعديل شروط بزرار، وتنبيه قبل نهاية العقد، والإلغاء بيرجّع كل حاجة. |
+| طباعة العقد | العقد بيتطبع **جاهز للتوقيع**، عربي وإنجليزي جنب بعض، وبنفس بنود نموذج وزارة الموارد البشرية. البنود بتتغير لوحدها: سعودي أو غير سعودي، محدد أو غير محدد المدة، تجديد أو تعديل شروط. وصندوق فوق الطباعة بيقولك إيه لسه فاضي على الورقة، وبيملاه من شاشة واحدة. |
+| عرض العمل | شاشة **Job Offer** بتاعة HRMS، وزوّدنا عليها الجنسية وشروط العقد والراتب بمبالغه والتذاكر والمزايا. بيتطبع بنفس الشكل. ولما المرشح يوافق، بيملا ملف الموظف والعقد، ولو العقد طلع مختلف عن العرض الشاشة بتقولك. |
 | لوحة الموظفين | **People Board**: صفحة حية متحركة للـ HR. مين في إجازة ومين موجود لكل قسم، والمستندات اللي قربت تنتهي، والتأمينات، والتذاكر. دوس على أي رقم أو قسم تشوف ناسه، وبتتحدّث لوحدها. |
 | التأمينات الاجتماعية | نصيب الموظف ونصيب الشركة كل شهر حسب فئته (سعودي، سعودي على النظام الجديد، خليجي، غير سعودي). النسب جدول بتواريخ تعدّله من الإعدادات. الخصم من الراتب بالبند اللي عندك أو تلقائي، وقيد نصيب الشركة بزرار. |
 | الإقامات والمستندات | الإقامة ورخصة العمل والتأمين الطبي والجواز، للموظف وعائلته. تنبيه قبل الانتهاء، وزرار **Renew** بيحفظ التاريخ الجديد والتكلفة والمرفق. |
@@ -39,7 +41,7 @@ Payroll Entry, Additional Salary) and never replaces them.
 | شاشة إعدادات واحدة | **KSA HR Settings** فيها كل حاجة في تابات: الإجازة السنوية، الإجازات الأخرى، الإجازة بدون راتب، الراتب، التذاكر، التأمينات والإقامات، نهاية الخدمة، تطبيق الموبايل، والمقارنة بالنظام. الأيام والسنين والمادة 116 وعدد أيام الشهر ويوم صرف الراتب ومصدر الأجر، وإن الراتب المقدم يتعمل بزرار أو لوحده عند الموافقة. القيم الافتراضية هي نظام العمل السعودي، وجدول في الإعدادات بيقارن قيمك بيه وزرار يرجّعها. |
 | 15 تقرير | الموجودين والإجازات حسب القسم، التأمينات، الإقامات والمستندات، العقود، كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، سجل صرف الراتب مقدماً، رصيد مخصص نهاية الخدمة، وفحص تعيين الرواتب. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
 | لوحة متابعة | 11 كارت أرقام و 7 رسومات في الـ Workspace وفي لوحة **KSA Leave & Tickets**. |
-| دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، متقسمة 12 تاب بالموضوع، كل تاب بيبدأ بملخص، وفيها بحث. وكل تاب فيه شروحات متحركة: سؤال من الشغل، والخطوات ومعاها السبب والحسبة، والخلاصة. وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
+| دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، متقسمة 13 تاب بالموضوع، كل تاب بيبدأ بملخص، وفيها بحث. وكل تاب فيه شروحات متحركة: سؤال من الشغل، والخطوات ومعاها السبب والحسبة، والخلاصة. وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
 
 ### التثبيت
 
@@ -95,6 +97,19 @@ bench --site <site> uninstall-app eosb_provision
 - عندك موظفين قدامى؟ سجّل العقد الحالي بس، واحد واحد أو بملف Import ([الخطوات](ksa_leave_tickets/guide/ar/contract.md#current-employees)).
 - لو حصل خطأ مفيش حاجة بتتعمل خالص، والإلغاء بيرجّع كل حاجة. وبيترفض لو فيه قسيمة راتب أو حضور متسجلين على العقد.
 - [الشرح الكامل](ksa_leave_tickets/guide/ar/contract.md#contract)
+
+### طباعة العقد وعرض العمل
+
+<img src="docs/wiki/images/contract-paper.png" width="380"> <img src="docs/wiki/images/offer-paper.png" width="380">
+
+1. **مرة واحدة:** في **KSA HR Settings**، تاب **Contracts**، اكتب بيانات الشركة واللي بيوقّع عنها، وضيف الشروط المعتادة لو عايزها (السرية، والعهدة، وغيرهم).
+2. **عرض العمل:** من **KSA HR** ثم **العقود**. اكتب شروط المرشح واطبعه أو ابعته بالإيميل. وافق؟ **Create Employee**، وبعدها **Make the Contract**.
+3. **العقد:** كمّل الناقص من **Fill In**، واعتمد، واطبع نسختين. وبعد التوقيع ارفع النسخة الموقعة، ومن ساعتها اللي اتطبع مش بيتغير.
+
+- نموذجين لكل واحد: عربي وإنجليزي، أو عربي بس. وعندك نموذج عرض خاص بيك؟ بيفضل هو الأساسي.
+- عقد بيتجدد لوحده: علّم **Renews by Itself**. البند بيتطبع، والتنبيه بيوصل قبل آخر يوم للرفض بـ 30 يوم.
+- **الورقة مش بديل عن التوثيق في قوى**، والشروط الإضافية لازم يراجعها محامي.
+- [الشرح الكامل](ksa_leave_tickets/guide/ar/print.md#print-contract)
 
 ### صفحتي: صفحة لكل موظف
 
@@ -241,7 +256,7 @@ bench --site <site> uninstall-app eosb_provision
 | KSA Presence by Department | مين في إجازة ومين موجود في أي يوم، لكل قسم |
 | KSA Social Insurance | تأمينات الشهر: نصيب كل موظف ونصيب الشركة، والفرق عن اللي اتخصم في كشف الراتب |
 | KSA Residency and Documents | أي إقامة أو رخصة أو تأمين أو جواز انتهى أو قرب، وتكلفة التجديد |
-| KSA Employment Contracts | مين عقده قرب يخلص، ومين خلص وماتجددش، ومين مالوش عقد متسجل |
+| KSA Employment Contracts | مين عقده قرب يخلص، ومين خلص وماتجددش، ومين مالوش عقد متسجل. والعقد اللي بيتجدد لوحده بآخر يوم لرفض تجديده |
 | KSA Leave Accrual Statement | كل موظف استحق كام في كل شهر، وليه |
 | KSA Leave Balance Reconciliation | هل اللي في السجل مطابق للي في Leave Allocation؟ أي فرق بيظهر |
 | KSA Unpaid Leave Impact | كام يوم استحقاق ضاع بسبب الإجازة بدون راتب |
@@ -374,6 +389,8 @@ bench --site <site> uninstall-app eosb_provision
 | Part | What it does |
 |---|---|
 | The employment contract on one screen | **KSA Employment Contract**: contract dates, salary, annual and other leaves, tickets for the employee and family, shift and holiday list. Submitting creates all of them at once on the usual HRMS screens, after a table that shows what will change. Renewing and changing terms take one button, HR is alerted before a contract ends, and cancelling puts everything back. |
+| The printed contract | The contract prints **ready to sign**, in Arabic and English side by side, with the clauses of the form of the Ministry of Human Resources. The clauses follow the contract: Saudi or not, fixed-term or open-ended, a renewal or a change of terms. A box over the print button says what is still empty on the paper, and fills it from one dialog. |
+| Job offer | The **Job Offer** of HRMS, with the nationality, the terms of the contract, the salary with its amounts, the tickets and the benefits added. It prints in the same style. When the candidate accepts, it fills the employee and the contract, and the screen says so if the contract differs from the offer. |
 | People board | **People Board**: a live, animated page for HR. Who is on leave and who is present in each department, documents about to expire, social insurance and tickets. Click any number or department to see its people; it refreshes by itself. |
 | Social insurance (GOSI) | The employee and employer shares each month by group (Saudi, Saudi on the new system, GCC, non-Saudi). The rates are a dated table you edit in the settings. The deduction uses your own salary component or is added for you, and one button drafts the employer's entry. |
 | Residency and documents | Iqama, work permit, medical insurance and passport, for the employee and the family. An alert before each one ends, and a **Renew** button that keeps the new date, the cost and the attachment. |
@@ -394,7 +411,7 @@ bench --site <site> uninstall-app eosb_provision
 | One settings screen | **KSA HR Settings** has everything in tabs: annual leave, other leaves, unpaid leave, salary, tickets, insurance and residency, end of service, the mobile app and the Labor Law check. Days, years, Article 116, days in a month, payday, where the wage comes from, and whether the salary in advance is made by a button or on approval. The defaults are the Saudi Labor Law; a table in the settings compares your values with it, and a button puts them back. |
 | 15 reports | Presence by department, social insurance, residency and documents, employment contracts, accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register, EOSB provision balance, salary assignment check. Each has summary numbers on top and a chart. |
 | Dashboard | 11 number cards and 7 charts on the workspace and on the **KSA Leave & Tickets** dashboard. |
-| Settings guide | An in-app **Settings Guide** page in Arabic and English, in 12 tabs by topic, each starting with a short summary, with a search. Every tab has animations that explain it: a question from work, the steps with the reason for each, and what to remember. It has a button on the settings form and on each ticket policy. |
+| Settings guide | An in-app **Settings Guide** page in Arabic and English, in 13 tabs by topic, each starting with a short summary, with a search. Every tab has animations that explain it: a question from work, the steps with the reason for each, and what to remember. It has a button on the settings form and on each ticket policy. |
 
 ### Install
 
@@ -437,6 +454,17 @@ bench --site <site> uninstall-app eosb_provision
 - Existing employees: record only the current contract, one by one or with an import file ([steps](ksa_leave_tickets/guide/en/contract.md#current-employees)).
 - If anything fails, nothing is created. Cancelling puts everything back, and is refused once a salary slip or attendance depends on the contract.
 - [Full explanation](ksa_leave_tickets/guide/en/contract.md#contract)
+
+### The printed contract and the job offer
+
+1. **Once:** in **KSA HR Settings**, tab **Contracts**, write the details of the company and who signs for it, and add the usual terms if you want them (confidentiality, company property and others).
+2. **Job offer:** from **KSA HR** then **Contracts**. Write the terms of the candidate, and print the offer or email it. Accepted? **Create Employee**, then **Make the Contract**.
+3. **Contract:** complete what is missing with **Fill In**, submit, and print two copies. After signing, attach the signed copy: from then on, what was printed can't change.
+
+- Two print formats for each: Arabic and English, or Arabic only. If you have your own format for offers, it stays the default.
+- A contract that renews by itself: tick **Renews by Itself**. The clause is printed, and the alert comes 30 days before the last day to refuse.
+- **The paper does not replace documenting the contract on Qiwa**, and a lawyer should review the additional terms.
+- [Full explanation](ksa_leave_tickets/guide/en/print.md#print-contract)
 
 ### My Page: a page for each employee
 

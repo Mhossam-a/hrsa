@@ -10,10 +10,11 @@ import frappe
 
 from ksa_leave_tickets import dashboard, ksa_law
 from ksa_leave_tickets.accrual import calc, engine
-from ksa_leave_tickets.contracts.daily import NEXT_YEAR_DAYS
+from ksa_leave_tickets.contracts import last_day_to_refuse
+from ksa_leave_tickets.contracts.daily import DECIDE_DAYS, NEXT_YEAR_DAYS
 from ksa_leave_tickets.guide import TOPICS, get_guide
 from ksa_leave_tickets.guide import topic as guide_topic
-from ksa_leave_tickets.guide.demos import DEMOS, HAZARDS, SICK_DAYS, WAGE
+from ksa_leave_tickets.guide.demos import DEMOS, HAZARDS, OFFER_NO, SICK_DAYS, WAGE
 from ksa_leave_tickets.insurance import DEFAULT_RATES
 from ksa_leave_tickets.insurance.calc import contribution
 from ksa_leave_tickets.insurance.setup import rate_rows
@@ -22,6 +23,7 @@ from ksa_leave_tickets.ksa_leave_tickets.dashboard_chart_source.ksa_status_break
 	get as status_breakdown,
 )
 from ksa_leave_tickets.leaves import sick
+from ksa_leave_tickets.offers import VALID_DAYS
 from ksa_leave_tickets.tests.test_reports import report
 from ksa_leave_tickets.tests.test_ticket_leave import allocate, open_leave
 from ksa_leave_tickets.tests.test_tickets import REQ, act, new_request
@@ -301,8 +303,10 @@ class TestDashboardAndGuide(BaseTestCase):
 		wanted = set()
 		for name in ("ksa_hr_settings", "ksa_ticket_policy", "ksa_leave_settlement", "ksa_employment_contract"):
 			with open(os.path.join(forms, name, f"{name}.js")) as f:
-				wanted |= set(re.findall(r'"ksa-settings-guide", "([a-z-]+)"', f.read()))
-		self.assertEqual(wanted, {"leave-settings", "ticket-policy", "end-of-service", "contract"})
+				wanted |= set(re.findall(r'(?:"ksa-settings-guide", |guide: )"([a-z-]+)"', f.read()))
+		with open(os.path.join(APP_DIR, "public", "js", "job_offer.js")) as f:
+			wanted |= set(re.findall(r'guide: "([a-z-]+)"', f.read()))
+		self.assertEqual(wanted, {"leave-settings", "ticket-policy", "end-of-service", "contract", "print-contract", "job-offer"})
 		sections = None
 		for lang in ("ar", "en"):
 			out = get_guide(lang)
@@ -422,6 +426,22 @@ class TestDashboardAndGuide(BaseTestCase):
 				self.assertIn(said.format(sick.pay_text(sick.by_share(days)), "02-05-2027", SICK_DAYS), text["sick"])
 		self.assertIn((date(2027, 12, 31) - timedelta(days=NEXT_YEAR_DAYS)).strftime("%d-%m-%Y"), text["sick"])
 
+		# a contract that renews by itself: when HR is told, and until when it can refuse
+		self.assertEqual(last_day_to_refuse("2027-12-31", ksa_law.NOTICE_BY_COMPANY), date(2027, 11, 1))
+		self.assertEqual(date(2027, 11, 1) - timedelta(days=DECIDE_DAYS), date(2027, 10, 2))
+		for day in ("02-10-2027", "01-11-2027", "31-12-2027"):
+			self.assertIn(f'"label": "{day}"', text["print"])
+		self.assertIn((date(2027, 3, 1) + timedelta(days=VALID_DAYS)).strftime("%d-%m-%Y"), text["print"])
+		for lang, name in (("ar", "نورة"), ("en", "Noura")):  # what the box, the contract and the alert say are the sentences of the app
+			with patch.object(frappe.local, "lang", lang):
+				for sentence in (
+					frappe._("Still empty on the paper: {0}").format(4),
+					frappe._("Nothing is missing on the printed contract."),
+					frappe._("Not as in the accepted offer {0}: {1}.").format(OFFER_NO, frappe._("Salary")),
+					frappe._("The contract of {0} renewed by itself on {1}. Press Renew on it to write down the new term.").format(name, "01-01-2028"),
+				):
+					self.assertIn(sentence, text["print"])
+
 		# the award after 7 years, and after a resignation
 		steps = [frappe._dict(condition=c, years=y, share=s) for c, y, s in ksa_law.ARTICLE_85]
 		self.assertEqual(round((5 * 5000 + 2 * 10000) * award.share_fraction(award.share_for(7, steps))), 30000)
@@ -431,12 +451,13 @@ class TestDashboardAndGuide(BaseTestCase):
 		"""A name in English is one the desk has, so an Arabic desk shows it in Arabic."""
 		with open(os.path.join(APP_DIR, "locale", "ar.po"), encoding="utf-8") as f:
 			known = set(re.findall(r'^msgid "(.+)"$', f.read(), re.M))
-		known |= {"Approve", "Duplicate", "Email", "Name", "Personal Details", "Submit"}  # of Frappe and ERPNext
-		known |= {"Update Salary Structures"}  # the button of HRMS on the component; Sync Formula is in it
+		known |= {"Approve", "Duplicate", "Email", "Name", "Personal Details", "Submit", "Job Offer"}  # of Frappe, ERPNext and HRMS
+		known |= {"Update Salary Structures", "Create Employee", "Print"}  # buttons of HRMS and Frappe
 		known |= {name for name, *_rest in ksa_law.LEAVES}  # HRMS has Sick Leave
-		for doctype in ("Salary Component", "Leave Application", "Salary Slip"):  # screens of HRMS that are filled in
+		for doctype in ("Salary Component", "Leave Application", "Salary Slip", "Job Offer", "Employee"):  # screens of HRMS
 			known |= {df.label for df in frappe.get_meta(doctype).fields if df.label}
 		known |= set(frappe.get_meta("Salary Component").get_options("type").split())
+		known |= set(frappe.get_meta("Job Offer").get_options("status").split("\n"))
 		names = set()
 
 		def collect(value, key=None):

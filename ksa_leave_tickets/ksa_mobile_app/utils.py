@@ -9,6 +9,8 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
+from ksa_leave_tickets.language import speaking
+
 SETTINGS = "KSA HR Settings"  # its Mobile App tab
 DEFAULT_PRIMARY = "#0F766E"
 DEFAULT_ACCENT = "#D9480F"
@@ -198,7 +200,8 @@ def _translations(lang: str) -> dict:
 		try:
 			from frappe.translate import get_all_translations
 
-			store[lang] = get_all_translations(lang) or {}
+			with speaking(lang):
+				store[lang] = get_all_translations(lang) or {}
 		except Exception:
 			store[lang] = {}
 	return store[lang]

@@ -7,6 +7,7 @@ from frappe.custom.doctype.property_setter.property_setter import make_property_
 from frappe.utils import cint, flt
 
 from ksa_leave_tickets import ksa_law
+from ksa_leave_tickets.language import speaking, translated
 from ksa_leave_tickets.leaves import (
 	CLOSE_FAMILY,
 	EXAM,
@@ -165,7 +166,7 @@ def site_language() -> str:
 
 def same_name(kind) -> str | None:
 	"""A leave type of this site that already has the name of ``kind``, in English or in Arabic."""
-	for name in dict.fromkeys((kind, _(kind, lang="ar"), _(kind, lang=site_language()))):
+	for name in dict.fromkeys((kind, translated(kind, "ar"), translated(kind, site_language()))):
 		if frappe.db.exists("Leave Type", name) and not frappe.db.get_value("Leave Type", name, KIND):
 			return name
 	return None
@@ -240,7 +241,7 @@ def leave_type_for(kind, name=None):
 		doc.update(values)
 		doc.save()
 		return doc.name, False
-	new = _(kind, lang=site_language())
+	new = translated(kind, site_language())
 	if frappe.db.exists("Leave Type", new):
 		frappe.throw(_("There is already a leave type named {0}. Choose it in its row.").format(bold(new)))
 	doc = frappe.new_doc("Leave Type")
@@ -250,9 +251,9 @@ def leave_type_for(kind, name=None):
 
 
 def make_policy(who, leaves):
-	lang = site_language()
 	doc = frappe.new_doc("Leave Policy")
-	doc.title = _("Labor Law Leaves (Women)", lang=lang) if who == ksa_law.WOMEN else _("Labor Law Leaves (Men)", lang=lang)
+	with speaking(site_language()):
+		doc.title = _("Labor Law Leaves (Women)") if who == ksa_law.WOMEN else _("Labor Law Leaves (Men)")
 	for leave_type, days in leaves:
 		doc.append("leave_policy_details", {"leave_type": leave_type, "annual_allocation": days})
 	doc.insert()

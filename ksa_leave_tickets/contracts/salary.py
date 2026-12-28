@@ -150,21 +150,17 @@ def month_of(doc):
 	return first if first == on else getdate(add_days(get_last_day(on), 1))
 
 
-def breakdown(doc):
-	"""The earnings and deductions of a full month, as the salary slip calculates them."""
+def figures(doc):
+	"""The earnings and deductions of a full month, as the salary slip calculates them. ``doc`` is a
+	contract, or a dict with the same fields. ``doc.person``: an Employee that is not hired yet."""
 	# an older HRMS leaves the old formulas in the cache after Update Salary Structures
 	frappe.clear_document_cache("Salary Structure", doc.salary_structure)
 	structure = frappe.get_cached_doc("Salary Structure", doc.salary_structure)
-	employee = frappe.get_cached_doc("Employee", doc.employee)
-	old = now.assignment_on(doc.employee, getdate(doc.effective_from or doc.start_date))
+	employee = doc.get("person") or frappe.get_cached_doc("Employee", doc.employee)
+	old = now.assignment_on(doc.employee, getdate(doc.effective_from or doc.start_date)) if doc.employee else None
 	assignment = {"base": flt(doc.base), "variable": flt(doc.variable), **now.amounts_in(doc, old)}
 	month = month_of(doc)
-	money = lambda amount: fmt_money(amount, currency=structure.currency)  # noqa: E731
-	missing = lambda used=None: [{**x, "amount": money(x["amount"])} for x in not_paid(structure.name, assignment, used)]  # noqa: E731
-	out = {
-		"earnings": [], "deductions": [], "not_read": not_read(structure.name, assignment), "error": "",
-		"not_paid": missing(),
-	}
+	out = frappe._dict(structure=structure, assignment=assignment, earnings=[], deductions=[], error="", gross=0, deducted=0)
 
 	try:
 		data = calculation.formula_data(structure, employee, assignment, doc.company, month)
@@ -173,42 +169,61 @@ def breakdown(doc):
 				if frappe.get_meta(owner).has_field(field):
 					data[field] = employee.get(field) if owner == "Employee" else None
 		earnings = calculation.evaluate_rows(structure, "earnings", data)
-		gross = sum(amount for row, amount in earnings if not row.do_not_include_in_total)
-		data.gross_pay = data.base_gross_pay = gross
+		out.gross = sum(amount for row, amount in earnings if not row.do_not_include_in_total)
+		data.gross_pay = data.base_gross_pay = out.gross
 		deductions = calculation.evaluate_rows(structure, "deductions", data)
 	except calculation.FormulaError as e:
-		out["error"] = str(e)
+		out.error = str(e)
 		return out
 
 	def line(row, amount):
 		formula = row.formula if row.amount_based_on_formula else ""
-		return {
-			"name": _(row.salary_component), "amount": money(amount), "how": " ".join((formula or "").split()),
-			"outside": cint(row.do_not_include_in_total),  # shown on the slip, and not in its total
-		}
+		return frappe._dict(
+			component=row.salary_component, amount=flt(amount), how=" ".join((formula or "").split()),
+			outside=cint(row.do_not_include_in_total),  # shown on the slip, and not in its total
+			later=cint(row.variable_based_on_taxable_salary and not amount),  # the tax: worked out in the slip
+		)
 
-	out["not_paid"] = missing({row.salary_component for row, amount in earnings + deductions})
-	out["earnings"] = [line(row, amount) for row, amount in earnings]
-	taken = 0
-	for row, amount in deductions:
-		if row.variable_based_on_taxable_salary and not amount:
-			out["deductions"].append({"name": _(row.salary_component), "amount": "", "how": "", "later": 1})
-			continue
-		out["deductions"].append(line(row, amount))
-		taken += 0 if row.do_not_include_in_total else amount
+	out.earnings = [line(row, amount) for row, amount in earnings]
+	out.deductions = [line(row, amount) for row, amount in deductions]
+	out.deducted = sum(x.amount for x in out.deductions if not (x.outside or x.later))
 
 	settings = gosi.get_settings()
 	component = settings.gosi_component
+	wanted = gosi.components(settings)
+	about = frappe._dict(employee.as_dict(), date_of_joining=None, relieving_date=None)  # a full month
+	about.ksa_nationality_group = about.ksa_nationality_group or group_from_id(doc.id_number)
+	out.gosi = gosi.contribution(about, sum(x.amount for x in out.earnings if x.component in wanted), month, settings)
 	if settings.gosi_deduct == AUTOMATIC and component and component not in [r.salary_component for r in structure.deductions]:
-		wanted = gosi.components(settings)
-		wage = sum(amount for row, amount in earnings if row.salary_component in wanted)
-		about = frappe._dict(employee.as_dict(), date_of_joining=None, relieving_date=None)  # a full month
-		about.ksa_nationality_group = about.ksa_nationality_group or group_from_id(doc.id_number)
-		share = gosi.contribution(about, wage, month, settings)
-		out["deductions"].append(
-			{"name": _(component), "amount": money(share.employee_share), "gosi": 1, "problem": share.problem,
-			"how": f"{flt(share.employee_rate):g}% × {money(share.wage)}" if share.employee_share else ""}
-		)
-		taken += share.employee_share
-	out.update(gross=money(gross), deducted=money(taken), net=money(flt(gross) - flt(taken)), empty=cint(not gross))
+		out.deductions.append(frappe._dict(component=component, amount=out.gosi.employee_share, gosi=1))
+		out.deducted += out.gosi.employee_share
+	return out
+
+
+def breakdown(doc):
+	"""The same for the contract's screen, with what is typed and never paid."""
+	x = figures(doc)
+	structure, assignment = x.structure, x.assignment
+	money = lambda amount: fmt_money(amount, currency=structure.currency)  # noqa: E731
+	missing = lambda used=None: [{**m, "amount": money(m["amount"])} for m in not_paid(structure.name, assignment, used)]  # noqa: E731
+	out = {
+		"earnings": [], "deductions": [], "not_read": not_read(structure.name, assignment), "error": x.error,
+		"not_paid": missing(None if x.error else {r.component for r in x.earnings + x.deductions if not r.gosi}),
+	}
+	if x.error:
+		return out
+
+	def line(r):
+		if r.later:
+			return {"name": _(r.component), "amount": "", "how": "", "later": 1}
+		if r.gosi:
+			how = f"{flt(x.gosi.employee_rate):g}% × {money(x.gosi.wage)}" if x.gosi.employee_share else ""
+			return {"name": _(r.component), "amount": money(r.amount), "gosi": 1, "problem": x.gosi.problem, "how": how}
+		return {"name": _(r.component), "amount": money(r.amount), "how": r.how, "outside": r.outside}
+
+	out["earnings"] = [line(r) for r in x.earnings]
+	out["deductions"] = [line(r) for r in x.deductions]
+	out.update(
+		gross=money(x.gross), deducted=money(x.deducted), net=money(flt(x.gross) - flt(x.deducted)), empty=cint(not x.gross)
+	)
 	return out

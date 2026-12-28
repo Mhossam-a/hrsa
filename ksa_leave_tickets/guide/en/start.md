@@ -22,10 +22,11 @@ Leave works after these four steps. Everything else stands on its own and can wa
 |---|---|---|
 | Sick leave, marriage, bereavement and the other leaves of the law | One click in the settings, then the contract | [Sick leave and the others](sick.md#other-leaves) |
 | A contract for each employee with salary, leaves, tickets and shift | Employment contract | [Contracts](contract.md#contract) |
+| A job offer for a candidate, and a printed contract to sign | The company details, once, on the **Contracts** tab | [Printing and job offers](print.md#print-contract) |
 | Travel tickets | Destinations, then the ticket policy and fares | [Tickets](tickets.md#ticket-policy) |
 | Salary before a leave | A monthly salary structure for each employee | [Salary](salary.md#wage) |
 | An alert before an Iqama ends | Expiry dates on each employee | [Iqamas](residency.md#residency) |
-| Social insurance | Nationality group, and the basic and housing components | [Insurance](insurance.md#insurance) |
+| Social insurance | The nationality of each employee, and the basic and housing components | [Insurance](insurance.md#insurance) |
 | End-of-service award | The Saudi Gratuity Rule and the provision accounts | [End of service](leaving.md#eosb) |
 | The mobile app | Check the screens and send employees the link | [Mobile](pages.md#mobile) |
 
@@ -37,7 +38,7 @@ Leave works after these four steps. Everything else stands on its own and can wa
 | In the menu | What is in it | When to open it |
 |---|---|---|
 | **People Board** | A live board: leave, Iqamas, insurance and tickets | Every day |
-| **Contracts** | Employment contract, and the contracts report | A new employee, a renewal, or new terms |
+| **Contracts** | Job offer, employment contract, and the contracts report | A new employee, a renewal, or new terms |
 | **Leave and Tickets** | Leave application, ticket request, salary in advance | Every day |
 | **Residency and Insurance** | Document renewal, residency report, insurance report | Every month, and after an alert |
 | **End of Service** | Monthly provision, award, leave settlement | Every month, and when somebody leaves |
@@ -59,7 +60,7 @@ The screen opens with the **basic settings**. The **Unpaid Leave** and **Advance
 | **Unpaid Leave** | What unpaid leave changes | [Unpaid leave](leave.md#unpaid) |
 | **Salary** | The wage, the days of a month, and salary before a leave | [Salary](salary.md#wage) |
 | **Travel Tickets** | Ticket policies | [Tickets](tickets.md#ticket-policy) |
-| **Contracts** | The alert before a contract or probation ends | [Contracts](contract.md#contract) |
+| **Contracts** | The alert before a contract or probation ends, and the company and the terms on the paper | [Contracts](contract.md#contract), [Printing](print.md#company-details) |
 | **Insurance and Residency** | GOSI rates, and the alerts before Iqamas end | [Insurance](insurance.md#insurance), [Iqamas](residency.md#residency) |
 | **Email** | The email account the alerts are sent from | [Email](#email) |
 | **End of Service** | The award, the provision and the accounts | [End of service](leaving.md#eosb) |
@@ -91,7 +92,8 @@ All the app needs to know about an employee is in one tab:
 
 | Section | What you enter |
 |---|---|
-| **Nationality and Documents** | Nationality group, ID or Iqama number, and expiry dates ([Iqamas](residency.md#residency)) |
+| **Nationality and Documents** | Nationality and its group, ID or Iqama number, and expiry dates ([Iqamas](residency.md#residency)) |
+| **Printed Contract** | The name in the other language, and the short national address ([Printing](print.md#print-contract)) |
 | **Social Insurance (GOSI)** | Subscriber number, and exceptions if any ([Insurance](insurance.md#insurance)) |
 | **KSA Leave** | Leave category, and the service start if it is another date ([Leave](leave.md#employee-leave)) |
 | **KSA Travel Tickets** | Policy, destination and family members ([Tickets](tickets.md#employee-tickets)) |

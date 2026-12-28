@@ -8,6 +8,8 @@ from ksa_leave_tickets.ksa_my_page import setup as my_page_setup
 from ksa_leave_tickets.leaves import KIND, LEAVES
 from ksa_leave_tickets.leaves import setup as leaves_setup
 from ksa_leave_tickets.leaves.slip import IN_FULL, NOTE, UNPAID
+from ksa_leave_tickets.offers import setup as offers_setup
+from ksa_leave_tickets.offers.fields import job_offer_fields
 
 
 def get_custom_fields():
@@ -27,14 +29,22 @@ def get_custom_fields():
 				"insert_after": "ksa_hr_tab",
 			},
 			{
+				"fieldname": "ksa_nationality",
+				"fieldtype": "Link",
+				"label": "Nationality",
+				"options": "Country",
+				"insert_after": "ksa_identity_section",
+				"description": "It is printed on the contract, and fills the nationality group.",
+			},
+			{
 				"fieldname": "ksa_nationality_group",
 				"fieldtype": "Select",
 				"label": "Nationality Group",
 				"options": "\nSaudi\nGCC Citizen\nNon-Saudi",
 				"length": 20,
-				"insert_after": "ksa_identity_section",
+				"insert_after": "ksa_nationality",
 				"in_standard_filter": 1,
-				"description": "Decides the social insurance rates and whether an Iqama is followed. Filled from the ID number when it is empty.",
+				"description": "Decides the social insurance rates and whether an Iqama is followed. Filled from the nationality or the ID number when it is empty.",
 			},
 			{
 				"fieldname": "ksa_id_number",
@@ -91,10 +101,37 @@ def get_custom_fields():
 				"report_hide": 1,
 			},
 			{
+				"fieldname": "ksa_print_section",
+				"fieldtype": "Section Break",
+				"label": "Printed Contract",
+				"insert_after": "ksa_documents_told",
+				"collapsible": 1,
+			},
+			{
+				"fieldname": "ksa_other_name",
+				"fieldtype": "Data",
+				"label": "Name in the Other Language",
+				"insert_after": "ksa_print_section",
+				"description": "In English if the full name is in Arabic, or the other way round. The contract is printed in both.",
+			},
+			{
+				"fieldname": "ksa_print_column",
+				"fieldtype": "Column Break",
+				"insert_after": "ksa_other_name",
+			},
+			{
+				"fieldname": "ksa_national_address",
+				"fieldtype": "Data",
+				"label": "Short National Address",
+				"length": 20,
+				"insert_after": "ksa_print_column",
+				"description": "4 letters and 4 digits, for example RRRD2929.",
+			},
+			{
 				"fieldname": "ksa_gosi_section",
 				"fieldtype": "Section Break",
 				"label": "Social Insurance (GOSI)",
-				"insert_after": "ksa_documents_told",
+				"insert_after": "ksa_national_address",
 				"collapsible": 1,
 			},
 			{
@@ -206,6 +243,7 @@ def get_custom_fields():
 				"description": "Family members covered by the ticket policy (as per the contract).",
 			},
 		],
+		"Job Offer": job_offer_fields(),
 		"Leave Application": [
 			{
 				"fieldname": "ksa_pay_salary_in_advance",
@@ -213,6 +251,15 @@ def get_custom_fields():
 				"label": "Pay My Salary in Advance",
 				"insert_after": "description",
 				"description": "Ask HR to pay this month's salary before the leave starts.",
+			},
+		],
+		"Designation": [
+			{
+				"fieldname": "ksa_other_name",
+				"fieldtype": "Data",
+				"label": "Name in the Other Language",
+				"insert_after": "designation_name",
+				"description": "In Arabic if the designation is in English, or the other way round. The contract and the job offer are printed in both.",
 			},
 		],
 		"Leave Type": [
@@ -377,17 +424,44 @@ def _custom_field_labels():
 	return [
 		_("Saudi HR"),
 		_("Nationality and Documents"),
+		_("Nationality"),
+		_("It is printed on the contract, and fills the nationality group."),
 		_("Nationality Group"),
 		_("Saudi"),
 		_("GCC Citizen"),
 		_("Non-Saudi"),
-		_("Decides the social insurance rates and whether an Iqama is followed. Filled from the ID number when it is empty."),
+		_("Decides the social insurance rates and whether an Iqama is followed. Filled from the nationality or the ID number when it is empty."),
 		_("National ID or Iqama Number"),
 		_("Iqama Expiry"),
 		_("Work Permit Expiry"),
 		_("Medical Insurance Expiry"),
 		_("Documents"),
 		_("Document Alerts Sent"),
+		_("Printed Contract"),
+		_("Name in the Other Language"),
+		_("In English if the full name is in Arabic, or the other way round. The contract is printed in both."),
+		_("In Arabic if the designation is in English, or the other way round. The contract and the job offer are printed in both."),
+		_("Short National Address"),
+		_("4 letters and 4 digits, for example RRRD2929."),
+		_("Candidate"),
+		_("Decides the social insurance and the conditions printed on the offer."),
+		_("Empty for a candidate outside the Kingdom."),
+		_("In English if the applicant name is in Arabic, or the other way round. The offer is printed in both."),
+		_("City of Work"),
+		_("Job and Start Date"),
+		_("Offer Valid Till"),
+		_("Probation Period (Days)"),
+		_("Contract Length (Months)"),
+		_("Empty: the days in KSA HR Settings."),
+		_("Salary Amounts"),
+		_("Earnings and Deductions"),
+		_("Tickets and Benefits"),
+		_("Tickets For"),
+		_("Ticket Policy"),
+		_("Other Benefits"),
+		_("One in each line. To print it in both languages, write the Arabic, then | and the English."),
+		_("Printed Offer"),
+		_("Before Printing"),
 		_("Social Insurance (GOSI)"),
 		_("GOSI Subscriber Number"),
 		_("New System: First Insured on or After 3 July 2024"),
@@ -459,6 +533,7 @@ def after_migrate():
 	leaves_setup.after_migrate()
 	mobile_setup.after_migrate()  # saves the settings, so after the defaults are in
 	my_page_setup.after_migrate()
+	offers_setup.after_migrate()
 
 
 def fill_new_settings():
@@ -617,6 +692,7 @@ def before_uninstall():
 	mobile_setup.before_uninstall()
 	my_page_setup.before_uninstall()
 	leaves_setup.before_uninstall()
+	offers_setup.before_uninstall()
 	for doctype, fields in get_custom_fields().items():
 		for field in fields:
 			name = frappe.db.get_value("Custom Field", {"dt": doctype, "fieldname": field["fieldname"]})

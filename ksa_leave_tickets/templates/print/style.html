@@ -1,0 +1,98 @@
+{#- The look of the printed contract and the printed job offer. Tables and plain CSS only: the PDF is
+made by wkhtmltopdf (Frappe 15), by PlutoPrint or by Chrome (Frappe 16), and all three must draw the same page. -#}
+<style>{{ ksa_print_font() }}</style>
+{#- The margins of the page: Frappe reads them from here when it makes the PDF. A letter head takes the room of
+its own height, so there Frappe counts the top itself. Under the last line, wkhtmltopdf counts the footer inside
+the margin, and the other makers of Frappe 16 put it above. -#}
+{%- set headed = letter_head and not no_letterhead -%}
+{%- set footer_apart = frappe.form_dict.pdf_generator in ("chrome", "PlutoPrint") -%}
+<style>
+	.print-format { margin-left: 12mm; margin-right: 12mm; }
+	{% if not headed %}.print-format { margin-top: 13mm; }{% endif %}
+	{% if footer_apart %}.print-format { margin-bottom: 7mm; }{% elif not headed %}.print-format { margin-bottom: 15mm; }{% endif %}
+	@media screen {
+		.print-format { margin: auto !important; padding: 12mm !important; }
+	}
+	@media print {
+		.print-format { margin: 0 !important; }
+	}
+	.ksa-paper, .ksa-paper * {
+		font-family: 'KSA Print', Tahoma, Arial, sans-serif !important;
+		box-sizing: border-box;
+	}
+	.ksa-paper { direction: rtl; text-align: right; color: #1d2b33; font-size: 9pt; line-height: 1.6; }
+	.ksa-paper b { font-weight: 700; }
+	.ksa-paper span, .ksa-paper b, .ksa-paper div { color: inherit !important; } /* over the print styles of Frappe */
+	.ksa-paper table { width: 100%; margin: 0; border-collapse: collapse; border-spacing: 0; table-layout: fixed; }
+	.ksa-paper table td { padding: 3pt 6pt !important; vertical-align: top !important; border: 0; font-size: 9pt; }
+	.ksa-paper .en { direction: ltr; text-align: left; font-size: 8.4pt; line-height: 1.5; }
+	.ksa-paper table td.en { font-size: 8.4pt; }
+	.ksa-paper .keep { page-break-inside: avoid; break-inside: avoid; }
+	.ksa-paper .dots { color: #8fa0a8 !important; letter-spacing: 1pt; }
+	.ksa-paper .whole { white-space: nowrap; }
+
+	/* the title */
+	.ksa-paper .title { margin: 0 0 9pt; padding: 0 0 7pt; border-bottom: 1.6pt solid #0f4c5c; text-align: center; }
+	.ksa-paper .title .ar { font-size: 17pt; font-weight: 700; line-height: 1.45; color: #0f4c5c !important; }
+	.ksa-paper .title .sub { font-size: 11pt; direction: ltr; color: #41545d !important; }
+	.ksa-paper .title .company { font-size: 10.5pt; font-weight: 700; color: #41545d !important; }
+	.ksa-paper .mark { margin: 0 0 8pt; padding: 3pt 6pt; border: 1pt solid #b45309; border-radius: 3pt; color: #92400e !important; background: #fffbeb; text-align: center; font-weight: 700; }
+	.ksa-paper .intro { margin: 0 0 8pt; }
+
+	/* a section: its bar, then lines of data or paragraphs */
+	.ksa-paper .bar { margin: 9pt 0 0; }
+	.ksa-paper table.bar td { padding: 3.5pt 7pt !important; background-color: #0f4c5c !important; color: #ffffff !important; font-size: 10pt; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+	.ksa-paper table.bar td.en { font-size: 9.2pt; }
+	.ksa-paper table.data td { border: 0.6pt solid #cfd9dd; padding: 2.5pt 6pt !important; line-height: 1.5; } /* so the two parties fit on the first page */
+	.ksa-paper table.data td.l { background-color: #eef3f4 !important; color: #41545d !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+	.ksa-paper table.data td.v { text-align: center; font-weight: 700; }
+	.ksa-paper table.data.one td.v { text-align: right; }
+	.ksa-paper .note { padding: 4pt 0 0; }
+	.ksa-paper table.text { border-collapse: separate; }
+	.ksa-paper table.text td { padding: 3pt 7pt !important; border-bottom: 0.6pt solid #e3eaec; }
+	.ksa-paper .no { color: #0f4c5c !important; font-weight: 700; }
+	.ksa-paper table.text td.in2 { padding-right: 19pt !important; }
+	.ksa-paper table.text td.in3 { padding-right: 31pt !important; }
+	.ksa-paper table.text td.en.in2 { padding-right: 7pt !important; padding-left: 19pt !important; }
+	.ksa-paper table.text td.en.in3 { padding-right: 7pt !important; padding-left: 31pt !important; }
+	.ksa-paper .more { font-size: 8pt; color: #41545d !important; font-weight: 400; }
+	.ksa-paper table.data tr.strong td { background-color: #dfe9ec !important; font-weight: 700; color: #1d2b33 !important; }
+	.ksa-paper table.data td.n { text-align: center; }
+	.ksa-paper .inner { padding: 5pt 7pt 6pt; border-bottom: 0.6pt solid #e3eaec; }
+
+	/* the signatures */
+	.ksa-paper .signs { margin-top: 14pt; }
+	.ksa-paper table.signs > tbody > tr > td { border: 0.8pt solid #0f4c5c; padding: 0 !important; }
+	.ksa-paper table.signs .who { background-color: #0f4c5c !important; color: #ffffff !important; font-weight: 700; padding: 3.5pt 7pt !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+	.ksa-paper table.signs .line td { padding: 4pt 7pt !important; border-bottom: 0.5pt solid #e3eaec; }
+	.ksa-paper table.signs .line td.k { color: #41545d !important; width: 42%; }
+	.ksa-paper table.signs .line tr.tall td { height: 38pt; }
+	.ksa-paper table.signs img { max-width: 100%; max-height: 32pt; }
+
+	/* the job offer: closer lines, so its signatures stay on the second page under a tall letter head too */
+	.ksa-paper.offer .title { margin-bottom: 7pt; padding-bottom: 5pt; }
+	.ksa-paper.offer .title .ar { font-size: 15pt; }
+	.ksa-paper.offer .bar { margin-top: 7pt; }
+	.ksa-paper.offer table.bar td { padding: 2.5pt 7pt !important; }
+	.ksa-paper.offer table.data td { padding: 1.8pt 6pt !important; }
+	.ksa-paper.offer table.text td { padding-top: 2pt !important; padding-bottom: 2pt !important; }
+	.ksa-paper.offer .inner { padding-top: 3pt; padding-bottom: 4pt; }
+	.ksa-paper.offer .intro { margin-bottom: 0; }
+	.ksa-paper.offer .signs { margin-top: 8pt; }
+	.ksa-paper.offer table.signs .line td { padding: 3pt 7pt !important; }
+	.ksa-paper.offer table.signs .line tr.tall td { height: 36pt; }
+
+	/* what HR typed as rich text */
+	.ksa-paper .typed { padding: 5pt 7pt; line-height: 1.6; }
+	.ksa-paper .typed.ltr { direction: ltr; text-align: left; font-size: 8.4pt; }
+	.ksa-paper .typed p { margin: 0 0 4pt; }
+	.ksa-paper .typed ol, .ksa-paper .typed ul { margin: 0 0 4pt; padding-right: 16pt; padding-left: 0; }
+	.ksa-paper .typed.ltr ol, .ksa-paper .typed.ltr ul { padding-right: 0; padding-left: 16pt; }
+
+	/* every page */
+	.ksa-paper.foot { padding-top: 3mm; font-size: 7.6pt; color: #41545d; }
+	body[onload] .ksa-paper.foot { margin-top: -15mm; } /* the footer page of wkhtmltopdf: Frappe leaves 15mm above it */
+	.ksa-foot .letter-head-footer { margin-top: 4pt !important; }
+	.ksa-paper.foot table { border-top: 0.8pt solid #0f4c5c; }
+	.ksa-paper.foot table td { font-size: 7.6pt; padding: 3pt 0 0 !important; }
+</style>

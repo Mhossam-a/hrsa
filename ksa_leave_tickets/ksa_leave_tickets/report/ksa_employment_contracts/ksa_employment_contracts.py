@@ -5,14 +5,14 @@ import frappe
 from frappe import _
 from frappe.utils import cint, date_diff, getdate, today
 
-from ksa_leave_tickets.contracts import CONTRACT, FIXED
+from ksa_leave_tickets.contracts import CONTRACT, FIXED, last_day_to_refuse
 from ksa_leave_tickets.contracts.plan import open_ended_state
 from ksa_leave_tickets.reporting import ORANGE, card, chart
 
 ENDING, EXPIRED, RUNNING, MISSING = "Ending Soon", "Ended, Not Renewed", "All Running", "Employees Without a Contract"
 FIELDS = [
 	"name", "employee", "employee_name", "company", "department", "contract_type", "start_date", "end_date", "status",
-	"renewal_no", "first_contract_start", "probation_days", "probation_end",
+	"renewal_no", "renews", "renewal_notice_days", "first_contract_start", "probation_days", "probation_end",
 ]
 
 
@@ -25,10 +25,14 @@ def execute(filters=None):
 		c.days_left = date_diff(c.end_date, today()) if c.contract_type == FIXED and c.end_date else None
 		c.probation_end = c.probation_end if cint(c.probation_days) and getdate(c.probation_end) >= getdate(today()) else None
 		c.law = law_text(c)
-	expired = [c for c in contracts if c.days_left is not None and c.days_left < 0]
+		c.decide_in = c.days_left
+		if c.days_left is not None and c.renews:
+			c.refuse_by = last_day_to_refuse(c.end_date, c.renewal_notice_days)
+			c.decide_in = date_diff(c.refuse_by, today())
+	expired = [c for c in contracts if c.days_left is not None and c.days_left < 0 and not c.renews]
 	running = [c for c in contracts if c not in expired]
 	within = cint(filters.days) or 90
-	ending = [c for c in running if c.days_left is not None and c.days_left <= within]
+	ending = [c for c in running if c.decide_in is not None and c.decide_in <= within]
 	covered = {c.employee for c in contracts}
 	missing = [e for name, e in staff.items() if name not in covered]
 
@@ -59,6 +63,7 @@ def columns(show):
 		{"fieldname": "start_date", "label": _("From"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "end_date", "label": _("To"), "fieldtype": "Date", "width": 115},
 		{"fieldname": "days_left", "label": _("Days Left"), "fieldtype": "Int", "width": 115},
+		{"fieldname": "refuse_by", "label": _("Last Day to Refuse the Renewal"), "fieldtype": "Date", "width": 130},
 		{"fieldname": "renewal_no", "label": _("Times Renewed"), "fieldtype": "Int", "width": 100},
 		{"fieldname": "probation_end", "label": _("Probation Ends On"), "fieldtype": "Date", "width": 120},
 		{"fieldname": "law", "label": _("Article 55"), "fieldtype": "Data", "width": 230},
@@ -109,7 +114,9 @@ def law_text(c):
 		return _("Counts as open-ended by now")
 	if state == "after":
 		return _("Open-ended if the work goes on after it")
-	return _("Work went on without a renewal: open-ended") if c.days_left < 0 else ""
+	if c.days_left < 0:
+		return _("Renewed by itself: press Renew") if c.renews else _("Work went on without a renewal: open-ended")
+	return ""
 
 
 def summary(running, ending, expired, missing, within):

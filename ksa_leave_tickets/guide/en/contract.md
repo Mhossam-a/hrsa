@@ -6,6 +6,7 @@
 - When the HR Manager **submits** the contract, the system makes all the records. Cancel it, and everything goes back as it was.
 - **A part you leave empty does not change.**
 - It alerts you 60 days before a contract ends.
+- **It prints ready to sign**, in Arabic and English ([explained here](print.md#print-contract)).
 
 <a id="contract"></a>
 
@@ -28,7 +29,7 @@ One screen instead of five or six: write the employee's terms once and, when you
 
 ## Making a contract
 
-1. Choose the employee. The fields are filled with what the employee has **now**. For a new employee with an **Employee Grade**, the salary comes from the grade.
+1. Choose the employee. The fields are filled with what the employee has **now**. For a new employee with an **Employee Grade**, the salary comes from the grade. If they were hired from an accepted job offer, the contract starts with [the terms of the offer](print.md#job-offer).
 2. Enter the dates of the contract and change only what is different. **A part you leave empty is not touched.**
 3. Check the **What This Contract Changes** table below: the value now, the new one, from when, and what happens. Red lines must be fixed before submitting; orange ones are for your information.
 4. Save. An **HR User** prepares the contract and an **HR Manager** submits it.
@@ -126,7 +127,7 @@ In **KSA HR Settings**, **Contracts** tab:
 
 | Setting | Meaning | Suggested |
 |---|---|---|
-| **Contract End (Days Before)** | An alert to every HR Manager this many days before a fixed term ends. Once per contract, and not when it is already renewed | 60 |
+| **Contract End (Days Before)** | An alert to every HR Manager this many days before a fixed term ends. Once per contract, and not when it is already renewed. If it [renews by itself](print.md#renews-itself): 30 days before the last day to refuse | 60 |
 | **Probation End (Days Before)** | The same before a probation ends | 14 |
 
 Want the alert by email too? Use the [Email tab](start.md#email).
@@ -160,5 +161,5 @@ Want the alert by email too? Use the [Email tab](start.md#email).
 | The leave balance they already have | [A balance from before the system](leave.md#leave-settings) |
 | An end of service provision already in the books | An **Opening** document ([explained here](leaving.md#eosb)) |
 
-This screen is for the system only; it doesn't document the contract with any government body. The number of the documented contract and the signed copy have fields at the bottom.
+This screen doesn't document the contract with any government body. The printing, the signed copy and the Qiwa number have [a section at its end](print.md#print-contract).
 

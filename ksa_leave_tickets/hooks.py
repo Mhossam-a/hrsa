@@ -25,9 +25,20 @@ doctype_js = {
 	"Employee": "public/js/employee.js",
 	"Salary Component": "public/js/salary_component.js",
 	"Gratuity": "public/js/gratuity.js",
-	"KSA HR Settings": "public/js/mobile_settings.js",
+	"KSA HR Settings": ["public/js/mobile_settings.js", "public/js/paper.js"],
+	"KSA Employment Contract": ["public/js/paper.js", "public/js/salary_box.js"],
+	"Job Offer": ["public/js/paper.js", "public/js/salary_box.js", "public/js/job_offer.js"],
 	"EOSB Provision Settings": "public/js/moved_settings.js",
 	"ESS Hub Settings": "public/js/moved_settings.js",
+}
+
+# for the print formats (templates/print)
+jinja = {
+	"methods": [
+		"ksa_leave_tickets.printing.ksa_print_font",
+		"ksa_leave_tickets.contracts.document.ksa_contract",
+		"ksa_leave_tickets.offers.document.ksa_job_offer",
+	]
 }
 
 # the years of the Saudi rule and the award by reason for leaving (KSA HR Settings)
@@ -98,6 +109,10 @@ override_whitelisted_methods = {
 		"payroll.slip",
 	)
 }
+# HRMS 16: the break-up of a job offer, with the amounts of the offer's own table
+override_whitelisted_methods["hrms.hr.doctype.job_offer.job_offer.get_compensation_details"] = (
+	"ksa_leave_tickets.offers.events.get_compensation_details"
+)
 
 # the app's documents in the Connections of the HRMS forms
 override_doctype_dashboards = {
@@ -153,6 +168,9 @@ doc_events = {
 			"ksa_leave_tickets.residency.documents.validate_employee",
 		],
 		"on_update": "ksa_leave_tickets.accrual.events.on_employee_update",
+	},
+	"Job Offer": {
+		"validate": "ksa_leave_tickets.offers.events.validate",
 	},
 	"Journal Entry": {
 		"validate": "ksa_leave_tickets.ksa_end_of_service.events.journal_entry_validate",

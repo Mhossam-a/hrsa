@@ -6,10 +6,11 @@ from frappe import _
 from frappe.utils import add_days, cint, date_diff, getdate, today
 
 from ksa_leave_tickets import mail
-from ksa_leave_tickets.contracts import CONTRACT, DONE, FIXED
+from ksa_leave_tickets.contracts import CONTRACT, DONE, FIXED, last_day_to_refuse
 from ksa_leave_tickets.contracts.apply import apply_waiting, created
 from ksa_leave_tickets.contracts.current import next_contract
 from ksa_leave_tickets.contracts.plan import check_policy, day, until
+from ksa_leave_tickets.language import speaking
 from ksa_leave_tickets.leaves import policy
 from ksa_leave_tickets.leaves.sick import comma_list
 
@@ -18,6 +19,7 @@ REPORT = "KSA Employment Contracts"
 ONE_BY_ONE = 5  # more than this in a day: one message with the report instead
 NEXT_YEAR_DAYS = 30  # the other leaves of the next year are added this long before it starts
 LAST_CALL_DAYS = 7  # HR is told of what could not be added from this long before, then once a week
+DECIDE_DAYS = 30  # a contract that renews by itself: HR hears of it this long before the last day to refuse
 
 
 def run():
@@ -45,7 +47,7 @@ def status_of(doc, on=None):
 		return "Ended"
 	if max(getdate(doc.start_date), getdate(doc.effective_from)) > on:
 		return "Not Started"
-	if doc.contract_type == FIXED and doc.end_date and getdate(doc.end_date) < on:
+	if doc.contract_type == FIXED and doc.end_date and getdate(doc.end_date) < on and not cint(doc.get("renews")):
 		return "Ended"
 	return "Active"
 
@@ -54,7 +56,7 @@ def refresh(name):
 	doc = frappe.db.get_value(
 		CONTRACT,
 		name,
-		["name", "docstatus", "employee", "contract_type", "start_date", "end_date", "effective_from", "status"],
+		["name", "docstatus", "employee", "contract_type", "start_date", "end_date", "renews", "effective_from", "status"],
 		as_dict=True,
 	)
 	status = status_of(doc)
@@ -197,6 +199,7 @@ def send_alerts():
 			lambda n: _("{0} contracts end within {1} days").format(n, days),
 		)
 		mark(names, "end_alert_on")
+		tell_of_renewals(days)
 	days = cint(frappe.db.get_single_value(SETTINGS, "probation_alert_days"))
 	if days:
 		names = [
@@ -214,12 +217,52 @@ def send_alerts():
 		mark(names, "probation_alert_on")
 
 
+def tell_of_renewals(days):
+	"""Contracts that renew by themselves: once while HR can still refuse, and once after the new term
+	began, because writing it down is left to HR."""
+	soon, begun = [], []
+	for r in running(contract_type=FIXED, renews=1):
+		if next_contract(r.name):
+			continue
+		end, told = getdate(r.end_date), r.end_alert_on and getdate(r.end_alert_on)
+		if end < getdate(today()):
+			if not told or told <= end:
+				begun.append(r.name)
+		elif not told and getdate(today()) >= min(
+			getdate(add_days(last_day_to_refuse(end, r.renewal_notice_days), -DECIDE_DAYS)), getdate(add_days(end, -days))
+		):
+			soon.append(r.name)
+	notify(soon, renewal_text, lambda n: _("{0} contracts will renew by themselves").format(n))
+	notify(
+		begun,
+		lambda c: _("The contract of {0} renewed by itself on {1}. Press Renew on it to write down the new term.").format(
+			c.employee_name, day(add_days(c.end_date, 1))
+		),
+		lambda n: _("{0} contracts renewed by themselves").format(n),
+	)
+	mark(soon + begun, "end_alert_on")
+
+
+def renewal_text(c):
+	refuse = last_day_to_refuse(c.end_date, c.renewal_notice_days)
+	if refuse < getdate(today()):
+		return _("The contract of {0} renews by itself on {1}. The last day to refuse was {2}.").format(
+			c.employee_name, day(add_days(c.end_date, 1)), day(refuse)
+		)
+	return _("The contract of {0} renews by itself on {1}. If you don't want that, tell the employee in writing by {2}.").format(
+		c.employee_name, day(add_days(c.end_date, 1)), day(refuse)
+	)
+
+
 def running(**filters):
 	"""Submitted contracts of employees who are still working, without the replaced ones."""
 	rows = frappe.get_all(
 		CONTRACT,
 		filters={"docstatus": 1, "status": ("in", ["Active", "Not Started"]), **filters},
-		fields=["name", "employee", "employee_name", "company", "end_date", "probation_end", "end_alert_on", "probation_alert_on"],
+		fields=[
+			"name", "employee", "employee_name", "company", "end_date", "renewal_notice_days", "probation_end", "end_alert_on",
+			"probation_alert_on",
+		],
 		order_by="end_date",
 	)
 	working = set(frappe.get_all("Employee", {"name": ("in", [r.employee for r in rows] or [""]), "status": ("!=", "Left")}, pluck="name"))
@@ -227,8 +270,8 @@ def running(**filters):
 
 
 def ending(days, not_alerted=False):
-	"""Fixed terms that end within ``days`` and nobody renewed or changed yet."""
-	rows = running(contract_type=FIXED, end_date=("between", [today(), add_days(today(), days)]))
+	"""Fixed terms that end within ``days``, don't renew by themselves, and nobody renewed or changed yet."""
+	rows = running(contract_type=FIXED, renews=0, end_date=("between", [today(), add_days(today(), days)]))
 	return [r for r in rows if not (not_alerted and r.end_alert_on) and not next_contract(r.name)]
 
 
@@ -252,11 +295,7 @@ def notify(names, one, many=None):
 		mine = [d for d in docs if frappe.has_permission(CONTRACT, "read", d, user=user)]
 		if not mine:
 			continue
-		lang = frappe.db.get_value("User", user, "language")
-		before = frappe.local.lang
-		if lang:
-			frappe.local.lang = lang
-		try:
+		with speaking(frappe.db.get_value("User", user, "language") or frappe.local.lang):
 			lines = [one(d) for d in mine]
 			if len(mine) > ONE_BY_ONE and many:
 				add_log(user, many(len(mine)), link=f"/app/query-report/{REPORT}")
@@ -265,8 +304,6 @@ def notify(names, one, many=None):
 					add_log(user, text, d)
 			if by_email:
 				send_email(user, many(len(mine)) if many and len(mine) > 1 else lines[0], mine, lines)
-		finally:
-			frappe.local.lang = before
 
 
 def add_log(user, subject, doc=None, link=None):

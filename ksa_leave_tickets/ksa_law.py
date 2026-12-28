@@ -17,6 +17,7 @@ PROBATION_DAYS = 180
 FIXED_TERM_RENEWALS = 3
 FIXED_TERM_YEARS = 4
 NOTICE_BY_COMPANY, NOTICE_BY_EMPLOYEE = 60, 30
+DAILY_HOURS = 8  # Article 98
 # Article 117, sick leave: so many days at this share of the wage (%), then the next row, in a year
 # that starts with the first sick day
 SICK_PAY = ((30, 100), (60, 75), (30, 0))

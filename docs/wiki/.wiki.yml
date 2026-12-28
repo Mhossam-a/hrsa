@@ -6,6 +6,7 @@ sidebar:
     items:
       - settings/screen.md
       - settings/annual-leave.md
+      - settings/other-leaves.md
       - settings/unpaid-leave.md
       - settings/salary.md
       - settings/tickets.md
@@ -20,9 +21,11 @@ sidebar:
     slug: screens
     items:
       - screens/employee.md
+      - screens/job-offer.md
       - screens/contract.md
       - screens/leave-categories.md
       - screens/leave-request.md
+      - screens/sick-leave.md
       - screens/salary-advance.md
       - screens/ticket-policy.md
       - screens/ticket-request.md

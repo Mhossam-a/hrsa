@@ -1475,11 +1475,6 @@ msgstr ""
 msgid "Contract"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'KSA Employment Contract'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employment_contract/ksa_employment_contract.json:421
-msgid "Contract Copy and Notes"
-msgstr ""
-
 #. Label of a Int field in DocType 'KSA HR Settings'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:506
 msgid "Contract End (Days Before)"
@@ -1876,7 +1871,7 @@ msgid "December"
 msgstr ""
 
 #: ksa_leave_tickets/setup/install.py:321
-msgid "Decides the social insurance rates and whether an Iqama is followed. Filled from the ID number when it is empty."
+msgid "Decides the social insurance rates and whether an Iqama is followed. Filled from the nationality or the ID number when it is empty."
 msgstr ""
 
 #. Label of a Link field in DocType 'EOSB Company Account'
@@ -3329,12 +3324,6 @@ msgstr ""
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:260
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request/ksa_ticket_request.json:364
 msgid "HR User"
-msgstr ""
-
-#. Description of the 'Contract End (Days Before)' (Int) field in DocType 'KSA
-#. HR Settings'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_hr_settings/ksa_hr_settings.json:510
-msgid "HR managers get an alert once, this many days before a fixed-term contract ends. 0 = no alert."
 msgstr ""
 
 #. Description of the 'Leave Exception' (Check) field in DocType 'KSA Ticket
@@ -9419,6 +9408,447 @@ msgstr ""
 
 #. Between the items of a list, before a space
 msgid ","
+msgstr ""
+
+msgid "Printed Contract"
+msgstr ""
+
+msgid "Printed Offer"
+msgstr ""
+
+msgid "Before Printing"
+msgstr ""
+
+#, python-brace-format
+msgid "Still empty on the paper: {0}"
+msgstr ""
+
+msgid "They are printed as dots until somebody fills them."
+msgstr ""
+
+msgid "an HR Manager fills these"
+msgstr ""
+
+msgid "you have no permission to change it"
+msgstr ""
+
+msgid "Fill In"
+msgstr ""
+
+msgid "Nothing is missing on the printed contract."
+msgstr ""
+
+msgid "Nothing is missing on the printed offer."
+msgstr ""
+
+msgid "This contract"
+msgstr ""
+
+msgid "This offer"
+msgstr ""
+
+msgid "This is a draft, so the paper says it is for review. Submit the contract, then print the one to sign."
+msgstr ""
+
+msgid "This is a draft, so the paper says it is for review. Submit the offer, then print it or email it."
+msgstr ""
+
+msgid "Print two copies, and both sides sign them."
+msgstr ""
+
+#, python-brace-format
+msgid "Scan a signed copy and attach it in {0}."
+msgstr ""
+
+#, python-brace-format
+msgid "Document the contract on Qiwa and write its number in {0}. The paper does not replace that."
+msgstr ""
+
+msgid "The signed copy is attached, so what is printed on it stays as it was signed."
+msgstr ""
+
+msgid "The signed copy is attached, so what is printed on it can't change. Use Change Terms, or remove the signed copy first."
+msgstr ""
+
+msgid "Contract Is Signed"
+msgstr ""
+
+msgid "Email It to the Employee"
+msgstr ""
+
+#, python-brace-format
+msgid "Employment contract {0}"
+msgstr ""
+
+msgid "Please review the attached employment contract."
+msgstr ""
+
+msgid "Please find your employment contract attached."
+msgstr ""
+
+#, python-brace-format
+msgid "This print format is for {0} only"
+msgstr ""
+
+#, python-brace-format
+msgid "A Saudi pays a share of the social insurance (GOSI), and this salary has no deduction for it, so the paper doesn't mention it. Set it in {0} › {1}."
+msgstr ""
+
+#, python-brace-format
+msgid "The holiday list {0} has no weekly days off, so the days of work stay empty on the paper. Add them in the list: {1}, then {2}."
+msgstr ""
+
+#, python-brace-format
+msgid "More than {0} working hours a day: the hours above that are overtime (Article 98)."
+msgstr ""
+
+msgid "Working Hours per Day"
+msgstr ""
+
+msgid "Working Hours per Day must be between 0 and 24"
+msgstr ""
+
+msgid "Empty: the Standard Working Hours of HR Settings."
+msgstr ""
+
+msgid "City of Work"
+msgstr ""
+
+msgid "Empty: the city of the company in KSA HR Settings."
+msgstr ""
+
+msgid "Signing Date"
+msgstr ""
+
+msgid "Empty: a line to write it by hand."
+msgstr ""
+
+msgid "Other Benefits"
+msgstr ""
+
+msgid "A car, housing, a phone... one in each line. The travel tickets print by themselves. In two languages: Arabic | English"
+msgstr ""
+
+msgid "After both sign: scan it and attach it here. What is printed can't change after that."
+msgstr ""
+
+msgid "Of the contract documented on Qiwa. It is printed too."
+msgstr ""
+
+msgid "The accepted offer this contract started from."
+msgstr ""
+
+#, python-brace-format
+msgid "Not as in the accepted offer {0}: {1}."
+msgstr ""
+
+msgid "Contract Length"
+msgstr ""
+
+msgid "Renews by Itself"
+msgstr ""
+
+msgid "renews by itself"
+msgstr ""
+
+msgid "For the same period again, unless one side refuses in time. HR gets a reminder before the last day."
+msgstr ""
+
+msgid "Notice Before It Renews (Days)"
+msgstr ""
+
+msgid "How long before the end each side can still refuse the renewal, in writing."
+msgstr ""
+
+msgid "Notice Before It Renews (Days) is longer than the contract itself."
+msgstr ""
+
+msgid "Last Day to Refuse the Renewal"
+msgstr ""
+
+msgid "Renewed by itself: press Renew"
+msgstr ""
+
+#, python-brace-format
+msgid "The contract of {0} renews by itself on {1}. If you don't want that, tell the employee in writing by {2}."
+msgstr ""
+
+#, python-brace-format
+msgid "The contract of {0} renews by itself on {1}. The last day to refuse was {2}."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} contracts will renew by themselves"
+msgstr ""
+
+#, python-brace-format
+msgid "The contract of {0} renewed by itself on {1}. Press Renew on it to write down the new term."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} contracts renewed by themselves"
+msgstr ""
+
+msgid "HR managers get an alert once, this many days before a fixed-term contract ends. If the contract renews by itself: 30 days before the last day to refuse. 0 = no alert."
+msgstr ""
+
+msgid "Term"
+msgstr ""
+
+msgid "Additional Terms"
+msgstr ""
+
+msgid "Usual Terms"
+msgstr ""
+
+msgid "Add the Usual Terms"
+msgstr ""
+
+msgid "Add Saved Terms"
+msgstr ""
+
+msgid "All of them are in the table already."
+msgstr ""
+
+msgid "Written inside the limits of the Labor Law. Let your lawyer read them, and change what does not fit your work."
+msgstr ""
+
+msgid "Added. Open a row to read or change its text, then save."
+msgstr ""
+
+msgid "Every saved term is in this contract already."
+msgstr ""
+
+#, python-brace-format
+msgid "No terms are saved yet. Add them once in {0}, and every contract can use them."
+msgstr ""
+
+msgid "They are written in clause 15 of the printed contract. A term must not go against the Labor Law, or it has no effect."
+msgstr ""
+
+msgid "KSA Contract Term"
+msgstr ""
+
+msgid "Title in Arabic"
+msgstr ""
+
+msgid "Title in English"
+msgstr ""
+
+msgid "In New Contracts"
+msgstr ""
+
+msgid "Every new contract gets it. Without it HR adds the term from the contract."
+msgstr ""
+
+msgid "Text in Arabic"
+msgstr ""
+
+msgid "Text in English"
+msgstr ""
+
+msgid "Company on the Printed Contract"
+msgstr ""
+
+msgid "The printed contract and the job offer take the details of the first party from here. An HR Manager can also fill them from the contract itself."
+msgstr ""
+
+msgid "KSA Company Details"
+msgstr ""
+
+msgid "Name in Arabic"
+msgstr ""
+
+msgid "As in the commercial register. Empty: the name of the Company."
+msgstr ""
+
+msgid "Name in English"
+msgstr ""
+
+msgid "Establishment Type"
+msgstr ""
+
+msgid "Limited Liability Company"
+msgstr ""
+
+msgid "Joint Stock Company"
+msgstr ""
+
+msgid "Simplified Joint Stock Company"
+msgstr ""
+
+msgid "General Partnership"
+msgstr ""
+
+msgid "Limited Partnership"
+msgstr ""
+
+msgid "Professional Company"
+msgstr ""
+
+msgid "Sole Proprietorship"
+msgstr ""
+
+msgid "Branch of a Foreign Company"
+msgstr ""
+
+msgid "Non-Profit Organization"
+msgstr ""
+
+msgid "Unified National Number"
+msgstr ""
+
+msgid "10 digits that start with 7."
+msgstr ""
+
+msgid "The unified national number has 10 digits and starts with 7."
+msgstr ""
+
+msgid "Number at the Ministry of Human Resources"
+msgstr ""
+
+msgid "The number of the file of the establishment at the ministry."
+msgstr ""
+
+msgid "Address and Contact"
+msgstr ""
+
+msgid "Mobile Number"
+msgstr ""
+
+msgid "Short National Address"
+msgstr ""
+
+msgid "4 letters and 4 digits, for example RRRD2929."
+msgstr ""
+
+msgid "The short national address has 4 letters and 4 digits, for example RRRD2929."
+msgstr ""
+
+msgid "Empty: the phone of the Company."
+msgstr ""
+
+msgid "Empty: the email of the Company."
+msgstr ""
+
+msgid "Who Signs the Contracts"
+msgstr ""
+
+msgid "Signatory Name"
+msgstr ""
+
+msgid "Signatory ID Number"
+msgstr ""
+
+msgid "Signatory Position"
+msgstr ""
+
+msgid "For example: general manager, HR manager."
+msgstr ""
+
+msgid "Document of the Position"
+msgstr ""
+
+msgid "The commercial register or the authorization that allows this person to sign. It can be empty."
+msgstr ""
+
+msgid "Only an HR Manager can change the company details."
+msgstr ""
+
+msgid "Nationality"
+msgstr ""
+
+msgid "It is printed on the contract, and fills the nationality group."
+msgstr ""
+
+#, python-brace-format
+msgid "Check the nationality: it is {0}, and the nationality group is {1}."
+msgstr ""
+
+msgid "Name in the Other Language"
+msgstr ""
+
+msgid "In English if the full name is in Arabic, or the other way round. The contract is printed in both."
+msgstr ""
+
+msgid "In Arabic if the designation is in English, or the other way round. The contract and the job offer are printed in both."
+msgstr ""
+
+msgid "Candidate"
+msgstr ""
+
+msgid "Decides the social insurance and the conditions printed on the offer."
+msgstr ""
+
+msgid "Empty for a candidate outside the Kingdom."
+msgstr ""
+
+msgid "In English if the applicant name is in Arabic, or the other way round. The offer is printed in both."
+msgstr ""
+
+msgid "Job and Start Date"
+msgstr ""
+
+msgid "Offer Valid Till"
+msgstr ""
+
+msgid "The offer can't end before its own date."
+msgstr ""
+
+msgid "Probation Period (Days)"
+msgstr ""
+
+msgid "Contract Length (Months)"
+msgstr ""
+
+msgid "Empty: the days in KSA HR Settings."
+msgstr ""
+
+msgid "Tickets and Benefits"
+msgstr ""
+
+msgid "One in each line. To print it in both languages, write the Arabic, then | and the English."
+msgstr ""
+
+msgid "The contract of a non-Saudi must be for a fixed term. If it names none, the law counts one year from the first day of work (Article 37)."
+msgstr ""
+
+msgid "The date of joining is before the date of the offer."
+msgstr ""
+
+msgid "Email It to the Candidate"
+msgstr ""
+
+#, python-brace-format
+msgid "Job offer {0}"
+msgstr ""
+
+msgid "Please find your job offer attached. If you accept it, sign it and send it back to us."
+msgstr ""
+
+msgid "Print the offer or email it to the candidate."
+msgstr ""
+
+#, python-brace-format
+msgid "When the signed copy comes back, attach it here and change the status to {0}."
+msgstr ""
+
+#, python-brace-format
+msgid "Press {0}. The contract of the employee then starts with the terms of this offer."
+msgstr ""
+
+#, python-brace-format
+msgid "The employee {0} was made from this offer. The contract starts with the terms of the offer."
+msgstr ""
+
+#, python-brace-format
+msgid "The employee {0} was made from this offer, and the contract is {1}."
+msgstr ""
+
+msgid "Make the Contract"
+msgstr ""
+
+msgid "In English if the destination is in Arabic, or the other way round. The contract and the job offer are printed in both."
 msgstr ""
 
 #. Label of a number card
