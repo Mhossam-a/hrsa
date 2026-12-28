@@ -35,9 +35,11 @@ frappe.ui.form.on("KSA HR Settings", {
 		show_headline(frm);
 		show_timing(frm);
 		show_categories(frm);
+		show_other_leaves(frm);
 		load_preflight(frm);
 		load_law(frm);
 		show_my_page(frm);
+		["leave_policy_men", "leave_policy_women"].forEach((field) => frm.set_query(field, () => ({ filters: { docstatus: 1 } })));
 		frm.set_query("gosi_components", () => ({ filters: { type: "Earning", disabled: 0 } }));
 		frm.set_query("gosi_component", () => ({ filters: { type: "Deduction", disabled: 0 } }));
 		show_insurance(frm);
@@ -71,6 +73,7 @@ frappe.ui.form.on("KSA HR Settings", {
 // (or a usual value), so it waits behind one button. A tab or a section here hides what is inside it.
 const MORE_SETTINGS = [
 	"company",
+	"sick_pay_section",
 	"rules_tab",
 	"wage_days_in_month",
 	"advance_min_leave_days",
@@ -211,6 +214,102 @@ function show_categories(frm) {
 			wrapper.find("[data-category]").on("click", (e) => ksa_hr.leave_category_dialog({ category: e.currentTarget.dataset.category, done }));
 		})
 	);
+}
+
+// ---- the other leaves: what the law gives, what is here, and one click for the rest
+const LEAVES = "ksa_leave_tickets.leaves.setup";
+function show_other_leaves(frm) {
+	const wrapper = frm.get_field("law_leaves_html").$wrapper;
+	frappe.call({ method: `${LEAVES}.overview` }).then((r) => {
+		const { rows, missing, policies, can_add } = r.message;
+		const esc = frappe.utils.escape_html;
+		const link = (name) => `<a href="${frappe.utils.get_form_link("Leave Type", name)}">${esc(__(name))}</a>`;
+		const days = (x, who) => (x[who] == null ? "—" : x[who]);
+		const has_policy = Object.values(policies).some(Boolean);
+		wrapper.html(`
+			<p>${__("Sick leave, marriage, bereavement and the rest: ordinary leave types of HRMS, with the days of the law. A contract gives them, the balance is added again every year, and the salary slip works out the sick pay.")}</p>
+			<div style="overflow-x:auto"><table class="table table-bordered" style="margin-bottom:10px;min-width:640px">
+				<thead><tr><th>${__("Leave")}</th><th>${__("Labor Law")}</th><th>${__("Leave Type Here")}</th>
+				${has_policy ? `<th>${__("Men")}</th><th>${__("Women")}</th>` : ""}</tr></thead>
+				<tbody>${rows
+					.map(
+						(x) => `<tr>
+							<td>${esc(x.label)}</td>
+							<td>${esc(x.law)} <span class="text-muted" style="white-space:nowrap">(${__("Article {0}", [x.article])})</span></td>
+							<td>${x.types.length ? x.types.map(link).join(__(", ")) : `<span class="indicator-pill orange no-indicator-dot">${__("Missing")}</span>`}</td>
+							${
+								!has_policy
+									? ""
+									: x.on_request
+										? `<td colspan="2" class="text-muted" style="white-space:nowrap">${__("When it happens")}</td>`
+										: `<td>${days(x, "men")}</td><td>${days(x, "women")}${x.less ? ` <span class="indicator-pill orange no-indicator-dot">${__("Less than the law")}</span>` : ""}</td>`
+							}</tr>`
+					)
+					.join("")}</tbody></table></div>
+			${has_policy ? `<p class="text-muted small">${__("When it happens: these are in no policy. Add a Leave Allocation for the employee with the days of that leave, then the leave can be requested.")}</p>` : ""}`);
+		if (!can_add || (!missing && policies.Male && policies.Female)) return;
+		$(`<button type="button" class="btn btn-primary btn-sm" style="margin-bottom:12px">${missing ? __("Add the Leaves of the Labor Law") : __("Make the Leave Policies")}</button>`)
+			.appendTo(wrapper)
+			.on("click", () => (frm.is_dirty() ? frappe.msgprint(__("Save your changes first.")) : add_leaves(frm)));
+	});
+}
+
+// HR sees every leave before anything is made, and can give more days or use a type that is here
+function add_leaves(frm) {
+	frappe.call({ method: `${LEAVES}.proposal` }).then((r) => {
+		const usable = () => ({ filters: { is_lwp: 0, is_ppl: 0, is_earned_leave: 0, is_compensatory: 0, name: ["!=", frm.doc.annual_leave_type || ""] } });
+		const d = new frappe.ui.Dialog({
+			title: __("Leaves of the Labor Law"),
+			size: "large",
+			fields: [
+				{
+					fieldname: "help",
+					fieldtype: "HTML",
+					// the grid's own checkboxes would look like a second Add
+					options: `<style>.ksa-leaves .row-check { display: none; }</style>
+						<p>${__("A new leave type is made for each ticked row, or the one you choose is used. Then two leave policies are made, one for men and one for women, and new contracts show them filled in.")}</p>
+						<p class="text-muted small">${__("A leave type you choose keeps its name, its balances and its requests. It is marked with the leave of the law, holidays inside the leave count, and a request is not refused for a short balance. The salary slip then works out the sick pay by the steps of the law.")}</p>`,
+				},
+				{
+					fieldname: "rows",
+					fieldtype: "Table",
+					cannot_add_rows: true,
+					cannot_delete_rows: true,
+					in_place_edit: true,
+					data: r.message,
+					get_data: () => r.message,
+					fields: [
+						{ fieldname: "add", fieldtype: "Check", label: __("Add"), in_list_view: 1, columns: 1 },
+						{ fieldname: "leave", fieldtype: "Data", label: __("Leave"), in_list_view: 1, read_only: 1, columns: 4 },
+						{ fieldname: "days", fieldtype: "Float", precision: 1, label: __("Days"), in_list_view: 1, columns: 2 },
+						{ fieldname: "leave_type", fieldtype: "Link", options: "Leave Type", label: __("Use This Leave Type"), in_list_view: 1, columns: 3, get_query: usable },
+					],
+				},
+			],
+			primary_action_label: __("Add"),
+			primary_action({ rows }) {
+				frappe.call({ method: `${LEAVES}.create`, args: { rows }, type: "POST", freeze: true }).then((x) => {
+					d.hide();
+					const { new: added, existing, policies, kept } = x.message;
+					const list = (label, names) => (names.length ? `<p><b>${label}</b><br>${names.map(frappe.utils.escape_html).join("<br>")}</p>` : "");
+					frappe.msgprint({
+						title: __("Done"),
+						indicator: "green",
+						message:
+							list(__("New leave types"), added) +
+							list(__("Leave types that were here"), existing) +
+							list(__("New leave policies"), policies) +
+							(kept.length && added.length
+								? `<p>${__("The leave policies that were here did not change: {0}. To give a new leave with them, duplicate the policy, add the leave, submit it and choose it here.", [kept.map(frappe.utils.escape_html).join(__(", "))])}</p>`
+								: ""),
+					});
+					frm.reload_doc();
+				});
+			},
+		});
+		d.$wrapper.addClass("ksa-leaves");
+		d.show();
+	});
 }
 
 // What the insurance calculation still needs, each line with the click that settles it
@@ -358,7 +457,7 @@ function show_my_page(frm) {
 function load_law(frm) {
 	const wrapper = frm.get_field("law_html").$wrapper;
 	frappe.call({ method: "ksa_leave_tickets.ksa_law.compare_settings" }).then((r) => {
-		const { rows, defaults } = r.message;
+		const { rows, defaults, sick_pay_steps } = r.message;
 		const color = { law: "green", better: "blue", less: "orange" };
 		const cell = (t) => frappe.utils.escape_html(t);
 		wrapper.html(`
@@ -375,9 +474,13 @@ function load_law(frm) {
 		$(`<button class="btn btn-default btn-sm">${__("Use the Labor Law Values")}</button>`)
 			.appendTo(wrapper)
 			.on("click", () => {
-				frm.set_value(defaults).then(() =>
-					frappe.show_alert({ message: __("Labor Law values filled in. Save to keep them."), indicator: "blue" })
-				);
+				frm.clear_table("sick_pay_steps");
+				sick_pay_steps.forEach((row) => frm.add_child("sick_pay_steps", row));
+				frm.refresh_field("sick_pay_steps");
+				frm.set_value(defaults).then(() => {
+					frm.dirty();
+					frappe.show_alert({ message: __("Labor Law values filled in. Save to keep them."), indicator: "blue" });
+				});
 			});
 	});
 }

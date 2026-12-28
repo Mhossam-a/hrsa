@@ -1,6 +1,6 @@
-"""An employee's contract: the one screen for the dates, salary, annual leave, tickets for the family,
-shift and holidays. Submitting creates or updates the usual HRMS records; cancelling undoes that. The
-work is in ``ksa_leave_tickets.contracts``."""
+"""An employee's contract: the one screen for the dates, salary, annual leave and the other leaves,
+tickets for the family, shift and holidays. Submitting creates or updates the usual HRMS records;
+cancelling undoes that. The work is in ``ksa_leave_tickets.contracts``."""
 
 import frappe
 from frappe import _
@@ -15,6 +15,7 @@ from ksa_leave_tickets.contracts.daily import refresh, status_of
 from ksa_leave_tickets.contracts.plan import build, day, days_text, needs_tax_slab
 from ksa_leave_tickets.contracts.salary import breakdown, rows_for
 from ksa_leave_tickets.insurance import GCC, SAUDI
+from ksa_leave_tickets.leaves import policy
 from ksa_leave_tickets.residency import IQAMA
 from ksa_leave_tickets.residency.documents import check_dates
 
@@ -80,7 +81,7 @@ class KSAEmploymentContract(Document):
 	def drop_unused(self):
 		"""Hidden fields must not keep a value the reader can't see, nor a copy what the original did."""
 		self.changes = []
-		self.waiting_from = self.end_alert_on = self.probation_alert_on = None
+		self.waiting_from = self.end_alert_on = self.probation_alert_on = self.leaves_alert_on = None
 		self.id_number = (self.id_number or "").strip() or None
 		if self.nationality_group in (SAUDI, GCC) or (self.id_number or "").startswith("1"):
 			self.iqama_expiry = None
@@ -293,6 +294,13 @@ def result(name: str):
 def leave_days(category: str):
 	frappe.has_permission("KSA Leave Category", "read", category, throw=True)
 	return days_text(to_entitlement(frappe.get_cached_doc("KSA Leave Category", category), today()))
+
+
+@frappe.whitelist()
+def leaves_in(leave_policy: str):
+	"""What the policy on the screen gives: each leave, its days and its pay."""
+	frappe.has_permission("KSA Employment Contract", "read", throw=True)
+	return policy.describe(leave_policy)
 
 
 @frappe.whitelist()

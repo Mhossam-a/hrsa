@@ -4,7 +4,9 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, getdate, nowdate
 
+from ksa_leave_tickets.accrual.usage import can_override
 from ksa_leave_tickets.ksa_mobile_app.utils import can, doctype_exists, installed, require_employee, translate
+from ksa_leave_tickets.leaves import LEAVES, kind_of, place_of, rules, sick
 
 LEAVE = "Leave Application"
 
@@ -15,18 +17,24 @@ def existing_fields(doctype: str, wanted: list[str]) -> list[str]:
 
 
 def balances(emp, on_date=None, lang=None) -> list[dict]:
-	"""Per leave type allocation summary, straight from HRMS' own calculation."""
+	"""Per leave type allocation summary, straight from HRMS' own calculation. The annual leave comes first,
+	then the sick leave, and a leave the employee can't take now (Hajj) is left out."""
 	if not installed("hrms") or not can(LEAVE, "read"):
 		return []
 	from hrms.hr.doctype.leave_application.leave_application import get_leave_details
 
 	details = get_leave_details(emp.name, on_date or nowdate())
+	annual = frappe.db.get_single_value("KSA HR Settings", "annual_leave_type")
+	hidden = rules.not_for(emp.name)
 	out = []
 	for leave_type, v in (details.get("leave_allocation") or {}).items():
+		if leave_type in hidden:
+			continue
 		out.append(
 			{
 				"leave_type": leave_type,
 				"label": translate(leave_type, lang),
+				"annual": leave_type == annual,
 				"total": flt(v.get("total_leaves")),
 				"used": flt(v.get("leaves_taken")),
 				"pending": flt(v.get("leaves_pending_approval")),
@@ -34,7 +42,7 @@ def balances(emp, on_date=None, lang=None) -> list[dict]:
 				"expired": flt(v.get("expired_leaves")),
 			}
 		)
-	return out
+	return sorted(out, key=lambda b: (not b["annual"], place_of(b["leave_type"]), -b["remaining"]))
 
 
 def approver_details(emp) -> dict:
@@ -78,7 +86,8 @@ def overview(lang=None):
 			t["label"] = translate(t.name, lang)
 			t["remaining"] = balance_map.get(t.name, {}).get("remaining")
 			type_info.append(t)
-		type_info.sort(key=lambda t: (cint(t.get("is_lwp")), t["name"]))
+		place = {name: n for n, name in enumerate(balance_map)}
+		type_info.sort(key=lambda t: (cint(t.get("is_lwp")), place.get(t["name"], len(place)), t["name"]))
 
 	history = []
 	if can(LEAVE, "read"):
@@ -118,11 +127,14 @@ def overview(lang=None):
 
 
 @frappe.whitelist()
-def preview(leave_type, from_date, to_date, half_day=0, half_day_date=None, exclude=None):
-	"""Days a request would consume + balance afterwards + overlaps (live form feedback).
+def preview(leave_type, from_date, to_date, half_day=0, half_day_date=None, exclude=None, lang=None):
+	"""Days a request would consume + balance afterwards + overlaps + how a sick leave is paid (live form
+	feedback).
 
 	``exclude`` is the request being edited, so it does not overlap with itself."""
 	emp = require_employee()
+	if lang in ("ar", "en"):  # the app has its own language button
+		frappe.local.lang = lang
 	if not (leave_type and from_date and to_date):
 		return {}
 	if getdate(to_date) < getdate(from_date):
@@ -155,6 +167,11 @@ def preview(leave_type, from_date, to_date, half_day=0, half_day_date=None, excl
 		(emp.name, to_date, from_date, exclude or ""),
 	)
 
+	request = frappe._dict(
+		employee=emp.name, leave_type=leave_type, from_date=from_date, to_date=to_date, half_day=cint(half_day),
+		half_day_date=half_day_date, total_leave_days=days, name=exclude,
+	)
+	kind = kind_of(leave_type)
 	allow_negative = cint(frappe.db.get_value("Leave Type", leave_type, "allow_negative"))
 	return {
 		"days": days,
@@ -162,6 +179,8 @@ def preview(leave_type, from_date, to_date, half_day=0, half_day_date=None, excl
 		"after": None if remaining is None else remaining - days,
 		"sufficient": remaining is None or allow_negative or remaining >= days,
 		"overlap": overlap[0][0] if overlap else None,
+		"pay": sick.request_note(request, exclude),
+		"problem": rules.problem_with(request, kind) if kind in LEAVES and not can_override() else None,
 	}
 
 

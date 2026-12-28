@@ -16,6 +16,7 @@ ROLES = ("HR User", "HR Manager", "System Manager")
 TOPICS = {
 	"start": "rocket",
 	"leave": "tree-palm",
+	"sick": "stethoscope",
 	"tickets": "plane",
 	"contract": "file-signature",
 	"salary": "banknote",

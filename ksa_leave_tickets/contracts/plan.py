@@ -23,6 +23,10 @@ from ksa_leave_tickets.contracts import (
 from ksa_leave_tickets.contracts import current as now
 from ksa_leave_tickets.contracts.salary import NOT_PAID, rows_for
 from ksa_leave_tickets.insurance.employee import number_notes
+from ksa_leave_tickets.leaves import LEAVES, gender_of, policy
+from ksa_leave_tickets.leaves.rules import wrong_gender
+from ksa_leave_tickets.leaves.setup import bold, problem_with_policy
+from ksa_leave_tickets.leaves.sick import comma_list, number
 from ksa_leave_tickets.residency import EXPIRED, IQAMA, SOON
 from ksa_leave_tickets.residency.documents import followed, state_of
 from ksa_leave_tickets.tickets.entitlements import covered, fare_for, summarize
@@ -387,6 +391,80 @@ def leave_category(doc, emp, plan):
 		plan.notes.append(_("The employee is excluded from the KSA leave accrual, so the leave category has no effect."))
 
 
+# ------------------------------------------------------------------------------- the other leaves
+
+
+def until(what, end):
+	return f"{what} · " + _("until {0}").format(day(end))
+
+
+def other_leaves(doc, emp, plan):
+	"""Sick leave, marriage, bereavement... : a Leave Policy, given for one leave year at a time. The
+	daily job gives it again every year (contracts/daily.py)."""
+	if not doc.leave_policy:
+		return
+	time = policy.term(emp, doc.leave_policy, doc.effective_from)
+	had = policy.assignments(doc.employee, time.first)
+	running = next((r for r in had if getdate(r.effective_from) <= time.first), None)
+	same = any(r.leave_policy == doc.leave_policy for r in had)
+	late = doc.contract_type == FIXED and doc.end_date and time.start > getdate(doc.end_date)
+	if running:
+		old = until(policy.title(running.leave_policy), running.effective_to)
+	else:
+		old = until(time.after.what, time.after.end) if time.after else ""
+	add(
+		plan,
+		"policy",
+		_("Other Leaves"),
+		old,
+		policy.title(doc.leave_policy),
+		time.start,
+		action=None if same or late else _("New Leave Policy Assignment until {0}, and a new one every year").format(day(time.end)),
+		kind="policy",
+		end=str(time.end or ""),
+	)
+	if same:
+		return
+	if time.after:
+		link = frappe.utils.get_link_to_form(time.after.doctype, time.after.name, bold(time.after.what))
+		if late:
+			plan.notes.append(
+				_("{0} runs until {1}, after the end of the contract, so no other leaves are added.").format(link, day(time.after.end))
+			)
+			return
+		plan.notes.append(
+			_("{0} runs until {1}, so the other leaves start on {2}. To start them now, cancel it first if no leave was taken from it.").format(
+				link, day(time.after.end), day(time.start)
+			)
+		)
+	check_policy(doc, emp, time, plan)
+
+
+def check_policy(doc, emp, time, plan):
+	problem = problem_with_policy(doc.leave_policy, excluded=cint(emp.get("ksa_exclude_from_accrual")))
+	if problem:
+		plan.problems.append(problem)
+	if not time.end:
+		plan.problems.append(_("No active Leave Period covers {0} for company {1}").format(day(time.start), emp.company))
+	else:
+		tick = _(frappe.get_meta("Leave Type").get_label("allow_over_allocation"))
+		for row in policy.too_many_days(doc.leave_policy, time.start, time.end):
+			plan.problems.append(
+				_("{0}: {1} days are more than the days left until {2}, and HRMS refuses that. Tick {3} on the leave type.").format(
+					bold(_(row.leave_type)), number(row.annual_allocation), day(time.end), bold(tick)
+				)
+			)
+	gender, less = gender_of(emp.name), []
+	for row in policy.rows_of(doc.leave_policy):
+		wrong = row.kind and wrong_gender(row.kind, gender, row.leave_type)
+		if wrong:
+			plan.notes.append(wrong)
+		elif row.kind and flt(row.annual_allocation) < LEAVES[row.kind].days:
+			less.append(_("{0}: {1} days, and the law gives {2}").format(_(row.leave_type), number(row.annual_allocation), LEAVES[row.kind].days))
+	if less:
+		plan.notes.append(_("Less than the Labor Law in this policy.") + " " + comma_list(less))
+
+
 # ------------------------------------------------------------------------------------ travel tickets
 
 
@@ -631,6 +709,7 @@ PARTS = {
 	"dates": dates,
 	"salary": salary,
 	"leave": leave_category,
+	"policy": other_leaves,
 	"tickets": tickets,
 	"shift": shift,
 	"holidays": holidays,

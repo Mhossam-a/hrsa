@@ -20,7 +20,8 @@ Leave works after these four steps. Everything else stands on its own and can wa
 
 | You want | What you do | Explained in |
 |---|---|---|
-| A contract for each employee with salary, leave, tickets and shift | Employment contract | [Contracts](contract.md#contract) |
+| Sick leave, marriage, bereavement and the other leaves of the law | One click in the settings, then the contract | [Sick leave and the others](sick.md#other-leaves) |
+| A contract for each employee with salary, leaves, tickets and shift | Employment contract | [Contracts](contract.md#contract) |
 | Travel tickets | Destinations, then the ticket policy and fares | [Tickets](tickets.md#ticket-policy) |
 | Salary before a leave | A monthly salary structure for each employee | [Salary](salary.md#wage) |
 | An alert before an Iqama ends | Expiry dates on each employee | [Iqamas](residency.md#residency) |
@@ -54,6 +55,7 @@ The screen opens with the **basic settings**. The **Unpaid Leave** and **Advance
 | Tab | What is in it | Explained in |
 |---|---|---|
 | **Annual Leave** | Turning the accrual on, days a year, and leave categories | [Annual leave](leave.md#leave-settings) |
+| **Other Leaves** | Sick leave, marriage, bereavement, Hajj and the rest, and their policies for the contracts | [Sick leave and the others](sick.md#other-leaves) |
 | **Unpaid Leave** | What unpaid leave changes | [Unpaid leave](leave.md#unpaid) |
 | **Salary** | The wage, the days of a month, and salary before a leave | [Salary](salary.md#wage) |
 | **Travel Tickets** | Ticket policies | [Tickets](tickets.md#ticket-policy) |
@@ -116,12 +118,14 @@ The app builds on the standard HRMS screens, so these must be right first.
 **Unpaid leave type**
 
 - Must have **Is Leave Without Pay** ticked. The app finds unpaid leave by this flag.
-- For partially paid leave (for example sick leave at half pay), make a type with **Is Partially Paid Leave** and **Fraction of Daily Salary per Leave**, and tick "Count Partially Paid Leave" in the app settings if it should reduce the accrual.
+- **Sick leave needs no partially paid type:** it is an ordinary type, and the app works out the pay of its days on the slip ([how](sick.md#sick-pay)).
+- Another leave at half pay? Make a type with **Is Partially Paid Leave** and **Fraction of Daily Salary per Leave**, and tick **Count Partially Paid Leave** in the app settings if it should reduce the accrual. **Careful on HRMS 15:** with **Payroll Based On** = **Attendance** such a type is deducted wrongly (a leave at 75% loses 75% and not 25%). With **Leave** it is right.
 
 **Don't use a Leave Policy for annual leave**
 
 - A Leave Policy Assignment gives the whole year at once. With the monthly accrual on top, days are counted twice.
 - The app skips allocations made by a Leave Policy (it never adds to them) and shows how many there are in the pre-flight list. Cancel them, or tick **Exclude from KSA Leave Accrual** on those employees.
+- Sick leave and the others are the opposite: their balance comes once a year, so they belong in a **Leave Policy** without the annual leave. [The app makes it for you](sick.md#other-leaves).
 
 **Payroll (for cash in lieu and salary in advance)**
 

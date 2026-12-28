@@ -105,6 +105,7 @@ def terms_on(employee, on):
 	"""The contract fields filled with what the employee has on ``on``. A new employee gets the
 	salary of the Employee Grade."""
 	from ksa_leave_tickets.contracts.salary import rows_for
+	from ksa_leave_tickets.leaves import policy
 
 	emp = frappe.get_doc("Employee", employee)
 	salary = assignment_on(employee, on)
@@ -131,6 +132,7 @@ def terms_on(employee, on):
 		"salary_amounts": rows_for(salary.salary_structure, salary),
 		"income_tax_slab": salary.income_tax_slab,
 		"leave_category": category.leave_category if category else None,
+		"leave_policy": policy.prefill(employee, on),
 		"tickets_for": tickets_for(emp.get("ksa_ticket_policy"), family),
 		"ticket_policy": emp.get("ksa_ticket_policy"),
 		"ticket_destination": emp.get("ksa_ticket_destination"),

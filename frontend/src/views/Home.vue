@@ -53,7 +53,7 @@ const firstName = computed(() => (app.employee?.first_name || app.user?.full_nam
 
 const mainLeave = computed(() => {
 	const rows = (data.value?.leave_balances || []).filter((b) => b.total > 0)
-	return rows.sort((a, b) => b.total - a.total)[0]
+	return rows.find((b) => b.annual) || rows.sort((a, b) => b.total - a.total)[0]
 })
 const pinned = computed(() => app.modules.filter((m) => m.pin).slice(0, 7))
 

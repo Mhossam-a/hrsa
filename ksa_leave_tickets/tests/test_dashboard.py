@@ -10,9 +10,10 @@ import frappe
 
 from ksa_leave_tickets import dashboard, ksa_law
 from ksa_leave_tickets.accrual import calc, engine
+from ksa_leave_tickets.contracts.daily import NEXT_YEAR_DAYS
 from ksa_leave_tickets.guide import TOPICS, get_guide
 from ksa_leave_tickets.guide import topic as guide_topic
-from ksa_leave_tickets.guide.demos import DEMOS, HAZARDS
+from ksa_leave_tickets.guide.demos import DEMOS, HAZARDS, SICK_DAYS, WAGE
 from ksa_leave_tickets.insurance import DEFAULT_RATES
 from ksa_leave_tickets.insurance.calc import contribution
 from ksa_leave_tickets.insurance.setup import rate_rows
@@ -20,6 +21,7 @@ from ksa_leave_tickets.ksa_end_of_service import award
 from ksa_leave_tickets.ksa_leave_tickets.dashboard_chart_source.ksa_status_breakdown.ksa_status_breakdown import (
 	get as status_breakdown,
 )
+from ksa_leave_tickets.leaves import sick
 from ksa_leave_tickets.tests.test_reports import report
 from ksa_leave_tickets.tests.test_ticket_leave import allocate, open_leave
 from ksa_leave_tickets.tests.test_tickets import REQ, act, new_request
@@ -409,6 +411,17 @@ class TestDashboardAndGuide(BaseTestCase):
 
 		self.assertIn("base * 1.25 * 0.02", text["insurance"])  # test_insurance pays a slip with it
 
+		# 40 sick days from 2 May; test_leaves_pay pays the slips of both months
+		days = sick.follow([(date(2027, 5, 2) + timedelta(days=n), 1) for n in range(SICK_DAYS)], list(ksa_law.SICK_PAY))
+		off = sum(1 - x.share for x in days if x.day.month == 6)
+		self.assertEqual((sick.by_share(days), off, WAGE * (30 - off) / 30), ([(30, 100), (10, 75)], 2.5, 8250))
+		self.assertIn('"2.5", "27.5", "8,250"', text["sick"])
+		for lang in ("ar", "en"):  # what the request says is the sentence of the app
+			with patch.object(frappe.local, "lang", lang):
+				said = frappe._("Pay of these days: {0}. Sick days since {1}, these included: {2}.")
+				self.assertIn(said.format(sick.pay_text(sick.by_share(days)), "02-05-2027", SICK_DAYS), text["sick"])
+		self.assertIn((date(2027, 12, 31) - timedelta(days=NEXT_YEAR_DAYS)).strftime("%d-%m-%Y"), text["sick"])
+
 		# the award after 7 years, and after a resignation
 		steps = [frappe._dict(condition=c, years=y, share=s) for c, y, s in ksa_law.ARTICLE_85]
 		self.assertEqual(round((5 * 5000 + 2 * 10000) * award.share_fraction(award.share_for(7, steps))), 30000)
@@ -420,8 +433,10 @@ class TestDashboardAndGuide(BaseTestCase):
 			known = set(re.findall(r'^msgid "(.+)"$', f.read(), re.M))
 		known |= {"Approve", "Duplicate", "Email", "Name", "Personal Details", "Submit"}  # of Frappe and ERPNext
 		known |= {"Update Salary Structures"}  # the button of HRMS on the component; Sync Formula is in it
-		component = frappe.get_meta("Salary Component")  # the screen of HRMS the insurance animation fills in
-		known |= {df.label for df in component.fields if df.label} | set(component.get_options("type").split())
+		known |= {name for name, *_rest in ksa_law.LEAVES}  # HRMS has Sick Leave
+		for doctype in ("Salary Component", "Leave Application", "Salary Slip"):  # screens of HRMS that are filled in
+			known |= {df.label for df in frappe.get_meta(doctype).fields if df.label}
+		known |= set(frappe.get_meta("Salary Component").get_options("type").split())
 		names = set()
 
 		def collect(value, key=None):

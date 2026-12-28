@@ -541,9 +541,9 @@ class TestLaw(BaseTestCase):
 		configure(unpaid_method="Article 116", article_116_days=20, **plain)
 		out = ksa_law.compare_settings()
 		# the full award for everyone is more than Article 85 asks for
-		self.assertEqual([r["state"] for r in out["rows"]], ["law", "law", "law", "law", "better"])
+		self.assertEqual([r["state"] for r in out["rows"]], ["law", "law", "law", "law", "law", "better"])
 		configure(unpaid_method="Proportional", award_when_leaving=award.BY_REASON, **award.law_rules())
-		self.assertEqual([r["state"] for r in ksa_law.compare_settings()["rows"]], ["law", "less", "law", "law", "law"])
+		self.assertEqual([r["state"] for r in ksa_law.compare_settings()["rows"]], ["law", "less", "law", "law", "law", "law"])
 		meta = frappe.get_meta("KSA HR Settings")
 		for field, value in out["defaults"].items():
 			self.assertEqual(str(meta.get_field(field).default), str(value), field)

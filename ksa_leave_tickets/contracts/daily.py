@@ -1,23 +1,27 @@
-"""Once a day: the statuses, what was waiting for its date, and the alerts before a contract or a
-probation ends."""
+"""Once a day: the statuses, what was waiting for its date, the other leaves of the next year, and the
+alerts before a contract or a probation ends."""
 
 import frappe
 from frappe import _
 from frappe.utils import add_days, cint, date_diff, getdate, today
 
 from ksa_leave_tickets import mail
-from ksa_leave_tickets.contracts import CONTRACT, FIXED
-from ksa_leave_tickets.contracts.apply import apply_waiting
+from ksa_leave_tickets.contracts import CONTRACT, DONE, FIXED
+from ksa_leave_tickets.contracts.apply import apply_waiting, created
 from ksa_leave_tickets.contracts.current import next_contract
-from ksa_leave_tickets.contracts.plan import day
+from ksa_leave_tickets.contracts.plan import check_policy, day, until
+from ksa_leave_tickets.leaves import policy
+from ksa_leave_tickets.leaves.sick import comma_list
 
 SETTINGS = "KSA HR Settings"
 REPORT = "KSA Employment Contracts"
 ONE_BY_ONE = 5  # more than this in a day: one message with the report instead
+NEXT_YEAR_DAYS = 30  # the other leaves of the next year are added this long before it starts
+LAST_CALL_DAYS = 7  # HR is told of what could not be added from this long before, then once a week
 
 
 def run():
-	for job in (update_statuses, apply_due, send_alerts):
+	for job in (update_statuses, apply_due, renew_leaves, send_alerts):
 		try:
 			job()
 			frappe.db.commit()  # nosemgrep
@@ -88,6 +92,94 @@ def apply_due():
 					c.name, c.employee_name, reason
 				),
 			)
+
+
+# --------------------------------------------------------------- the other leaves, every year
+
+
+def renew_leaves():
+	"""The Leave Policy of a contract is given again before each leave year. What HR did by hand since
+	then stays: another policy, or an assignment of the new year that HR cancelled."""
+	failed = {}
+	for old in policy.ending(NEXT_YEAR_DAYS):
+		start = getdate(add_days(old.effective_to, 1))
+		contract = contract_on(old.employee, start)
+		if not contract or policy_in(contract.name) != old.leave_policy or cancelled_by_hand(contract, start):
+			continue
+		frappe.db.savepoint("ksa_leaves")
+		try:
+			give_again(contract, old, start)
+		except Exception as e:
+			frappe.db.rollback(save_point="ksa_leaves")
+			frappe.clear_last_message()
+			told = contract.leaves_alert_on
+			if date_diff(start, today()) <= LAST_CALL_DAYS and (not told or date_diff(today(), told) >= LAST_CALL_DAYS):
+				frappe.log_error(title=f"KSA contract {contract.name}: the other leaves could not be added")
+				failed[contract.name] = (start, frappe.utils.strip_html(str(e))[:200])
+	notify(
+		list(failed),
+		lambda c: _("The other leaves of {0} could not be added for the year from {1}: {2}").format(
+			c.employee_name, day(failed[c.name][0]), failed[c.name][1]
+		),
+		lambda n: _("The other leaves of {0} employees could not be added for the new year").format(n),
+	)
+	mark(failed, "leaves_alert_on")
+
+
+def contract_on(employee, on):
+	"""The contract that is in force on a date."""
+	for name in frappe.get_all(CONTRACT, {"employee": employee, "docstatus": 1}, pluck="name", order_by="effective_from desc"):
+		doc = frappe.get_doc(CONTRACT, name)
+		if status_of(doc, on) == "Active":
+			return doc if frappe.db.get_value("Employee", employee, "status") != "Left" else None
+	return None
+
+
+def policy_in(name):
+	"""The Leave Policy of a contract, or of the one it follows when it left this part empty."""
+	while name:
+		leave_policy, name = frappe.db.get_value(CONTRACT, name, ["leave_policy", "previous_contract"])
+		if leave_policy:
+			return leave_policy
+	return None
+
+
+def cancelled_by_hand(contract, start):
+	return any(
+		row.part == "policy"
+		and row.result == DONE
+		and getdate(row.from_date) >= start
+		and frappe.db.get_value(policy.ASSIGNMENT, row.reference_name, "docstatus") != 1
+		for row in contract.changes
+	)
+
+
+def give_again(contract, old, start):
+	emp = frappe.get_doc("Employee", contract.employee)
+	contract.leave_policy = old.leave_policy  # it may be written only in an earlier contract
+	time = policy.term(emp, old.leave_policy, start)
+	found = frappe._dict(problems=[], notes=[])
+	check_policy(contract, emp, time, found)
+	if time.after:
+		found.problems.append(until(time.after.what, time.after.end))
+	if found.problems:
+		frappe.throw(comma_list(found.problems))
+	new = policy.assign(contract.employee, contract.company, old.leave_policy, time.start, time.end, old.carry_forward)
+	title = policy.title(old.leave_policy)
+	entry = contract.append(
+		"changes",
+		{
+			"part": "policy",
+			"item": _("Other Leaves"),
+			"old_text": until(title, old.effective_to),
+			"new_text": title,
+			"from_date": time.start,
+			"result": DONE,
+		},
+	)
+	entry.docstatus = contract.docstatus
+	created(entry, new)  # so that cancelling the contract takes this year back too
+	entry.db_insert()
 
 
 # ------------------------------------------------------------------------------------- alerts

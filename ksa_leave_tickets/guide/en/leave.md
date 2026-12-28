@@ -6,6 +6,7 @@
 - Some people get 21 days and others 30? Add a **leave category** and tick its employees.
 - You choose when the days are added: **at the start of the month, at its end, on the joining day, or every day**.
 - Start in **Preview** to see the result without changing a balance, then switch to **Live**.
+- Sick leave, marriage, bereavement and the rest have [their own topic](sick.md#other-leaves).
 
 <a id="leave-settings"></a>
 
@@ -164,7 +165,7 @@ They appear after **Show All Settings**:
 
 ## Labor Law Check tab
 
-A table shows each rule (annual leave, unpaid leave, the daily wage, the end of service award and resignation): your value, the law's value and the result:
+A table shows each rule (annual leave, unpaid leave, sick pay, the daily wage, the end of service award and resignation): your value, the law's value and the result:
 
 | Result | Meaning |
 |---|---|
@@ -172,4 +173,4 @@ A table shows each rule (annual leave, unpaid leave, the daily wage, the end of 
 | **Better for the employee** (blue) | Gives the employee more than the law, which is allowed |
 | **Less than the law** (orange) | Below the law; review it with your legal adviser |
 
-**Use the Labor Law Values** puts the Saudi values back (21 / 30 / 5 years, Article 116 with 20 days for the leave and the end of service, a 30-day month). Nothing is kept until you save. The award row is read from the **Gratuity Rule** and the resignation row from [the reasons and shares](leaving.md#leaving); the button leaves both alone. The table only compares; it doesn't block any value.
+**Use the Labor Law Values** puts the Saudi values back (21 / 30 / 5 years, Article 116 with 20 days for the leave and the end of service, sick leave of 30, 60 and 30 days, a 30-day month). Nothing is kept until you save. The award row is read from the **Gratuity Rule** and the resignation row from [the reasons and shares](leaving.md#leaving); the button leaves both alone. The table only compares; it doesn't block any value.

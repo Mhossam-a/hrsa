@@ -28,6 +28,15 @@
   "preflight_html",
   "accept_existing_allocations",
   "mode",
+  "other_leaves_tab",
+  "law_leaves_section",
+  "law_leaves_html",
+  "leave_policies_section",
+  "leave_policy_men",
+  "column_break_policies",
+  "leave_policy_women",
+  "sick_pay_section",
+  "sick_pay_steps",
   "rules_tab",
   "unpaid_section",
   "unpaid_method",
@@ -319,6 +328,58 @@
    "label": "Mode",
    "options": "Preview\nLive",
    "reqd": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "other_leaves_tab",
+   "fieldtype": "Tab Break",
+   "label": "Other Leaves"
+  },
+  {
+   "fieldname": "law_leaves_section",
+   "fieldtype": "Section Break",
+   "label": "Leaves of the Labor Law"
+  },
+  {
+   "fieldname": "law_leaves_html",
+   "fieldtype": "HTML",
+   "label": "Leaves of the Labor Law"
+  },
+  {
+   "fieldname": "leave_policies_section",
+   "fieldtype": "Section Break",
+   "label": "Leave Policy of New Contracts",
+   "description": "A new contract shows it filled in, and you can choose another one there."
+  },
+  {
+   "fieldname": "leave_policy_men",
+   "fieldtype": "Link",
+   "label": "For Men",
+   "options": "Leave Policy",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_policies",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "leave_policy_women",
+   "fieldtype": "Link",
+   "label": "For Women",
+   "options": "Leave Policy",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "sick_pay_section",
+   "fieldtype": "Section Break",
+   "label": "Sick Leave Pay"
+  },
+  {
+   "description": "Counted for each employee over a year that starts with the first sick day, whether the days are together or not. Days after the last row are not paid.",
+   "fieldname": "sick_pay_steps",
+   "fieldtype": "Table",
+   "label": "Sick Leave Pay",
+   "options": "KSA Sick Pay Step",
    "permlevel": 1
   },
   {
@@ -1235,7 +1296,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-27 19:00:00.000000",
+ "modified": "2026-12-27 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",

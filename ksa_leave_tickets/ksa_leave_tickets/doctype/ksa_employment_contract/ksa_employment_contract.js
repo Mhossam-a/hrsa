@@ -5,8 +5,8 @@ const CHANGE = "Change of Terms";
 const WATCHED = [
 	"id_number", "iqama_expiry",
 	"contract_action", "contract_type", "end_date", "effective_from", "probation_days", "notice_days", "renewal_no",
-	"first_contract_start", "income_tax_slab", "base", "variable", "leave_category", "tickets_for", "ticket_policy",
-	"ticket_destination", "shift_type", "shift_location", "holiday_list",
+	"first_contract_start", "income_tax_slab", "base", "variable", "leave_category", "leave_policy", "tickets_for",
+	"ticket_policy", "ticket_destination", "shift_type", "shift_location", "holiday_list",
 ];
 
 frappe.ui.form.on("KSA Employment Contract", {
@@ -15,6 +15,7 @@ frappe.ui.form.on("KSA Employment Contract", {
 		frm.set_query("salary_structure", () => ({
 			filters: { company: frm.doc.company || "", docstatus: 1, is_active: "Yes" },
 		}));
+		frm.set_query("leave_policy", () => ({ filters: { docstatus: 1 } }));
 		frm.set_query("income_tax_slab", () => ({ filters: { currency: frm.doc.currency || "", docstatus: 1 } }));
 		frm.set_query("ticket_policy", () => ({
 			filters: { disabled: 0, company: ["in", ["", frm.doc.company || ""]] },
@@ -43,6 +44,7 @@ frappe.ui.form.on("KSA Employment Contract", {
 		frm.salary_shown = null;
 		frm.add_custom_button(__("Settings Guide"), () => frappe.set_route("ksa-settings-guide", "contract"));
 		show_leave_days(frm);
+		show_leaves(frm);
 		if (frm.doc.docstatus === 0) {
 			show_intro(frm);
 			preview(frm);
@@ -107,6 +109,7 @@ frappe.ui.form.on("KSA Employment Contract", {
 	},
 
 	leave_category: show_leave_days,
+	leave_policy: show_leaves,
 });
 
 WATCHED.forEach((field) => frappe.ui.form.on("KSA Employment Contract", field, (frm) => preview(frm)));
@@ -153,6 +156,7 @@ function prefill(frm, action) {
 			frm.filling = false;
 			show_intro(frm);
 			show_leave_days(frm);
+			show_leaves(frm);
 			frm.refresh_fields();
 			preview(frm);
 		});
@@ -179,10 +183,22 @@ function show_leave_days(frm) {
 	});
 }
 
+// what the Leave Policy gives: each leave, its days and how they are paid
+function show_leaves(frm) {
+	const wrapper = frm.get_field("policy_html").$wrapper.empty();
+	const leave_policy = frm.doc.leave_policy;
+	if (!leave_policy) return;
+	frappe.call({ method: `${CONTRACT}.leaves_in`, args: { leave_policy } }).then((r) => {
+		if (frm.doc.leave_policy !== leave_policy) return;
+		const lines = r.message.map((x) => `<tr><td>${esc(x.leave)}</td><td>${x.days}</td><td>${esc(x.pay)}</td></tr>`);
+		wrapper.html(table([__("Leave"), __("Days"), __("Pay of the Days")], lines, 0));
+	});
+}
+
 // ------------------------------------------------------------------ before and after submitting
 
-const table = (head, rows) => `
-	<div style="overflow-x:auto"><table class="table table-bordered" style="margin-bottom:10px;min-width:560px">
+const table = (head, rows, width = 560) => `
+	<div style="overflow-x:auto"><table class="table table-bordered" style="margin-bottom:10px;min-width:${width}px">
 		<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
 		<tbody>${rows.join("")}</tbody></table></div>`;
 const pill = (color, text) => `<span class="indicator-pill ${color}" style="white-space:nowrap">${esc(text)}</span>`;

@@ -19,7 +19,7 @@ One page on the desk with everything about the employee. It is close to what the
 | Part | Shows |
 |---|---|
 | **New Request** | A button for each type of request the employee may make, in groups: leave, attendance and travel, money, and others. The request opens with the employee filled in |
-| **Leave Balance** | Left, used and waiting for approval, the yearly entitlement, and the next leave |
+| **Leave Balance** | The annual leave first, then sick leave and the others: left, used and waiting for approval, the yearly entitlement, and the next leave |
 | **Travel Tickets** | The ticket ready to request and how long it is valid, or the date of the next one, and which family members it covers. Shown when the employee has a ticket policy |
 | **My Contract** | From and to, days left, end of probation, notice, and until when it was renewed |
 | **My Documents** | Iqama, medical insurance and passport: the first to end first |
@@ -62,7 +62,7 @@ The site must use **HTTPS** for installing and for the location to work.
 ### What employees can do
 
 - Check in and out, and see their attendance month.
-- See their leave balance and monthly accrual log, and apply for leave.
+- See their leave balance and monthly accrual log, and apply for leave. For a sick leave they see how the days are paid before they send it ([how](sick.md#sick-pay)).
 - Request a ticket with only a departure date; the server picks the entitlement, destination and leave.
 - See payslips, custody and holidays, and file any other request you show.
 - Managers approve or reject from the **Inbox**.

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from "vue"
 import { useRouter } from "vue-router"
-import { LoaderCircle, Send, UserCheck, CircleAlert, ArrowRight } from "lucide-vue-next"
+import { LoaderCircle, Send, UserCheck, CircleAlert, ArrowRight, Info } from "lucide-vue-next"
 import { get, post, errorText } from "@/lib/api"
 import { t, lang } from "@/lib/i18n"
 import { iso, fmtNumber } from "@/lib/format"
@@ -40,6 +40,7 @@ function refreshPreview() {
 				to_date: f.to_date,
 				half_day: f.half_day ? 1 : 0,
 				half_day_date: f.half_day ? f.half_day_date || f.from_date : undefined,
+				lang: lang.value,
 			})
 		} catch (e) { preview.value = null } finally { checking.value = false }
 	}, 280)
@@ -49,11 +50,12 @@ watch(ov, refreshPreview)
 
 const noDays = computed(() => !!preview.value && !preview.value.error && Number(preview.value.days) <= 0)
 const valid = computed(() => form.value.leave_type && form.value.from_date && form.value.to_date && (!preview.value || !preview.value.error) && !preview.value?.overlap && !noDays.value)
-const blocked = computed(() => preview.value && preview.value.sufficient === false)
+const blocked = computed(() => preview.value && (preview.value.sufficient === false || !!preview.value.problem))
 const selected = computed(() => ov.value?.leave_types.find((x) => x.name === form.value.leave_type))
 const color = computed(() => nameColor(form.value.leave_type))
-const before = computed(() => (selected.value && !selected.value.is_lwp ? selected.value.remaining ?? null : null))
-// how much of the current balance is left after this request
+// the balance on the day the leave starts: a leave in January is taken from the balance of the new year
+const before = computed(() => (selected.value && !selected.value.is_lwp ? preview.value?.remaining ?? selected.value.remaining ?? null : null))
+// how much of that balance is left after this request
 const left = computed(() => (before.value && preview.value?.after !== null && preview.value?.after !== undefined ? Math.max(0, Math.min(1, preview.value.after / before.value)) : null))
 
 async function submit() {
@@ -137,7 +139,8 @@ async function submit() {
 				</div>
 				<p v-if="noDays" class="mt-3 flex items-center gap-2 rounded-xl bg-warn/10 px-3 py-2 text-sm font-medium text-warn"><CircleAlert :size="16" /> {{ t("leave.zero_days") }}</p>
 				<p v-else-if="preview.overlap" class="mt-3 flex items-center gap-2 rounded-xl bg-bad/10 px-3 py-2 text-sm font-medium text-bad"><CircleAlert :size="16" /> {{ t("leave.overlap", { name: preview.overlap }) }}</p>
-				<p v-else-if="blocked" class="mt-3 flex items-center gap-2 rounded-xl bg-bad/10 px-3 py-2 text-sm font-medium text-bad"><CircleAlert :size="16" /> {{ t("leave.insufficient") }}</p>
+				<p v-else-if="blocked" class="mt-3 flex items-center gap-2 rounded-xl bg-bad/10 px-3 py-2 text-sm font-medium text-bad"><CircleAlert :size="16" class="shrink-0" /> {{ preview.problem || t("leave.insufficient") }}</p>
+				<p v-if="preview.pay" class="mt-3 flex items-center gap-2 rounded-xl bg-info/10 px-3 py-2 text-sm font-medium text-info"><Info :size="16" class="shrink-0" /> {{ preview.pay }}</p>
 			</section>
 			<p v-else-if="preview?.error" class="rounded-xl bg-bad/10 px-3 py-2 text-sm font-medium text-bad">{{ preview.error }}</p>
 

@@ -17,6 +17,7 @@ Arabic reads that name as their screen writes it, like the rest of the guide."""
 
 from frappe.utils import escape_html
 
+from ksa_leave_tickets import ksa_law
 from ksa_leave_tickets.insurance import DEFAULT_RATES, NON_SAUDI, SAUDI
 
 # ---------------------------------------------------------------------------------- the blocks
@@ -105,6 +106,10 @@ COMPANY_SHARE = ("تأمينات على الشركة", "GOSI paid by the company
 SHOWN_FORMULA = (f"base * 1.25 * {HAZARDS / 100:g}",) * 2  # the same in both languages
 # a contract whose basic component is a fixed amount of 0; test_contract_amounts pays a slip with it
 BASE, HOUSING, OTHER = 4000, 1000, 500
+# the leaves of the Labor Law, and a sick leave that starts on 2 May; test_leaves_pay pays its slips
+LAW_DAYS = {name: str(days) for name, days, _article, _who in ksa_law.LEAVES}
+(FULL, _all), (PART, PART_PAY), (UNPAID, _none) = ksa_law.SICK_PAY
+WAGE, SICK_DAYS = 9000, 40
 
 
 def amount(value):
@@ -540,6 +545,269 @@ DEMOS = {
 			],
 		),
 	],
+	"sick": [
+		demo(
+			("المرضي وباقي الإجازات: ضغطة واحدة، وبعدها العقد", "Sick leave and the others: one click, then the contract"),
+			ask=(
+				"خالد تعبان، ونورة هتتجوز، وفهد مستني مولود. وعندك في النظام الإجازة السنوية بس. تضيف الباقي إزاي؟",
+				"Khaled is ill, Noura is getting married, and Fahd expects a baby. Your system has only the annual leave. How do you add the rest?",
+			),
+			plan=[
+				("تضيف إجازات نظام العمل كلها مرة واحدة", "Add all the leaves of the Labor Law at once"),
+				("كل موظف ياخدهم من عقده", "Each employee gets them from the contract"),
+				("الرصيد يتجدد لوحده كل سنة", "The balances are added again every year"),
+			],
+			screens={
+				"settings": {
+					"title": "KSA HR Settings",
+					"blocks": [
+						table(
+							"law",
+							["Leave", ("الأيام", "Days"), "Leave Type Here"],
+							[
+								(f"l{i}", [name, LAW_DAYS[name], {"id": f"t{i}", "value": "Missing"}])
+								for i, name in enumerate(("Sick Leave", "Marriage Leave", "Paternity Leave", "Maternity Leave", "Hajj Leave"), 1)
+							],
+							label="Leaves of the Labor Law",
+						),
+						inside("add", "Add the Leaves of the Labor Law", True),
+						field("men", "For Men"),
+						field("women", "For Women"),
+					],
+				},
+				"dialog": {
+					"title": "Leaves of the Labor Law",
+					"buttons": [button("go", "Add", True)],
+					"blocks": [
+						table(
+							"rows",
+							["Leave", "Days", "Use This Leave Type"],
+							[
+								("r1", ["Sick Leave", LAW_DAYS["Sick Leave"], {"id": "mine", "value": "—"}]),
+								*((f"r{i}", [name, LAW_DAYS[name], "—"]) for i, name in enumerate(("Marriage Leave", "Paternity Leave", "Maternity Leave", "Hajj Leave"), 2)),
+							],
+						),
+					],
+				},
+				"contract": {
+					"title": "KSA Employment Contract",
+					"buttons": [button("submit", SUBMIT, True)],
+					"blocks": [
+						field("who", "Employee", KHALED),
+						field("policy", "Leave Policy"),
+						table(
+							"given",
+							["Leave", "Days", "Pay of the Days"],
+							[
+								("g1", ["Sick Leave", LAW_DAYS["Sick Leave"], (f"{FULL} بأجر كامل، {PART} بنسبة {PART_PAY}%، {UNPAID} بدون أجر", f"{FULL} in full, {PART} at {PART_PAY}%, {UNPAID} unpaid")], 1),
+								*((f"g{i}", [name, LAW_DAYS[name], "Full pay"], 1) for i, name in enumerate(("Marriage Leave", "Paternity Leave", "Hajj Leave"), 2)),
+							],
+							label="Other Leaves",
+						),
+						note("done", ("رصيد كل إجازة نزل لخالد", "Khaled has the balance of each leave"), "green"),
+					],
+				},
+				"years": {
+					"title": ("أرصدة خالد، سنة ورا سنة", "Khaled's balances, year after year"),
+					"blocks": [
+						line(
+							"time",
+							[
+								("one", 15, "01-03-2027", ("اعتمدت العقد", "You submit it")),
+								("two", 50, "01-12-2027", ("أرصدة 2028 نزلت", "2028 is added")),
+								("three", 85, "01-01-2028", ("بيبدأ ياخد منها", "He can use it")),
+							],
+						),
+						note("bell", ("حاجة منعت التجديد؟ التنبيه بيوصل قبلها بأسبوع", "Something stopped it? You are told a week before"), "orange"),
+					],
+				},
+			},
+			steps=[
+				step(
+					"افتح **KSA HR Settings**، تاب **Other Leaves**.",
+					"Open **KSA HR Settings**, **Other Leaves** tab.",
+					why=("الجدول فيه إجازات نظام العمل. **Missing** يعني مفيش نوع إجازة ليها عندك، فمحدش هيعرف يطلبها.", "The table has the leaves of the Labor Law. **Missing** means that there is no leave type for it here, so nobody can request it."),
+					screen="settings", mark=["t1", "t2", "t3", "t4", "t5"],
+				),
+				step(
+					"دوس **Add the Leaves of the Labor Law**.",
+					"Press **Add the Leaves of the Labor Law**.",
+					why=("بدل ما تعمل كل نوع إجازة وكل سياسة بإيدك، وتدوّر على أيامهم في نظام العمل.", "Otherwise you would make every leave type and policy by hand, and look up the days in the law."),
+					at="add",
+				),
+				step(
+					"عندك نوع مرضي شغال؟ اختاره في **Use This Leave Type**.",
+					"Do you already have a sick leave type? Choose it in **Use This Leave Type**.",
+					why=("بيفضل باسمه ورصيده وطلباته. واللي تسيبه فاضي، بيتعمل له نوع جديد.", "It keeps its name, balances and requests. For a row you leave empty, a new type is made."),
+					screen="dialog", at="mine", put={"mine": ("إجازة مرضي", "Sick (old)")},
+				),
+				step(
+					"دوس **Add**.",
+					"Press **Add**.",
+					why=("ولو شركتك بتدّي أيام أكتر، زوّدها في عمود الأيام قبل ما تدوس.", "If your company gives more days, raise them in the days column first."),
+					at="go",
+				),
+				step(
+					"خلصت: الأنواع كلها موجودة، ومعاها سياسة للرجال وسياسة للنساء.",
+					"Done: every type is there, with one policy for men and one for women.",
+					why=("إجازة المولود في سياسة الرجال، وإجازة الوضع في سياسة النساء. والباقي في الاتنين.", "The paternity leave is in the policy for men, the maternity leave in the one for women, and the rest in both."),
+					screen="settings",
+					put={
+						"t1": ("إجازة مرضي", "Sick (old)"), "t2": "Marriage Leave", "t3": "Paternity Leave", "t4": "Maternity Leave", "t5": "Hajj Leave",
+						"men": "Labor Law Leaves (Men)", "women": "Labor Law Leaves (Women)",
+					},
+					hide=["add"],
+				),
+				step(
+					"افتح عقد خالد. **Leave Policy** جاية جاهزة.",
+					"Open Khaled's contract. **Leave Policy** is filled in.",
+					why=("النظام اختار سياسة الرجال من ملفه. والجدول بيقولك كل إجازة كام يوم، وأجرها إيه.", "The system chose the policy for men from his record. The table shows the days and the pay of each leave."),
+					screen="contract", at="policy", put={"policy": "Labor Law Leaves (Men)"}, show=["g1", "g2", "g3", "g4"],
+				),
+				step(
+					"دوس **Submit**.",
+					"Press **Submit**.",
+					why=("كل إجازة بينزل لها رصيد، ويقدر يطلبها من الكمبيوتر أو الموبايل. الحج بس بيستنى سنتين خدمة.", "Each leave gets its balance, and he can request it on the computer or the phone. Only Hajj waits for two years of service."),
+					at="submit", show=["done"], hide=["submit"],
+				),
+				step(
+					"رصيد السنة الجديدة بينزل لوحده.",
+					"The balances of the new year are added by themselves.",
+					why=("طول ما العقد ساري، قبل السنة الجديدة بشهر. مش محتاج تفتح كل موظف في يناير.", "A month before the new year, while the contract runs. You don't have to open every employee in January."),
+					screen="years", show=["one", "two", "three", "bell"],
+				),
+			],
+			remember=[
+				("ضغطة واحدة في الإعدادات، وبعدها كله من العقد", "One click in the settings, and the contract does the rest"),
+				("أيام الزواج والوفاة لكل مرة، مش لكل سنة", "The days for a marriage or a death are for each time, not for each year"),
+				("الإجازة السنوية مش هنا: رصيدها بيزيد كل شهر", "Annual leave is not here: its balance grows every month"),
+			],
+		),
+		demo(
+			(f"مرض {SICK_DAYS} يوم وراتبه {amount(WAGE)}: يقبض كام؟", f"{SICK_DAYS} sick days on a salary of {amount(WAGE)}: what is paid?"),
+			ask=(
+				f"خالد راتبه {amount(WAGE)}، ومرض {SICK_DAYS} يوم. راتبه ينقص كام، ومين اللي بيحسبها؟",
+				f"Khaled earns {amount(WAGE)} and is ill for {SICK_DAYS} days. How much less is he paid, and who works it out?",
+			),
+			plan=[
+				("أيام المرض بتتدفع إزاي في نظام العمل", "How the Labor Law pays sick days"),
+				("خالد يشوف أجره قبل ما يبعت الطلب", "Khaled sees the pay before he sends the request"),
+				("راتب مايو وراتب يونيو بالأرقام", "The salary of May and of June, in figures"),
+			],
+			screens={
+				"law": {
+					"title": ("أجر يوم المرض", "The pay of a sick day"),
+					"blocks": [
+						bars(
+							"shares",
+							[
+								("full", (f"أول {FULL} يوم", f"The first {FULL} days"), 100, "100%"),
+								("part", (f"الـ {PART} اللي بعدهم", f"The next {PART}"), PART_PAY, f"{PART_PAY}%"),
+								("none", (f"الـ {UNPAID} اللي بعدهم", f"The {UNPAID} after them"), 0, "0%"),
+							],
+						),
+						note("year", ("العدّ بيبدأ من أول يوم مرض للموظف، ولمدة سنة", "The count starts with the employee's first sick day, for one year")),
+					],
+				},
+				"request": {
+					"title": "Leave Application",
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [
+						field("who", "Employee", KHALED),
+						field("type", "Leave Type"),
+						field("from", "From Date"),
+						field("to", "To Date"),
+						field("days", "Total Leave Days"),
+						note(
+							"pay",
+							(
+								f"أجر هذه الأيام: {FULL} بأجر كامل، {SICK_DAYS - FULL} بنسبة {PART_PAY}%. أيام المرض منذ 02-05-2027 مع هذه الأيام: {SICK_DAYS}.",
+								f"Pay of these days: {FULL} in full, {SICK_DAYS - FULL} at {PART_PAY}%. Sick days since 02-05-2027, these included: {SICK_DAYS}.",
+							),
+						),
+					],
+				},
+				"slip": {
+					"title": "Salary Slip",
+					"blocks": [
+						table(
+							"months",
+							[("الشهر", "Month"), ("أيام المرض", "Sick days"), "Sick Days Without Pay", "Payment Days", ("الراتب", "Salary")],
+							[
+								("may", [("مايو", "May"), (f"{FULL} بأجر كامل", f"{FULL} in full"), "0", "31", amount(WAGE)], 1),
+								("june", [("يونيو", "June"), (f"{SICK_DAYS - FULL} بنسبة {PART_PAY}%", f"{SICK_DAYS - FULL} at {PART_PAY}%"), "2.5", "27.5", "8,250"], 1),
+							],
+						),
+						maths("off", ("", str(SICK_DAYS - FULL), ("أيام مرض", "sick days")), ("×", "25%", ("مش مدفوعة", "not paid")), ("=", "2.5", ("يوم بيتخصم", "days off the pay"))),
+						maths("money", ("", amount(WAGE), ("الراتب", "salary")), ("×", "27.5 ÷ 30", ("الأيام المدفوعة", "days paid")), ("=", "8,250", ("راتب يونيو", "June"))),
+					],
+				},
+				"again": {
+					"title": ("لو تعب تاني", "If he is ill again"),
+					"blocks": [
+						line(
+							"time",
+							[
+								("one", 15, "02-05-2027", ("أول يوم مرض", "First sick day")),
+								("two", 50, "10-06-2027", (f"اتحسب {SICK_DAYS} يوم", f"{SICK_DAYS} days counted")),
+								("three", 85, "02-05-2028", ("العدّ من الأول", "Count restarts")),
+							],
+						),
+						note(
+							"left",
+							(
+								f"باقي له في السنة دي: {FULL + PART - SICK_DAYS} يوم بـ {PART_PAY}%، و{UNPAID} يوم بدون أجر",
+								f"Left in this year: {FULL + PART - SICK_DAYS} days at {PART_PAY}%, and {UNPAID} without pay",
+							),
+						),
+					],
+				},
+			},
+			steps=[
+				step(
+					"نظام العمل بيقسم أيام المرض 3 أجزاء.",
+					"The Labor Law divides the sick days into 3 parts.",
+					why=("ده في المادة 117. والأيام بتتجمع حتى لو متفرقة: أسبوع في مايو وأسبوع في أكتوبر، يبقوا أسبوعين.", "It is Article 117. The days are added up even when they are apart: a week in May and a week in October make two weeks."),
+					screen="law", show=["full", "part", "none", "year"],
+				),
+				step(
+					"خالد بيطلب إجازة مرضية من 2 مايو لـ 10 يونيو.",
+					"Khaled requests a sick leave from 2 May to 10 June.",
+					why=(f"طلب واحد بنوع إجازة واحد. ماتقسمهوش عند يوم {FULL}: النظام عارف اليوم اللي الأجر بيتغير فيه.", f"One request with one leave type. Don't split it at day {FULL}: the system knows the day on which the pay changes."),
+					screen="request", at="type", put={"type": "Sick Leave", "from": "02-05-2027", "to": "10-06-2027", "days": str(SICK_DAYS)},
+				),
+				step(
+					"قبل ما يحفظ، شايف أيامه هتتدفع إزاي.",
+					"Before he saves, he sees how the days are paid.",
+					why=("نفس السطر بيظهر في الموبايل. فمفيش مفاجأة يوم الراتب.", "The phone shows the same line, so payday brings no surprise."),
+					show=["pay"],
+				),
+				step(
+					"قسيمة مايو: الراتب كامل.",
+					"The slip of May: the full salary.",
+					why=(f"الـ {FULL} يوم بتوع مايو كلهم بأجر كامل. واعتمد الإجازة قبل ما تعمل القسيمة: هي بتحسب المعتمد بس.", f"All {FULL} sick days of May are paid in full. Approve the leave before you make the slip: it counts approved leaves only."),
+					screen="slip", show=["may"],
+				),
+				step(
+					"قسيمة يونيو: 8,250 بدل 9,000.",
+					"The slip of June: 8,250 and not 9,000.",
+					why=(f"كل يوم بـ {PART_PAY}% بيتخصم منه ربع يوم، يبقى 2.5 يوم. وكل بنود الراتب بتتحسب على 27.5 يوم.", f"A day at {PART_PAY}% loses a quarter of a day, so 2.5 days. Every part of the salary is worked out on 27.5 days."),
+					show=["june", "off", "money"],
+				),
+				step(
+					"تعب تاني في أكتوبر؟ العدّ بيكمل من مكانه.",
+					"Ill again in October? The count goes on from here.",
+					why=("مش بيبدأ من الأول في يناير، ولا مع كل إجازة. بيبدأ بعد سنة من أول يوم مرض.", "It does not start again in January, nor with every leave. It starts again a year after the first sick day."),
+					screen="again", show=["one", "two", "left", "three"],
+				),
+			],
+			remember=[
+				(f"{FULL} يوم كامل، و{PART} بـ {PART_PAY}%، و{UNPAID} بدون أجر", f"{FULL} days in full, {PART} at {PART_PAY}%, and {UNPAID} without pay"),
+				("نوع واحد وطلب واحد، والحسبة على النظام", "One type and one request: the system does the sum"),
+				("اعتمد الإجازة قبل قسيمة الشهر", "Approve the leave before the slip of the month"),
+			],
+		),
+	],
 	"tickets": [
 		demo(
 			("تذكرة للموظف وعائلته، من السياسة للحجز", "A ticket for the family, from policy to booking"),
@@ -685,6 +953,7 @@ DEMOS = {
 							],
 							label="Salary Amounts",
 						),
+						field("policy", "Leave Policy"),
 					],
 				},
 				"pay": {
@@ -706,9 +975,10 @@ DEMOS = {
 								("c1", ["Contract End Date", "—", "31-05-2028"], 1),
 								("c2", ["Salary", "—", "8,000 + 2,000 + 600"], 1),
 								("c3", ["Annual Leave", ("30 يوم", "30 days"), "No change"], 1),
+								("c4", ["Other Leaves", "—", "Labor Law Leaves (Men)"], 1),
 							],
 						),
-						note("done", ("اتعمل تعيين الراتب، واتحدّث ملف الموظف", "The salary is assigned and the employee is updated"), "green"),
+						note("done", ("اتعمل تعيين الراتب وأرصدة الإجازات، واتحدّث ملف الموظف", "The salary and the leave balances are added, and the employee is updated"), "green"),
 					],
 				},
 			},
@@ -756,15 +1026,21 @@ DEMOS = {
 					screen="pay", show=["e1", "e2", "e3", "e4", "d1", "net"],
 				),
 				step(
+					"راجع **Leave Policy**: المرضي والزواج والوفاة والحج.",
+					"Check **Leave Policy**: sick leave, marriage, bereavement and Hajj.",
+					why=("بتيجي جاهزة للرجال أو للنساء، لو ضفت الإجازات دي من تاب **Other Leaves** في الإعدادات. ورصيدها بيتجدد لوحده كل سنة.", "It is filled in, for men or for women, once you added these leaves on the **Other Leaves** tab of the settings. The balances are added again every year."),
+					screen="contract", at="policy", put={"policy": "Labor Law Leaves (Men)"},
+				),
+				step(
 					"راجع جدول «قبل وبعد».",
 					"Check the table of before and after.",
 					why=("لو سطر المفروض مايتغيرش ومكتوب قدامه رقم جديد، ارجع صلّحه دلوقتي. لسه مفيش حاجة اتسجلت.", "If a line should not change but shows a new value, go back and fix it now. Nothing has been recorded yet."),
-					screen="result", show=["c1", "c2", "c3"],
+					screen="result", show=["c1", "c2", "c3", "c4"],
 				),
 				step(
 					"دوس **Submit**.",
 					"Press **Submit**.",
-					why=("بيعمل تعيين الراتب ويحدّث ملف الموظف مرة واحدة، فمش محتاج تفتح شاشات تانية.", "It assigns the salary and updates the employee in one go, so there are no other screens to open."),
+					why=("بيعمل تعيين الراتب وأرصدة الإجازات ويحدّث ملف الموظف مرة واحدة، فمش محتاج تفتح شاشات تانية.", "It assigns the salary, adds the leave balances and updates the employee in one go, so there are no other screens to open."),
 					at="submit", show=["done"], hide=["submit"],
 				),
 			],

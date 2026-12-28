@@ -11,7 +11,7 @@
 
 | Role | Can |
 |---|---|
-| **HR Manager** | All settings and policies, submit and cancel contracts, approve and reject tickets, salary in advance, leave settlements, exceptions (including the minimum service) |
+| **HR Manager** | All settings and policies, submit and cancel contracts, approve and reject tickets, salary in advance, leave settlements, exceptions (including the minimum service and the rules of [the other leaves](sick.md#law-leaves)) |
 | **HR User** | Prepare contracts (without submitting), read settings, policies and leave settlements, create requests and destinations, set an exception. Can't approve |
 | **Employee** | Create own ticket requests and send them for approval; see own entitlements and accrual log |
 
@@ -36,6 +36,12 @@
 | Company payroll doesn't include an employee | The employee has an advance for that month | Intended, to avoid paying twice |
 | Leave Liability card doesn't change at once | Refreshed every hour for speed | Open the report for the live figure |
 | "Annual leave can start from …" | Minimum Service Before Annual Leave in the settings | Wait for the date, or an HR Manager saves it as an exception |
+| Sick or marriage leave is not in an employee's list of leave types | There is no balance of it | In the contract: **Change Terms**, and choose the **Leave Policy** ([how](sick.md#leaves-in-contract)) |
+| "Please set a default Holiday List …" when a leave is approved | HRMS needs a holiday list | Choose the **Holiday List** in the employee's contract, or on the company |
+| The employee was ill and the salary is still in full | The leave was approved after the slip, or the type is not known as sick leave | Save the slip again if it is a draft. On the **Leave Type** choose **Sick Leave** in **Labor Law Leave** |
+| The salary went down in a month with sick leave | More than 30 sick days in the employee's year, so the rest is at 75% or unpaid | See the calculation in the **Sick Leave** section of the slip ([how](sick.md#sick-pay)) |
+| "Hajj leave starts after …" or "is given once in the whole service" | Hajj leave comes after two years of service, and once (Article 114) | If the company agrees, an **HR Manager** saves the request as an exception |
+| "The other leaves of … could not be added for the year" | Something stopped the balances of the new year; the alert says what | Correct it, and the system tries again every night |
 | "Set the Relieving Date … first" on a settlement | The settlement counts days up to the relieving date | Set the relieving date on the employee |
 | "was paid in cash by …" on a leave | A leave settlement is submitted for the employee | Cancel the settlement if the leave must be taken, then make it again |
 | The phone says "No active Employee record is linked to your user" | The user is not linked to an employee | Set the user in User ID on the Employee record |
@@ -47,4 +53,4 @@
 | No alert about an Iqama | No date entered, alert days = 0, or the scheduler is off | Open the residency report on No Date, and check the alert days |
 | The employee requested a ticket alone and the family's tickets are gone | The policy does not let the family travel separately | Turn on Family Can Travel Separately in the policy: their tickets are available again if the entitlement has not expired |
 
-> **Legal note:** the defaults (21 and 30 days, 5 years) follow Article 109 of the Saudi Labor Law; the leave settlement follows Article 111, and the Article 116 method its 20 days. The annual ticket is a contractual right under your contract or work regulations. Check with your legal adviser or regulations before going live.
+> **Legal note:** the defaults (21 and 30 days, 5 years) follow Article 109 of the Saudi Labor Law; the leave settlement follows Article 111, and the Article 116 method its 20 days. Sick leave and the others follow Articles 82, 113, 114, 115, 117, 151 and 160. The annual ticket is a contractual right under your contract or work regulations. Check with your legal adviser or regulations before going live.

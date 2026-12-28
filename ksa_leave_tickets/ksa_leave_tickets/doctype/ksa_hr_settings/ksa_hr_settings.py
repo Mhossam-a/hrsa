@@ -8,6 +8,7 @@ from ksa_leave_tickets.insurance import setup as insurance
 from ksa_leave_tickets.ksa_end_of_service import award
 from ksa_leave_tickets.ksa_end_of_service import calculation as eosb
 from ksa_leave_tickets.ksa_mobile_app import settings as mobile
+from ksa_leave_tickets.leaves import setup as leaves
 
 ACCOUNT_FIELDS = (
 	"default_expense_account",
@@ -68,6 +69,7 @@ class KSAHRSettings(Document):
 		self.validate_company_accounts()
 		award.validate_rules(self)
 		insurance.validate(self)
+		leaves.validate(self)
 		if self.enabled and self.mode == "Live":
 			self.validate_live()
 
