@@ -1,16 +1,21 @@
 // The salary on the screens of the contract and of the job offer: the table of its amounts, which follows the
-// salary structure, and the earnings and deductions of a full month, with what is typed and never paid.
+// salary structure, and the earnings and deductions of a full month, with what is typed and never paid, and
+// the window that corrects it.
 frappe.provide("ksa.salary");
 
 (() => {
 	const esc = (text) => frappe.utils.escape_html(String(text == null ? "" : text));
 	const comma = () => (frappe.utils.is_rtl() ? "، " : ", ");
+	const CORRECT = "ksa_leave_tickets.contracts.pay_through";
 
-	ksa.salary.box = (color, title, lines, list = "ul") => `
-		<div style="border-inline-start:3px solid var(--${color}-500);padding:8px 12px;margin-bottom:10px;background:var(--subtle-fg)">
+	// ``first``: what comes before the lines, which are then folded
+	ksa.salary.box = (color, title, lines, list = "ul", first = "") => {
+		const all = `<${list} style="margin:0;padding-inline-start:18px">${lines.map((l) => `<li>${frappe.dom.remove_script_and_style(l)}</li>`).join("")}</${list}>`;
+		return `<div style="border-inline-start:3px solid var(--${color}-500);padding:8px 12px;margin-bottom:10px;background:var(--subtle-fg)">
 			<div style="font-weight:600;margin-bottom:4px">${title}</div>
-			<${list} style="margin:0;padding-inline-start:18px">${lines.map((l) => `<li>${frappe.dom.remove_script_and_style(l)}</li>`).join("")}</${list}>
+			${first ? `${first}<details style="margin-top:8px"><summary class="text-muted small" style="cursor:pointer">${__("Or by hand, step by step")}</summary><div style="margin-top:6px">${all}</div></details>` : all}
 		</div>`;
+	};
 
 	// The names in a submitted document stay as they were saved: a changed one is refused with whatever is saved
 	// after it, such as the signed copy. So what they are called today, on this desk, is only shown.
@@ -54,7 +59,7 @@ frappe.provide("ksa.salary");
 	};
 
 	// money that is typed and never reaches the salary slip, with what to correct
-	function missing_from(salary, structure) {
+	function missing_from(salary, structure, can_correct) {
 		const link = (doctype, x) => `<a href="${frappe.utils.get_form_link(doctype, x.name)}">${esc(x.label)}</a>`;
 		const hrms = (text, ...rest) => __(text, ...rest); // named as on the HRMS screen, so not translated again here
 		return (salary.not_paid || [])
@@ -62,6 +67,7 @@ frappe.provide("ksa.salary");
 				const code = `<code>${esc(x.field)}</code>`;
 				const [tick, formula] = [hrms("Amount based on formula"), hrms("Formula")].map((text) => `<b>${esc(text)}</b>`);
 				const sync = `<b>${hrms("Update Salary Structures")} › ${hrms("Sync {0}", [hrms("Formula")])}</b>`;
+				let before = "";
 				let steps = x.conditions.map((c) =>
 					__("{0} is paid only to whoever meets its condition: {1}", [link("Salary Component", c), `<code>${esc(c.condition)}</code>`])
 				);
@@ -72,16 +78,29 @@ frappe.provide("ksa.salary");
 						__("Press {0}. It changes every salary structure it lists, so check the list first.", [sync]),
 						__("Come back here: the amount shows in the earnings."),
 					];
+					if (can_correct) before = correct_buttons(x);
 				} else if (!steps.length) {
 					const open = link("Salary Structure", { name: structure, label: structure });
 					steps = [__("No component of {0} reads it. Write {1} in the formula of the one that should pay it.", [open, code])];
 				}
-				return ksa.salary.box("red", __("{0} {1} is not in this salary", [esc(x.label), esc(x.amount)]), steps, x.waiting.length ? "ol" : "ul");
+				const title = __("{0} {1} is not in this salary", [esc(x.label), esc(x.amount)]);
+				return ksa.salary.box("red", title, steps, x.waiting.length ? "ol" : "ul", before);
 			})
 			.join("");
 	}
 
-	ksa.salary.show = (wrapper, salary, structure) => {
+	// one click instead of the steps
+	const correct_buttons = (x) => `
+		<div>${__("The component that should pay it is a fixed amount, so what is typed here does not reach it.")}</div>
+		<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${x.waiting
+			.map(
+				(c) => `<button type="button" class="btn btn-primary btn-sm ksa-pay-through" data-field="${esc(x.field)}" data-component="${esc(c.name)}">
+					${__("Pay It Through {0}", [esc(c.label)])}</button>`
+			)
+			.join("")}</div>`;
+
+	// ``frm`` and ``reload``: the form, and what draws this again after a correction
+	ksa.salary.show = (wrapper, salary, structure, { frm, reload } = {}) => {
 		if (!salary) return wrapper.empty();
 		const how = (x) => {
 			if (x.later) return __("Calculated in the salary slip");
@@ -110,7 +129,7 @@ frappe.provide("ksa.salary");
 			</div>`;
 		const unused = salary.not_read.map((x) => `<bdi>${esc(x.label)} (<code>${esc(x.field)}</code>)</bdi>`).join(comma());
 		wrapper.html(
-			missing_from(salary, structure) +
+			missing_from(salary, structure, salary.can_correct && frm && frm.doc.docstatus < 2) +
 				(salary.error
 				? ksa.salary.box("orange", __("The salary can't be calculated"), [esc(salary.error)])
 				: `<div class="text-muted small" style="margin-bottom:8px">${__("A full month without absence or additional salaries. The salary slip calculates the same way.")}</div>
@@ -124,5 +143,86 @@ frappe.provide("ksa.salary");
 					? `<p class="text-muted small" style="margin-top:10px">${__("Not used by this structure: {0}. To pay one, write its field name in the formula of its component.", [unused])}</p>`
 					: "")
 		);
+		wrapper.find(".ksa-pay-through").on("click", (e) => {
+			const { field, component } = e.currentTarget.dataset;
+			const about = salary.not_paid.find((x) => x.field === field);
+			frappe
+				.call({ method: `${CORRECT}.review`, args: { doc: frm.doc, field, component }, type: "POST", btn: $(e.currentTarget) })
+				.then((r) => ask(frm, { field, component, label: about.label, ...r.message }, reload));
+		});
 	};
+
+	// what the correction changes, before anything is changed: the structures, and everybody's net salary
+	function ask(frm, x, reload) {
+		const link = (name) => `<a href="${frappe.utils.get_form_link("Salary Structure", name)}" target="_blank">${esc(name)}</a>`;
+		const own = x.structures[0].name;
+		const line = (s) => {
+			const count = x.people.filter((p) => p.structure === s.name && !p.this).length;
+			const about = [
+				s.name === own ? __("the one on this screen") : __("the same mistake"),
+				s.company !== frm.doc.company && esc(s.company),
+				count ? __("other salaries that change: {0}", [count]) : __("nobody else's salary changes"),
+			];
+			return `<label style="display:flex;gap:8px;align-items:baseline;margin:0 0 6px;font-weight:400">
+				<input type="checkbox" data-structure="${esc(s.name)}" ${s.name === own || s.ticked ? "checked" : ""} ${s.name === own ? "disabled" : ""}>
+				<span>${link(s.name)} <span class="text-muted small">${about.filter(Boolean).join(" · ")}</span></span></label>`;
+		};
+		const row = (p) => `<tr data-structure="${esc(p.structure)}">
+			<td>${esc(p.name)}${p.this ? ` <span class="indicator-pill blue" style="white-space:nowrap">${__("On the screen")}</span>` : ""}</td>
+			<td>${esc(p.typed)}</td><td>${esc(p.before)}</td>
+			<td><b style="color:var(--${p.less ? "red" : "green"}-600)">${esc(p.after)}</b></td></tr>`;
+		const kept = x.kept.map((s) => `${link(s.name)} (${esc(s.why)})`).join(comma());
+		const formula = `<code>${esc(x.formula)}</code>`;
+		const dialog = new frappe.ui.Dialog({
+			title: __("Pay {0} Through {1}", [esc(x.label), esc(x.component)]),
+			size: "large",
+			fields: [{ fieldname: "body", fieldtype: "HTML" }],
+			primary_action_label: __("Correct It"),
+			primary_action() {
+				const structures = ticked().filter((name) => name !== own);
+				dialog.disable_primary_action();
+				frappe
+					.call({ method: `${CORRECT}.correct`, args: { doc: frm.doc, field: x.field, component: x.component_name, structures }, type: "POST", freeze: true })
+					.then(
+						() => {
+							dialog.hide();
+							frappe.show_alert({ message: __("Corrected. The net salary is calculated again."), indicator: "green" }, 7);
+							reload();
+						},
+						() => dialog.enable_primary_action()
+					);
+			},
+			secondary_action_label: __("Cancel"),
+			secondary_action: () => dialog.hide(),
+		});
+		const small = (text) => `<p class="text-muted small" style="margin:8px 0 0">${text}</p>`;
+		const head = (text) => `<div style="font-weight:600;margin:16px 0 8px">${text}</div>`;
+		const wrapper = dialog.fields_dict.body.$wrapper.html(`
+			<p style="margin:0">${__("Now {0} is a fixed amount of {1} for everybody. After this it pays what is typed as {2} for each employee ({3}).", [`<b>${esc(x.component)}</b>`, esc(x.now), `<b>${esc(x.label)}</b>`, formula])}</p>
+			${head(__("Salary Structures That Change"))}
+			${x.structures.map(line).join("")}
+			${kept ? small(__("They stay as they are: {0}.", [kept])) : ""}
+			${head(__("Net Salary of a Full Month"))}
+			<div style="max-height:300px;overflow:auto;border:1px solid var(--border-color);border-radius:8px"><table class="table" style="margin:0">
+				<thead><tr><th>${__("Employee")}</th><th>${esc(x.label)}</th><th>${__("Now")}</th><th>${__("After the Correction")}</th></tr></thead>
+				<tbody>${x.people.map(row).join("")}</tbody></table></div>
+			<div class="ksa-empty"></div>
+			${x.hidden ? small(__("{0} more employees are paid by these structures, and you have no permission to see them.", [x.hidden])) : ""}
+			${small(__("Submitted salary slips stay as they are. A draft slip is calculated again when you save it."))}`);
+		const ticked = () => wrapper.find("input:checked").toArray().map((el) => el.dataset.structure);
+		const follow = () => {
+			const names = ticked();
+			wrapper.find("tr[data-structure]").each((i, el) => $(el).toggle(names.includes(el.dataset.structure)));
+			const empty = x.empty.filter((p) => names.includes(p.structure)).map((p) => esc(p.name));
+			const shown = empty.slice(0, 5).join(comma()) + (empty.length > 5 ? ` +${empty.length - 5}` : "");
+			wrapper.find(".ksa-empty").html(
+				empty.length
+					? small(__("Without {0} in their Salary Structure Assignment, so nothing changes for them: {1}.", [`<b>${esc(x.label)}</b>`, shown]))
+					: ""
+			);
+		};
+		wrapper.on("change", "input", follow);
+		follow();
+		dialog.show();
+	}
 })();

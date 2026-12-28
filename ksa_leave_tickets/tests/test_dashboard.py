@@ -452,7 +452,7 @@ class TestDashboardAndGuide(BaseTestCase):
 		with open(os.path.join(APP_DIR, "locale", "ar.po"), encoding="utf-8") as f:
 			known = set(re.findall(r'^msgid "(.+)"$', f.read(), re.M))
 		known |= {"Approve", "Duplicate", "Email", "Name", "Personal Details", "Submit", "Job Offer"}  # of Frappe, ERPNext and HRMS
-		known |= {"Update Salary Structures", "Create Employee", "Print"}  # buttons of HRMS and Frappe
+		known |= {"Update Salary Structures", "Create Employee", "Print", "Cancel"}  # buttons of HRMS and Frappe
 		known |= {name for name, *_rest in ksa_law.LEAVES}  # HRMS has Sick Leave
 		for doctype in ("Salary Component", "Leave Application", "Salary Slip", "Job Offer", "Employee"):  # screens of HRMS
 			known |= {df.label for df in frappe.get_meta(doctype).fields if df.label}

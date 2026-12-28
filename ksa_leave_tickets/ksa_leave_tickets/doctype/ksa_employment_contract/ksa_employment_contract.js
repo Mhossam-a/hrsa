@@ -215,7 +215,10 @@ const show_amounts = (frm, rows) => ksa.salary.show_amounts(frm, "salary_amounts
 
 function show_salary(frm, salary) {
 	frm.salary_shown = salary;
-	ksa.salary.show(frm.get_field("salary_html").$wrapper, salary, frm.doc.salary_structure);
+	ksa.salary.show(frm.get_field("salary_html").$wrapper, salary, frm.doc.salary_structure, {
+		frm,
+		reload: () => (frm.doc.docstatus === 0 ? preview(frm) : show_result(frm)),
+	});
 }
 
 const preview = frappe.utils.debounce((frm) => {
