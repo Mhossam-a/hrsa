@@ -299,7 +299,8 @@ class TestContractPaper(PaperCase):
 		self.addCleanup(delattr, frappe.local, "request")
 		for path, there in (("/printview", True), ("/api/method/frappe.utils.print_format.download_pdf", False)):
 			set_request(method="GET", path=path)
-			paper = frappe.get_print(CONTRACT, doc.name, "KSA Employment Contract", no_letterhead=1)
+			with patch.object(frappe.db, "commit"):  # Frappe keeps its log of the page, and the data of the tests with it
+				paper = frappe.get_print(CONTRACT, doc.name, "KSA Employment Contract", no_letterhead=1)
 			for part in (f'content:"عقد رقم {doc.name}"', 'content:"صفحة " counter(page) " من " counter(pages) ""', 'content:"توقيع الطرف الأول'):
 				self.assertEqual(part in paper, there, (path, part))
 			# the line at the end has no numbers in a browser: Frappe shows this class in a PDF only
