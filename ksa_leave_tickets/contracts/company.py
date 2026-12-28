@@ -29,8 +29,9 @@ def row_of(settings, name):
 
 
 def can_fill() -> bool:
-	settings = frappe.get_cached_doc(SETTINGS)
-	return bool(settings.has_permission("write") and settings.has_permlevel_access_to("contract_companies", permission_type="write"))
+	# not ``settings.has_permission``: that one shows whoever has no access a message about it
+	allowed = frappe.has_permission(SETTINGS, "write")
+	return bool(allowed and frappe.get_cached_doc(SETTINGS).has_permlevel_access_to("contract_companies", permission_type="write"))
 
 
 def fill(name, values):

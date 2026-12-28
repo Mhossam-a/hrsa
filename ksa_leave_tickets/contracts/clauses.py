@@ -360,8 +360,9 @@ def leave(f):
 
 def wage_lines(w) -> list:
 	"""The wage as the unified form lists it. The job offer prints the same table."""
-	if not w.total:
-		return []
+	if not w.total:  # dots, for whoever writes it by hand
+		empty = (("الأجر الأساسي", "Basic Wage"), ("بدل السكن", "Housing Allowance"), ("بدل النقل", "Transportation Allowance"), ("إجمالي الأجر", "Total Wage"))
+		return [para(ar, en) for ar, en in empty]
 	detail = lambda n: "، ".join(f"{x[n]} {x[2]}" for x in w.others)  # noqa: E731
 	return [
 		para("الأجر الأساسي", "Basic Wage", amount=money(w.basic)),

@@ -337,6 +337,8 @@ bench --site <site> uninstall-app eosb_provision
 | 44 | الدليل كان بيقول إن زيادة نص الشهر بتتصرف على الشهر كله، والصح إن الشهر بالراتب القديم. وتغيير هيكل الراتب في نص الشهر بيوقف القسيمة | نفس السبب | الشرح والتنبيه اتصلحوا، وتغيير الهيكل في نص الشهر بيترفض في العقد. والإلغاء مابقاش بيترفض بسبب قسيمة اتصرفت بالراتب القديم |
 | 45 | تعديل بداية عقد محفوظ (Draft) كان بيغيّر «التطبيق من تاريخ» لوحده | الشاشة بتنسى اختيارك بعد إعادة الفتح | التاريخ بيفضل زي ما هو طول ما هو جوه العقد |
 | 46 | نوع إجازة مدفوع 75% (Is Partially Paid Leave) بيخصم أكتر من اللازم لو المرتبات محسوبة على الحضور: 10 أيام من راتب 9,000 طلعوا 6,750 بدل 8,250 | خطأ في HRMS 15. اتصلّح في 16 | المرضي عندنا نوع واحد مدفوع، والأجر بنحسبه إحنا في القسيمة بأي طريقة. والدليل بينبّه على النوع المدفوع جزئياً (اتلقت بقسايم راتب فعلية) |
+| 47 | مكتب بالعربي بقى بيعرض أسماء الدول بالإنجليزي لكل الناس | Frappe 15 بيحضّر نصوص اللغة مرة واحدة للكل، وأسماء الدول فيها بلغة أول واحد طلبها. فأي نص عربي اتطلب من مكتب إنجليزي كان بيقلبها | كل نص بلغة تانية (الورق المطبوع، وأسماء الإجازات، والتنبيه لحد لغته مختلفة) بيعدّي على `language.py`، وأسماء الدول على الورق بتيجي من كود الدولة (باختبار آلي) |
+| 48 | العربي في ملف الـ PDF بخط تاني، أو مربعات فاضية | أغلب السيرفرات مافيهاش خط عربي، و Frappe 15 بيعدّل سطر الخط وهو بيعمل الـ PDF، فالمتصفح بيتجاهله | الخط جوه الصفحة نفسها، ومكتوب بطريقة Frappe مابيعدّلهاش |
 
 ### اللي اتأكدنا منه واللي لأ
 
@@ -616,6 +618,8 @@ The same list as the Arabic table above:
 44. The guide said that a raise inside a month is paid for the whole month, while HRMS pays that month with the old salary; and another salary structure inside a month stops the slip. The text and the note are corrected, the contract refuses the second case, and a slip paid on the old salary no longer blocks a cancellation.
 45. Changing the start of a saved draft also changed its Apply From. The date now stays while it is inside the contract.
 46. HRMS 15 takes too much for a partially paid leave type when payroll is based on attendance: 10 days at 75% of a 9,000 salary came out as 6,750 instead of 8,250 (it is fixed in 16). Sick leave here is one normal, paid type, and this app works out the pay on the slip in both ways of payroll. The guide warns about the partially paid type. Found with real salary slips.
+47. An Arabic desk showed the names of the countries in English, for everybody: Frappe 15 prepares the texts of a language once, with the countries in the language of whoever asked first, so an Arabic text asked for from an English desk turned them all. Every text in another language (the printed papers, the names of the leaves, an alert to somebody else) now goes through `language.py`, and the countries on the paper come from their codes. Covered by a test.
+48. The Arabic of a PDF came out in another font, or as empty squares: most servers have no Arabic font, and Frappe 15 edits the line of the font while it makes the PDF, so the browser drops it. The font is now inside the page itself, written in a way Frappe leaves alone.
 
 ### Verified / not verified
 

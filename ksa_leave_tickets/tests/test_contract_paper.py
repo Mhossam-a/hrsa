@@ -103,7 +103,8 @@ def company_details(**values):
 
 def printed(doc, name=PAPER):
 	"""The paper as its reader sees it: no styles, and what is bold or a number stays inside its line."""
-	page = frappe.get_print(doc.doctype, doc.name, name)  # not of ``doc``: Frappe saves no document it has printed
+	# not ``doc=doc``: Frappe saves no document it has printed. A letter head stands in place of the company's name
+	page = frappe.get_print(doc.doctype, doc.name, name, no_letterhead=1)
 	page = page[page.index('<div class="ksa-paper') :]
 	text = re.sub(r"<(style|script)\b.*?</\1>", " ", page, flags=re.S)
 	text = re.sub(r"</?(?:b|span)\b[^>]*>", "", text)
@@ -310,6 +311,15 @@ class TestContractPaper(PaperCase):
 		for part in ("6,750.00", "ومدتها (21) يوماً", "إلى القاهرة", "(2) (الجمعة والسبت)"):
 			self.assertIn(part, text)
 
+	def test_a_contract_without_a_salary_leaves_room_for_it(self):
+		doc = make_contract(make_employee("2024-01-01").name, submit=False)
+		wage = next(x for s in document.ksa_contract(doc).sections for x in s.lines if x.table == "wage")
+		self.assertEqual([(x.en, x.amount) for x in wage.parts], [(name, None) for name in ("Basic Wage", "Housing Allowance", "Transportation Allowance", "Total Wage")])
+		self.assertIn((CONTRACT, "salary_structure"), fields(document.state(doc)["missing"]))
+		text = printed(doc)
+		self.assertNotIn("None", text)
+		self.assertIn("إجمالي الأجر ....................", text.replace("4.1.1.9 ", ""))
+
 	# ------------------------------------------------------------------------- the box
 
 	def test_the_box_finds_what_is_missing_and_writes_it_in_its_place(self):
@@ -354,8 +364,10 @@ class TestContractPaper(PaperCase):
 			frappe.get_doc({"doctype": "User", "email": user, "first_name": "Prints", "send_welcome_email": 0, "roles": [{"role": "HR User"}]}).insert()
 		doc = self.full()
 		frappe.set_user(user)
+		frappe.clear_messages()
 		values = screen.print_state(doc.as_dict())["can_fill"]
 		self.assertEqual((values["KSA Company Details"], values["Employee"]), (False, True))
+		self.assertEqual(frappe.get_message_log(), [])  # nobody is told of a screen they didn't open
 		self.assertRaises(frappe.PermissionError, screen.fill_in, doc.as_dict(), {"KSA Company Details": {"city": "مكة"}})
 		self.assertIn("6,750.00", printed(doc))  # and prints
 		frappe.set_user("Guest")

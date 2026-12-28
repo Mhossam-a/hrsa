@@ -58,7 +58,7 @@ wkhtmltopdf then leaves an empty space under a paragraph that moved to the next 
 <div class="inner"><table class="data"><tbody>
 	{% for r in x.parts %}<tr{% if r.strong %} class="strong"{% endif %}>
 		<td class="l" style="width: {{ 62 if arabic_only else 38 }}%">{% if numbers %}<span class="no" dir="ltr">{{ r.no_ar }}</span> {% endif %}{{ r.ar }}{% if r.more_ar %}<br><span class="more">{{ r.more_ar | e }}</span>{% endif %}</td>
-		<td class="v" dir="ltr">{{ r.amount }}</td>
+		<td class="v" dir="ltr">{{ r.amount or dots(20) }}</td>
 		{% if not arabic_only %}<td class="l en" style="width: 42%">{% if numbers %}<span class="no">{{ r.no_en }}</span> {% endif %}{{ r.en }}{% if r.more_en %}<br><span class="more">{{ r.more_en | e }}</span>{% endif %}</td>{% endif %}
 	</tr>{% endfor %}
 </tbody></table></div>

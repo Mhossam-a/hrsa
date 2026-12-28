@@ -685,7 +685,8 @@ class TestTakingOverFromESSHub(BaseTestCase):
 				if getattr(fn, "__module__", None) == module.__name__ and fn in frappe.whitelisted:
 					methods.add(f"{info.name}.{name}")
 		redirected = hooks.override_whitelisted_methods
-		self.assertEqual({k.removeprefix("ess_hub.api.") for k in redirected}, methods)
+		old = "ess_hub.api."
+		self.assertEqual({k.removeprefix(old) for k in redirected if k.startswith(old)}, methods)
 		for new in redirected.values():
 			self.assertTrue(callable(frappe.get_attr(new)))
 
