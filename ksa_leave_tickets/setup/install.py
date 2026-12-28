@@ -520,7 +520,9 @@ def after_install():
 
 
 def after_migrate():
+	new_in_offers = offers_setup.columns_to_come()
 	create_custom_fields(get_custom_fields(), ignore_validate=True, update=True)
+	offers_setup.nobody_offered(new_in_offers)
 	frappe.clear_cache(doctype="Employee")
 	place_workspace()
 	eosb_setup.after_migrate()

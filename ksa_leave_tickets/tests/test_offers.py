@@ -43,6 +43,7 @@ JOINS = getdate(add_months(get_first_day(today()), 1))
 OFFERED_ON = getdate(add_days(JOINS, -20))
 PAPER, ARABIC = "KSA Job Offer", "KSA Job Offer Arabic"
 SAUDI = {"ksa_nationality": "Saudi Arabia", "ksa_id_number": "1012345672"}
+DOT = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="  # a picture of one dot
 
 
 def ours(name):
@@ -235,6 +236,23 @@ class TestJobOffer(PaperCase):
 		self.assertTrue("Additional Terms" in text and "راتب إضافي" in text and "يلتزم المرشح بالسرية." in text)
 		self.assertNotIn("Additional Terms", printed(make_offer(terms="<p> </p>"), PAPER))
 
+	def test_the_signature_shows_to_whoever_has_the_link(self):
+		"""The email brings a link too, and the candidate has no login to open a private picture with."""
+		offer = make_offer()
+		picture = frappe.get_doc(
+			{
+				"doctype": "File", "file_name": f"_ksa {offer.name}.png", "content": DOT, "decode": True, "is_private": 1,
+				"attached_to_doctype": OFFER, "attached_to_name": offer.name,
+			}
+		).insert()
+		offer.signature = f"{picture.file_url}?fid={picture.name}"
+		self.assertEqual(document.facts(offer).signature, f"data:image/png;base64,{DOT}")
+		# the file of another document stays a link, and opening it asks for permission
+		picture.db_set("attached_to_name", "another")
+		self.assertEqual(document.signature_of(offer), offer.signature)
+		offer.signature = None
+		self.assertIsNone(document.signature_of(offer))
+
 	def offer_term(self, name="_KSA Bonus"):
 		if not frappe.db.exists("Offer Term", name):
 			frappe.get_doc({"doctype": "Offer Term", "offer_term": name}).insert()
@@ -303,6 +321,32 @@ class TestJobOffer(PaperCase):
 
 		seen = api.screen(offer.as_dict())
 		self.assertEqual((seen["employee"], seen["contract"]), (emp.name, contract.name))
+
+	def test_an_offer_made_before_the_app_says_only_what_was_offered(self):
+		"""A new column brings its default to every row, and nobody offered 12 months or a probation of 90 days"""
+		self.assertEqual(setup.columns_to_come(), [])
+		offer = make_offer()
+		emp = accept(offer)
+		new = [f["fieldname"] for f in fields.job_offer_fields() if f.get("default")]
+		self.assertTrue({"ksa_contract_type", "ksa_contract_months"} <= set(new))
+		setup.nobody_offered(new)
+		if not ours("probation_period_days"):  # HRMS 16 fills its own
+			frappe.db.set_value(OFFER, offer.name, "probation_period_days", 0)
+		offer.reload()
+		self.assertFalse(offer.ksa_contract_type or offer.ksa_contract_months)
+		text = printed(offer, PAPER)
+		for words in ("Fixed-term", "one year", "Open-ended", "Probation"):
+			self.assertNotIn(words, text)
+		self.assertIn((OFFER, "ksa_contract_type"), names_of(document.state(offer)["missing"]))
+		# the contract starts as it does without an offer, and is not compared with what the offer doesn't say
+		with patch.object(contract_screen, "offer_of", return_value=None):
+			usual = contract_screen.prefill(emp.name)
+		values = contract_screen.prefill(emp.name)
+		for field in ("contract_type", "probation_days", "end_date"):
+			self.assertEqual(values.get(field), usual.get(field), field)
+		values.pop("__keep_today")
+		contract = frappe.get_doc({"doctype": CONTRACT, "employee": emp.name, **values, "contract_type": OPEN, "end_date": None, "probation_days": 60}).insert()
+		self.assertEqual(document.differences(contract), [])
 
 	def test_only_an_accepted_offer_counts(self):
 		offer = make_offer(submit=True)

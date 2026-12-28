@@ -3,6 +3,9 @@
 An offer says the same things as the contract that follows it. ``as_contract`` puts it in the contract's
 words, and the wage, the leave and the hours are worked out in one place (``contracts.document``)."""
 
+from base64 import b64encode
+from mimetypes import guess_type
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -85,6 +88,11 @@ def as_contract(offer):
 	)
 
 
+def agreed_on_terms(offer) -> bool:
+	"""The offers made before the app have no contract type, and their empty probation doesn't mean none."""
+	return bool(offer.get("ksa_contract_type"))
+
+
 def end_of(start, months):
 	return getdate(add_days(add_months(start, months), -1)) if cint(months) else None
 
@@ -133,6 +141,7 @@ def facts(offer):
 		boss=sides(*boss) if boss else (None, None),
 		city=c.work_city,
 		start=day(offer.get("date_of_joining")),
+		agreed=agreed_on_terms(offer),
 		fixed=c.contract_type == FIXED,
 		length=length(c.start_date, c.end_date) if c.end_date else None,
 		probation=c.probation_days,
@@ -146,8 +155,25 @@ def facts(offer):
 		benefits=others_of(c),
 		offered=[(*both(r.offer_term), r.value) for r in offer.get("offer_terms") or [] if r.value],
 		terms=terms_of(offer.get("terms")),
-		signature=offer.get("signature"),
+		signature=signature_of(offer),
 	)
+
+
+def signature_of(offer) -> str | None:
+	"""The picture of HRMS 16 itself, not its link: a candidate who opens the offer from the email can't
+	open a private file."""
+	link = offer.get("signature") or ""
+	path = link.partition("?")[0]
+	kind = guess_type(path)[0] or ""
+	mine = {"file_url": path, "attached_to_doctype": OFFER, "attached_to_name": offer.name}
+	file = path.startswith("/private/") and kind.startswith("image/") and frappe.db.get_value("File", mine)
+	if not file:
+		return link or None
+	try:
+		content = frappe.get_doc("File", file).get_content()
+	except (OSError, frappe.ValidationError):  # the file is gone
+		return link
+	return f"data:{kind};base64,{b64encode(content if isinstance(content, bytes) else content.encode()).decode()}"
 
 
 def terms_of(html):
@@ -263,7 +289,9 @@ def to_contract(offer, values, emp):
 	"""``values``: a first contract as it starts for this employee. What was agreed in the offer goes over
 	what the system only suggests, and not over what somebody has decided on the employee since then."""
 	c = as_contract(offer)
-	values.update(job_offer=offer.name, contract_type=c.contract_type, probation_days=c.probation_days)
+	values.update(job_offer=offer.name)
+	if agreed_on_terms(offer):
+		values.update(contract_type=c.contract_type, probation_days=c.probation_days)
 	values["notice_days"] = values.get("notice_days") or c.notice_days
 	if c.contract_type == OPEN:
 		values["end_date"] = None
@@ -286,12 +314,14 @@ def to_contract(offer, values, emp):
 
 def differences(contract) -> list:
 	"""What the contract says otherwise than the accepted offer it started from, as the form names it."""
-	c = as_contract(frappe.get_doc(OFFER, contract.job_offer))
+	offer = frappe.get_doc(OFFER, contract.job_offer)
+	c = as_contract(offer)
+	agreed = agreed_on_terms(offer)
 	label = lambda field: _(contract.meta.get_label(field), context=contract.doctype)  # noqa: E731
 	amounts = lambda x: {"base": flt(x.base, 2), "variable": flt(x.variable, 2), **{f: flt(v, 2) for f, v in now.amounts_in(x, None).items()}}  # noqa: E731
 	tickets = lambda x: (x.tickets_for or NO_TICKETS, x.ticket_policy or None)  # noqa: E731
 	out = []
-	if c.contract_type != contract.contract_type:
+	if agreed and c.contract_type != contract.contract_type:
 		out.append(label("contract_type"))
 	elif c.end_date and contract.start_date and contract.end_date:
 		if months_between(c.start_date, c.end_date) != months_between(contract.start_date, contract.end_date):
@@ -299,7 +329,7 @@ def differences(contract) -> list:
 	if c.salary_structure and (c.salary_structure != contract.salary_structure or amounts(c) != amounts(contract)):
 		out.append(_("Salary"))
 	for field in ("probation_days", "leave_category", "daily_hours"):
-		if (c[field] or None) != (contract.get(field) or None) and (c[field] or field == "probation_days"):
+		if (c[field] or None) != (contract.get(field) or None) and (c[field] or (agreed and field == "probation_days")):
 			out.append(label(field))
 	if tickets(c) != tickets(contract):
 		out.append(label("tickets_for"))

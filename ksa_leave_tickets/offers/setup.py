@@ -1,11 +1,12 @@
-"""After each migrate: the custom fields HRMS has taken over go away, and the offers of the company are
-printed on the paper of this app, unless somebody chose another one."""
+"""After each migrate: the custom fields HRMS has taken over go away, the offers made before the app say
+nothing about its fields, and the offers of the company are printed on the paper of this app, unless
+somebody chose another one."""
 
 import frappe
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
 from ksa_leave_tickets.offers import MODULE, OFFER
-from ksa_leave_tickets.offers.fields import drop_standard_ones
+from ksa_leave_tickets.offers.fields import drop_standard_ones, job_offer_fields
 
 FORMAT = "KSA Job Offer"
 
@@ -15,6 +16,19 @@ def after_migrate():
 		return
 	drop_standard_ones()
 	print_ours()
+
+
+def columns_to_come() -> list:
+	"""The fields with a default that the database does not have yet; ``nobody_offered`` follows them."""
+	return [f["fieldname"] for f in job_offer_fields() if f.get("default") and not frappe.db.has_column(OFFER, f["fieldname"])]
+
+
+def nobody_offered(columns):
+	"""The database writes the default of a new column in every row, so each older offer would say a
+	fixed term of 12 months with a probation of 90 days."""
+	offer = frappe.qb.DocType(OFFER)
+	for name in columns:
+		frappe.qb.update(offer).set(offer[name], None if name == "ksa_contract_type" else 0).run()
 
 
 def print_ours():

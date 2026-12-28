@@ -296,7 +296,7 @@ class TestContractPaper(PaperCase):
 		"""The Print button prints from the browser, where Frappe gives no page numbers"""
 		doc = self.full(submit=True)
 		self.assertFalse(getattr(frappe.local, "request", None))
-		self.addCleanup(frappe.local.__delattr__, "request")
+		self.addCleanup(delattr, frappe.local, "request")
 		for path, there in (("/printview", True), ("/api/method/frappe.utils.print_format.download_pdf", False)):
 			set_request(method="GET", path=path)
 			paper = frappe.get_print(CONTRACT, doc.name, "KSA Employment Contract", no_letterhead=1)

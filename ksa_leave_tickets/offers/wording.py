@@ -66,6 +66,8 @@ def position(f):
 	if w.rest:
 		hours = (f"{w.days} {few_or_many(w.days, 'أيام', 'يوماً')} أسبوعياً، {hours[0]}", f"{w.days} days a week, {hours[1]}")
 	probation = (f"{f.probation} يوماً", f"{f.probation} days") if f.probation else ("لا توجد", "None")
+	if not f.agreed:
+		kind, probation = (None, None), probation if f.probation else (None, None)
 	# Article 75: a fixed-term contract ends with its term
 	notice = (f"{f.notice_employee} يوماً منكم، و{f.notice_company} من المنشأة", f"{f.notice_employee} days by you, {f.notice_company} by the company")
 	return section(
@@ -77,7 +79,7 @@ def position(f):
 			row("المدير المباشر", "Reports To", *f.boss),
 			row("مقر العمل", "Work Location", f.city or f.company.city, fix=(OFFER, "ksa_work_city")),
 			row("تاريخ مباشرة العمل", "Starting Date", f.start, fix=(OFFER, "date_of_joining")),
-			row("نوع العقد ومدته", "Contract Type and Length", *kind),
+			row("نوع العقد ومدته", "Contract Type and Length", *kind, fix=(OFFER, "ksa_contract_type")),
 			row("مدة التجربة", "Probation", *probation),
 			None if f.fixed else row("مدة الإشعار", "Notice Period", *notice),
 			row("أيام العمل وساعاته", "Working Days and Hours", *hours),

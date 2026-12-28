@@ -1397,6 +1397,15 @@ DEMOS = {
 						field("employee", "Employee", KHALED),
 						field("structure", "Salary Structure", ("راتب شهري", "Monthly Pay")),
 						note("full", ("لا ينقص العقد المطبوع شيء.", "Nothing is missing on the printed contract."), "green"),
+						field("copy", "Signed Copy"),
+						field("qiwa", "Contract Number"),
+					],
+				},
+				"after": {
+					"title": "KSA Employment Contract",
+					"blocks": [
+						field("employee", "Employee", KHALED),
+						field("structure", "Salary Structure", ("راتب شهري", "Monthly Pay")),
 						note("signed", ("النسخة الموقعة مرفقة، لذلك يبقى المطبوع كما وُقّع.", "The signed copy is attached, so what is printed on it stays as it was signed."), "green"),
 						field("copy", "Signed Copy"),
 						field("qiwa", "Contract Number"),
@@ -1486,7 +1495,7 @@ DEMOS = {
 						"من ساعتها اللي اتطبع مش بيتغير، فاللي على النظام هو اللي اتوقّع عليه. عايز تغيّر شرط بعدها؟ **Change Terms** بيعمل ملحق يتوقّع لوحده.",
 						"From then on what was printed can't change, so the system holds what was signed. To change a term later, **Change Terms** makes an amendment that is signed by itself.",
 					),
-					screen="ready", at="copy", put={"copy": ("عقد خالد موقّع.pdf", "Khaled signed.pdf")}, hide=["full"], show=["signed"],
+					screen="after", at="copy", put={"copy": ("عقد خالد موقّع.pdf", "Khaled signed.pdf")}, show=["signed"],
 				),
 				step(
 					"وثّق العقد على قوى، واكتب رقمه في **Contract Number**.",
