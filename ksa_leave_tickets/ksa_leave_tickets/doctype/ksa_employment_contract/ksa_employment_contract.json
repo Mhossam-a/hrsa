@@ -3,6 +3,7 @@
  "allow_import": 1,
  "autoname": "KCON-.YYYY.-.#####",
  "creation": "2026-12-22 20:00:00.000000",
+ "default_print_format": "KSA Employment Contract",
  "description": "One screen for an employee's terms: contract dates, salary, annual leave, sick leave and the other leaves, tickets for the family, shift and holidays. Submitting creates the HRMS records; cancelling undoes them.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -15,6 +16,7 @@
   "column_break_1",
   "contract_action",
   "previous_contract",
+  "job_offer",
   "date_of_joining",
   "status",
   "identity_section",
@@ -26,6 +28,8 @@
   "contract_type",
   "start_date",
   "end_date",
+  "renews",
+  "renewal_notice_days",
   "effective_from",
   "column_break_2",
   "probation_days",
@@ -67,14 +71,25 @@
   "shift_location",
   "column_break_9",
   "holiday_list",
+  "daily_hours",
   "result_section",
   "result_html",
   "changes",
   "waiting_from",
-  "more_section",
-  "contract_number",
+  "print_section",
+  "print_html",
+  "print_fields_section",
+  "work_city",
+  "signing_date",
+  "column_break_13",
+  "other_benefits",
+  "terms_section",
+  "extra_terms",
+  "signed_section",
   "signed_copy",
   "column_break_10",
+  "contract_number",
+  "more_section",
   "notes",
   "end_alert_on",
   "probation_alert_on",
@@ -144,6 +159,15 @@
    "label": "Previous Contract",
    "options": "KSA Employment Contract",
    "read_only": 1
+  },
+  {
+   "fieldname": "job_offer",
+   "fieldtype": "Link",
+   "label": "Job Offer",
+   "options": "Job Offer",
+   "read_only": 1,
+   "depends_on": "job_offer",
+   "description": "The accepted offer this contract started from."
   },
   {
    "fetch_from": "employee.date_of_joining",
@@ -226,6 +250,21 @@
    "label": "To",
    "mandatory_depends_on": "eval:doc.contract_type == 'Fixed Term'",
    "search_index": 1
+  },
+  {
+   "fieldname": "renews",
+   "fieldtype": "Check",
+   "label": "Renews by Itself",
+   "depends_on": "eval:doc.contract_type == 'Fixed Term'",
+   "description": "For the same period again, unless one side refuses in time. HR gets a reminder before the last day."
+  },
+  {
+   "fieldname": "renewal_notice_days",
+   "fieldtype": "Int",
+   "label": "Notice Before It Renews (Days)",
+   "depends_on": "eval:doc.contract_type == 'Fixed Term' && doc.renews",
+   "non_negative": 1,
+   "description": "How long before the end each side can still refuse the renewal, in writing."
   },
   {
    "description": "Salary, leave, shift and holidays start on this date. For a new employee it is the first day of the contract.",
@@ -473,6 +512,16 @@
    "options": "Holiday List"
   },
   {
+   "fieldname": "daily_hours",
+   "fieldtype": "Float",
+   "label": "Working Hours per Day",
+   "precision": "1",
+   "non_negative": 1,
+   "allow_on_submit": 1,
+   "read_only_depends_on": "eval:doc.signed_copy",
+   "description": "Empty: the Standard Working Hours of HR Settings."
+  },
+  {
    "fieldname": "result_section",
    "fieldtype": "Section Break",
    "label": "What This Contract Changes"
@@ -502,29 +551,92 @@
    "read_only": 1
   },
   {
-   "collapsible": 1,
-   "fieldname": "more_section",
+   "fieldname": "print_section",
    "fieldtype": "Section Break",
-   "label": "Contract Copy and Notes"
+   "label": "Printed Contract"
   },
   {
-   "allow_on_submit": 1,
-   "description": "The number of the documented contract, if any.",
-   "fieldname": "contract_number",
+   "fieldname": "print_html",
+   "fieldtype": "HTML",
+   "label": "Before Printing"
+  },
+  {
+   "fieldname": "print_fields_section",
+   "fieldtype": "Section Break",
+   "hide_border": 1
+  },
+  {
+   "fieldname": "work_city",
    "fieldtype": "Data",
-   "label": "Contract Number",
-   "no_copy": 1
+   "label": "City of Work",
+   "allow_on_submit": 1,
+   "read_only_depends_on": "eval:doc.signed_copy",
+   "description": "Empty: the city of the company in KSA HR Settings."
+  },
+  {
+   "fieldname": "signing_date",
+   "fieldtype": "Date",
+   "label": "Signing Date",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "read_only_depends_on": "eval:doc.signed_copy",
+   "description": "Empty: a line to write it by hand."
+  },
+  {
+   "fieldname": "column_break_13",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "other_benefits",
+   "fieldtype": "Small Text",
+   "label": "Other Benefits",
+   "allow_on_submit": 1,
+   "read_only_depends_on": "eval:doc.signed_copy",
+   "description": "A car, housing, a phone... one in each line. The travel tickets print by themselves. In two languages: Arabic | English"
+  },
+  {
+   "fieldname": "terms_section",
+   "fieldtype": "Section Break",
+   "hide_border": 1
+  },
+  {
+   "fieldname": "extra_terms",
+   "fieldtype": "Table",
+   "label": "Additional Terms",
+   "options": "KSA Contract Term",
+   "allow_on_submit": 1,
+   "read_only_depends_on": "eval:doc.signed_copy"
+  },
+  {
+   "fieldname": "signed_section",
+   "fieldtype": "Section Break",
+   "hide_border": 1
   },
   {
    "allow_on_submit": 1,
    "fieldname": "signed_copy",
    "fieldtype": "Attach",
    "label": "Signed Copy",
-   "no_copy": 1
+   "no_copy": 1,
+   "description": "After both sign: scan it and attach it here. What is printed can't change after that."
   },
   {
    "fieldname": "column_break_10",
    "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Of the contract documented on Qiwa. It is printed too.",
+   "fieldname": "contract_number",
+   "fieldtype": "Data",
+   "label": "Contract Number",
+   "no_copy": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "more_section",
+   "fieldtype": "Section Break",
+   "label": "Notes"
   },
   {
    "allow_on_submit": 1,
@@ -572,7 +684,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-27 22:00:00.000000",
+ "modified": "2026-12-28 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Employment Contract",

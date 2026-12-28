@@ -1,0 +1,167 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 09:00:00.000000",
+ "description": "What the printed contract and the job offer say about a company, and who signs for it.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "name_ar",
+  "name_en",
+  "establishment_type",
+  "column_break_1",
+  "unified_number",
+  "hrsd_number",
+  "contact_section",
+  "city",
+  "national_address",
+  "column_break_2",
+  "phone",
+  "mobile",
+  "email",
+  "signatory_section",
+  "signatory_name",
+  "signatory_id",
+  "column_break_3",
+  "signatory_capacity",
+  "signatory_document"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "name_ar",
+   "fieldtype": "Data",
+   "label": "Name in Arabic",
+   "description": "As in the commercial register. Empty: the name of the Company."
+  },
+  {
+   "fieldname": "name_en",
+   "fieldtype": "Data",
+   "label": "Name in English"
+  },
+  {
+   "fieldname": "establishment_type",
+   "fieldtype": "Select",
+   "label": "Establishment Type",
+   "options": "\nLimited Liability Company\nJoint Stock Company\nSimplified Joint Stock Company\nGeneral Partnership\nLimited Partnership\nProfessional Company\nSole Proprietorship\nBranch of a Foreign Company\nNon-Profit Organization"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "unified_number",
+   "fieldtype": "Data",
+   "label": "Unified National Number",
+   "in_list_view": 1,
+   "columns": 2,
+   "length": 20,
+   "description": "10 digits that start with 7."
+  },
+  {
+   "fieldname": "hrsd_number",
+   "fieldtype": "Data",
+   "label": "Number at the Ministry of Human Resources",
+   "length": 30,
+   "description": "The number of the file of the establishment at the ministry."
+  },
+  {
+   "fieldname": "contact_section",
+   "fieldtype": "Section Break",
+   "label": "Address and Contact"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "national_address",
+   "fieldtype": "Data",
+   "label": "Short National Address",
+   "length": 20,
+   "description": "4 letters and 4 digits, for example RRRD2929."
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone Number",
+   "options": "Phone",
+   "description": "Empty: the phone of the Company."
+  },
+  {
+   "fieldname": "mobile",
+   "fieldtype": "Data",
+   "label": "Mobile Number",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email",
+   "description": "Empty: the email of the Company."
+  },
+  {
+   "fieldname": "signatory_section",
+   "fieldtype": "Section Break",
+   "label": "Who Signs the Contracts"
+  },
+  {
+   "fieldname": "signatory_name",
+   "fieldtype": "Data",
+   "label": "Signatory Name",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "signatory_id",
+   "fieldtype": "Data",
+   "label": "Signatory ID Number",
+   "length": 20
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "signatory_capacity",
+   "fieldtype": "Data",
+   "label": "Signatory Position",
+   "description": "For example: general manager, HR manager."
+  },
+  {
+   "fieldname": "signatory_document",
+   "fieldtype": "Data",
+   "label": "Document of the Position",
+   "description": "The commercial register or the authorization that allows this person to sign. It can be empty."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-28 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "KSA Leave Tickets",
+ "name": "KSA Company Details",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

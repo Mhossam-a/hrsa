@@ -2,7 +2,7 @@
 
 **In short**
 
-1. Choose the **Nationality Group** of each employee. With an ID number it is filled for you: 1 is Saudi and 2 is a resident.
+1. Enter the **Nationality** of each employee, and the **Nationality Group** is filled for you. The ID number fills it too: 1 is Saudi and 2 is a resident.
 2. In the settings, **Insurance and Residency** tab, choose the components GOSI is calculated on in **Components GOSI Is Calculated On**. You can choose as many as you need, and normally they are basic and housing. **Find Them for Me** looks for them.
 3. Every month open **KSA Social Insurance**: the share of each employee, the share of the company, the total, and the last day to pay.
 4. **Entry for the Employer Share** makes a draft entry for the company's share, and the accountant checks and submits it.

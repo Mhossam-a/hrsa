@@ -207,7 +207,7 @@ class MyPage {
 		}
 		body += `<div class="mp-lines mp-num">${line(__("From"), day(c.start))}${line(__("To"), day(c.end))}
 			${line(__("Probation Ends"), day(c.probation_end))}${line(__("Notice"), c.notice_days ? days(c.notice_days) : "")}
-			${line(__("Renewed Until"), c.renewed_until ? (/^\d{4}-/.test(c.renewed_until) ? day(c.renewed_until) : esc(c.renewed_until)) : "")}</div>`;
+			${line(__("Renews by Itself"), c.renews && !c.renewed_until ? __("Yes") : "")}${line(__("Renewed Until"), c.renewed_until ? (/^\d{4}-/.test(c.renewed_until) ? day(c.renewed_until) : esc(c.renewed_until)) : "")}</div>`;
 		return this.card("contract", "scroll-text", __("My Contract"), body);
 	}
 

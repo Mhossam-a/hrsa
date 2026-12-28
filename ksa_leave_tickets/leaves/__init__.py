@@ -14,6 +14,7 @@ from dataclasses import dataclass
 import frappe
 
 from ksa_leave_tickets import ksa_law
+from ksa_leave_tickets.language import translated
 
 SETTINGS = "KSA HR Settings"
 APPLICATION = "Leave Application"
@@ -57,6 +58,6 @@ def gender_of(employee) -> str | None:
 	"""Male or Female, also on a site that was set up in Arabic (the genders are records there)."""
 	name = (frappe.db.get_value("Employee", employee, "gender") or "").strip()
 	for gender in (ksa_law.MEN, ksa_law.WOMEN):
-		if name and name in (gender, frappe._(gender, lang="ar"), {"Male": "ذكر", "Female": "أنثى"}[gender]):
+		if name and name in (gender, translated(gender, "ar"), {"Male": "ذكر", "Female": "أنثى"}[gender]):
 			return gender
 	return None

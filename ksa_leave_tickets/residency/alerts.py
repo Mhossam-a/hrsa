@@ -11,6 +11,7 @@ from frappe.utils import add_days, cint, getdate, today
 
 from ksa_leave_tickets import mail
 from ksa_leave_tickets.contracts.daily import hr_managers
+from ksa_leave_tickets.language import speaking
 from ksa_leave_tickets.residency.documents import TOLD, collect, followed
 
 SETTINGS = "KSA HR Settings"
@@ -89,9 +90,7 @@ def send():
 
 
 def tell(user, rows, by_email):
-	before = frappe.local.lang
-	frappe.local.lang = frappe.db.get_value("User", user, "language") or before
-	try:
+	with speaking(frappe.db.get_value("User", user, "language") or frappe.local.lang):
 		subject = _("{0} documents ended or end soon").format(len(rows))
 		if len(rows) > ONE_BY_ONE:
 			log(user, subject, link=f"/app/query-report/{REPORT}")
@@ -100,8 +99,6 @@ def tell(user, rows, by_email):
 				log(user, text(r), employee=r.employee)
 		if by_email:
 			email(user, subject if len(rows) > 1 else text(rows[0]), rows)
-	finally:
-		frappe.local.lang = before
 
 
 def log(user, subject, employee=None, link=None):

@@ -216,6 +216,7 @@ def d(text):
 BASIC = "_KSA Basic"
 TICKET_ALLOWANCE = "_KSA Ticket Allowance"
 STRUCTURE = "_KSA Monthly"
+WAGE = "_KSA Basic, Housing and Transport"
 
 
 def ensure_component(name, abbr, **values):
@@ -253,6 +254,21 @@ def ensure_structure():
 	)
 	doc.insert(ignore_permissions=True)
 	doc.submit()
+
+
+def ensure_wage_structure():
+	"""The three parts of a Saudi wage: with a basic of 5,000 the housing is 1,250 and the transport 500."""
+	ensure_structure()
+	if not frappe.db.exists("Salary Structure", WAGE):
+		doc = frappe.copy_doc(frappe.get_doc("Salary Structure", STRUCTURE))
+		doc.name = doc.__newname = WAGE
+		doc.docstatus = 0
+		for name, abbr, formula in (("_KSA Housing", "_KH", "base * 0.25"), ("_KSA Transport", "_KT", "base * 0.1")):
+			ensure_component(name, abbr)
+			doc.append("earnings", {"salary_component": name, "abbr": abbr, "amount_based_on_formula": 1, "formula": formula})
+		doc.insert(ignore_permissions=True)
+		doc.submit()
+	return WAGE
 
 
 def assign_salary(employee, base=9000, from_date="2025-01-01"):

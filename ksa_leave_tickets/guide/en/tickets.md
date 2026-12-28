@@ -214,6 +214,7 @@ If the leave is cancelled and amended, the ticket moves to the new leave by itse
 | Field | Meaning |
 |---|---|
 | **Destination** | Name, for example "Cairo" or "Amman" |
+| **Name in the Other Language** | In English if the name is in Arabic, or the other way round. Printed on the [contract and the job offer](print.md#print-contract) |
 | **Country** | Optional |
 | **Airport Code** | For example CAI (optional, for reference) |
 | **Disabled** | Stop using it without deleting |

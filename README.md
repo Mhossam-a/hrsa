@@ -19,6 +19,8 @@ Payroll Entry, Additional Salary) and never replaces them.
 | الجزء | الوظيفة |
 |---|---|
 | عقد الموظف في شاشة واحدة | **KSA Employment Contract**: تواريخ العقد، والراتب، والإجازة السنوية وباقي الإجازات، وتذاكر الموظف وعائلته، والوردية، وقائمة العطل. لما تعتمده بيتعملوا كلهم مرة واحدة على شاشات HRMS العادية، وجدول قبل الاعتماد بيوريك إيه اللي هيتغير. تجديد وتعديل شروط بزرار، وتنبيه قبل نهاية العقد، والإلغاء بيرجّع كل حاجة. |
+| طباعة العقد | العقد بيتطبع **جاهز للتوقيع**، عربي وإنجليزي جنب بعض، وبنفس بنود نموذج وزارة الموارد البشرية. البنود بتتغير لوحدها: سعودي أو غير سعودي، محدد أو غير محدد المدة، تجديد أو تعديل شروط. وصندوق فوق الطباعة بيقولك إيه لسه فاضي على الورقة، وبيملاه من شاشة واحدة. |
+| عرض العمل | شاشة **Job Offer** بتاعة HRMS، وزوّدنا عليها الجنسية وشروط العقد والراتب بمبالغه والتذاكر والمزايا. بيتطبع بنفس الشكل. ولما المرشح يوافق، بيملا ملف الموظف والعقد، ولو العقد طلع مختلف عن العرض الشاشة بتقولك. |
 | لوحة الموظفين | **People Board**: صفحة حية متحركة للـ HR. مين في إجازة ومين موجود لكل قسم، والمستندات اللي قربت تنتهي، والتأمينات، والتذاكر. دوس على أي رقم أو قسم تشوف ناسه، وبتتحدّث لوحدها. |
 | التأمينات الاجتماعية | نصيب الموظف ونصيب الشركة كل شهر حسب فئته (سعودي، سعودي على النظام الجديد، خليجي، غير سعودي). النسب جدول بتواريخ تعدّله من الإعدادات. الخصم من الراتب بالبند اللي عندك أو تلقائي، وقيد نصيب الشركة بزرار. |
 | الإقامات والمستندات | الإقامة ورخصة العمل والتأمين الطبي والجواز، للموظف وعائلته. تنبيه قبل الانتهاء، وزرار **Renew** بيحفظ التاريخ الجديد والتكلفة والمرفق. |
@@ -39,7 +41,7 @@ Payroll Entry, Additional Salary) and never replaces them.
 | شاشة إعدادات واحدة | **KSA HR Settings** فيها كل حاجة في تابات: الإجازة السنوية، الإجازات الأخرى، الإجازة بدون راتب، الراتب، التذاكر، التأمينات والإقامات، نهاية الخدمة، تطبيق الموبايل، والمقارنة بالنظام. الأيام والسنين والمادة 116 وعدد أيام الشهر ويوم صرف الراتب ومصدر الأجر، وإن الراتب المقدم يتعمل بزرار أو لوحده عند الموافقة. القيم الافتراضية هي نظام العمل السعودي، وجدول في الإعدادات بيقارن قيمك بيه وزرار يرجّعها. |
 | 15 تقرير | الموجودين والإجازات حسب القسم، التأمينات، الإقامات والمستندات، العقود، كشف الاستحقاق، مطابقة الأرصدة، أثر الإجازة بدون راتب، التزام الإجازات بالريال، مواعيد الخمس سنين، سجل طلبات التذاكر، استحقاقات التذاكر، توقع تكلفة التذاكر، سجل صرف الراتب مقدماً، رصيد مخصص نهاية الخدمة، وفحص تعيين الرواتب. كل تقرير فوقه ملخص بالأرقام وتحته رسم بياني. |
 | لوحة متابعة | 11 كارت أرقام و 7 رسومات في الـ Workspace وفي لوحة **KSA Leave & Tickets**. |
-| دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، متقسمة 12 تاب بالموضوع، كل تاب بيبدأ بملخص، وفيها بحث. وكل تاب فيه شروحات متحركة: سؤال من الشغل، والخطوات ومعاها السبب والحسبة، والخلاصة. وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
+| دليل الإعدادات | صفحة **Settings Guide** جوه النظام بالعربي والإنجليزي، متقسمة 13 تاب بالموضوع، كل تاب بيبدأ بملخص، وفيها بحث. وكل تاب فيه شروحات متحركة: سؤال من الشغل، والخطوات ومعاها السبب والحسبة، والخلاصة. وليها زرار في شاشة الإعدادات وفي سياسة التذاكر. |
 
 ### التثبيت
 
@@ -51,6 +53,7 @@ bench --site <site> migrate
 
 - اسم الـ repo **hrsa**، بس اسم التطبيق جوه Frappe **ksa_leave_tickets**. bench بيعرف الاسم لوحده من `pyproject.toml`، فأمر install-app بيكون بـ `ksa_leave_tickets`.
 - بيشتغل على ERPNext و HRMS الإصدار 15 و 16.
+- **ملفات الـ PDF (العقد وعرض العمل):** لو السيرفر بتاعك، ركّب عليه `wkhtmltopdf 0.12.6` نسخة **with patched qt** من [صفحة البرنامج](https://github.com/wkhtmltopdf/packaging/releases). النسخة اللي بتيجي مع Ubuntu بتقطع الصفحة وبتركّب العربي على بعضه.
 - **الشاشات فين؟** جوه الموارد البشرية باسم **KSA HR** (الموارد البشرية السعودية). في الإصدار 16: افتح **Frappe HR** وهتلاقيه آخر أيقونة في الشريط الجانبي. في الإصدار 15: في القايمة الجانبية، افتح السهم جنب **HR**.
 
 **لو عندك `ess_hub` أو `eosb_provision` القديم:** الاتنين بقوا جوه التطبيق ده. خد Backup، وحدّث hrsa واعمل migrate **الأول**، وبعدها شيل القديم:
@@ -95,6 +98,19 @@ bench --site <site> uninstall-app eosb_provision
 - عندك موظفين قدامى؟ سجّل العقد الحالي بس، واحد واحد أو بملف Import ([الخطوات](ksa_leave_tickets/guide/ar/contract.md#current-employees)).
 - لو حصل خطأ مفيش حاجة بتتعمل خالص، والإلغاء بيرجّع كل حاجة. وبيترفض لو فيه قسيمة راتب أو حضور متسجلين على العقد.
 - [الشرح الكامل](ksa_leave_tickets/guide/ar/contract.md#contract)
+
+### طباعة العقد وعرض العمل
+
+<img src="docs/wiki/images/contract-paper.png" width="380"> <img src="docs/wiki/images/offer-paper.png" width="380">
+
+1. **مرة واحدة:** في **KSA HR Settings**، تاب **Contracts**، اكتب بيانات الشركة واللي بيوقّع عنها، وضيف الشروط المعتادة لو عايزها (السرية، والعهدة، وغيرهم).
+2. **عرض العمل:** من **KSA HR** ثم **العقود**. اكتب شروط المرشح واطبعه أو ابعته بالإيميل. وافق؟ **Create Employee**، وبعدها **Make the Contract**.
+3. **العقد:** كمّل الناقص من **Fill In**، واعتمد، واطبع نسختين. وبعد التوقيع ارفع النسخة الموقعة، ومن ساعتها اللي اتطبع مش بيتغير.
+
+- نموذجين لكل واحد: عربي وإنجليزي، أو عربي بس. وعندك نموذج عرض خاص بيك؟ بيفضل هو الأساسي.
+- عقد بيتجدد لوحده: علّم **Renews by Itself**. البند بيتطبع، والتنبيه بيوصل قبل آخر يوم للرفض بـ 30 يوم.
+- **الورقة مش بديل عن التوثيق في قوى**، والشروط الإضافية لازم يراجعها محامي.
+- [الشرح الكامل](ksa_leave_tickets/guide/ar/print.md#print-contract)
 
 ### صفحتي: صفحة لكل موظف
 
@@ -241,7 +257,7 @@ bench --site <site> uninstall-app eosb_provision
 | KSA Presence by Department | مين في إجازة ومين موجود في أي يوم، لكل قسم |
 | KSA Social Insurance | تأمينات الشهر: نصيب كل موظف ونصيب الشركة، والفرق عن اللي اتخصم في كشف الراتب |
 | KSA Residency and Documents | أي إقامة أو رخصة أو تأمين أو جواز انتهى أو قرب، وتكلفة التجديد |
-| KSA Employment Contracts | مين عقده قرب يخلص، ومين خلص وماتجددش، ومين مالوش عقد متسجل |
+| KSA Employment Contracts | مين عقده قرب يخلص، ومين خلص وماتجددش، ومين مالوش عقد متسجل. والعقد اللي بيتجدد لوحده بآخر يوم لرفض تجديده |
 | KSA Leave Accrual Statement | كل موظف استحق كام في كل شهر، وليه |
 | KSA Leave Balance Reconciliation | هل اللي في السجل مطابق للي في Leave Allocation؟ أي فرق بيظهر |
 | KSA Unpaid Leave Impact | كام يوم استحقاق ضاع بسبب الإجازة بدون راتب |
@@ -322,14 +338,25 @@ bench --site <site> uninstall-app eosb_provision
 | 44 | الدليل كان بيقول إن زيادة نص الشهر بتتصرف على الشهر كله، والصح إن الشهر بالراتب القديم. وتغيير هيكل الراتب في نص الشهر بيوقف القسيمة | نفس السبب | الشرح والتنبيه اتصلحوا، وتغيير الهيكل في نص الشهر بيترفض في العقد. والإلغاء مابقاش بيترفض بسبب قسيمة اتصرفت بالراتب القديم |
 | 45 | تعديل بداية عقد محفوظ (Draft) كان بيغيّر «التطبيق من تاريخ» لوحده | الشاشة بتنسى اختيارك بعد إعادة الفتح | التاريخ بيفضل زي ما هو طول ما هو جوه العقد |
 | 46 | نوع إجازة مدفوع 75% (Is Partially Paid Leave) بيخصم أكتر من اللازم لو المرتبات محسوبة على الحضور: 10 أيام من راتب 9,000 طلعوا 6,750 بدل 8,250 | خطأ في HRMS 15. اتصلّح في 16 | المرضي عندنا نوع واحد مدفوع، والأجر بنحسبه إحنا في القسيمة بأي طريقة. والدليل بينبّه على النوع المدفوع جزئياً (اتلقت بقسايم راتب فعلية) |
+| 47 | مكتب بالعربي بقى بيعرض أسماء الدول بالإنجليزي لكل الناس | Frappe 15 بيحضّر نصوص اللغة مرة واحدة للكل، وأسماء الدول فيها بلغة أول واحد طلبها. فأي نص عربي اتطلب من مكتب إنجليزي كان بيقلبها | كل نص بلغة تانية (الورق المطبوع، وأسماء الإجازات، والتنبيه لحد لغته مختلفة) بيعدّي على `language.py`، وأسماء الدول على الورق بتيجي من كود الدولة (باختبار آلي) |
+| 48 | العربي في ملف الـ PDF بخط تاني، أو مربعات فاضية | أغلب السيرفرات مافيهاش خط عربي، و Frappe 15 بيعدّل سطر الخط وهو بيعمل الـ PDF، فالمتصفح بيتجاهله | الخط جوه الصفحة نفسها، ومكتوب بطريقة Frappe مابيعدّلهاش |
+| 49 | زرار **Print** بيطبع العقد من غير أرقام صفحات، ومكان التوقيع المختصر في آخر صفحة بس | المتصفح بيطبع التذييل مرة واحدة في الآخر، والترقيم كان في ملفات PDF بس | الاتنين بقوا على هامش كل صفحة (اتلقت في تجربة المتصفح) |
+| 50 | رفع النسخة الموقعة على عقد معتمد بيترفض لو مكتبك بلغة غير لغة اللي عمل العقد | الشاشة كانت بتكتب أسماء سطور الراتب بلغة المكتب، وFrappe بيرفض أي تغيير في مستند معتمد | الأسماء بتتعرض بس، ومابتتكتبش في المستند (اتلقت في تجربة المتصفح) |
+| 51 | عقد مبعوت بالإيميل وصل مقطوع والعربي راكب على بعضه | برنامج الـ PDF اللي بييجي مع Ubuntu ناقصه جزء Frappe محتاجه، وFrappe بينبّه في شاشة الطباعة بس | الصندوق بينبّه قبل ما تبعت، ومكتوب فيه النسخة المطلوبة (اتلقت بسيرفر بريد تجريبي) |
+| 52 | المرشح بيفتح العرض من اللينك اللي في الإيميل ومش بيشوف التوقيع (الإصدار 16) | صورة التوقيع ملف خاص، والمرشح مالوش حساب | الصورة نفسها بقت جوه الورقة (اتلقت في تجربة المتصفح) |
+| 53 | عرض عمل اتعمل قبل التحديث بيتطبع بشروط محدش عرضها: عقد سنة وتجربة 90 يوم | قاعدة البيانات بتكتب القيمة الافتراضية للحقل الجديد في كل العروض القديمة | العروض القديمة بتفضل فاضية: الورقة بتطلب منك نوع العقد، والعقد مابياخدش منها شروط ماتكتبتش (اتلقت في تجربة تحديث) |
+| 54 | بعد الترقية من 15 لـ 16، العروض اللي اتعملت على 15 بتتبعت بالإيميل على نموذج تاني | HRMS 16 بيكتب نموذجه هو في كل عرض قديم | بتكمّل على نفس الورقة اللي كانت بتتطبع عليها (اتلقت في تجربة ترقية) |
+| 55 | بعد إزالة التطبيق: مهامه اليومية بتفضل متسجلة وتطلّع خطأ كل يوم، وعرض العمل على 16 مابيتحفظش | Frappe مابيشيلش المهام دي غير مع أول تحديث، والعرض مكتوب فيه نموذج طباعة اتمسح | الإزالة بتشيل المهام وسير عمل التذاكر، وبترجّع العروض لنموذج HRMS (اتلقت في تجربة إزالة) |
 
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 492 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.68.0 و HRMS 16.62.0).
+- 538 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.68.0 و HRMS 16.62.0).
 - **المرضي وباقي الإجازات:** في المتصفح بالعربي على 15 و 16: إضافة إجازات النظام بضغطة، والسياسة في العقد واعتماده، وإجازة مرضية اتبعتت من الموبايل واعتمدها الـ HR، وأجرها في قسيمة الراتب. والتجديد كل سنة، والإلغاء، والعدّ من أول يوم مرض، والحج مرة واحدة: باختبارات آلية. ونص المواد 82 و 113 لـ 117 و 151 و 160 من [نظام العمل](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf) و[اللائحة التنفيذية](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf) على موقع وزارة الموارد البشرية.
 - **الإجازات والإعدادات:** في المتصفح بالعربي على 15 و 16: الشاشة بالإعدادات الأساسية وبكل الإعدادات، وإضافة فئة 30 يوم والتعليم على موظفينها وحفظها، والأربع مواعيد لنزول الرصيد، وعلى مقاس الموبايل، وبحساب المحاسب (للقراءة بس). والتبديل بين المواعيد من غير ما يوم يتحسب مرتين متأكد منه باختبارات آلية.
 - **لوحة الموظفين والتأمينات والإقامات والتذاكر للعائلة:** في المتصفح بالعربي على 15 و 16، وعلى مقاس الموبايل والوضع الداكن: كل أقسام اللوحة، وزرار التجديد، وشاشة قيد نصيب الشركة، والتقارير الثلاثة برسوماتها، وتغيير «من سيسافر؟» بيغيّر المسافرين.
+- **طباعة العقد وعرض العمل:** ملفات الـ PDF بـ wkhtmltopdf على 15، وبـ wkhtmltopdf و Chrome و PlutoPrint على 16، والطباعة من المتصفح على الاتنين، وراجعنا الصفحات بالعين. وفي المتصفح على 15 و 16: ملء الناقص، ورفع النسخة الموقعة وقفل اللي اتطبع، والطريق كله من عرض العمل للموظف للعقد. والإيميل بملف الـ PDF، وفتح الورقة من اللينك من غير حساب: بسيرفر بريد تجريبي. ونص المواد 8 و 37 و 40 ومن 51 لـ 55 و 58 و 75 و 83 و 98 من [نظام العمل](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf)، ونموذج العقد من [اللائحة التنفيذية](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf).
+- **التحديث والترقية وإزالة التطبيق:** موقع 15 عليه النسخة اللي قبل الطباعة، وعليه عقود وعروض عمل. اتحدّث وكل بياناته زي ما كانت، وعقد قديم معتمد اتطبع واترفعت له نسخة موقعة. وبعدها اترقّى لـ 16: الرواتب والشروط والتذاكر فضلت بأرقامها، والعقد فضل مربوط بالعرض. وعلى 15 شلنا التطبيق ورجّعناه وشلناه تاني: عرض العمل والموظف وقسيمة الراتب شغالين من غيره.
 - **دليل الإعدادات:** كل التابات والبحث والروابط باللغتين، وأسماء الحقول في الشرح مطابقة لأسمائها على الشاشة (باختبار آلي).
 - **صفحتي:** في المتصفح بالعربي على 15 و 16: الدخول عليها بعد تسجيل الدخول، والطلب الجديد باسم الموظف، والتحديث بعد الرجوع، والفلترة بالحالة والنوع، وإظهار الراتب، وفتحها من الـ HR لموظف تاني، والإعدادات، وعلى شاشة موبايل بالوضع الداكن. ورفض إن موظف يفتح صفحة غيره متأكد منه باختبار آلي.
 - **عقد الموظف:** في المتصفح بالعربي على 15 و 16: عقد جديد بالراتب والإجازات والتذاكر للعائلة والوردية والعطل، والاعتماد، والتجديد، وتعديل الشروط، والإلغاء، وHR User بيجهّز ومش بيقدر يعتمد، والتقرير، والإعدادات. ونص المواد 51 و 53 و 54 و 55 و 56 و 75 من [موقع الوزارة](https://www.hrsd.gov.sa/node/5576001).
@@ -358,7 +385,8 @@ bench --site <site> uninstall-app eosb_provision
 
 **لسه ماتأكدش:**
 - **التأمينات:** النسب والحدود مقروءة من موقع التأمينات، بس ماقارنّاش الناتج بفاتورة تأمينات حقيقية. قارن أول شهر بفاتورتك. ونسب الخليجيين حسب بلدهم وبتكتبها انت. وإيميل تنبيه الإقامات ماتجربش بحساب بريد حقيقي.
-- **المادة 37 (غير السعوديين):** التنبيهات بتشير ليها بس، ونصها ماقدرناش نوصله. وإيميل تنبيه العقد ماتجربش بحساب بريد حقيقي.
+- **العقد وعرض العمل المطبوعين:** الصياغة ماراجعهاش محامي، وماقارنّاش عقد مطبوع بعقد موثّق في قوى. راجع أول عقد مع مستشارك. وإيميلاتهم وإيميل تنبيه العقد ماتجربوش بحساب بريد حقيقي.
+- **إزالة التطبيق من موقع على 16:** عليها اختبارات آلية، بس ماتجربتش على موقع كامل زي 15. خد نسخة احتياطية الأول.
 - **النقاط القانونية السعودية:** المادة 109، وهل الإجازة بدون راتب بتأخر الخمس سنين، وأنهي بدلات تدخل في أجر الإجازة وفي التسوية. وكمان تطبيقنا للمادة 116: العدّ لكل إجازة، والطلبات اللي ورا بعض من غير يوم فاصل إجازة واحدة، وعلى Leave Without Pay بس. لازم مراجعة من مستشار أو من سياسة شركتك.
 - **المخصص بعد الاستقالة:** المخصص بيحسب المكافأة كاملة. لو الموظف خد أقل (حسب سبب ترك العمل)، الفرق بيفضل في حساب المخصص لحد ما المحاسب يقفله بقيد يومية.
 - **الإصدارات الأولى من 16 (قبل 16.50):** ملفات القائمة الخاصة بيها موجودة، بس ماتجربتش.
@@ -374,6 +402,8 @@ bench --site <site> uninstall-app eosb_provision
 | Part | What it does |
 |---|---|
 | The employment contract on one screen | **KSA Employment Contract**: contract dates, salary, annual and other leaves, tickets for the employee and family, shift and holiday list. Submitting creates all of them at once on the usual HRMS screens, after a table that shows what will change. Renewing and changing terms take one button, HR is alerted before a contract ends, and cancelling puts everything back. |
+| The printed contract | The contract prints **ready to sign**, in Arabic and English side by side, with the clauses of the form of the Ministry of Human Resources. The clauses follow the contract: Saudi or not, fixed-term or open-ended, a renewal or a change of terms. A box over the print button says what is still empty on the paper, and fills it from one dialog. |
+| Job offer | The **Job Offer** of HRMS, with the nationality, the terms of the contract, the salary with its amounts, the tickets and the benefits added. It prints in the same style. When the candidate accepts, it fills the employee and the contract, and the screen says so if the contract differs from the offer. |
 | People board | **People Board**: a live, animated page for HR. Who is on leave and who is present in each department, documents about to expire, social insurance and tickets. Click any number or department to see its people; it refreshes by itself. |
 | Social insurance (GOSI) | The employee and employer shares each month by group (Saudi, Saudi on the new system, GCC, non-Saudi). The rates are a dated table you edit in the settings. The deduction uses your own salary component or is added for you, and one button drafts the employer's entry. |
 | Residency and documents | Iqama, work permit, medical insurance and passport, for the employee and the family. An alert before each one ends, and a **Renew** button that keeps the new date, the cost and the attachment. |
@@ -394,7 +424,7 @@ bench --site <site> uninstall-app eosb_provision
 | One settings screen | **KSA HR Settings** has everything in tabs: annual leave, other leaves, unpaid leave, salary, tickets, insurance and residency, end of service, the mobile app and the Labor Law check. Days, years, Article 116, days in a month, payday, where the wage comes from, and whether the salary in advance is made by a button or on approval. The defaults are the Saudi Labor Law; a table in the settings compares your values with it, and a button puts them back. |
 | 15 reports | Presence by department, social insurance, residency and documents, employment contracts, accrual statement, balance reconciliation, unpaid-leave impact, leave liability (SAR), service milestones, ticket register, ticket entitlements, ticket cost forecast, salary advance register, EOSB provision balance, salary assignment check. Each has summary numbers on top and a chart. |
 | Dashboard | 11 number cards and 7 charts on the workspace and on the **KSA Leave & Tickets** dashboard. |
-| Settings guide | An in-app **Settings Guide** page in Arabic and English, in 12 tabs by topic, each starting with a short summary, with a search. Every tab has animations that explain it: a question from work, the steps with the reason for each, and what to remember. It has a button on the settings form and on each ticket policy. |
+| Settings guide | An in-app **Settings Guide** page in Arabic and English, in 13 tabs by topic, each starting with a short summary, with a search. Every tab has animations that explain it: a question from work, the steps with the reason for each, and what to remember. It has a button on the settings form and on each ticket policy. |
 
 ### Install
 
@@ -406,6 +436,7 @@ bench --site <site> migrate
 
 - The repository is **hrsa**; the Frappe app inside it is **ksa_leave_tickets**. bench reads the app name from `pyproject.toml`, so install-app uses `ksa_leave_tickets`.
 - Works with ERPNext and HRMS versions 15 and 16.
+- **PDF files (the contract and the job offer):** on a server of your own, install `wkhtmltopdf 0.12.6` **with patched qt** from [its releases](https://github.com/wkhtmltopdf/packaging/releases). The one that comes with Ubuntu cuts the page and prints the Arabic over itself.
 - **Where are the screens?** Inside HR, as **KSA HR**. On version 16, open **Frappe HR**: it is the last icon on the side rail. On version 15, open the arrow next to **HR** in the sidebar.
 
 **If you have the old `ess_hub` or `eosb_provision` app:** both are now inside this app. Take a backup, update hrsa and migrate **first**, then remove the old apps:
@@ -437,6 +468,17 @@ bench --site <site> uninstall-app eosb_provision
 - Existing employees: record only the current contract, one by one or with an import file ([steps](ksa_leave_tickets/guide/en/contract.md#current-employees)).
 - If anything fails, nothing is created. Cancelling puts everything back, and is refused once a salary slip or attendance depends on the contract.
 - [Full explanation](ksa_leave_tickets/guide/en/contract.md#contract)
+
+### The printed contract and the job offer
+
+1. **Once:** in **KSA HR Settings**, tab **Contracts**, write the details of the company and who signs for it, and add the usual terms if you want them (confidentiality, company property and others).
+2. **Job offer:** from **KSA HR** then **Contracts**. Write the terms of the candidate, and print the offer or email it. Accepted? **Create Employee**, then **Make the Contract**.
+3. **Contract:** complete what is missing with **Fill In**, submit, and print two copies. After signing, attach the signed copy: from then on, what was printed can't change.
+
+- Two print formats for each: Arabic and English, or Arabic only. If you have your own format for offers, it stays the default.
+- A contract that renews by itself: tick **Renews by Itself**. The clause is printed, and the alert comes 30 days before the last day to refuse.
+- **The paper does not replace documenting the contract on Qiwa**, and a lawyer should review the additional terms.
+- [Full explanation](ksa_leave_tickets/guide/en/print.md#print-contract)
 
 ### My Page: a page for each employee
 
@@ -588,14 +630,25 @@ The same list as the Arabic table above:
 44. The guide said that a raise inside a month is paid for the whole month, while HRMS pays that month with the old salary; and another salary structure inside a month stops the slip. The text and the note are corrected, the contract refuses the second case, and a slip paid on the old salary no longer blocks a cancellation.
 45. Changing the start of a saved draft also changed its Apply From. The date now stays while it is inside the contract.
 46. HRMS 15 takes too much for a partially paid leave type when payroll is based on attendance: 10 days at 75% of a 9,000 salary came out as 6,750 instead of 8,250 (it is fixed in 16). Sick leave here is one normal, paid type, and this app works out the pay on the slip in both ways of payroll. The guide warns about the partially paid type. Found with real salary slips.
+47. An Arabic desk showed the names of the countries in English, for everybody: Frappe 15 prepares the texts of a language once, with the countries in the language of whoever asked first, so an Arabic text asked for from an English desk turned them all. Every text in another language (the printed papers, the names of the leaves, an alert to somebody else) now goes through `language.py`, and the countries on the paper come from their codes. Covered by a test.
+48. The Arabic of a PDF came out in another font, or as empty squares: most servers have no Arabic font, and Frappe 15 edits the line of the font while it makes the PDF, so the browser drops it. The font is now inside the page itself, written in a way Frappe leaves alone.
+49. **Print** gave a contract without page numbers, and with the place for the initials on the last page only: a browser prints the footer once, at the end, and only the PDF had page numbers. Both now stand in the margin of every page. Found in the browser.
+50. Attaching the signed copy to a submitted contract was refused when the desk had another language than whoever made the contract: the screen wrote the names of the salary rows in the language of the desk, and Frappe refuses a change in a submitted document. The names are now only shown. Found in the browser.
+51. A contract sent by email arrived cut, with the Arabic printed over itself: the PDF program that comes with Ubuntu lacks a part Frappe needs, and Frappe says so only on its print screen. The box now says so before you send, with the version to install. Found with a test mail server.
+52. A candidate who opened the offer from the link in the email did not see the signature (version 16): the picture is a private file, and a candidate has no login. The picture itself is now inside the paper. Found in the browser.
+53. A job offer made before the update was printed with terms nobody had offered, a contract of one year with a probation of 90 days: the database writes the default of a new field in every older offer. Those offers now stay empty: the paper asks for the type of the contract, and a contract does not take from them what was never typed. Found by updating a site.
+54. After an upgrade from 15 to 16, the offers made on 15 were emailed in another format: HRMS 16 writes its own in every older offer. They go on with the paper they were printed on. Found by upgrading a site.
+55. After the app was uninstalled, its daily jobs stayed on the list and failed every day, and a job offer on 16 could no longer be saved: Frappe removes such jobs only with the next migrate, and the offer named a print format that was deleted. Uninstalling now takes the jobs and the workflow of the tickets away, and gives the offers back the format of HRMS. Found by uninstalling it.
 
 ### Verified / not verified
 
 **Verified:**
-- 492 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.68.0, HRMS 16.62.0).
+- 538 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.68.0, HRMS 16.62.0).
 - **Sick leave and the others:** in the browser in Arabic on 15 and 16: adding the leaves of the law with one click, the policy on the contract and submitting it, a sick leave sent from the phone and approved by HR, and its pay on the salary slip. The renewal each year, cancelling, counting from the first sick day, and Hajj only once are covered by automated tests. Articles 82, 113 to 117, 151 and 160 were read in the [Labor Law](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf) and its [executive regulations](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf) on the ministry's site.
 - **Leave and settings:** in the browser in Arabic on 15 and 16: the screen with the basic settings and with all of them, adding a 30-day category with its employees, the four choices for when the days are added, on a phone width, and as an accountant (read only). Changing from one choice to another without counting a day twice is covered by automated tests.
 - **People board, insurance, residency and family tickets:** in the browser in Arabic on 15 and 16, at phone size and in dark mode: every topic of the board, the Renew button, the dialog for the employer's entry, the three reports with their charts, and Who Is Travelling changing the travellers.
+- **The printed contract and the job offer:** the PDF files from wkhtmltopdf on 15, and from wkhtmltopdf, Chrome and PlutoPrint on 16, and printing from the browser on both, with every page looked at. In the browser on 15 and 16: filling what is missing, attaching the signed copy and locking what was printed, and the whole way from the offer to the employee to the contract. The email with its PDF, and opening the paper from its link without a login, with a test mail server. Articles 8, 37, 40, 51 to 55, 58, 75, 83 and 98 were read in the [Labor Law](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf), and the form of the contract in its [executive regulations](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf).
+- **Updating, upgrading and uninstalling:** a site on 15 with the version before the printing, with contracts and job offers in it. After the update all its data was the same, and an old submitted contract was printed and took a signed copy. Then it was upgraded to 16: the salaries, terms and tickets kept their figures, and the contract stayed linked to its offer. On 15 the app was uninstalled, installed again and uninstalled again: the job offer, the employee and the salary slip worked without it.
 - **Settings guide:** every tab, the search and the links in both languages. A test checks that the field names in the guide are the ones on the screen.
 - **My Page:** in the browser in Arabic on 15 and 16: landing on it after sign-in, a new request with the employee filled in, fresh data after coming back, filters by state and type, showing the salary, HR opening another employee, the settings, and a phone-size dark screen. That an employee can't open somebody else's page is checked by an automated test.
 - **Employment contract:** in the browser in Arabic on 15 and 16: a new contract with salary, leave, family tickets, shift and holidays, submitting, renewing, changing terms and cancelling, an HR User who prepares but can't submit, the report and the settings. Articles 51, 53, 54, 55, 56 and 75 were read on the [ministry's site](https://www.hrsd.gov.sa/node/5576001).
@@ -624,7 +677,8 @@ The same list as the Arabic table above:
 
 **Not verified:**
 - Social insurance: the rates and limits were read on the GOSI website, but the result was not compared with a real GOSI invoice. Compare your first month with yours. GCC citizens follow their own country's rates, which you enter. The residency alert email was not tried with a real email account.
-- Article 37 (non-Saudi employees): the reminders only refer to it, and we could not get its text. The contract alert email was not tried with a real email account.
+- The printed contract and job offer: no lawyer has reviewed the wording, and we did not compare a printed contract with one documented on Qiwa. Review the first one with your adviser. Their emails and the contract alert email were not tried with a real email account.
+- Uninstalling the app on 16: automated tests cover it, but it was not tried on a whole site as it was on 15. Take a backup first.
 - The final return ticket (Article 40) for GCC citizens: the rule is not decided, so the app keeps these decisions on hold.
 - Saudi legal interpretation: Article 109 details, whether unpaid leave delays the 5-year mark, which allowances count for leave pay and the settlement, and our reading of Article 116 (counted per leave, back-to-back applications are one leave, Leave Without Pay only).
 - The provision after a resignation: it counts the full award. When the employee gets less (by the reason for leaving), the difference stays in the provision account until your accountant closes it with a journal entry.

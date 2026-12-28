@@ -1,0 +1,29 @@
+{#- The printed job offer: ``offers/document.py`` says what is on it, ``offers/wording.py`` how it is written. -#}
+{%- from "ksa_leave_tickets/templates/print/parts.html" import head, mark, title, bar, data, section, line, signs, foot with context -%}
+{%- set paper = ksa_job_offer(doc) -%}
+{% include "ksa_leave_tickets/templates/print/style.html" %}
+
+{{ head(letter_head, no_letterhead, print_settings) }}
+
+<div class="ksa-paper offer">
+	{{ mark(doc, print_settings) }}
+	{{ title(paper.title, paper.company.names, letter_head, no_letterhead) }}
+	{% for s in paper.sections %}
+	{{ section(s, side=24) }}
+	{% if loop.first %}<div class="intro keep">{{ line({"ar": paper.intro[0], "en": paper.intro[1]}, 0) }}</div>{% endif %}
+	{% endfor %}
+
+	{% if paper.offered or paper.terms %}
+	{% if paper.offered %}<div class="keep">{{ bar("شروط إضافية", "Additional Terms", paper.sections | length + 1) }}{{ data(paper.offered, 24) }}</div>
+	{% else %}{{ bar("شروط إضافية", "Additional Terms", paper.sections | length + 1) }}{% endif %}
+	{% if paper.terms %}<div class="typed{% if not paper.terms.arabic %} ltr{% endif %}">{{ paper.terms.html }}</div>{% endif %}
+	{% endif %}
+
+	<div class="keep">
+		{{ bar("قبول العرض", "Acceptance") }}
+		{{ line({"ar": paper.accept[0], "en": paper.accept[1]}, 0) }}
+		{{ signs(paper.signs) }}
+	</div>
+</div>
+
+{{ foot("عرض عمل رقم " ~ doc.name, None, 0, footer, no_letterhead, print_settings) }}

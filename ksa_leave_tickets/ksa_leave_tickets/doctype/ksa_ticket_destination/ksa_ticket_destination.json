@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "destination_name",
+  "other_name",
   "country",
   "airport_code",
   "disabled"
@@ -19,6 +20,12 @@
    "label": "Destination",
    "reqd": 1,
    "unique": 1
+  },
+  {
+   "description": "In English if the destination is in Arabic, or the other way round. The contract and the job offer are printed in both.",
+   "fieldname": "other_name",
+   "fieldtype": "Data",
+   "label": "Name in the Other Language"
   },
   {
    "fieldname": "country",
@@ -43,7 +50,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-20 10:00:00.000000",
+ "modified": "2026-12-28 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Ticket Destination",

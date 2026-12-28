@@ -1,0 +1,19 @@
+{#- The printed contract: ``contracts/document.py`` says what is on it, ``contracts/clauses.py`` how it is written. -#}
+{%- from "ksa_leave_tickets/templates/print/parts.html" import head, mark, title, section, line, signs, foot with context -%}
+{%- set paper = ksa_contract(doc) -%}
+{% include "ksa_leave_tickets/templates/print/style.html" %}
+
+{{ head(letter_head, no_letterhead, print_settings) }}
+
+<div class="ksa-paper">
+	{{ mark(doc, print_settings) }}
+	{{ title(paper.title, paper.company.names, letter_head, no_letterhead) }}
+	{% if paper.intro %}<div class="intro keep">{{ line({"ar": paper.intro[0], "en": paper.intro[1]}, 0) }}</div>{% endif %}
+	{% for s in paper.sections %}{{ section(s, paper.last_lines) }}{% endfor %}
+	<div class="keep">
+	{% for x in paper.last_lines %}{{ line(x, 0) }}{% endfor %}
+	{{ signs(paper.signs) }}
+	</div>
+</div>
+
+{{ foot("عقد رقم " ~ doc.name, None, doc.docstatus == 1, footer, no_letterhead, print_settings) }}

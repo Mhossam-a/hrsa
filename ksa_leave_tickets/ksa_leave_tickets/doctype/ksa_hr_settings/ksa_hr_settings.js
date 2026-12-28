@@ -43,6 +43,7 @@ frappe.ui.form.on("KSA HR Settings", {
 		frm.set_query("gosi_components", () => ({ filters: { type: "Earning", disabled: 0 } }));
 		frm.set_query("gosi_component", () => ({ filters: { type: "Deduction", disabled: 0 } }));
 		show_insurance(frm);
+		show_terms(frm);
 		show_email(frm);
 		show_rule(frm);
 		show_leaving(frm);
@@ -313,6 +314,30 @@ function add_leaves(frm) {
 }
 
 // What the insurance calculation still needs, each line with the click that settles it
+// clause 15 of the printed contract: HR writes the terms, or starts from the usual ones
+function show_terms(frm) {
+	const wrapper = frm.get_field("contract_terms_html").$wrapper.empty();
+	if (!can_edit(frm)) return;
+	$(`<button type="button" class="btn btn-default btn-sm" style="margin:0 0 12px">${__("Add the Usual Terms")}</button>`)
+		.appendTo(wrapper)
+		.on("click", () => {
+			frappe.xcall("ksa_leave_tickets.contracts.terms.usual").then((usual) => {
+				const have = (frm.doc.contract_terms || []).map((x) => x.title);
+				const rows = usual.filter((x) => !have.includes(x.title));
+				if (!rows.length) return frappe.msgprint(__("All of them are in the table already."));
+				ksa.paper.choose_terms(rows, {
+					help: __("Written inside the limits of the Labor Law. Let your lawyer read them, and change what does not fit your work."),
+					add(chosen) {
+						chosen.forEach((x) => frm.add_child("contract_terms", x));
+						frm.refresh_field("contract_terms");
+						frm.dirty();
+						frappe.show_alert({ message: __("Added. Open a row to read or change its text, then save."), indicator: "blue" });
+					},
+				});
+			});
+		});
+}
+
 const INSURANCE = "ksa_leave_tickets.insurance";
 function show_insurance(frm) {
 	const wrapper = frm.get_field("insurance_html").$wrapper;

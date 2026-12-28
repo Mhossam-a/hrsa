@@ -22,11 +22,13 @@ from ksa_leave_tickets.contracts import (
 )
 from ksa_leave_tickets.contracts import current as now
 from ksa_leave_tickets.contracts.salary import NOT_PAID, rows_for
-from ksa_leave_tickets.insurance.employee import number_notes
+from ksa_leave_tickets.insurance import NON_SAUDI
+from ksa_leave_tickets.insurance.employee import group_from_id, number_notes
 from ksa_leave_tickets.leaves import LEAVES, gender_of, policy
 from ksa_leave_tickets.leaves.rules import wrong_gender
 from ksa_leave_tickets.leaves.setup import bold, problem_with_policy
 from ksa_leave_tickets.leaves.sick import comma_list, number
+from ksa_leave_tickets.offers.document import differences
 from ksa_leave_tickets.residency import EXPIRED, IQAMA, SOON
 from ksa_leave_tickets.residency.documents import followed, state_of
 from ksa_leave_tickets.tickets.entitlements import covered, fare_for, summarize
@@ -41,6 +43,8 @@ def build(doc, parts=None):
 	if parts is None:
 		check_contract(doc, emp, plan)
 		law_notes(doc, plan)
+		if doc.get("job_offer") and (changed := differences(doc)):
+			plan.notes.append(_("Not as in the accepted offer {0}: {1}.").format(doc.job_offer, comma_list(changed)))
 	for name, part in PARTS.items():
 		if parts is None or name in parts:
 			part(doc, emp, plan)
@@ -128,7 +132,7 @@ def dates(doc, emp, plan):
 		"dates",
 		employee_label(emp, "contract_end_date"),
 		day(old),
-		show(end),
+		show(end) + (" · " + _("renews by itself") if end and cint(doc.get("renews")) else ""),
 		action=_("Updates the employee") if end != old else None,
 		kind="employee",
 		values={"contract_end_date": str(end) if end else None},
@@ -407,7 +411,7 @@ def other_leaves(doc, emp, plan):
 	had = policy.assignments(doc.employee, time.first)
 	running = next((r for r in had if getdate(r.effective_from) <= time.first), None)
 	same = any(r.leave_policy == doc.leave_policy for r in had)
-	late = doc.contract_type == FIXED and doc.end_date and time.start > getdate(doc.end_date)
+	late = doc.contract_type == FIXED and doc.end_date and not cint(doc.get("renews")) and time.start > getdate(doc.end_date)
 	if running:
 		old = until(policy.title(running.leave_policy), running.effective_to)
 	else:
@@ -674,6 +678,10 @@ def law_notes(doc, plan):
 			_("In an open-ended contract with a monthly wage, the company gives at least {0} days of notice and the employee {1} (Article 75).").format(
 				ksa_law.NOTICE_BY_COMPANY, ksa_law.NOTICE_BY_EMPLOYEE
 			)
+		)
+	if doc.contract_type == OPEN and (doc.nationality_group == NON_SAUDI or group_from_id(doc.id_number) == NON_SAUDI):
+		plan.notes.append(
+			_("The contract of a non-Saudi must be for a fixed term. If it names none, the law counts one year from the first day of work (Article 37).")
 		)
 	if doc.contract_type != FIXED or not (doc.start_date and doc.end_date):
 		return

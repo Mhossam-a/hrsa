@@ -6,7 +6,7 @@ from frappe.utils import add_days, cint, date_diff, flt, getdate, today
 
 from ksa_leave_tickets.accrual import calc
 from ksa_leave_tickets.accrual.engine import category_on, get_settings
-from ksa_leave_tickets.contracts import CONTRACT, FIXED
+from ksa_leave_tickets.contracts import CONTRACT, FIXED, term_on
 from ksa_leave_tickets.contracts import current as now
 from ksa_leave_tickets.contracts.plan import days_text
 from ksa_leave_tickets.ksa_mobile_app.api import approvals, attendance, custody, leave, payroll
@@ -162,7 +162,7 @@ def contract_card(emp) -> dict | None:
 	rows = frappe.get_all(
 		CONTRACT,
 		filters={"employee": emp.name, "docstatus": 1},
-		fields=["name", "contract_type", "start_date", "end_date", "effective_from", "probation_end", "notice_days"],
+		fields=["name", "contract_type", "start_date", "end_date", "renews", "effective_from", "probation_end", "notice_days"],
 		order_by="effective_from desc, creation desc",
 	)
 	row = next((r for r in rows if getdate(r.effective_from) <= on), rows[-1] if rows else None)
@@ -177,7 +177,8 @@ def contract_card(emp) -> dict | None:
 		"probation_end": str(row.probation_end) if row.probation_end and getdate(row.probation_end) >= on else None,
 	}
 	if out["fixed"] and row.end_date:
-		out.update(end=str(row.end_date), days_left=date_diff(row.end_date, on), days=date_diff(row.end_date, row.start_date) + 1)
+		start, end = term_on(row.start_date, row.end_date, on) if cint(row.renews) else (row.start_date, row.end_date)
+		out.update(start=str(start), end=str(end), days_left=date_diff(end, on), days=date_diff(end, start) + 1, renews=cint(row.renews))
 		if last.name != row.name and (not last.end_date or getdate(last.end_date) > getdate(row.end_date)):
 			out["renewed_until"] = str(last.end_date) if last.end_date else _("Open-Ended")
 	return out

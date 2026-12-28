@@ -399,6 +399,9 @@ export class Player {
 			points: (x) => `<div class="kd-wide kd-points">${x.items.map((p, i) => `<div class="${off(p, true)}" data-id="${p.id}"><i>${x.mark === "number" ? i + 1 : icon("check", 13)}</i><span>${p.say}</span></div>`).join("")}</div>`,
 			table: (x) => `<div class="kd-wide">${x.label ? `<small>${esc(x.label)}</small>` : ""}<div class="kd-scroll"><table><thead><tr>${x.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
 				<tbody>${x.rows.map((r) => `<tr class="${off(r)}" data-id="${r.id}">${r.cells.map(cell).join("")}</tr>`).join("")}</tbody></table></div></div>`,
+			// a printed page is in both languages, whatever the language of the guide
+			paper: (x) => `<div class="kd-wide kd-paper${off(x)}" data-id="${x.id}" dir="rtl"><header><b>${esc(x.title[0])}</b><b dir="ltr">${esc(x.title[1])}</b></header>
+				<table><tbody>${x.rows.map((r) => `<tr class="${off(r)}" data-id="${r.id}">${r.cells.map(cell).join("")}</tr>`).join("")}</tbody></table></div>`,
 			bars: (x) => `<div class="kd-wide kd-bars">${x.items.map((b) => `<div class="${off(b, true)}" data-id="${b.id}"><small>${esc(b.label)}</small><div><i style="--size:${Number(b.size)}%"></i><b dir="ltr">${esc(b.text)}</b></div></div>`).join("")}</div>`,
 			line: (x) => `<div class="kd-wide kd-line">${x.points.map((p) => `<div class="${off(p, true)}" data-id="${p.id}" style="inset-inline-start:${Number(p.place)}%"><i></i><b dir="ltr">${esc(p.label)}</b><small>${esc(p.text)}</small></div>`).join("")}</div>`,
 		};
@@ -459,6 +462,16 @@ export const PLAYER_STYLE = `
 .kd-bars > .kd-off { opacity: 1; }
 .kd-bars > .kd-off i { width: 0; }
 .kd-bars > .kd-off b { opacity: 0; }
+.kd-paper { padding: 13px 18px 16px; border-radius: 3px; background: #fff; color: #1d2b33; border: 1px solid #cfd9dd; box-shadow: 0 1px 2px rgb(20 40 70 / 14%), 0 7px 20px rgb(20 40 70 / 11%); transition: opacity .35s, transform .35s; }
+.kd-paper.kd-off { transform: translateY(10px); }
+.kd-paper header { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 2px solid #0f4c5c; color: #0f4c5c; font-size: 14px; }
+.kd-paper header b { font-weight: 600; }
+.kd-paper table { table-layout: fixed; }
+.kd .kd-paper td { padding: 5px 4px; border-top: 1px solid #e3eaec; color: #41545d; }
+.kd .kd-paper tr:first-child td { border-top: 0; }
+.kd .kd-paper td.kd-cell { width: 42%; text-align: center; font-weight: 600; color: #1d2b33; overflow-wrap: anywhere; }
+.kd .kd-paper td:last-child { text-align: left; direction: ltr; }
+.kd-paper td.kd-cell:empty::before { content: "....................."; font-weight: 400; color: #b45309; letter-spacing: 1px; }
 .kd-line { position: relative; height: 108px; margin-top: 6px; }
 .kd-line::before { content: ""; position: absolute; inset-inline: 0; top: 11px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--blue) 30%, transparent); }
 .kd-line > div { position: absolute; top: 4px; width: 0; display: grid; justify-content: center; justify-items: center; white-space: nowrap; }
@@ -523,6 +536,8 @@ export const PLAYER_STYLE = `
 	.kd-maths { gap: 4px 9px; padding: 8px; }
 	.kd-maths b, .kd-maths i { font-size: 15px; }
 	.kd-points { font-size: 13.5px; }
+	.kd-paper { padding: 9px 11px 11px; font-size: 11.5px; }
+	.kd-paper header { font-size: 12.5px; }
 	.kd-steps { gap: 3px; margin-inline: 5px; }
 	.kd-bar { padding-inline: 8px; }
 }

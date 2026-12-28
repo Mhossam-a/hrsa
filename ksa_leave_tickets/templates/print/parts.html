@@ -1,0 +1,132 @@
+{#- What the printed contract and the printed job offer draw the same way. ``arabic_only`` leaves the English out. -#}
+
+{%- macro dots(n=26) -%}<span class="dots" dir="ltr">{{ "." * n }}</span>{%- endmacro -%}
+
+{#- the letter head: on every page when Print Settings repeat it -#}
+{%- macro head(letter_head, no_letterhead, print_settings) -%}
+{%- if letter_head and not no_letterhead -%}
+<div {% if print_settings.repeat_header_footer %}id="header-html" class="hidden-pdf"{% endif %}><div class="letter-head">{{ letter_head }}</div></div>
+{%- endif -%}
+{%- endmacro -%}
+
+{#- the draft and the cancelled one are marked, so nobody signs them -#}
+{%- macro mark(doc, print_settings) -%}
+{%- if doc.docstatus == 2 -%}
+<div class="mark" document-status="cancelled">ملغى{% if not arabic_only %} / <span dir="ltr">Cancelled</span>{% endif %}</div>
+{%- elif doc.meta.is_submittable and doc.docstatus == 0 and print_settings.add_draft_heading -%}
+<div class="mark" document-status="draft">مسودة للمراجعة، وليست للتوقيع{% if not arabic_only %} / <span dir="ltr">Draft for review, not for signing</span>{% endif %}</div>
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro title(texts, company, letter_head, no_letterhead) -%}
+<div class="title">
+	{% if company and not (letter_head and not no_letterhead) %}<div class="company">{{ company[0] | e }}{% if not arabic_only and company[1] and company[1] != company[0] %} / <span dir="ltr">{{ company[1] | e }}</span>{% endif %}</div>{% endif %}
+	<div class="ar">{{ texts[0] }}</div>
+	{% if not arabic_only %}<div class="sub">{{ texts[1] }}</div>{% endif %}
+</div>
+{%- endmacro -%}
+
+{%- macro bar(ar, en, no=None) -%}
+<table class="bar"><tbody><tr>
+	<td>{% if no %}{{ no }}. {% endif %}{{ ar }}</td>
+	{% if not arabic_only %}<td class="en">{% if no %}{{ no }}. {% endif %}{{ en }}</td>{% endif %}
+</tr></tbody></table>
+{%- endmacro -%}
+
+{#- label | value | the label in English; ``side``: the width of each label -#}
+{%- macro data(rows, side=27) -%}
+<table class="data{% if arabic_only %} one{% endif %}"><tbody>
+	{% for r in rows %}<tr>
+		<td class="l" style="width: {{ 34 if arabic_only else side }}%">{{ r.ar }}</td>
+		<td class="v">{% if r.value %}{{ r.value }}{% if r.value_en and not arabic_only %} <span class="more">/</span> {{ r.value_en }}{% endif %}{% else %}{{ dots() }}{% endif %}</td>
+		{% if not arabic_only %}<td class="l en" style="width: {{ side }}%">{{ r.en }}</td>{% endif %}
+	</tr>{% endfor %}
+</tbody></table>
+{%- endmacro -%}
+
+{#- One paragraph, Arabic beside English. No div inside a cell: Frappe 15 keeps each of them in one page, and
+wkhtmltopdf then leaves an empty space under a paragraph that moved to the next page. -#}
+{%- macro line(x, numbers=1) -%}
+<table class="text"><tbody><tr>
+	<td class="in{{ x.level or 1 }}">{% if numbers %}<span class="no" dir="ltr">{{ x.no_ar }}</span> {% endif %}{% if x.title_ar %}<b>{{ x.title_ar | e }}:</b> {% endif %}{{ x.ar }}</td>
+	{% if not arabic_only %}<td class="en in{{ x.level or 1 }}">{% if numbers %}<span class="no">{{ x.no_en }}</span> {% endif %}{% if x.title_en %}<b>{{ x.title_en | e }}:</b> {% endif %}{{ x.en }}</td>{% endif %}
+</tr></tbody></table>
+{%- endmacro -%}
+
+{#- the wage, line by line -#}
+{%- macro wage_table(x, numbers=1) -%}
+<div class="inner"><table class="data"><tbody>
+	{% for r in x.parts %}<tr{% if r.strong %} class="strong"{% endif %}>
+		<td class="l" style="width: {{ 62 if arabic_only else 38 }}%">{% if numbers %}<span class="no" dir="ltr">{{ r.no_ar }}</span> {% endif %}{{ r.ar }}{% if r.more_ar %}<br><span class="more">{{ r.more_ar | e }}</span>{% endif %}</td>
+		<td class="v" dir="ltr">{{ r.amount or dots(20) }}</td>
+		{% if not arabic_only %}<td class="l en" style="width: 42%">{% if numbers %}<span class="no">{{ r.no_en }}</span> {% endif %}{{ r.en }}{% if r.more_en %}<br><span class="more">{{ r.more_en | e }}</span>{% endif %}</td>{% endif %}
+	</tr>{% endfor %}
+</tbody></table></div>
+{% if x.after %}{{ line({"ar": x.after[0], "en": x.after[1]}, 0) }}{% endif %}
+{%- endmacro -%}
+
+{%- macro benefits_table(x) -%}
+<div class="inner"><table class="data"><tbody>
+	<tr>
+		<td class="l n" style="width: 5%">#</td>
+		<td class="l">الوصف</td>
+		{% if not arabic_only %}<td class="l en">Description</td>{% endif %}
+		<td class="l n" style="width: {{ 26 if arabic_only else 24 }}%">تاريخ الاستحقاق{% if not arabic_only %} / <span dir="ltr">Due Date</span>{% endif %}</td>
+	</tr>
+	{% for r in x.benefits %}<tr>
+		<td class="n">{{ loop.index }}</td>
+		<td>{{ r.ar | e }}</td>
+		{% if not arabic_only %}<td class="en">{{ r.en | e }}</td>{% endif %}
+		<td class="n">{{ r.due_ar }}{% if not arabic_only %}<br><span class="more" dir="ltr">{{ r.due_en }}</span>{% endif %}</td>
+	</tr>{% endfor %}
+</tbody></table></div>
+{%- endmacro -%}
+
+{#- A numbered section: its table of data, then its paragraphs. ``apart``: paragraphs that are drawn somewhere else -#}
+{%- macro section(s, apart=(), side=27) -%}
+{% if s.rows %}
+<div class="keep">
+	{{ bar(s.ar, s.en, s.no) }}
+	{{ data(s.rows, side) }}
+	{% if s.closing %}{{ line({"ar": s.closing[0], "en": s.closing[1]}, 0) }}{% endif %}
+</div>
+{% if s.note %}<div class="keep">{{ line({"ar": s.note[0], "en": s.note[1]}, 0) }}</div>{% endif %}
+{% endif %}
+{% for x in s.lines if x not in apart %}
+<div class="keep">
+	{% if loop.first %}{{ bar(s.ar, s.en, s.no) }}{% endif %}
+	{{ line(x, not s.plain) }}
+	{% if x.table == "wage" and x.parts %}{{ wage_table(x, not s.plain) }}{% elif x.table == "benefits" %}{{ benefits_table(x) }}{% endif %}
+</div>
+{% endfor %}
+{%- endmacro -%}
+
+{%- macro signs(parties) -%}
+<table class="signs"><tbody><tr>
+	{% for party in parties %}
+	<td>
+		<table class="line"><tbody>
+			<tr><td class="who" colspan="2">{{ party.ar }}{% if not arabic_only %} / <span dir="ltr">{{ party.en }}</span>{% endif %}</td></tr>
+			{% for r in party.rows %}<tr{% if r.tall %} class="tall"{% endif %}>
+				<td class="k">{{ r.ar }}{% if not arabic_only %} / <span dir="ltr">{{ r.en }}</span>{% endif %}</td>
+				<td>{% if r.image %}<img src="{{ r.image | e }}" alt="">{% elif r.value %}<b>{{ r.value }}</b>{% elif not r.tall %}{{ dots(24) }}{% endif %}</td>
+			</tr>{% endfor %}
+		</tbody></table>
+	</td>
+	{% endfor %}
+</tr></tbody></table>
+{%- endmacro -%}
+
+{#- every page: whose paper this is, its number, and the initials of the two parties -#}
+{%- macro foot(right, right_en, initials, footer, no_letterhead, print_settings) -%}
+{%- set initials_line = "توقيع الطرف الأول " ~ "." * 14 ~ " الطرف الثاني " ~ "." * 14 if initials else "" -%}
+{{ ksa_print_page(right ~ (" " ~ right_en if right_en and not arabic_only else ""), "صفحة {page} من {pages}", initials_line) }}
+<div {% if print_settings.repeat_header_footer %}id="footer-html" class="visible-pdf"{% endif %}>
+	<div class="ksa-foot"><div class="ksa-paper foot"><table><tbody><tr>
+		<td style="width: 36%">{{ right | e }}{% if not arabic_only and right_en %} <span dir="ltr">{{ right_en | e }}</span>{% endif %}</td>
+		<td style="width: 24%; text-align: center">{% if print_settings.repeat_header_footer %}<span class="visible-pdf">صفحة <span class="page"></span> من <span class="topage"></span></span>{% endif %}</td>
+		<td style="width: 40%; text-align: left">{% if initials %}توقيع الطرف الأول {{ dots(10) }} الطرف الثاني {{ dots(10) }}{% endif %}</td>
+	</tr></tbody></table></div>
+	{% if footer and not no_letterhead %}<div class="letter-head-footer">{{ footer }}</div>{% endif %}</div>
+</div>
+{%- endmacro -%}

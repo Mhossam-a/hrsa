@@ -69,6 +69,11 @@
   "contract_alert_days",
   "column_break_contract",
   "probation_alert_days",
+  "contract_companies_section",
+  "contract_companies",
+  "contract_terms_section",
+  "contract_terms",
+  "contract_terms_html",
   "insurance_tab",
   "insurance_section",
   "insurance_html",
@@ -576,7 +581,7 @@
    "default": "60",
    "non_negative": 1,
    "permlevel": 1,
-   "description": "HR managers get an alert once, this many days before a fixed-term contract ends. 0 = no alert."
+   "description": "HR managers get an alert once, this many days before a fixed-term contract ends. If the contract renews by itself: 30 days before the last day to refuse. 0 = no alert."
   },
   {
    "fieldname": "column_break_contract",
@@ -590,6 +595,37 @@
    "non_negative": 1,
    "permlevel": 1,
    "description": "The same before a probation ends. 0 = no alert."
+  },
+  {
+   "fieldname": "contract_companies_section",
+   "fieldtype": "Section Break",
+   "label": "Company on the Printed Contract",
+   "description": "The printed contract and the job offer take the details of the first party from here. An HR Manager can also fill them from the contract itself."
+  },
+  {
+   "fieldname": "contract_companies",
+   "fieldtype": "Table",
+   "label": "Companies",
+   "options": "KSA Company Details",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "contract_terms_section",
+   "fieldtype": "Section Break",
+   "label": "Additional Terms",
+   "description": "They are written in clause 15 of the printed contract. A term must not go against the Labor Law, or it has no effect."
+  },
+  {
+   "fieldname": "contract_terms",
+   "fieldtype": "Table",
+   "label": "Terms",
+   "options": "KSA Contract Term",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "contract_terms_html",
+   "fieldtype": "HTML",
+   "label": "Usual Terms"
   },
   {
    "fieldname": "insurance_tab",
@@ -1296,7 +1332,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-27 22:00:00.000000",
+ "modified": "2026-12-28 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",

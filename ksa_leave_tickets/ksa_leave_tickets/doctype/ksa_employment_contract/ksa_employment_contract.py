@@ -5,10 +5,20 @@ cancelling undoes that. The work is in ``ksa_leave_tickets.contracts``."""
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_days, add_months, add_years, cint, date_diff, get_first_day, getdate, today
+from frappe.utils import add_days, add_months, add_years, cint, get_first_day, getdate, today
 
 from ksa_leave_tickets.accrual.engine import to_entitlement
-from ksa_leave_tickets.contracts import ALONE, CHANGE, FAMILY, FIXED, NEW, OPEN, RENEWAL
+from ksa_leave_tickets.contracts import (
+	ALONE,
+	CHANGE,
+	FAMILY,
+	FIXED,
+	NEW,
+	OPEN,
+	RENEWAL,
+	document,
+	same_length_after,
+)
 from ksa_leave_tickets.contracts import current as now
 from ksa_leave_tickets.contracts.apply import apply, undo
 from ksa_leave_tickets.contracts.daily import refresh, status_of
@@ -16,6 +26,7 @@ from ksa_leave_tickets.contracts.plan import build, day, days_text, needs_tax_sl
 from ksa_leave_tickets.contracts.salary import breakdown, rows_for
 from ksa_leave_tickets.insurance import GCC, SAUDI
 from ksa_leave_tickets.leaves import policy
+from ksa_leave_tickets.offers.document import offer_of, to_contract
 from ksa_leave_tickets.residency import IQAMA
 from ksa_leave_tickets.residency.documents import check_dates
 
@@ -31,7 +42,12 @@ class KSAEmploymentContract(Document):
 			self.effective_from = self.effective_from or self.start_date
 			self.drop_unused()
 		self.validate_dates()
+		document.check_printed(self)
 		self.status = status_of(self)
+
+	def before_update_after_submit(self):
+		document.check_printed(self)
+		document.keep_the_signed_one(self)
 
 	def before_submit(self):
 		self.name_on_the_slip()  # the structure may be corrected after the draft was saved
@@ -68,6 +84,8 @@ class KSAEmploymentContract(Document):
 
 	def follow_previous(self):
 		previous = now.latest_contract(self.employee, exclude=self.name)
+		if self.contract_action != NEW:
+			self.job_offer = None
 		if self.contract_action == NEW or not previous:
 			self.previous_contract = None
 			self.first_contract_start = self.first_contract_start or self.start_date
@@ -144,16 +162,6 @@ def _can_prepare(employee):
 	frappe.has_permission("Employee", "read", employee, throw=True)
 
 
-def same_length_after(start, end, new_start):
-	"""The end of a new term as long as ``start``-``end``: whole months stay whole months."""
-	start, end, new_start = getdate(start), getdate(end), getdate(new_start)
-	months = (end.year - start.year) * 12 + end.month - start.month
-	for n in (months, months + 1):
-		if n > 0 and getdate(add_days(add_months(start, n), -1)) == end:
-			return getdate(add_days(add_months(new_start, n), -1))
-	return getdate(add_days(new_start, date_diff(end, start)))
-
-
 @frappe.whitelist()
 def prefill(employee: str, contract_action: str | None = None):
 	"""Values for a new contract: what the employee has now, with the dates of a new contract, a
@@ -211,6 +219,10 @@ def prefill(employee: str, contract_action: str | None = None):
 		else:  # hired long ago: HR types the dates of the contract that is running
 			out.update(start_date=None, end_date=emp.contract_end_date, effective_from=on_today)
 	out.update(now.terms_on(employee, out["effective_from"]))
+	out.update(document.starting_values(emp.company, last and last.name))
+	out["job_offer"] = None
+	if not last and (offer := offer_of(emp)):
+		to_contract(offer, out, emp)
 	# an employee who already has a salary is not changed back to the start of an old contract
 	out["__keep_today"] = int(has_salary and not last)
 	return out
@@ -232,19 +244,26 @@ def holiday_lists(doctype, txt, searchfield, start, page_len, filters):
 	)
 
 
-@frappe.whitelist()
-def preview(doc: str | dict):
-	"""What the contract on the screen would change, before it is saved or submitted."""
-	values = frappe.parse_json(doc)
+def on_screen(values):
+	"""The draft as it is on the screen, saved or not, with what saving it would fill."""
+	values = frappe.parse_json(values)
 	_can_prepare(values.get("employee"))
 	doc = frappe.get_doc({**values, "doctype": "KSA Employment Contract"})
 	doc.docstatus = 0
+	if doc.employee and doc.start_date:
+		doc.set_employee()
+		doc.follow_previous()
+		doc.effective_from = doc.effective_from or doc.start_date
+		doc.drop_unused()
+	return doc
+
+
+@frappe.whitelist()
+def preview(doc: str | dict):
+	"""What the contract on the screen would change, before it is saved or submitted."""
+	doc = on_screen(doc)
 	if not doc.employee or not doc.start_date:
 		return {"rows": [], "problems": [], "notes": [], "amounts": None, "salary": None}
-	doc.set_employee()
-	doc.follow_previous()
-	doc.effective_from = doc.effective_from or doc.start_date
-	doc.drop_unused()
 	plan = build(doc)
 	return {
 		"rows": [
@@ -288,6 +307,35 @@ def result(name: str):
 		"amounts": [{f: r.get(f) for f in AMOUNT_FIELDS} for r in doc.salary_amounts],
 		"salary": breakdown(doc) if doc.salary_structure else None,
 	}
+
+
+@frappe.whitelist()
+def print_state(doc: str | dict):
+	"""What the printed contract still needs, for the draft on the screen or for a submitted contract."""
+	doc = _for_print(doc)
+	return document.state(doc) if doc.employee and doc.start_date else None
+
+
+@frappe.whitelist()
+def fill_in(doc: str | dict, values: str | dict):
+	"""From the dialog of what is missing: ``values`` by the DocType they belong to."""
+	document.fill(_for_print(doc, "write"), frappe.parse_json(values))
+
+
+def _for_print(values, ptype="read"):
+	values = frappe.parse_json(values)
+	if cint(values.get("docstatus")) == 0:
+		return on_screen(values)
+	doc = frappe.get_doc("KSA Employment Contract", values.get("name"))
+	doc.check_permission(ptype)
+	return doc
+
+
+@frappe.whitelist()
+def terms_to_add():
+	"""The terms saved in the settings, for whoever prepares a contract."""
+	frappe.has_permission("KSA Employment Contract", "create", throw=True)
+	return [document.term(r) for r in document.saved_terms()]
 
 
 @frappe.whitelist()
