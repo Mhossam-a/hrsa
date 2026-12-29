@@ -9336,6 +9336,22 @@ msgstr ""
 msgid "Use This Leave Type"
 msgstr ""
 
+#, python-brace-format
+msgid "{0}: {1} goes up from {2} to {3}"
+msgstr ""
+
+#, python-brace-format
+msgid "{0}: {1} is unticked"
+msgstr ""
+
+#, python-brace-format
+msgid "This will change when you press {0}:"
+msgstr ""
+
+#, python-brace-format
+msgid "Read what will change, then press {0} again."
+msgstr ""
+
 msgid "New leave types"
 msgstr ""
 

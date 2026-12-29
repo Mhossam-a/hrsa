@@ -157,6 +157,8 @@ TO_COME = 5.25
 LAW_DAYS = {name: str(days) for name, days, _article, _who in ksa_law.LEAVES}
 (FULL, _all), (PART, PART_PAY), (UNPAID, _none) = ksa_law.SICK_PAY
 WAGE, SICK_DAYS = 9000, 40
+# a sick leave type from before, with a maximum of its own; test_dashboard compares what the dialog says about it
+OLD_SICK, OLD_MAXIMUM = ("إجازة مرضي", "Sick (old)"), 30
 
 
 def amount(value):
@@ -649,6 +651,11 @@ DEMOS = {
 								*((f"r{i}", [name, LAW_DAYS[name], "—"]) for i, name in enumerate(("Marriage Leave", "Paternity Leave", "Maternity Leave", "Hajj Leave"), 2)),
 							],
 						),
+						note(
+							"raised",
+							filled("{0}: {1} goes up from {2} to {3}", OLD_SICK, "Maximum Leave Allocation Allowed per Leave Period", str(OLD_MAXIMUM), LAW_DAYS["Sick Leave"]),
+							"orange",
+						),
 					],
 				},
 				"contract": {
@@ -701,7 +708,13 @@ DEMOS = {
 					"عندك نوع مرضي شغال؟ اختاره في **Use This Leave Type**.",
 					"Do you already have a sick leave type? Choose it in **Use This Leave Type**.",
 					why=("بيفضل باسمه ورصيده وطلباته. واللي تسيبه فاضي، بيتعمل له نوع جديد.", "It keeps its name, balances and requests. For a row you leave empty, a new type is made."),
-					screen="dialog", at="mine", put={"mine": ("إجازة مرضي", "Sick (old)")},
+					screen="dialog", at="mine", put={"mine": OLD_SICK}, show=["raised"],
+				),
+				step(
+					f"اقرا اللي تحت القايمة: أقصى حاجة في نوعك القديم {OLD_MAXIMUM} يوم، وهتبقى {LAW_DAYS['Sick Leave']}.",
+					f"Read what is under the list: the maximum of your old type is {OLD_MAXIMUM} days, and it becomes {LAW_DAYS['Sick Leave']}.",
+					why=("HRMS بيرفض سياسة أيامها أكتر من الحد الأقصى للنوع. الحد بيترفع بس، ومابيقلّش أبداً.", "HRMS refuses a policy with more days than the maximum of the leave type. The limit is only raised, and never lowered."),
+					mark=["raised"],
 				),
 				step(
 					"دوس **Add**.",
@@ -715,7 +728,7 @@ DEMOS = {
 					why=("إجازة المولود في سياسة الرجال، وإجازة الوضع في سياسة النساء. والباقي في الاتنين.", "The paternity leave is in the policy for men, the maternity leave in the one for women, and the rest in both."),
 					screen="settings",
 					put={
-						"t1": ("إجازة مرضي", "Sick (old)"), "t2": "Marriage Leave", "t3": "Paternity Leave", "t4": "Maternity Leave", "t5": "Hajj Leave",
+						"t1": OLD_SICK, "t2": "Marriage Leave", "t3": "Paternity Leave", "t4": "Maternity Leave", "t5": "Hajj Leave",
 						"men": "Labor Law Leaves (Men)", "women": "Labor Law Leaves (Women)",
 					},
 					hide=["add"],

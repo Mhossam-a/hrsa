@@ -1,6 +1,8 @@
 """One click for the leaves of the Labor Law: the leave types, and a Leave Policy for men and one for
 women that new contracts suggest. All of them are ordinary HRMS documents HR can change."""
 
+from math import ceil
+
 import frappe
 from frappe import _
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
@@ -26,13 +28,15 @@ from ksa_leave_tickets.leaves import (
 	types_of,
 )
 from ksa_leave_tickets.leaves.policy import annual_leave_in, rows_of, title
-from ksa_leave_tickets.leaves.sick import pay_text
+from ksa_leave_tickets.leaves.sick import number, pay_text
 
 POLICY_FIELDS = {ksa_law.MEN: "leave_policy_men", ksa_law.WOMEN: "leave_policy_women"}
 # calendar days as in the law; a second marriage or death in the year, or a leave that crosses into the
 # next year, is not refused for the balance
 USUAL = {"include_holiday": 1, "allow_negative": 1, "allow_over_allocation": 1}
 OWN = {EXAM: {"include_holiday": 0}, HAJJ: {"allow_negative": 0}}
+# of HRMS: it refuses a policy or a balance above the first, and a request above the second. 0 is no limit
+LIMITS = ("max_leaves_allowed", "max_continuous_days_allowed")
 
 
 def after_migrate():
@@ -188,6 +192,39 @@ def proposal() -> list:
 	]
 
 
+def ticked(rows) -> list:
+	rows = [frappe._dict(row) for row in frappe.parse_json(rows)]
+	return [row for row in rows if cint(row.add) and row.kind in LEAVES]
+
+
+def room_for(leave_type, days) -> dict:
+	"""What has to change on a leave type that is here before it can give ``days``: a limit below them is
+	raised to them, and never lowered. An optional leave asks for a list of optional holidays."""
+	values = {field: ceil(days) for field in LIMITS if 0 < flt(leave_type.get(field)) < days}
+	if cint(leave_type.get("is_optional_leave")):
+		values["is_optional_leave"] = 0
+	return values
+
+
+@frappe.whitelist()
+def changes(rows: str | list) -> list:
+	"""What the dialog says before Add: every limit that ``create`` will change on a leave type that is here."""
+	frappe.has_permission("Leave Type", "create", throw=True)
+	meta = frappe.get_meta("Leave Type")
+	out = []
+	for row in ticked(rows):
+		if not row.leave_type or not frappe.db.exists("Leave Type", row.leave_type):
+			continue
+		doc = frappe.get_cached_doc("Leave Type", row.leave_type)
+		for field, value in room_for(doc, flt(row.days)).items():
+			name, label = _(doc.name), _(meta.get_label(field))
+			if field in LIMITS:
+				out.append(_("{0}: {1} goes up from {2} to {3}").format(name, label, number(doc.get(field)), number(value)))
+			else:
+				out.append(_("{0}: {1} is unticked").format(name, label))
+	return out
+
+
 @frappe.whitelist(methods=["POST"])
 def create(rows: str | list) -> dict:
 	"""Makes the ticked leaves: a new leave type, or the one HR chose, and then the two policies."""
@@ -195,8 +232,7 @@ def create(rows: str | list) -> dict:
 	frappe.has_permission("Leave Policy", "submit", throw=True)
 	frappe.has_permission(SETTINGS, "write", throw=True)
 	out = {"new": [], "existing": [], "policies": [], "kept": []}
-	rows = [frappe._dict(row) for row in frappe.parse_json(rows)]
-	rows = [row for row in rows if cint(row.add) and row.kind in LEAVES]
+	rows = ticked(rows)
 	chosen = [row.leave_type for row in rows if row.leave_type]
 	for row in rows:
 		if row.kind in IN_POLICY and flt(row.days) <= 0:
@@ -205,7 +241,7 @@ def create(rows: str | list) -> dict:
 			frappe.throw(_("{0} is chosen for two leaves. Choose one leave type for each.").format(bold(row.leave_type)))
 	ready = {}
 	for row in rows:
-		name, is_new = leave_type_for(row.kind, row.leave_type)
+		name, is_new = leave_type_for(row.kind, flt(row.days), row.leave_type)
 		ready[row.kind] = (name, flt(row.days))
 		out["new" if is_new else "existing"].append(_(name))
 	settings = frappe.get_cached_doc(SETTINGS)
@@ -223,12 +259,16 @@ def create(rows: str | list) -> dict:
 	return out
 
 
-def leave_type_for(kind, name=None):
-	"""(leave type, is it new). An existing one keeps its name and gets the boxes the law needs."""
+def leave_type_for(kind, days, name=None):
+	"""(leave type, is it new). An existing one keeps its name, gets the boxes the law needs, and room for ``days``."""
 	values = {**USUAL, **OWN.get(kind, {}), KIND: kind}
 	if name:
 		doc = frappe.get_doc("Leave Type", name)
-		if doc.get(KIND) == kind:
+		room = room_for(doc, days)
+		if doc.get(KIND) == kind:  # its other boxes were set before, and HR may have changed them since
+			if room:
+				doc.update(room)
+				doc.save()
 			return doc.name, False
 		if doc.get(KIND) or doc.is_lwp or doc.is_ppl or doc.is_earned_leave or doc.is_compensatory:
 			frappe.throw(
@@ -238,7 +278,7 @@ def leave_type_for(kind, name=None):
 			)
 		if name == frappe.db.get_single_value(SETTINGS, "annual_leave_type"):
 			frappe.throw(_("{0} is the annual leave.").format(bold(name)))
-		doc.update(values)
+		doc.update({**values, **room})
 		doc.save()
 		return doc.name, False
 	new = translated(kind, site_language())
