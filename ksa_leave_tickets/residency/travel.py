@@ -1,18 +1,17 @@
-"""Before a trip: everybody who travels needs an Iqama that lasts until the return, and the employee a passport
-too. A ticket request says who has to renew first, on the desk and on the phone. It never stops the request."""
+"""Before a trip: everybody who travels needs an Iqama and a passport that last until the return, and the exit
+and re-entry visa needs a passport with some months left. A ticket request says who has to renew first, on the
+desk and on the phone. It never stops the request."""
 
 import frappe
 from frappe import _
-from frappe.utils import escape_html, formatdate, getdate, today
+from frappe.utils import cint, date_diff, escape_html, formatdate, getdate, today
 
-from ksa_leave_tickets.insurance import NON_SAUDI
+from ksa_leave_tickets.insurance import GCC, NON_SAUDI
 from ksa_leave_tickets.insurance.employee import group_from_id
 from ksa_leave_tickets.language import speaking
-from ksa_leave_tickets.residency import DOCUMENTS, IQAMA, PASSPORT
-from ksa_leave_tickets.residency.documents import employee_fields, followed
+from ksa_leave_tickets.residency import DOCUMENTS, FAMILY, FAMILY_DOCUMENTS, IQAMA, PASSPORT, VISA_DAYS
+from ksa_leave_tickets.residency.documents import SETTINGS, employee_fields, family_fields, followed
 from ksa_leave_tickets.tickets.entitlements import REQUEST, person_key
-
-FAMILY = "ksa_dependents"  # the family members on the Employee
 
 
 def on_desk(day) -> str:
@@ -28,21 +27,28 @@ def before_trip(request, written=on_desk) -> dict | None:
 	if request.settlement != "Company Booking" or request.status in ("Rejected", "Cancelled") or (back and back < on):
 		return None
 	papers = needed(request.employee, request.travellers)
-	short = [p for p in papers if p.expiry and (p.expiry < on or (back and p.expiry <= back))]
 	missing = [p for p in papers if not p.expiry]
+	short = []
+	for p in papers:
+		text = p.expiry and too_short(p, on, goes, back, written)
+		if text:
+			short.append((p, text))
 	notes = []
 	if missing:
-		names = _(", ").join(f"{_(p.document)} ({p.who})" for p in missing)
+		names = {}
+		for p in missing:
+			names.setdefault(p.document, []).append(p.who)
+		names = _(", ").join(f"{_(document)} ({_(', ').join(who)})" for document, who in names.items())
 		notes.append(_("Not checked, because no date is entered: {0}.").format(names))
 	if len(papers) > len(missing) and not back and not request.get("__islocal"):
 		notes.append(_("Without a return date, it is not known whether the documents last until the return."))
 	if not short and not notes:
 		return None
-	urgent = any(p.expiry < on for p in short) or bool(short and goes and goes < on)
+	urgent = any(p.expiry < on for p, _text in short) or bool(short and goes and goes < on)
 	return {
 		"color": "red" if urgent else "orange" if short else "blue",
 		"title": (_("Renew now:") if urgent else _("Renew before the travel:")) if short else None,
-		"lines": [{"text": sentence(p, on, back, written), "document": p.document, "dependent": p.dependent} for p in short],
+		"lines": [{"text": text, "document": p.document, "dependent": p.dependent} for p, text in short],
 		"notes": notes,
 		"enter": missing[0].field if missing else None,
 	}
@@ -55,7 +61,7 @@ def needed(employee, travellers) -> list:
 	rows = frappe.get_all(
 		"KSA Employee Dependent",
 		filters={"parenttype": "Employee", "parentfield": FAMILY, "parent": employee},
-		fields=["relation", "dependent_name", "id_number", "iqama_expiry"],
+		fields=["relation", "dependent_name", *family_fields()],
 	)
 	family = {person_key(r.relation, r.dependent_name): r for r in rows}
 	days = followed()
@@ -63,8 +69,8 @@ def needed(employee, travellers) -> list:
 
 	def add(who, document, expiry, group, field, dependent=None):
 		if expiry or (group == NON_SAUDI and document in days):
-			paper = {"who": who, "document": document, "expiry": getdate(expiry) if expiry else None, "field": field, "dependent": dependent}
-			out.append(frappe._dict(paper))
+			paper = {"who": who, "document": document, "expiry": getdate(expiry) if expiry else None, "group": group}
+			out.append(frappe._dict(paper, field=field, dependent=dependent))
 
 	for person in travellers or []:
 		who = person.traveller_name
@@ -76,17 +82,35 @@ def needed(employee, travellers) -> list:
 			row = family.get(person_key(person.traveller_type, who)) or frappe._dict()
 			# the wife of a Saudi may have an Iqama, and the wife of a resident may be a Saudi
 			group = group_from_id(row.id_number) or emp.ksa_nationality_group
-			add(who, IQAMA, row.iqama_expiry, group, FAMILY, row.dependent_name)
+			for document, about in FAMILY_DOCUMENTS.items():
+				add(who, document, row.get(about["expiry"]), group, FAMILY, row.dependent_name)
 	return out
 
 
-def sentence(paper, on, back, written) -> str:
-	iqama = paper.document == IQAMA
+def too_short(paper, on, goes, back, written) -> str | None:
+	"""The sentence about a document that has to be renewed first; None when it lasts long enough."""
+	iqama, ends = paper.document == IQAMA, written(paper.expiry)
 	if paper.expiry < on:
 		text = _("The Iqama of {0} ended on {1}.") if iqama else _("The passport of {0} ended on {1}.")
-	else:
+		return text.format(paper.who, ends)
+	if back and paper.expiry <= back:
 		text = _("The Iqama of {0} ends on {1}, and the return is on {2}.") if iqama else _("The passport of {0} ends on {1}, and the return is on {2}.")
-	return text.format(paper.who, written(paper.expiry), written(back or on))
+		return text.format(paper.who, ends, written(back))
+	if not goes or goes < on:  # whoever left already has the visa
+		return None
+	if paper.expiry <= goes:  # a request without a return date
+		text = _("The Iqama of {0} ends on {1}, and the travel is on {2}.") if iqama else _("The passport of {0} ends on {1}, and the travel is on {2}.")
+		return text.format(paper.who, ends, written(goes))
+	left, needs = date_diff(paper.expiry, goes), cint(frappe.get_cached_doc(SETTINGS).passport_travel_days)
+	if iqama or paper.group == GCC or left > needs:
+		return None
+	visa = paper.group == NON_SAUDI and needs == VISA_DAYS
+	text = (
+		_("The passport of {0} ends on {1}, {2} days after the travel. The exit and re-entry visa needs more than {3} days.")
+		if visa
+		else _("The passport of {0} ends on {1}, {2} days after the travel. The travel needs more than {3} days.")
+	)
+	return text.format(paper.who, ends, left, needs)
 
 
 def warn(request):

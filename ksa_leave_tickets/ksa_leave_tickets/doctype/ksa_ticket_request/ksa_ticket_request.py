@@ -197,13 +197,8 @@ class KSATicketRequest(Document):
 
 	def fill_travellers(self):
 		if self.travelling != FAMILY_ONLY:
-			self.append(
-				"travellers",
-				{
-					"traveller_type": "Employee",
-					"traveller_name": frappe.db.get_value("Employee", self.employee, "employee_name"),
-				},
-			)
+			name, passport, number = frappe.db.get_value("Employee", self.employee, ["employee_name", "passport_number", "ksa_id_number"])
+			self.append("travellers", {"traveller_type": "Employee", "traveller_name": name, "id_number": passport or number})
 		if self.travelling != ALONE:
 			for dep in self.family_waiting():
 				self.append("travellers", dep)

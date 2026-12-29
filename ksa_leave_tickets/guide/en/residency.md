@@ -18,6 +18,7 @@ Each document is mentioned **only 3 times**: when it enters its alert period, 14
 | **Medical Insurance** | 30 days | |
 | **Passport** | 180 days | Many countries ask for 6 months |
 | **Alert Again Before the End (Days)** | 14 | The second alert |
+| **Passport Validity After the Travel (Days)** | 90 | For ticket requests: a passport needs more than this [from the travel](tickets.md#before-travel) |
 
 **Entered a date late?** An Iqama with 3 days left, or one that already ended: you are told the next day, without waiting for the next of the three dates.
 
@@ -33,9 +34,11 @@ They are in **KSA HR Settings**, **Insurance and Residency** tab. Every **HR Man
 
 So you have the history and cost of every renewal, and the total of the year above the report.
 
-## The family's Iqamas
+## The family's Iqamas and passports
 
-The **Dependents** table on the employee has an **Iqama Expiry** for each person. Whoever has a date is followed exactly like the employee: the same alerts, and the same **Renew** button.
+The **Dependents** table on the employee has an **Iqama Expiry** and a **Passport Expiry** for each person. Whatever has a date is followed exactly like the employee's: the same alerts, and the same **Renew** button.
+
+The numbers go in when you open the row: the ID or Iqama number, and the passport number.
 
 ## Who is followed?
 
@@ -59,6 +62,6 @@ You can also enter the number and the Iqama date in the [contract](contract.md#c
 
 **KSA Residency and Documents** opens on **To Renew**: what ended and what ends soon. Choose **No Date** to complete what is missing.
 
-Before a trip, the [ticket request](tickets.md#before-travel) checks by itself the Iqama of everybody who travels, the employee and the family, and the employee's passport.
+Before a trip, the [ticket request](tickets.md#before-travel) checks by itself the Iqama and the passport of everybody who travels, the employee and the family.
 
 **The system is not connected to Absher or Muqeem:** the renewal itself is made there, and you record the new date here.

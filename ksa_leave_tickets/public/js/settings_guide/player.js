@@ -405,7 +405,7 @@ export class Player {
 			// a printed page is in both languages, whatever the language of the guide
 			paper: (x) => `<div class="kd-wide kd-paper${off(x)}" data-id="${x.id}" dir="rtl"><header><b>${esc(x.title[0])}</b><b dir="ltr">${esc(x.title[1])}</b></header>
 				<table><tbody>${x.rows.map((r) => `<tr class="${off(r)}" data-id="${r.id}">${r.cells.map(cell).join("")}</tr>`).join("")}</tbody></table></div>`,
-			bars: (x) => `<div class="kd-wide kd-bars">${x.items.map((b) => `<div class="${off(b, true)}" data-id="${b.id}"><small>${esc(b.label)}</small><div><i style="--size:${Number(b.size)}%"></i><b dir="ltr">${esc(b.text)}</b></div></div>`).join("")}</div>`,
+			bars: (x) => `<div class="kd-wide kd-bars">${x.items.map((b) => `<div class="${off(b, true)}" data-id="${b.id}"><small>${esc(b.label)}</small><div><i style="--size:${Number(b.size)}%"></i><b dir="auto">${esc(b.text)}</b></div></div>`).join("")}</div>`,
 			line: (x) => `<div class="kd-wide kd-line">${x.points.map((p) => `<div class="${off(p, true)}" data-id="${p.id}" style="inset-inline-start:${Number(p.place)}%"><i></i><b dir="ltr">${esc(p.label)}</b><small>${esc(p.text)}</small></div>`).join("")}</div>`,
 		};
 		return `

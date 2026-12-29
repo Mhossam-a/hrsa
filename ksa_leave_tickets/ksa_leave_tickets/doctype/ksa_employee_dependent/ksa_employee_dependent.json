@@ -9,7 +9,10 @@
   "relation",
   "date_of_birth",
   "id_number",
+  "column_break_documents",
   "iqama_expiry",
+  "passport_number",
+  "passport_expiry",
   "ticket_eligible"
  ],
  "fields": [
@@ -38,16 +41,32 @@
    "label": "Date of Birth"
   },
   {
-   "columns": 2,
    "fieldname": "id_number",
    "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "ID / Iqama / Passport"
+   "label": "National ID or Iqama Number",
+   "description": "It starts with 1 for a Saudi, who needs no Iqama."
+  },
+  {
+   "fieldname": "column_break_documents",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "iqama_expiry",
    "fieldtype": "Date",
    "label": "Iqama Expiry",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "passport_number",
+   "fieldtype": "Data",
+   "label": "Passport Number",
+   "length": 30
+  },
+  {
+   "fieldname": "passport_expiry",
+   "fieldtype": "Date",
+   "label": "Passport Expiry",
    "in_list_view": 1,
    "columns": 2
   },
@@ -63,7 +82,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-23 08:00:00",
+ "modified": "2026-12-29 08:00:00",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Employee Dependent",

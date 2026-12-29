@@ -6,13 +6,13 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate, today
 
-from ksa_leave_tickets.residency import DOCUMENTS, IQAMA
+from ksa_leave_tickets.residency import DOCUMENTS, FAMILY, FAMILY_DOCUMENTS
 from ksa_leave_tickets.residency.documents import check_dates
 
 
 class KSADocumentRenewal(Document):
 	def validate(self):
-		if self.document != IQAMA:
+		if self.document not in FAMILY_DOCUMENTS:
 			self.dependent = None
 		self.currency = frappe.get_cached_value("Company", self.company, "default_currency") if self.company else None
 		check_dates([(_(self.document), self.new_expiry)])
@@ -42,9 +42,10 @@ class KSADocumentRenewal(Document):
 	def place(self, emp):
 		"""(record, expiry field, number field) this document is kept in."""
 		if self.dependent:
-			for row in emp.get("ksa_dependents") or []:
+			about = FAMILY_DOCUMENTS[self.document]
+			for row in emp.get(FAMILY) or []:
 				if row.dependent_name == self.dependent:
-					return row, "iqama_expiry", "id_number"
+					return row, about["expiry"], about["number"]
 			frappe.throw(_("{0} is not in the family members of this employee").format(frappe.bold(self.dependent)))
 		about = DOCUMENTS[self.document]
 		number = about["number"]
@@ -69,8 +70,8 @@ def about(employee: str, document: str, dependent: str | None = None):
 	frappe.has_permission("Employee", "read", employee, throw=True)
 	emp = frappe.get_doc("Employee", employee)
 	doc = frappe.get_doc({"doctype": "KSA Document Renewal", "employee": employee, "document": document})
-	doc.dependent = dependent if document == IQAMA else None
+	doc.dependent = dependent if document in FAMILY_DOCUMENTS else None
 	return {
 		"old_expiry": doc.current(emp)[0],
-		"family": [r.dependent_name for r in emp.get("ksa_dependents") or []],
+		"family": [r.dependent_name for r in emp.get(FAMILY) or []],
 	}

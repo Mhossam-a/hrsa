@@ -230,9 +230,11 @@ bench --site <site> uninstall-app eosb_provision
 - **النظام والممارسة في السعودية:** التذكرة السنوية حق تعاقدي (العقد أو لائحة تنظيم العمل)، مش مادة في نظام العمل. اللي في النظام هو تذكرة العودة النهائية (المادة 40). والرأي الشائع إنها "مرتبطة وجوداً وعدماً بسفر العامل" إلا لو العقد قال غير كده. وفيه شركات بتشترط حد أدنى للإجازة، زي 15 يوم، عشان تصرف بدل التذكرة.
 - **هامش السفر (يومين)** ده اختيار مننا، مالقيناش له مرجع. غيّره حسب سياستك.
 
-**4-ج. إقامات المسافرين قبل السفر**
+**4-ج. إقامات وجوازات المسافرين قبل السفر**
 
-- الطلب بيقارن إقامة كل واحد مسافر (الموظف وعائلته) وجواز الموظف بتاريخ العودة، من أول ما التواريخ تتكتب. لو حاجة هتنتهي قبلها أو في نفس اليوم، بيظهر صندوق فيه الاسم والتاريخين وزرار **Renew**.
+- الطلب بيقارن إقامة وجواز كل واحد مسافر (الموظف وعائلته) بتاريخ العودة، من أول ما التواريخ تتكتب. لو حاجة هتنتهي قبلها أو في نفس اليوم، بيظهر صندوق فيه الاسم والتاريخين وزرار **Renew**.
+- والجواز لازم يفضل فيه كمان أكتر من 90 يوم من يوم السفر، لأن تأشيرة الخروج والعودة بتطلب كده. الرقم في **KSA HR Settings**: **Passport Validity After the Travel (Days)**.
+- تاريخ جواز كل فرد من العائلة بيتكتب في جدول **Dependents** (**Passport Expiry**)، وبيتابع ويتجدد زي الإقامة.
 - اللي مالوش تاريخ بيتقال عليه إنه ماتراجعش، ومعاه **Enter the Date**. والعائلة لو مسافرة لوحدها بتتراجع برضو.
 - نفس التنبيه على الموبايل: عند الموظف في الطلب، وعند الـ HR في **الوارد** فوق زرار الموافقة، ومعاه مين مسافر وإمتى.
 - بينبّه بس، ومابيمنعش. [الشرح](ksa_leave_tickets/guide/ar/tickets.md#before-travel).
@@ -360,10 +362,10 @@ bench --site <site> uninstall-app eosb_provision
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 586 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.68.0 و HRMS 16.62.0).
+- 595 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.68.0 و HRMS 16.62.0).
 - **المرضي وباقي الإجازات:** في المتصفح بالعربي على 15 و 16: إضافة إجازات النظام بضغطة، والسياسة في العقد واعتماده، وإجازة مرضية اتبعتت من الموبايل واعتمدها الـ HR، وأجرها في قسيمة الراتب. والتجديد كل سنة، والإلغاء، والعدّ من أول يوم مرض، والحج مرة واحدة: باختبارات آلية. ونص المواد 82 و 113 لـ 117 و 151 و 160 من [نظام العمل](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf) و[اللائحة التنفيذية](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf) على موقع وزارة الموارد البشرية.
 - **الإجازات والإعدادات:** في المتصفح بالعربي على 15 و 16: الشاشة بالإعدادات الأساسية وبكل الإعدادات، وإضافة فئة 30 يوم والتعليم على موظفينها وحفظها، والأربع مواعيد لنزول الرصيد، وعلى مقاس الموبايل، وبحساب المحاسب (للقراءة بس). والتبديل بين المواعيد من غير ما يوم يتحسب مرتين متأكد منه باختبارات آلية.
-- **إقامات المسافرين قبل السفر:** في المتصفح على 15 بالعربي و 16 بالإنجليزي: الصندوق وانت بتكتب التواريخ، ومع كل اختيار في «من سيسافر؟»، والتجديد منه لحد ما اختفى، وفتح جدول العائلة. وعلى مقاس الموبايل بالعربي على الاتنين: طلب من حساب موظف، وظهوره عند الـ HR في الوارد.
+- **إقامات وجوازات المسافرين قبل السفر:** في المتصفح على 15 بالعربي و 16 بالإنجليزي: الصندوق وانت بتكتب التواريخ، ومع كل اختيار في «من سيسافر؟»، وتجديد إقامة وجواز منه لحد ما اختفوا، وفتح جدول العائلة. وعلى مقاس الموبايل بالعربي على 15 وبالإنجليزي على 16: طلب من حساب موظف، وظهوره عند الـ HR في الوارد.
 - **لوحة الموظفين والتأمينات والإقامات والتذاكر للعائلة:** في المتصفح بالعربي على 15 و 16، وعلى مقاس الموبايل والوضع الداكن: كل أقسام اللوحة، وزرار التجديد، وشاشة قيد نصيب الشركة، والتقارير الثلاثة برسوماتها، وتغيير «من سيسافر؟» بيغيّر المسافرين.
 - **طباعة العقد وعرض العمل:** ملفات الـ PDF بـ wkhtmltopdf على 15، وبـ wkhtmltopdf و Chrome و PlutoPrint على 16، والطباعة من المتصفح على الاتنين، وراجعنا الصفحات بالعين. وفي المتصفح على 15 و 16: ملء الناقص، ورفع النسخة الموقعة وقفل اللي اتطبع، والطريق كله من عرض العمل للموظف للعقد. والإيميل بملف الـ PDF، وفتح الورقة من اللينك من غير حساب: بسيرفر بريد تجريبي. ونص المواد 8 و 37 و 40 ومن 51 لـ 55 و 58 و 75 و 83 و 98 من [نظام العمل](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf)، ونموذج العقد من [اللائحة التنفيذية](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf).
 - **التحديث والترقية وإزالة التطبيق:** موقع 15 عليه النسخة اللي قبل الطباعة، وعليه عقود وعروض عمل. اتحدّث وكل بياناته زي ما كانت، وعقد قديم معتمد اتطبع واترفعت له نسخة موقعة. وبعدها اترقّى لـ 16: الرواتب والشروط والتذاكر فضلت بأرقامها، والعقد فضل مربوط بالعرض. وعلى 15 شلنا التطبيق ورجّعناه وشلناه تاني: عرض العمل والموظف وقسيمة الراتب شغالين من غيره.
@@ -572,9 +574,11 @@ What other systems and companies do (researched 2026-12-21):
   - Some company policies require a minimum leave (e.g. 15 days) for ticket cash.
 - **Our own choice:** the 2-day travel margin has no external source; adjust it to your policy.
 
-### The Iqamas of the travellers
+### The Iqamas and passports of the travellers
 
-- The request compares the Iqama of everybody who travels (the employee and the family) and the employee's passport with the return date, as soon as the dates are entered. When one ends before the return or on the same day, a box gives the name and both dates, with a **Renew** button.
+- The request compares the Iqama and the passport of everybody who travels (the employee and the family) with the return date, as soon as the dates are entered. When one ends before the return or on the same day, a box gives the name and both dates, with a **Renew** button.
+- A passport also needs more than 90 days from the travel, because the exit and re-entry visa asks for it. The number is in **KSA HR Settings**: **Passport Validity After the Travel (Days)**.
+- The passport date of each family member goes in the **Dependents** table (**Passport Expiry**), and is followed and renewed like the Iqama.
 - Whoever has no date is named as not checked, with **Enter the Date**. A family that travels alone is checked too.
 - The phone has the same warning: for the employee on the request, and for HR in the **Inbox** above the approve button, with who travels and when.
 - It only warns, and never stops a request. [Full explanation](ksa_leave_tickets/guide/en/tickets.md#before-travel).
@@ -661,10 +665,10 @@ The same list as the Arabic table above:
 ### Verified / not verified
 
 **Verified:**
-- 586 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.68.0, HRMS 16.62.0).
+- 595 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.68.0, HRMS 16.62.0).
 - **Sick leave and the others:** in the browser in Arabic on 15 and 16: adding the leaves of the law with one click, the policy on the contract and submitting it, a sick leave sent from the phone and approved by HR, and its pay on the salary slip. The renewal each year, cancelling, counting from the first sick day, and Hajj only once are covered by automated tests. Articles 82, 113 to 117, 151 and 160 were read in the [Labor Law](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf) and its [executive regulations](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf) on the ministry's site.
 - **Leave and settings:** in the browser in Arabic on 15 and 16: the screen with the basic settings and with all of them, adding a 30-day category with its employees, the four choices for when the days are added, on a phone width, and as an accountant (read only). Changing from one choice to another without counting a day twice is covered by automated tests.
-- **The Iqamas of the travellers:** in the browser on 15 in Arabic and on 16 in English: the box while the dates are typed and with every choice of Who Is Travelling, renewing from it until it was gone, and opening the family table. At phone size in Arabic on both: a request from an employee's account, and the same request in HR's Inbox.
+- **The Iqamas and passports of the travellers:** in the browser on 15 in Arabic and on 16 in English: the box while the dates are typed and with every choice of Who Is Travelling, renewing an Iqama and a passport from it until they were gone, and opening the family table. At phone size in Arabic on 15 and in English on 16: a request from an employee's account, and the same request in HR's Inbox.
 - **People board, insurance, residency and family tickets:** in the browser in Arabic on 15 and 16, at phone size and in dark mode: every topic of the board, the Renew button, the dialog for the employer's entry, the three reports with their charts, and Who Is Travelling changing the travellers.
 - **The printed contract and the job offer:** the PDF files from wkhtmltopdf on 15, and from wkhtmltopdf, Chrome and PlutoPrint on 16, and printing from the browser on both, with every page looked at. In the browser on 15 and 16: filling what is missing, attaching the signed copy and locking what was printed, and the whole way from the offer to the employee to the contract. The email with its PDF, and opening the paper from its link without a login, with a test mail server. Articles 8, 37, 40, 51 to 55, 58, 75, 83 and 98 were read in the [Labor Law](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf), and the form of the contract in its [executive regulations](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf).
 - **Updating, upgrading and uninstalling:** a site on 15 with the version before the printing, with contracts and job offers in it. After the update all its data was the same, and an old submitted contract was printed and took a signed copy. Then it was upgraded to 16: the salaries, terms and tickets kept their figures, and the contract stayed linked to its offer. On 15 the app was uninstalled, installed again and uninstalled again: the job offer, the employee and the salary slip worked without it.

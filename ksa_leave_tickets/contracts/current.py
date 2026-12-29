@@ -9,8 +9,9 @@ ASSIGNMENT = "Salary Structure Assignment"
 SHIFT = "Shift Assignment"
 HOLIDAYS = "Holiday List Assignment"  # HRMS v16; on v15 the list is a field of the Employee
 CATEGORIES = "ksa_leave_categories"
-FAMILY_FIELDS = ("dependent_name", "relation", "date_of_birth", "id_number", "ticket_eligible", "iqama_expiry")
-FAMILY_DATES = ("date_of_birth", "iqama_expiry")
+# a new one goes to the end: contracts that were submitted before it keep shorter rows (see apply.complete)
+FAMILY_FIELDS = ("dependent_name", "relation", "date_of_birth", "id_number", "ticket_eligible", "iqama_expiry", "passport_number", "passport_expiry")
+FAMILY_DATES = ("date_of_birth", "iqama_expiry", "passport_expiry")
 
 
 AMOUNTS = ("Currency", "Float", "Int", "Percent")
