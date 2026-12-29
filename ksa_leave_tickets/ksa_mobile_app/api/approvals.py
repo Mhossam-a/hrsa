@@ -25,6 +25,7 @@ from ksa_leave_tickets.ksa_mobile_app.utils import (
 	translate,
 	workflow_state_styles,
 )
+from ksa_leave_tickets.residency.travel import on_phone
 
 # doctype -> (decision field, approver field, "open" value of the decision field)
 SIMPLE = {
@@ -33,8 +34,9 @@ SIMPLE = {
 	"Shift Request": ("status", "approver", "Draft"),
 }
 
-# which fields to summarise on the card (first 3 that exist)
+# which fields to summarise on the card (first 3 that exist); for another document, those of its list
 SUMMARY_FIELDS = {
+	"KSA Ticket Request": ["travelling", "travel_date", "return_date"],
 	"Leave Application": ["leave_type", "from_date", "to_date", "total_leave_days", "description"],
 	"Expense Claim": ["posting_date", "total_claimed_amount", "total_sanctioned_amount", "remark"],
 	"Shift Request": ["shift_type", "from_date", "to_date"],
@@ -60,7 +62,7 @@ def _card(doctype, row, lang, fields):
 				{
 					"label": translate(df.label, lang),
 					"fieldtype": df.fieldtype,
-					"value": translate(row.get(f), lang) if df.options == "Leave Type" else row.get(f),
+					"value": translate(row.get(f), lang) if df.options == "Leave Type" or df.fieldtype == "Select" else row.get(f),
 					"options": df.options if df.fieldtype == "Currency" else None,
 				}
 			)
@@ -114,7 +116,7 @@ def _workflow_items(lang, errors) -> list[dict]:
 				return []
 
 			meta = frappe.get_meta(doctype)
-			columns = [
+			columns = SUMMARY_FIELDS.get(doctype) or [
 				f.fieldname
 				for f in meta.fields
 				if f.in_list_view and f.fieldtype not in ("Table", "Attach", "Text Editor") and not f.hidden
@@ -141,8 +143,11 @@ def _workflow_items(lang, errors) -> list[dict]:
 
 				card = _card(doctype, row, lang, columns)
 				card["state"] = row.get(state_field)
+				card["state_label"] = translate(row.get(state_field), lang)
 				card["workflow"] = True
-				card["title"] = (meta.title_field and row.get(meta.title_field)) or card["title"]
+				title = meta.title_field and row.get(meta.title_field)
+				if title and title != row.get("employee_name"):  # else what it is: the name is on the card already
+					card["title"] = title
 				card["actions"] = [
 					{
 						"action": t.action,
@@ -151,6 +156,7 @@ def _workflow_items(lang, errors) -> list[dict]:
 					}
 					for t in transitions
 				]
+				card["notice"] = on_phone(doc, lang)
 				out.append(card)
 			return out
 

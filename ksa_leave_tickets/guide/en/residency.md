@@ -35,7 +35,7 @@ So you have the history and cost of every renewal, and the total of the year abo
 
 ## The family's Iqamas
 
-The **Dependents** table on the employee has an **Iqama Expiry** for each person. Whoever has a date is followed exactly like the employee.
+The **Dependents** table on the employee has an **Iqama Expiry** for each person. Whoever has a date is followed exactly like the employee: the same alerts, and the same **Renew** button.
 
 ## Who is followed?
 
@@ -59,6 +59,6 @@ You can also enter the number and the Iqama date in the [contract](contract.md#c
 
 **KSA Residency and Documents** opens on **To Renew**: what ended and what ends soon. Choose **No Date** to complete what is missing.
 
-If an employee asks for a ticket and the Iqama or passport ends before the return, the request warns you.
+Before a trip, the [ticket request](tickets.md#before-travel) checks by itself the Iqama of everybody who travels, the employee and the family, and the employee's passport.
 
 **The system is not connected to Absher or Muqeem:** the renewal itself is made there, and you record the new date here.

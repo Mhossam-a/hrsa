@@ -14,6 +14,7 @@ import Avatar from "@/components/Avatar.vue"
 import Sheet from "@/components/Sheet.vue"
 import EmptyState from "@/components/EmptyState.vue"
 import StatusChip from "@/components/StatusChip.vue"
+import Notice from "@/components/Notice.vue"
 
 const route = useRoute()
 const router = useRouter()
@@ -120,13 +121,14 @@ async function readAll() {
 								<p class="font-bold leading-snug">{{ i.employee_name || i.name }}</p>
 								<span class="shrink-0 text-xs text-muted">{{ relative(i.created) }}</span>
 							</div>
-							<StatusChip v-if="i.workflow && i.state" :value="i.state" class="mt-1" />
+							<StatusChip v-if="i.workflow && i.state" :value="i.state" :label="i.state_label" class="mt-1" />
 							<p class="text-[13px] text-muted">{{ i.title }} · {{ i.name }}</p>
 							<div v-if="i.lines.length" class="mt-2.5 space-y-1">
-								<p v-for="l in i.lines" :key="l.label" class="flex gap-2 text-sm"><span class="shrink-0 text-muted">{{ l.label }}:</span><span class="min-w-0 truncate font-medium">{{ value(l) }}</span></p>
+								<p v-for="l in i.lines" :key="l.label" class="flex gap-2 text-sm"><span class="shrink-0 text-muted">{{ (l.label || "").replace(/[^?؟]$/, "$&:") }}</span><span class="min-w-0 truncate font-medium">{{ value(l) }}</span></p>
 							</div>
 						</div>
 					</button>
+					<Notice v-if="i.notice" :notice="i.notice" class="mx-3 mb-3" />
 					<div class="flex flex-wrap gap-2 border-t border-line p-3">
 						<template v-if="i.workflow && i.actions?.length">
 							<button v-for="a in i.actions.slice(0, i.actions.length > 3 ? 2 : 3)" :key="a.action" class="btn min-w-[96px] flex-1" :class="wfClass(a)" :disabled="busy === keyOf(i)" @click="onAction(i, a)">

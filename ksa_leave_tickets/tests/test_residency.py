@@ -4,7 +4,7 @@ import frappe
 from frappe.utils import add_days, getdate, today
 
 from ksa_leave_tickets.residency import EXPIRED, IQAMA, MEDICAL, MISSING, PASSPORT, SOON, VALID, alerts, documents
-from ksa_leave_tickets.residency.documents import before_return, collect, counts, for_employee
+from ksa_leave_tickets.residency.documents import collect, counts, for_employee
 from ksa_leave_tickets.tests.utils import COMPANY, BaseTestCase, ensure_basics, make_employee
 
 SETTINGS = "KSA HR Settings"
@@ -128,12 +128,6 @@ class TestResidency(BaseTestCase):
 		renew(name, dependent="Sara")
 		self.assertEqual(self.states(name)[(IQAMA, "Sara")], VALID)
 		self.assertRaises(frappe.ValidationError, renew, name, dependent="Nobody")
-
-	def test_before_a_trip(self):
-		name = self.resident(ksa_iqama_expiry=add_days(TODAY, 20), valid_upto=add_days(TODAY, 200))
-		self.assertEqual(len(before_return(name, add_days(TODAY, 30))), 1)
-		self.assertEqual(before_return(name, add_days(TODAY, 10)), [])
-		self.assertEqual(before_return(name, None), [])
 
 	# --------------------------------------------------------------------------- alerts
 

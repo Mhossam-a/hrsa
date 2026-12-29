@@ -11,6 +11,7 @@ of blocks with an id, and a step says what happens to them:
 - ``say``: what to do, ``why``: the reason or the sum behind it
 - ``at``: where the pointer clicks, ``screen``: the screen it happens on
 - ``put``: {id: value} typed, chosen or ticked, ``show`` / ``hide``: blocks that appear or go
+- ``gone``: blocks that went while another screen was open
 
 A text is either (Arabic, English), or one English name that is on the desk: whoever has the desk in
 Arabic reads that name as their screen writes it, like the rest of the guide."""
@@ -72,6 +73,13 @@ def note(id, text, color="blue", **more):
 	return {"kind": "note", "id": id, "text": text, "color": color, "hidden": True, **more}
 
 
+def box(id, title, rows, color="orange"):
+	"""The message on top of a form. ``rows``: [(row id, sentence, button id, its label)]. It is there from the
+	step that shows it, and neither the box nor a row leaves a gap when it goes."""
+	lines = [{"id": r[0], "cells": [r[1], *({"id": b, "value": label} for b, label in [r[2:4]] if b)]} for r in rows]
+	return {"kind": "box", "id": id, "label": title, "color": color, "rows": lines, "hidden": True}
+
+
 def button(id, label, main=False, **more):
 	return {"id": id, "label": label, "main": main, **more}
 
@@ -128,6 +136,9 @@ ALSO_SHORT = ((("منى", "Mona"), 3000, 750), (("عمر", "Omar"), 5000, 1250))
 # a candidate from abroad: test_offers prints an offer with this wage
 KARIM, EGYPT, ENGINEER = ("كريم", "Karim"), ("مصر", "Egypt"), ("مهندس", "Engineer")
 OFFERED, OFFER_DATE, OFFER_NO = (5000, 1250, 500), getdate("2027-03-01"), "HR-OFF-2027-00007"  # basic, housing, transport
+# a trip of Khaled with his family, whose Iqamas end on these days; test_travel makes this request
+LEAVES, BACK = getdate("2027-01-10"), getdate("2027-02-05")
+SARA_ENDS, SARA_RENEWED, OMAR_ENDS = getdate("2027-01-20"), getdate("2028-01-20"), getdate("2027-09-30")
 # a contract that renews by itself, with the usual notice
 RENEWS_ON, NOTICE = getdate("2027-12-31"), ksa_law.NOTICE_BY_COMPANY
 REFUSE_BY = last_day_to_refuse(RENEWS_ON, NOTICE)
@@ -928,7 +939,7 @@ DEMOS = {
 				step(
 					"بيبعت الطلب للموافقة.",
 					"He sends it for approval.",
-					why=("لو السياسة بتطلب إجازة، النظام بيتأكد إن السفر جوه إجازته السنوية. وبينبّهك لو إقامته أو جوازه هينتهوا قبل ما يرجع.", "If the policy asks for a leave, the system checks that the trip is within his annual leave. It also warns if his Iqama or passport ends before he is back."),
+					why=("لو السياسة بتطلب إجازة، النظام بيتأكد إن السفر جوه إجازته السنوية. وبيراجع كمان إقامة كل واحد مسافر، وده موضوع الشرح اللي بعده.", "If the policy asks for a leave, the system checks that the trip is within his annual leave. It also checks the Iqama of everybody who travels, which the next animation shows."),
 					at="send", put={"status": "Pending Approval"}, hide=["send"], show=["approve"],
 				),
 				step(
@@ -948,6 +959,142 @@ DEMOS = {
 				("القاعدة في السياسة، والعائلة في ملف الموظف", "The rule is in the policy, the family is on the employee"),
 				("الاستحقاق بيظهر لوحده، والموظف بيطلب", "The entitlement appears by itself, and the employee asks"),
 				("المسار: مسودة، ثم موافقة، ثم حجز", "The way: draft, approval, booking"),
+			],
+		),
+		demo(
+			("إقامة سارة هتنتهي وهم مسافرين", "Sara's Iqama ends while they are away"),
+			ask=(
+				f"خالد وعائلته مسافرين وراجعين يوم {written(BACK)}. وإقامة سارة مراته هتنتهي يوم {written(SARA_ENDS)}، وهي برّه. مين هياخد باله قبل ما يسافروا؟",
+				f"Khaled and his family travel, and come back on {written(BACK)}. The Iqama of Sara, his wife, ends on {written(SARA_ENDS)}, while she is away. Who will notice before they leave?",
+			),
+			plan=[
+				("الطلب بيراجع إقامة كل واحد مسافر", "The request checks the Iqama of everybody who travels"),
+				("اللي تاريخه ناقص، النظام بيقول عليه", "The system names whoever has no date"),
+				("تجدد من نفس الصندوق، وبعدها توافق", "Renew from the same box, then approve"),
+			],
+			screens={
+				"family": {
+					"title": KHALED,
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [
+						table(
+							"people",
+							["Name", "Relation", "Iqama Expiry"],
+							[("sara", [SARA, "Spouse", {"id": "sara_ends", "value": written(SARA_ENDS)}]), ("omar", [OMAR, "Child", {"id": "omar_ends", "value": "—"}])],
+							label="Dependents",
+						),
+					],
+				},
+				"request": {
+					"title": "KSA Ticket Request",
+					"buttons": [button("send", "Send for Approval", True), button("approve", "Approve", True, hidden=True)],
+					"blocks": [
+						box(
+							"warning",
+							"Renew before the travel:",
+							[
+								("short", filled("The Iqama of {0} ends on {1}, and the return is on {2}.", SARA, written(SARA_ENDS), written(BACK)), "renew", "Renew"),
+								("unknown", filled("Not checked, because no date is entered: {0}.", filled("{0} ({1})", "Iqama", OMAR)), "enter", "Enter the Date"),
+							],
+						),
+						field("leaves", "Departure Date"),
+						field("back", "Return Date"),
+						table("travellers", ["Travellers", ""], [("t1", [KHALED, "Employee"]), ("t2", [SARA, "Spouse"]), ("t3", [OMAR, "Child"])]),
+						note("approved", ("الطلب اتعتمد", "The request is approved"), "green"),
+					],
+				},
+				"phone": {
+					"title": ("الوارد عند الـ HR", "HR's inbox"),
+					"phone": 1,
+					"blocks": [
+						table("asked", [("للاعتماد", "To approve"), ""], [("a1", [KHALED, ("تذكرة سفر", "Travel ticket")])]),
+						box(
+							"same",
+							("جدّد قبل السفر:", "Renew before the travel:"),
+							[
+								("s1", ("إقامة سارة تنتهي في 20 يناير 2027، والعودة في 5 فبراير 2027.", "The Iqama of Sara ends on 20 January 2027, and the return is on 5 February 2027."), None, None),
+								("s2", ("لم تتم مراجعتها لأن تاريخها غير مسجل: الإقامة (عمر).", "Not checked, because no date is entered: Iqama (Omar)."), None, None),
+							],
+						),
+						inside("yes", ("موافقة", "Approve"), True),
+					],
+				},
+				"renewal": {
+					"title": "KSA Document Renewal",
+					"buttons": [button("submit", SUBMIT, True)],
+					"blocks": [
+						field("employee", "Employee", KHALED),
+						field("document", "Document", "Iqama"),
+						field("member", "For a Family Member", SARA),
+						field("old", "Expired or Expires On", written(SARA_ENDS)),
+						field("new", "New Expiry Date"),
+						note("done", ("التاريخ الجديد نزل قدام سارة في ملف خالد", "The new date is next to Sara on Khaled's record"), "green"),
+					],
+				},
+			},
+			steps=[
+				step(
+					"في ملف خالد، جدول **Dependents** فيه إقامة كل فرد من عائلته.",
+					"On Khaled's record, the **Dependents** table has the Iqama of each family member.",
+					why=("ده اللي النظام بيراجع عليه. سارة تاريخها مكتوب، وعمر لسه، وهنشوف ده هيعمل إيه.", "This is what the system checks against. Sara has a date and Omar has none, and we will see what that does."),
+					screen="family", mark=["sara_ends", "omar_ends"],
+				),
+				step(
+					"خالد بيكتب في الطلب يوم السفر ويوم الرجوع، والصندوق بيظهر على طول.",
+					"Khaled enters the departure and the return on the request, and the box appears at once.",
+					why=(
+						f"إقامة سارة هتنتهي يوم {written(SARA_ENDS)} والرجوع يوم {written(BACK)}، يعني هتخلص وهي مسافرة. وخالد عرف ده حتى قبل ما يحفظ.",
+						f"Sara's Iqama ends on {written(SARA_ENDS)} and they return on {written(BACK)}, so it runs out while she is away. Khaled knows before he even saves.",
+					),
+					screen="request", put={"leaves": written(LEAVES), "back": written(BACK)}, show=["warning"],
+				),
+				step(
+					"يقدر يبعت الطلب عادي.",
+					"He can still send the request.",
+					why=("الصندوق بينبّه ومابيمنعش، لأن التجديد ممكن يخلص قبل السفر.", "The box warns and does not stop him, because the renewal may be done before the travel."),
+					at="send", hide=["send"], show=["approve"],
+				),
+				step(
+					"الـ HR بيلاقي نفس التنبيه فوق زرار الموافقة.",
+					"HR finds the same warning above the approve button.",
+					why=("على الموبايل وعلى الكمبيوتر، فمحدش بيوافق وهو مش واخد باله.", "It is there on the phone and on the computer, so nobody approves without knowing."),
+					screen="phone", show=["same"],
+				),
+				step(
+					"نبدأ بعمر: دوس **Enter the Date**.",
+					"Omar first: press **Enter the Date**.",
+					why=("النظام مابيخمّنش. اللي مالوش تاريخ بيقولك إنه ماراجعوش، بدل ما تفتكر إن كله تمام.", "The system does not guess. It says who it could not check, so that you don't take it for all clear."),
+					screen="request", at="enter",
+				),
+				step(
+					"الزرار بيفتح جدول العائلة. اكتب تاريخ عمر واحفظ.",
+					"It opens the family table. Enter Omar's date and save.",
+					why=(f"{written(OMAR_ENDS)} بعد الرجوع بكتير، يبقى عمر مفيش عليه مشكلة.", f"{written(OMAR_ENDS)} is long after the return, so Omar is fine."),
+					screen="family", at="omar_ends", put={"omar_ends": written(OMAR_ENDS)},
+				),
+				step(
+					"جددت إقامة سارة في أبشر أو مقيم؟ ارجع للطلب ودوس **Renew**.",
+					"Renewed Sara's Iqama in Absher or Muqeem? Go back to the request and press **Renew**.",
+					why=("سطر عمر اختفى خلاص. والزرار بيفتح التجديد واسم سارة وتاريخها القديم مكتوبين.", "The line about Omar is gone. The button opens the renewal with Sara's name and the old date filled in."),
+					screen="request", gone=["unknown"], at="renew",
+				),
+				step(
+					"اكتب التاريخ الجديد ودوس **Submit**.",
+					"Enter the new date and press **Submit**.",
+					why=("التاريخ بينزل في ملف خالد لوحده، وتنبيهات إقامة سارة بتبدأ من جديد على 2028.", "The date goes to Khaled's record by itself, and the alerts for Sara's Iqama start again for 2028."),
+					screen="renewal", at="new", put={"new": written(SARA_RENEWED)}, hide=["submit"], show=["done"],
+				),
+				step(
+					"ارجع للطلب: مفيش صندوق. وافق وانت مطمن.",
+					"Back on the request there is no box: approve with confidence.",
+					why=("معنى كده إن إقامة كل المسافرين وجواز خالد ساريين لبعد الرجوع.", "It means that the Iqama of everybody who travels, and Khaled's passport, last beyond the return."),
+					screen="request", gone=["warning"], at="approve", hide=["approve"], show=["approved"],
+				),
+			],
+			remember=[
+				("كل واحد مسافر بيتراجع، حتى لو العائلة مسافرة لوحدها", "Everybody who travels is checked, even when the family travels alone"),
+				("تاريخ ناقص = ماتراجعش. كمّله من **Enter the Date**", "No date = not checked. Fill it in with **Enter the Date**"),
+				("جدد في أبشر أو مقيم الأول، وبعدها سجّله هنا بـ **Renew**", "Renew in Absher or Muqeem first, then record it here with **Renew**"),
 			],
 		),
 	],
@@ -2212,6 +2359,7 @@ DEMOS = {
 				("تاريخ مكتوب = تنبيه. تاريخ ناقص = مفيش حد هيفكّرك", "A date = an alert. No date = nobody reminds you"),
 				("جدد في أبشر أو مقيم، وبعدها سجّل هنا", "Renew in Absher or Muqeem, then record it here"),
 				("استخدم **Renew** بدل تعديل التاريخ بإيدك، عشان التكلفة تتحفظ", "Use **Renew** instead of editing the date, so the cost is kept"),
+				("العائلة زي الموظف: اكتب إقامة كل فرد في جدول **Dependents**", "The family too: enter each Iqama in the **Dependents** table"),
 			],
 		),
 	],
@@ -2596,7 +2744,7 @@ def for_topic(name: str, lang: str, as_on_the_screen) -> list[dict]:
 			if key == "put":
 				return {k: text(v) for k, v in value.items()}
 			if "of" in value:
-				return text(value["text"]).format(*map(text, value["of"]))
+				return text(value["text"]).format(*(words(v) if isinstance(v, dict) else text(v) for v in value["of"]))
 			return {k: words(v, k) for k, v in value.items()}
 		if isinstance(value, list) and key in ("head", "cells", "title"):
 			return [words(v) if isinstance(v, dict) else text(v) for v in value]

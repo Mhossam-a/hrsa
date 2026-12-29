@@ -78,6 +78,7 @@
 	{"name": "request-2", "marks": ["travelling", "leave_application", "settlement", "destination", "travel_date", "return_date", "leave_exception"], "path": "/ksa-ticket-request/KTR-2026-00001", "sections": ["trip_section"]},
 	{"name": "request-3", "marks": ["travellers", "total_amount"], "path": "/ksa-ticket-request/KTR-2026-00001", "sections": ["travellers_section"]},
 	{"name": "request-4", "marks": ["ticket_number", "issued_on", "actual_cost"], "path": "/ksa-ticket-request/KTR-2026-00001", "sections": ["issue_section"]},
+	{"name": "request-5", "marks": ["in:.ksa-travel > div:nth-of-type(1)", "in:.ksa-travel [data-renew]", "in:.ksa-travel > div:nth-of-type(2)", "in:.ksa-travel [data-enter]"], "path": "/ksa-ticket-request/KTR-2026-00001", "fields": ["employee"], "crop": "tab", "boxes": [".form-message"], "pad": 0, "wait": 5000, "css": ".form-message{display:block !important}"},
 	{"name": "renewal", "marks": ["employee", "document", "dependent", "renewed_on", "old_expiry", "new_expiry", "document_number", "cost", "attachment", "remarks"], "path": "/ksa-document-renewal/KDR-2026-00001", "boxes": [".form-page"], "pad": 0, "open": ["more_section"]},
 	{"name": "settlement-1", "marks": ["posted_balance", "pending_days", "days_to_pay", "breakdown"], "path": "/ksa-leave-settlement/KLST-2026-00001", "sections": ["days_section"]},
 	{"name": "settlement-2", "marks": ["wage_basis", "monthly_wage", "wage_source", "daily_wage", "amount"], "path": "/ksa-leave-settlement/KLST-2026-00001", "sections": ["amount_section"]},
@@ -102,6 +103,7 @@
 	{"name": "mobile-home", "path": "/", "phone": true, "wait": 5000, "height": 844},
 	{"name": "mobile-leave", "path": "/leave", "phone": true, "wait": 5000, "height": 844},
 	{"name": "mobile-apply", "path": "/leave/new", "phone": true, "wait": 5000, "height": 1210, "steps": [{"run": "[...document.querySelectorAll('section button')].find(b=>b.innerText.includes('المرضية')).click()"}, {"fill": ["input[type=date] >> nth=0", "2027-01-03"]}, {"fill": ["input[type=date] >> nth=1", "2027-02-06"], "wait": 2200}]},
+	{"name": "mobile-approve", "path": "/inbox", "phone": true, "wait": 5000, "height": 600},
 	{"name": "mobile-attendance", "path": "/attendance", "phone": true, "wait": 5000, "height": 844},
 	{"name": "mobile-services", "path": "/services", "phone": true, "wait": 5000, "height": 844}
 ]

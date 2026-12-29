@@ -148,19 +148,3 @@ def validate_employee(doc, method=None):
 	check_dates(dates)
 	if before:  # written by the daily job: a form that was open since then would put an older one back
 		doc.set(TOLD, before.get(TOLD))
-
-
-def before_return(employee, return_date) -> list:
-	"""Sentences about the documents that end before the employee is back from a trip."""
-	if not return_date:
-		return []
-	fields = [f for f in ("ksa_iqama_expiry", "valid_upto") if frappe.get_meta("Employee").has_field(f)]
-	emp = frappe.db.get_value("Employee", employee, fields, as_dict=True) or {}
-	out = []
-	for field, text in (
-		("ksa_iqama_expiry", _("The Iqama ends on {0}, before the return on {1}. Renew it before the travel.")),
-		("valid_upto", _("The passport ends on {0}, before the return on {1}. Renew it before the travel.")),
-	):
-		if emp.get(field) and getdate(emp.get(field)) <= getdate(return_date):
-			out.append(text.format(frappe.format(emp.get(field), "Date"), frappe.format(return_date, "Date")))
-	return out

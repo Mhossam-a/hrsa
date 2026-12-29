@@ -5,7 +5,8 @@
 1. The **policy** says how often there is a ticket, for whom in the family, and at what fare.
 2. Give the employee a **policy**, a **destination** and their **family members**. The entitlement appears by itself on its date.
 3. The employee requests it and chooses **Who Is Travelling**: with the family, or alone.
-4. HR approves, and writes the ticket number after booking.
+4. The request tells you by itself when the Iqama of anybody who travels ends before the return.
+5. HR approves, and writes the ticket number after booking.
 
 <a id="ticket-family"></a>
 
@@ -35,7 +36,25 @@ Nobody gets two tickets: once the employee has requested theirs, a second reques
 
 **Where do you see who is alone and who is with family?** On **People Board** under tickets, in **KSA Ticket Entitlements** (filter **Tickets For**) and in **KSA Ticket Register** (filter **Who Is Travelling**).
 
-If the employee's Iqama or passport ends before the return, the request warns you.
+<a id="before-travel"></a>
+
+## Before the travel: the Iqamas of the travellers
+
+The request compares **the Iqama of everybody who travels**, the employee and the family, with the return date. It does the same with the employee's passport. If one of them ends before the return or on that same day, a box on top of the request gives the name and both dates:
+
+| Colour of the box | Meaning | What to do |
+|---|---|---|
+| Orange: **Renew before the travel:** | It ends while they are away | Renew it in Absher or Muqeem, then come back and press **Renew** next to the name. The [renewal](residency.md#residency) opens with the name and the old date filled in |
+| Red: **Renew now:** | It ended already, or the day of the travel has passed | Renew it now, in the same way |
+| Blue | The system could not check: somebody has no date, or the request has no **Return Date** | Press **Enter the Date** and fill it in on the employee, or enter the return date |
+
+**Who sees it?** The employee while writing the request, and HR while approving it, on the computer and on the [phone](pages.md#mobile).
+
+**It only warns, and never stops:** you can still send the request and approve it, because the renewal may be done before the travel.
+
+- **Is somebody in the family a Saudi?** Enter their ID number in the **Dependents** table, so that the system does not ask for the date of an Iqama.
+- **The passports of the family** have no date in the system, so check them yourself before booking.
+- **Cash in lieu** is not checked, because nobody travels on it.
 
 <a id="ticket-policy"></a>
 
@@ -128,7 +147,7 @@ A fixed **round-trip** fare for each:
 |---|---|
 | **Ticket Policy** | The employee's ticket policy. Without it there are no ticket entitlements |
 | **Ticket Destination** | Home destination. Without it the entitlement is created without a price, with a note |
-| **Dependents** | Family: name, relation (Spouse / Child), date of birth, ID / Iqama / Passport number, and **Ticket Eligible** |
+| **Dependents** | Family: name, relation (Spouse / Child), date of birth, ID / Iqama / Passport number, **Iqama Expiry** and **Ticket Eligible** |
 
 **Dependents notes:**
 
