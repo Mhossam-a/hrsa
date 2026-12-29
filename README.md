@@ -93,7 +93,7 @@ bench --site <site> uninstall-app eosb_provision
 
 - زرار **العقد** في ملف الموظف، أو **KSA HR** ثم **العقود**. الخانات بتيجي مليانة باللي عند الموظف دلوقتي، وانت بتغيّر المختلف بس.
 - الجدول اللي تحت بيوريك كل حاجة هتتغير قبل ما تعتمد. **HR User** بيجهّز، و **HR Manager** بيعتمد.
-- الأساسي والسكن والنقل وباقي المبالغ في جدول واحد بيمشي على هيكل الراتب المختار، وتحته الاستحقاقات والاستقطاعات والصافي ([الشرح](ksa_leave_tickets/guide/ar/contract.md#salary-amounts)). لو مبلغ مكتوب ومش هيتصرف، الشاشة بتقولك وبتوريك [الحل](ksa_leave_tickets/guide/ar/contract.md#not-paid).
+- الأساسي والسكن والنقل وباقي المبالغ في جدول واحد بيمشي على هيكل الراتب المختار، وتحته الاستحقاقات والاستقطاعات والصافي ([الشرح](ksa_leave_tickets/guide/ar/contract.md#salary-amounts)). لو مبلغ مكتوب ومش هيتصرف، الشاشة بتقولك، وزرار بيصلّح البند بعد ما يوريك صافي كل موظف قبل وبعد ([الشرح](ksa_leave_tickets/guide/ar/contract.md#not-paid)).
 - رقم الإقامة وتاريخ انتهائها في نفس الشاشة، وبينزلوا في ملف الموظف.
 - عندك موظفين قدامى؟ سجّل العقد الحالي بس، واحد واحد أو بملف Import ([الخطوات](ksa_leave_tickets/guide/ar/contract.md#current-employees)).
 - لو حصل خطأ مفيش حاجة بتتعمل خالص، والإلغاء بيرجّع كل حاجة. وبيترفض لو فيه قسيمة راتب أو حضور متسجلين على العقد.
@@ -353,7 +353,7 @@ bench --site <site> uninstall-app eosb_provision
 ### اللي اتأكدنا منه واللي لأ
 
 **اتأكد:**
-- 560 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.68.0 و HRMS 16.62.0).
+- 572 اختبار آلي ناجحين على Frappe / ERPNext / HRMS **15** و **16** (آخر إصدار: Frappe 16.68.0 و HRMS 16.62.0).
 - **المرضي وباقي الإجازات:** في المتصفح بالعربي على 15 و 16: إضافة إجازات النظام بضغطة، والسياسة في العقد واعتماده، وإجازة مرضية اتبعتت من الموبايل واعتمدها الـ HR، وأجرها في قسيمة الراتب. والتجديد كل سنة، والإلغاء، والعدّ من أول يوم مرض، والحج مرة واحدة: باختبارات آلية. ونص المواد 82 و 113 لـ 117 و 151 و 160 من [نظام العمل](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf) و[اللائحة التنفيذية](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf) على موقع وزارة الموارد البشرية.
 - **الإجازات والإعدادات:** في المتصفح بالعربي على 15 و 16: الشاشة بالإعدادات الأساسية وبكل الإعدادات، وإضافة فئة 30 يوم والتعليم على موظفينها وحفظها، والأربع مواعيد لنزول الرصيد، وعلى مقاس الموبايل، وبحساب المحاسب (للقراءة بس). والتبديل بين المواعيد من غير ما يوم يتحسب مرتين متأكد منه باختبارات آلية.
 - **لوحة الموظفين والتأمينات والإقامات والتذاكر للعائلة:** في المتصفح بالعربي على 15 و 16، وعلى مقاس الموبايل والوضع الداكن: كل أقسام اللوحة، وزرار التجديد، وشاشة قيد نصيب الشركة، والتقارير الثلاثة برسوماتها، وتغيير «من سيسافر؟» بيغيّر المسافرين.
@@ -466,7 +466,7 @@ bench --site <site> uninstall-app eosb_provision
 
 - The **Contract** button on the Employee, or **KSA HR** then **Contracts**. The fields are filled with what the employee has now; change only what is different.
 - The table at the bottom shows every change before you submit. An **HR User** prepares it and an **HR Manager** submits it.
-- The basic, housing, transport and other amounts are in one table that follows the chosen Salary Structure, with the earnings, deductions and net salary under it ([explained here](ksa_leave_tickets/guide/en/contract.md#salary-amounts)).
+- The basic, housing, transport and other amounts are in one table that follows the chosen Salary Structure, with the earnings, deductions and net salary under it ([explained here](ksa_leave_tickets/guide/en/contract.md#salary-amounts)). When a typed amount is not paid, the screen says so, and a button corrects the component after showing each employee's net salary before and after ([how](ksa_leave_tickets/guide/en/contract.md#not-paid)).
 - Existing employees: record only the current contract, one by one or with an import file ([steps](ksa_leave_tickets/guide/en/contract.md#current-employees)).
 - If anything fails, nothing is created. Cancelling puts everything back, and is refused once a salary slip or attendance depends on the contract.
 - [Full explanation](ksa_leave_tickets/guide/en/contract.md#contract)
@@ -646,7 +646,7 @@ The same list as the Arabic table above:
 ### Verified / not verified
 
 **Verified:**
-- 560 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.68.0, HRMS 16.62.0).
+- 572 automated tests pass on Frappe / ERPNext / HRMS **15** and **16** (latest: Frappe 16.68.0, HRMS 16.62.0).
 - **Sick leave and the others:** in the browser in Arabic on 15 and 16: adding the leaves of the law with one click, the policy on the contract and submitting it, a sick leave sent from the phone and approved by HR, and its pay on the salary slip. The renewal each year, cancelling, counting from the first sick day, and Hajj only once are covered by automated tests. Articles 82, 113 to 117, 151 and 160 were read in the [Labor Law](https://www.hrsd.gov.sa/sites/default/files/2025-02/%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.pdf) and its [executive regulations](https://www.hrsd.gov.sa/sites/default/files/2025-04/%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%88%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA%D9%87%D8%A7.pdf) on the ministry's site.
 - **Leave and settings:** in the browser in Arabic on 15 and 16: the screen with the basic settings and with all of them, adding a 30-day category with its employees, the four choices for when the days are added, on a phone width, and as an accountant (read only). Changing from one choice to another without counting a day twice is covered by automated tests.
 - **People board, insurance, residency and family tickets:** in the browser in Arabic on 15 and 16, at phone size and in dark mode: every topic of the board, the Renew button, the dialog for the employer's entry, the three reports with their charts, and Who Is Travelling changing the travellers.

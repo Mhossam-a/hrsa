@@ -93,7 +93,7 @@ def rows(**amounts):
 	return [{"amount_field": field, "amount_name": field, "amount": amount} for field, amount in amounts.items()]
 
 
-class TestContractAmounts(BaseTestCase):
+class AmountsCase(BaseTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -109,6 +109,28 @@ class TestContractAmounts(BaseTestCase):
 		drop_fields()
 		super().tearDownClass()
 
+	def on_screen(self, employee, **values):
+		data = {"employee": employee, "contract_type": "Fixed Term", "start_date": str(MONTH), "end_date": str(add_months(MONTH, 12)), **values}
+		return screen.preview(data)
+
+	def structure(self, name, *lines):
+		"""A structure of ``lines``: (component, table, values)."""
+		doc = frappe.copy_doc(frappe.get_doc("Salary Structure", STRUCTURE))
+		doc.update({"name": name, "__newname": name, "docstatus": 0, "earnings": [], "deductions": []})
+		for n, (component, table, values) in enumerate(lines):
+			abbr = f"_KT{n}{len(name)}"
+			if not frappe.db.exists("Salary Component", component):
+				only_calculated = values.get("statistical_component", 0)
+				about = {"type": "Earning" if table == "earnings" else "Deduction", "depends_on_payment_days": 0}
+				ensure_component(component, abbr, statistical_component=only_calculated, **about)
+			formula = {"amount_based_on_formula": 1} if "formula" in values else {}
+			doc.append(table, {"salary_component": component, "abbr": frappe.db.get_value("Salary Component", component, "salary_component_abbr"), **formula, **values})
+		doc.insert()
+		doc.submit()
+		return doc
+
+
+class TestContractAmounts(AmountsCase):
 	def amounts(self, employee):
 		return frappe.get_all(SSA, {"employee": employee, "docstatus": 1}, [HOUSING, TRANSPORT, "base"], order_by="from_date", as_list=True)
 
@@ -167,10 +189,6 @@ class TestContractAmounts(BaseTestCase):
 
 	# ------------------------------------------------------------- one table, by the structure
 
-	def on_screen(self, employee, **values):
-		data = {"employee": employee, "contract_type": "Fixed Term", "start_date": str(MONTH), "end_date": str(add_months(MONTH, 12)), **values}
-		return screen.preview(data)
-
 	def test_the_rows_follow_the_salary_structure(self):
 		emp = make_employee("2024-01-01").name
 		fields = lambda out: [(r["amount_field"], r["amount"]) for r in out["amounts"]]  # noqa: E731
@@ -214,22 +232,6 @@ class TestContractAmounts(BaseTestCase):
 		self.assertEqual((shown["deducted"], shown["net"]), (money(0), money(10000)))
 
 	# ------------------------------------------------------- where each amount goes on the slip
-
-	def structure(self, name, *lines):
-		"""A structure of ``lines``: (component, table, values)."""
-		doc = frappe.copy_doc(frappe.get_doc("Salary Structure", STRUCTURE))
-		doc.update({"name": name, "__newname": name, "docstatus": 0, "earnings": [], "deductions": []})
-		for n, (component, table, values) in enumerate(lines):
-			abbr = f"_KT{n}{len(name)}"
-			if not frappe.db.exists("Salary Component", component):
-				only_calculated = values.get("statistical_component", 0)
-				about = {"type": "Earning" if table == "earnings" else "Deduction", "depends_on_payment_days": 0}
-				ensure_component(component, abbr, statistical_component=only_calculated, **about)
-			formula = {"amount_based_on_formula": 1} if "formula" in values else {}
-			doc.append(table, {"salary_component": component, "abbr": frappe.db.get_value("Salary Component", component, "salary_component_abbr"), **formula, **values})
-		doc.insert()
-		doc.submit()
-		return doc
 
 	def test_a_basic_salary_no_earning_reads_is_said_with_the_component_to_correct(self):
 		"""The figures of the guide's animation: the basic component is a fixed amount of 0."""

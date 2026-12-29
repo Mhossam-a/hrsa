@@ -10199,6 +10199,94 @@ msgstr "من {0} يوم فأكثر"
 msgid "A date ahead adds the days earned by then"
 msgstr "مع تاريخ قادم يُضاف ما يستحقه الموظف حتى ذلك اليوم"
 
+msgid "Choose the salary structure first."
+msgstr "اختر هيكل الراتب أولاً."
+
+msgid "This was corrected already. Reload the page to see the salary as it is now."
+msgstr "تم تصحيح هذا من قبل. حدّث الصفحة لرؤية الراتب كما هو الآن."
+
+msgid "another component pays it"
+msgstr "يصرفه مكوّن آخر"
+
+#, python-brace-format
+msgid "its formula is {0}"
+msgstr "صيغته {0}"
+
+#, python-brace-format
+msgid "a fixed amount of {0}"
+msgstr "مبلغ ثابت {0}"
+
+msgid "Or by hand, step by step"
+msgstr "أو يدوياً، خطوة بخطوة"
+
+msgid "The component that should pay it is a fixed amount, so what is typed here does not reach it."
+msgstr "المكوّن الذي يُفترض أن يصرفه مبلغه ثابت، فلا يصل إليه ما يُكتب هنا."
+
+#, python-brace-format
+msgid "Pay It Through {0}"
+msgstr "صرفه من مكوّن {0}"
+
+msgid "the one on this screen"
+msgstr "الهيكل المختار هنا"
+
+msgid "the same mistake"
+msgstr "فيه الخطأ نفسه"
+
+#, python-brace-format
+msgid "other salaries that change: {0}"
+msgstr "رواتب أخرى تتغير: {0}"
+
+msgid "nobody else's salary changes"
+msgstr "لا يتغير راتب أحد غيره"
+
+msgid "On the screen"
+msgstr "المعروض الآن"
+
+#, python-brace-format
+msgid "Pay {0} Through {1}"
+msgstr "صرف {0} من مكوّن {1}"
+
+msgid "Correct It"
+msgstr "تصحيح"
+
+msgid "Corrected. The net salary is calculated again."
+msgstr "تم التصحيح، وأُعيد حساب صافي الراتب."
+
+#, python-brace-format
+msgid "Now {0} is a fixed amount of {1} for everybody. After this it pays what is typed as {2} for each employee ({3})."
+msgstr "الآن {0} مبلغ ثابت قدره {1} للجميع. بعد التصحيح يصرف لكل موظف ما هو مكتوب له في {2} ({3})."
+
+msgid "Salary Structures That Change"
+msgstr "هياكل الرواتب التي ستتغير"
+
+#, python-brace-format
+msgid "They stay as they are: {0}."
+msgstr "تبقى كما هي: {0}."
+
+msgid "Net Salary of a Full Month"
+msgstr "صافي راتب شهر كامل"
+
+msgid "After the Correction"
+msgstr "بعد التصحيح"
+
+#, python-brace-format
+msgid "{0} more employees are paid by these structures, and you have no permission to see them."
+msgstr "يُصرف بهذه الهياكل لموظفين آخرين عددهم {0}، وليست لديك صلاحية لرؤيتهم."
+
+msgid "Submitted salary slips stay as they are. A draft slip is calculated again when you save it."
+msgstr "قسائم الرواتب المعتمدة تبقى كما هي. والقسيمة المسودة يُعاد حسابها عند حفظها."
+
+#, python-brace-format
+msgid "Without {0} in their Salary Structure Assignment, so nothing changes for them: {1}."
+msgstr "لا يوجد {0} في تعيين هيكل الراتب الخاص بهم، فلا يتغير شيء لهم: {1}."
+
+msgid "it is there more than once"
+msgstr "موجود فيه أكثر من مرة"
+
+#, python-brace-format
+msgid "{0} is more than once in {1}, each with its condition. Open the structure and correct the right one."
+msgstr "{0} موجود أكثر من مرة في {1}، ولكل مرة شرطها. افتح الهيكل وصحّح السطر المقصود."
+
 #. Label of a number card
 #: ksa_leave_tickets/ksa_leave_tickets/number_card/leave_accrued_this_year_days/leave_accrued_this_year_days.json
 msgid "Leave Accrued This Year (Days)"

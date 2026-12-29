@@ -81,6 +81,11 @@ def inside(id, label, main=False):
 	return {"kind": "button", **button(id, label, main)}
 
 
+def filled(name, *of):
+	"""A name on the screen with others inside it, such as ``Pay It Through {0}``."""
+	return {"text": name, "of": list(of)}
+
+
 def step(ar, en, why=None, **what):
 	return {"say": (ar, en), **({"why": why} if why else {}), **what}
 
@@ -118,6 +123,8 @@ COMPANY_SHARE = ("تأمينات على الشركة", "GOSI paid by the company
 SHOWN_FORMULA = (f"base * 1.25 * {HAZARDS / 100:g}",) * 2  # the same in both languages
 # a contract whose basic component is a fixed amount of 0; test_contract_amounts pays a slip with it
 BASE, HOUSING, OTHER = 4000, 1000, 500
+BASIC = ("الأساسي", "Basic")
+ALSO_SHORT = ((("منى", "Mona"), 3000, 750), (("عمر", "Omar"), 5000, 1250))  # the others without their basic: basic, housing
 # a candidate from abroad: test_offers prints an offer with this wage
 KARIM, EGYPT, ENGINEER = ("كريم", "Karim"), ("مصر", "Egypt"), ("مهندس", "Engineer")
 OFFERED, OFFER_DATE, OFFER_NO = (5000, 1250, 500), getdate("2027-03-01"), "HR-OFF-2027-00007"  # basic, housing, transport
@@ -1095,8 +1102,8 @@ DEMOS = {
 			),
 			plan=[
 				("تعرف أنهي مبلغ مش بيتصرف", "See which amount is not paid"),
-				("تصلّح بند الأساسي مرة واحدة", "Correct the basic component, once"),
-				("تتأكد إن الصافي بقى مظبوط", "Check that the net is right"),
+				("تشوف مين هيتأثر، قبل أي تغيير", "See who is affected, before any change"),
+				("تصلّحها بضغطة، والصافي يتظبط", "Correct it with one click, and the net is right"),
 			],
 			screens={
 				"contract": {
@@ -1113,29 +1120,55 @@ DEMOS = {
 							label="Salary Amounts",
 						),
 						note("missing", (f"الراتب الأساسي {amount(BASE)} غير داخل في هذا الراتب", f"Basic Salary (Base) {amount(BASE)} is not in this salary"), "red"),
+						inside("fix", filled("Pay It Through {0}", BASIC), True),
 						table(
 							"earnings",
 							["Earnings", ""],
 							[
-								("e1", [("الأساسي", "Basic"), {"id": "basic", "value": "0"}], 1),
+								("e1", [BASIC, {"id": "basic", "value": "0"}], 1),
 								("e2", [("بدل سكن", "Housing allowance"), amount(HOUSING)], 1),
 								("e3", [("بدلات أخرى", "Other pay"), amount(OTHER)], 1),
 								("e4", ["Net Salary", {"id": "net", "value": amount(HOUSING + OTHER)}], 1),
 							],
 						),
-						maths("sum", ("", amount(BASE), ("الأساسي", "basic")), ("+", amount(HOUSING), ("السكن", "housing")), ("+", amount(OTHER), ("البدلات", "other pay")), ("=", amount(BASE + HOUSING + OTHER), ("الصافي", "net"))),
 					],
 				},
-				"component": {
-					"title": "Salary Component",
-					"buttons": [button("sync", "Update Salary Structures"), button("save", SAVE, True)],
+				"review": {
+					"title": filled("Pay {0} Through {1}", "Basic Salary (Base)", BASIC),
+					"buttons": [button("cancel", "Cancel"), button("correct", "Correct It", True)],
 					"blocks": [
-						field("name", "Name", ("الأساسي", "Basic")),
-						field("amount", "Amount", "0"),
-						tick("based", "Amount based on formula"),
-						field("formula", "Formula"),
-						table("list", ["Salary Structure"], [("l1", [("راتب شهري", "Monthly Pay")], 1), ("l2", [("رواتب المقيمين", "Residents")], 1)]),
-						note("all", ("كل الهياكل دي هتتغير، بكل اللي عليها", "All of these change, for everybody on them"), "orange"),
+						table(
+							"structures",
+							["Salary Structures That Change", ""],
+							[("s1", [("راتب شهري", "Monthly Pay"), "the one on this screen"]), ("s2", [("رواتب الفروع", "Branches"), "the same mistake"])],
+						),
+						table(
+							"people",
+							["Employee", "Now", "After the Correction"],
+							[
+								("p1", [KHALED, amount(HOUSING + OTHER), amount(BASE + HOUSING + OTHER)]),
+								*((f"p{i}", [who, amount(more), amount(basic + more)]) for i, (who, basic, more) in enumerate(ALSO_SHORT, 2)),
+							],
+							label="Net Salary of a Full Month",
+						),
+						note("nothing", ("لسه مفيش حاجة اتغيرت", "Nothing has changed yet"), "orange"),
+					],
+				},
+				"right": {
+					"title": "KSA Employment Contract",
+					"blocks": [
+						table(
+							"amounts",
+							["Item", "Monthly Amount", "Name on the Salary Slip"],
+							[
+								("a1", ["Basic Salary (Base)", amount(BASE), {"id": "paid", "value": BASIC}]),
+								("a2", [("السكن", "Housing"), amount(HOUSING), ("بدل سكن", "Housing allowance")]),
+								("a3", ["Variable", amount(OTHER), ("بدلات أخرى", "Other pay")]),
+							],
+							label="Salary Amounts",
+						),
+						maths("sum", ("", amount(BASE), ("الأساسي", "basic")), ("+", amount(HOUSING), ("السكن", "housing")), ("+", amount(OTHER), ("البدلات", "other pay")), ("=", amount(BASE + HOUSING + OTHER), ("الصافي", "net"))),
+						note("ready", ("قسيمة الراتب هتطلع بنفس الرقم", "The salary slip will show the same figure"), "green"),
 					],
 				},
 			},
@@ -1156,33 +1189,42 @@ DEMOS = {
 					show=["e1", "e2", "e3", "e4"], mark=["basic"],
 				),
 				step(
-					"افتح بند الأساسي من الرابط اللي في الصندوق الأحمر، وعلّم **Amount based on formula**.",
-					"Open the basic component from the link in the red box, and tick **Amount based on formula**.",
-					why=("كده المبلغ بييجي من معادلة، مش من رقم ثابت.", "Now the amount comes from a formula, not from a fixed number."),
-					screen="component", at="based", put={"based": 1},
+					"دوس الزرار اللي في الصندوق الأحمر.",
+					"Press the button in the red box.",
+					why=("مكتوب عليه اسم البند اللي المفروض يصرف المبلغ. الضغطة دي بتوريك اللي هيحصل بس، ومابتغيّرش حاجة.", "It carries the name of the component that should pay the amount. It only shows you what would happen."),
+					at="fix",
 				),
 				step(
-					"اكتب base في **Formula**، واحفظ.",
-					"Write base in **Formula**, and save.",
-					why=("base هو اسم خانة الأساسي في النظام. يعني: هات الرقم المكتوب في العقد.", "base is the name of the basic salary field. It means: take the number that is in the contract."),
-					at="save", put={"formula": ("base",) * 2},
+					"راجع **Salary Structures That Change**.",
+					"Check **Salary Structures That Change**.",
+					why=("هيكل خالد، ومعاه أي هيكل تاني فيه نفس الغلطة. هيكل مش عايزه يتغير؟ شيل العلامة.", "Khaled's structure, and any other with the same mistake. Untick one to leave it as it is."),
+					screen="review", mark=["s1", "s2"], show=["nothing"],
 				),
 				step(
-					"دوس **Update Salary Structures**، واختار **Sync Formula**.",
-					"Press **Update Salary Structures**, and choose **Sync Formula**.",
-					why=("المعادلة بتتكتب في كل هيكل فيه البند ده، حتى المعتمد. عشان كده راجع القايمة قبل ما توافق.", "The formula is written into every structure with this component, submitted ones too. So check the list before you confirm."),
-					at="sync", show=["l1", "l2", "all"],
+					"راجع صافي كل موظف: دلوقتي، وبعد التصحيح.",
+					"Check the net of each employee: now, and after the correction.",
+					why=(
+						"التصحيح بيصرف لكل واحد الأساسي المكتوب له هو. رقم مش مظبوط؟ دوس **Cancel**، وصلّح راتبه الأول.",
+						"Each one is paid the basic that is written for him or her. Is a figure wrong? Press **Cancel**, and correct that salary first.",
+					),
+					mark=["p1", "p2", "p3"],
 				),
 				step(
-					"ارجع للعقد: الأساسي بقى له اسم في القسيمة، والصافي اتصلّح.",
-					"Go back to the contract: the basic has a name on the slip now, and the net is right.",
+					"كله مظبوط؟ دوس **Correct It**.",
+					"All good? Press **Correct It**.",
+					why=("بيعدّل البند والهياكل اللي عليها علامة مرة واحدة، حتى المعتمد منها. والقسايم المعتمدة بتفضل زي ما هي.", "It corrects the component and the ticked structures at once, submitted ones too. Submitted salary slips stay as they are."),
+					at="correct", hide=["nothing"],
+				),
+				step(
+					"رجعت للعقد: الأساسي بقى له اسم في القسيمة، والصافي اتصلّح.",
+					"You are back in the contract: the basic has a name on the slip now, and the net is right.",
 					why=("ده نفس الرقم اللي هيطلع في قسيمة الراتب. دلوقتي اعتمد العقد.", "This is the figure the salary slip will show. Now submit the contract."),
-					screen="contract", put={"paid": ("الأساسي", "Basic"), "basic": amount(BASE), "net": amount(BASE + HOUSING + OTHER)}, hide=["missing"], show=["sum"],
+					screen="right", mark=["paid"], show=["sum", "ready"],
 				),
 			],
 			remember=[
 				("**Not Paid** = المبلغ مكتوب، بس مش هيوصل للموظف", "**Not Paid** = typed, but it never reaches the employee"),
-				("كل بند لازم يقرا خانته بمعادلة، مش بمبلغ ثابت", "A component reads its field with a formula, not with a fixed amount"),
+				("الزرار بيوريك الأول، ومابيغيّرش غير بعد **Correct It**", "The button shows you first, and changes only after **Correct It**"),
 				("بص على الصافي قبل ما تعتمد أي عقد", "Look at the net salary before you submit any contract"),
 			],
 		),
@@ -2553,6 +2595,8 @@ def for_topic(name: str, lang: str, as_on_the_screen) -> list[dict]:
 		if isinstance(value, dict):
 			if key == "put":
 				return {k: text(v) for k, v in value.items()}
+			if "of" in value:
+				return text(value["text"]).format(*map(text, value["of"]))
 			return {k: words(v, k) for k, v in value.items()}
 		if isinstance(value, list) and key in ("head", "cells", "title"):
 			return [words(v) if isinstance(v, dict) else text(v) for v in value]

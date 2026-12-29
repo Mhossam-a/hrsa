@@ -150,12 +150,14 @@ def month_of(doc):
 	return first if first == on else getdate(add_days(get_last_day(on), 1))
 
 
-def figures(doc):
+def figures(doc, structure=None):
 	"""The earnings and deductions of a full month, as the salary slip calculates them. ``doc`` is a
-	contract, or a dict with the same fields. ``doc.person``: an Employee that is not hired yet."""
-	# an older HRMS leaves the old formulas in the cache after Update Salary Structures
-	frappe.clear_document_cache("Salary Structure", doc.salary_structure)
-	structure = frappe.get_cached_doc("Salary Structure", doc.salary_structure)
+	contract, or a dict with the same fields. ``doc.person``: an Employee that is not hired yet.
+	``structure``: the salary structure with other formulas than the saved ones."""
+	if not structure:
+		# an older HRMS leaves the old formulas in the cache after Update Salary Structures
+		frappe.clear_document_cache("Salary Structure", doc.salary_structure)
+		structure = frappe.get_cached_doc("Salary Structure", doc.salary_structure)
 	employee = doc.get("person") or frappe.get_cached_doc("Employee", doc.employee)
 	old = now.assignment_on(doc.employee, getdate(doc.effective_from or doc.start_date)) if doc.employee else None
 	assignment = {"base": flt(doc.base), "variable": flt(doc.variable), **now.amounts_in(doc, old)}
@@ -202,12 +204,15 @@ def figures(doc):
 
 def breakdown(doc):
 	"""The same for the contract's screen, with what is typed and never paid."""
+	from ksa_leave_tickets.contracts.pay_through import is_allowed
+
 	x = figures(doc)
 	structure, assignment = x.structure, x.assignment
 	money = lambda amount: fmt_money(amount, currency=structure.currency)  # noqa: E731
 	missing = lambda used=None: [{**m, "amount": money(m["amount"])} for m in not_paid(structure.name, assignment, used)]  # noqa: E731
 	out = {
 		"earnings": [], "deductions": [], "not_read": not_read(structure.name, assignment), "error": x.error,
+		"can_correct": cint(is_allowed()),
 		"not_paid": missing(None if x.error else {r.component for r in x.earnings + x.deductions if not r.gosi}),
 	}
 	if x.error:

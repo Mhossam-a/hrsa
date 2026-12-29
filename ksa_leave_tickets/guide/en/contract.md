@@ -81,12 +81,14 @@ When housing is a separate amount, set **Monthly Wage Comes From** = **Gratuity 
 
 No component of the salary structure takes that amount. The usual case: the basic salary is in the contract, and the basic component of the structure is a **fixed amount of zero**, so the net salary holds only the allowances.
 
-1. Open the basic **Salary Component**. Its link is in the red box under the table.
-2. Tick **Amount based on formula**, write `base` in **Formula**, and save. If another amount is missing, write the name of its field instead of `base`.
-3. Click **Update Salary Structures**, then **Sync Formula**. **Check the list first:** the formula is written into every structure that has this component, submitted ones too, and changes the pay of everybody on them.
-4. Go back to the contract: the basic is in the earnings now, and the net salary is right.
+1. Press the button in the red box under the table. It carries the name of the component that should pay the amount. This only shows you what would change.
+2. Check **Salary Structures That Change**: the structure of the contract, and any other with the same mistake. Untick the ones you want to leave as they are.
+3. Check **Net Salary of a Full Month**: the net of each employee now and after the correction. If a figure is wrong, press **Cancel** and correct the amount in that employee's Salary Structure Assignment first.
+4. Press **Correct It**. The basic shows in the earnings, and the net salary is calculated again.
 
-**The net did not change?** Your HRMS version is old. **Duplicate** the structure, fix the line in the copy, submit it, and choose it in the contract.
+A structure where the component has another fixed amount or another formula stays as it is, and the window tells you why. The job offer has the same button.
+
+**No button?** It needs permission to change the Salary Component and the Salary Structure. Ask somebody who has it to open the contract and press it. Or they do it by hand: open the component from the link in the box, tick **Amount based on formula**, write `base` in **Formula** and save, then **Update Salary Structures** and **Sync Formula**.
 
 If you submit while an amount is still missing, the system tells you the net salary and asks first.
 

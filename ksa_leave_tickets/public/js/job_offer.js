@@ -26,7 +26,7 @@
 		if (amounts) ksa.salary.show_amounts(frm, AMOUNTS, amounts);
 		// HRMS 16 has its own fields for the basic and the variable, so the table may have nothing to ask for
 		frm.toggle_display(AMOUNTS, Boolean((frm.doc[AMOUNTS] || []).length));
-		ksa.salary.show(frm.get_field("ksa_salary_html").$wrapper, salary, frm.doc.salary_structure);
+		ksa.salary.show(frm.get_field("ksa_salary_html").$wrapper, salary, frm.doc.salary_structure, { frm, reload: () => show(frm) });
 		ksa.paper.show(frm, "ksa_print_html", {
 			state: print,
 			own: __("This offer"),

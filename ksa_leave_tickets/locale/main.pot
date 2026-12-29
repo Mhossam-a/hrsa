@@ -9965,6 +9965,94 @@ msgstr ""
 msgid "A date ahead adds the days earned by then"
 msgstr ""
 
+msgid "Choose the salary structure first."
+msgstr ""
+
+msgid "This was corrected already. Reload the page to see the salary as it is now."
+msgstr ""
+
+msgid "another component pays it"
+msgstr ""
+
+#, python-brace-format
+msgid "its formula is {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "a fixed amount of {0}"
+msgstr ""
+
+msgid "Or by hand, step by step"
+msgstr ""
+
+msgid "The component that should pay it is a fixed amount, so what is typed here does not reach it."
+msgstr ""
+
+#, python-brace-format
+msgid "Pay It Through {0}"
+msgstr ""
+
+msgid "the one on this screen"
+msgstr ""
+
+msgid "the same mistake"
+msgstr ""
+
+#, python-brace-format
+msgid "other salaries that change: {0}"
+msgstr ""
+
+msgid "nobody else's salary changes"
+msgstr ""
+
+msgid "On the screen"
+msgstr ""
+
+#, python-brace-format
+msgid "Pay {0} Through {1}"
+msgstr ""
+
+msgid "Correct It"
+msgstr ""
+
+msgid "Corrected. The net salary is calculated again."
+msgstr ""
+
+#, python-brace-format
+msgid "Now {0} is a fixed amount of {1} for everybody. After this it pays what is typed as {2} for each employee ({3})."
+msgstr ""
+
+msgid "Salary Structures That Change"
+msgstr ""
+
+#, python-brace-format
+msgid "They stay as they are: {0}."
+msgstr ""
+
+msgid "Net Salary of a Full Month"
+msgstr ""
+
+msgid "After the Correction"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} more employees are paid by these structures, and you have no permission to see them."
+msgstr ""
+
+msgid "Submitted salary slips stay as they are. A draft slip is calculated again when you save it."
+msgstr ""
+
+#, python-brace-format
+msgid "Without {0} in their Salary Structure Assignment, so nothing changes for them: {1}."
+msgstr ""
+
+msgid "it is there more than once"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is more than once in {1}, each with its condition. Open the structure and correct the right one."
+msgstr ""
+
 #. Label of a number card
 #: ksa_leave_tickets/ksa_leave_tickets/number_card/leave_accrued_this_year_days/leave_accrued_this_year_days.json
 msgid "Leave Accrued This Year (Days)"
