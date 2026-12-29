@@ -129,6 +129,20 @@ class TestResidency(BaseTestCase):
 		self.assertEqual(self.states(name)[(IQAMA, "Sara")], VALID)
 		self.assertRaises(frappe.ValidationError, renew, name, dependent="Nobody")
 
+	def test_the_passports_of_the_family(self):
+		sara = {"dependent_name": "Sara", "relation": "Spouse", "passport_expiry": add_days(TODAY, 100), "passport_number": "A1"}
+		omar = {"dependent_name": "Omar", "relation": "Child", "iqama_expiry": add_days(TODAY, 300), "passport_expiry": add_days(TODAY, 300)}
+		name = self.resident(ksa_dependents=[sara, omar])
+		states = self.states(name)
+		self.assertEqual((states[(PASSPORT, "Sara")], states[(PASSPORT, "Omar")], states[(IQAMA, "Omar")]), (SOON, VALID, VALID))
+		self.assertNotIn((IQAMA, "Sara"), states)  # no date, so it is not followed
+		doc = renew(name, document=PASSPORT, dependent="Sara", document_number="B2")
+		row = lambda: next(r for r in frappe.get_doc("Employee", name).ksa_dependents if r.dependent_name == "Sara")  # noqa: E731
+		self.assertEqual((self.states(name)[(PASSPORT, "Sara")], row().passport_number, row().iqama_expiry), (VALID, "B2", None))
+		doc.cancel()
+		self.assertEqual((getdate(row().passport_expiry), row().passport_number), (getdate(add_days(TODAY, 100)), "A1"))
+		self.assertFalse(renew(name, document="Medical Insurance", dependent="Sara").dependent)  # only the employee has one here
+
 	# --------------------------------------------------------------------------- alerts
 
 	def hr(self):
@@ -168,6 +182,12 @@ class TestResidency(BaseTestCase):
 		self.assertEqual(self.nights(name, 0, 1), [0, 0])  # the employee and Sara
 		renew(name, days=365)
 		self.assertEqual(self.nights(name, 2, 3, 305, 306), [3, 305])  # her last day, and 60 days before the new date
+
+	def test_the_iqama_and_the_passport_of_one_person_are_two_alerts(self):
+		sara = {"dependent_name": "Sara", "relation": "Spouse", "iqama_expiry": add_days(TODAY, 61), "passport_expiry": add_days(TODAY, 185)}
+		name = self.resident(ksa_dependents=[sara])
+		self.assertEqual(self.nights(name, 0, 1, 2, 3, 4, 5, 6), [1, 5])  # 60 and 180 days before
+		self.assertEqual(sorted(x.split(" of ")[0] for x in self.heard(name)), ["Iqama", "Passport"])
 
 	def test_what_was_said_survives_a_form_left_open(self):
 		name = self.resident(ksa_iqama_expiry=add_days(TODAY, 50))

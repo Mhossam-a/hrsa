@@ -16,13 +16,16 @@ of blocks with an id, and a step says what happens to them:
 A text is either (Arabic, English), or one English name that is on the desk: whoever has the desk in
 Arabic reads that name as their screen writes it, like the rest of the guide."""
 
-from frappe.utils import add_days, escape_html, getdate
+import re
+
+from frappe.utils import add_days, date_diff, escape_html, getdate
 
 from ksa_leave_tickets import ksa_law
 from ksa_leave_tickets.contracts import last_day_to_refuse
 from ksa_leave_tickets.contracts.daily import DECIDE_DAYS
 from ksa_leave_tickets.insurance import DEFAULT_RATES, NON_SAUDI, SAUDI
 from ksa_leave_tickets.offers import VALID_DAYS
+from ksa_leave_tickets.residency import VISA_DAYS
 
 # ---------------------------------------------------------------------------------- the blocks
 
@@ -139,6 +142,10 @@ OFFERED, OFFER_DATE, OFFER_NO = (5000, 1250, 500), getdate("2027-03-01"), "HR-OF
 # a trip of Khaled with his family, whose Iqamas end on these days; test_travel makes this request
 LEAVES, BACK = getdate("2027-01-10"), getdate("2027-02-05")
 SARA_ENDS, SARA_RENEWED, OMAR_ENDS = getdate("2027-01-20"), getdate("2028-01-20"), getdate("2027-09-30")
+# Ahmed's daughter on the same days: her passport lasts beyond the return, but is too short for the visa
+LAYLA, LAYLA_ENDS, LAYLA_RENEWED = ("ليلى", "Layla"), getdate("2027-03-20"), getdate("2032-02-14")
+AWAY, LAYLA_LEFT, VISA_FROM = date_diff(BACK, LEAVES), date_diff(LAYLA_ENDS, LEAVES), add_days(LEAVES, VISA_DAYS + 1)
+PASSPORT_ALERT = 180  # the first alert before a passport ends, as the settings start
 # a contract that renews by itself, with the usual notice
 RENEWS_ON, NOTICE = getdate("2027-12-31"), ksa_law.NOTICE_BY_COMPANY
 REFUSE_BY = last_day_to_refuse(RENEWS_ON, NOTICE)
@@ -968,7 +975,7 @@ DEMOS = {
 				f"Khaled and his family travel, and come back on {written(BACK)}. The Iqama of Sara, his wife, ends on {written(SARA_ENDS)}, while she is away. Who will notice before they leave?",
 			),
 			plan=[
-				("الطلب بيراجع إقامة كل واحد مسافر", "The request checks the Iqama of everybody who travels"),
+				("الطلب بيراجع إقامة وجواز كل واحد مسافر", "The request checks the Iqama and the passport of everybody who travels"),
 				("اللي تاريخه ناقص، النظام بيقول عليه", "The system names whoever has no date"),
 				("تجدد من نفس الصندوق، وبعدها توافق", "Renew from the same box, then approve"),
 			],
@@ -979,8 +986,11 @@ DEMOS = {
 					"blocks": [
 						table(
 							"people",
-							["Name", "Relation", "Iqama Expiry"],
-							[("sara", [SARA, "Spouse", {"id": "sara_ends", "value": written(SARA_ENDS)}]), ("omar", [OMAR, "Child", {"id": "omar_ends", "value": "—"}])],
+							["Name", "Relation", "Iqama Expiry", "Passport Expiry"],
+							[
+								("sara", [SARA, "Spouse", {"id": "sara_ends", "value": written(SARA_ENDS)}, "14-08-2031"]),
+								("omar", [OMAR, "Child", {"id": "omar_ends", "value": "—"}, "09-03-2030"]),
+							],
 							label="Dependents",
 						),
 					],
@@ -1034,9 +1044,9 @@ DEMOS = {
 			},
 			steps=[
 				step(
-					"في ملف خالد، جدول **Dependents** فيه إقامة كل فرد من عائلته.",
-					"On Khaled's record, the **Dependents** table has the Iqama of each family member.",
-					why=("ده اللي النظام بيراجع عليه. سارة تاريخها مكتوب، وعمر لسه، وهنشوف ده هيعمل إيه.", "This is what the system checks against. Sara has a date and Omar has none, and we will see what that does."),
+					"في ملف خالد، جدول **Dependents** فيه إقامة وجواز كل فرد من عائلته.",
+					"On Khaled's record, the **Dependents** table has the Iqama and the passport of each family member.",
+					why=("ده اللي النظام بيراجع عليه. إقامة سارة تاريخها مكتوب، وإقامة عمر لسه، وهنشوف ده هيعمل إيه.", "This is what the system checks against. Sara's Iqama has a date and Omar's has none, and we will see what that does."),
 					screen="family", mark=["sara_ends", "omar_ends"],
 				),
 				step(
@@ -1087,7 +1097,7 @@ DEMOS = {
 				step(
 					"ارجع للطلب: مفيش صندوق. وافق وانت مطمن.",
 					"Back on the request there is no box: approve with confidence.",
-					why=("معنى كده إن إقامة كل المسافرين وجواز خالد ساريين لبعد الرجوع.", "It means that the Iqama of everybody who travels, and Khaled's passport, last beyond the return."),
+					why=("معنى كده إن إقامات وجوازات كل المسافرين سارية لبعد الرجوع.", "It means that the Iqamas and the passports of everybody who travels last beyond the return."),
 					screen="request", gone=["warning"], at="approve", hide=["approve"], show=["approved"],
 				),
 			],
@@ -1095,6 +1105,146 @@ DEMOS = {
 				("كل واحد مسافر بيتراجع، حتى لو العائلة مسافرة لوحدها", "Everybody who travels is checked, even when the family travels alone"),
 				("تاريخ ناقص = ماتراجعش. كمّله من **Enter the Date**", "No date = not checked. Fill it in with **Enter the Date**"),
 				("جدد في أبشر أو مقيم الأول، وبعدها سجّله هنا بـ **Renew**", "Renew in Absher or Muqeem first, then record it here with **Renew**"),
+			],
+		),
+		demo(
+			(f"الجواز لازم يفضل فيه أكتر من {VISA_DAYS} يوم", f"A passport needs more than {VISA_DAYS} days"),
+			ask=(
+				f"أحمد وبنته ليلى راجعين يوم {written(BACK)}، وجوازها صالح لحد {written(LAYLA_ENDS)}، يعني لبعد الرجوع. طيب النظام بينبّه ليه؟",
+				f"Ahmed and his daughter Layla come back on {written(BACK)}, and her passport lasts until {written(LAYLA_ENDS)}, after the return. So why does the system warn?",
+			),
+			plan=[
+				("تكتب جواز كل فرد من العائلة", "Enter the passport of each family member"),
+				("تفهم الحسبة: من يوم السفر، مش من يوم الرجوع", "See the count: from the travel, not from the return"),
+				("تسجّل الجواز الجديد", "Record the new passport"),
+			],
+			screens={
+				"family": {
+					"title": AHMED,
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [
+						table(
+							"people",
+							["Name", "Relation", "Iqama Expiry", "Passport Expiry"],
+							[("layla", [LAYLA, "Child", "30-09-2027", {"id": "layla_ends", "value": "—"}])],
+							label="Dependents",
+						),
+						note("followed", ("ومن دلوقتي جواز ليلى بيتابع، زي جواز أحمد", "From now on Layla's passport is followed, like Ahmed's"), "green"),
+					],
+				},
+				"request": {
+					"title": "KSA Ticket Request",
+					"buttons": [button("approve", "Approve", True)],
+					"blocks": [
+						box(
+							"warning",
+							"Renew before the travel:",
+							[
+								(
+									"short",
+									filled(
+										"The passport of {0} ends on {1}, {2} days after the travel. The exit and re-entry visa needs more than {3} days.",
+										LAYLA, written(LAYLA_ENDS), str(LAYLA_LEFT), str(VISA_DAYS),
+									),
+									"renew", "Renew",
+								),
+							],
+						),
+						field("leaves", "Departure Date"),
+						field("back", "Return Date"),
+						table("travellers", ["Travellers", ""], [("t1", [AHMED, "Employee"]), ("t2", [LAYLA, "Child"])]),
+						note("approved", ("الطلب اتعتمد", "The request is approved"), "green"),
+					],
+				},
+				"count": {
+					"title": ("النظام بيعدّ من يوم السفر", "The system counts from the travel"),
+					"blocks": [
+						bars(
+							"days",
+							[
+								("trip", ("لحد الرجوع", "Until the return"), round(100 * AWAY / VISA_DAYS), (f"{AWAY} يوم", f"{AWAY} days")),
+								("left", ("لحد ما جواز ليلى ينتهي", "Until Layla's passport ends"), round(100 * LAYLA_LEFT / VISA_DAYS), (f"{LAYLA_LEFT} يوم", f"{LAYLA_LEFT} days")),
+								("visa", ("المطلوب للتأشيرة", "Needed for the visa"), 100, (f"أكتر من {VISA_DAYS} يوم", f"more than {VISA_DAYS} days")),
+							],
+						),
+						note("from", (f"محتاجة جواز بينتهي {written(VISA_FROM)} أو بعده", f"She needs a passport that ends on {written(VISA_FROM)} or later"), "orange"),
+					],
+				},
+				"renewal": {
+					"title": "KSA Document Renewal",
+					"buttons": [button("submit", SUBMIT, True)],
+					"blocks": [
+						field("employee", "Employee", AHMED),
+						field("document", "Document", "Passport"),
+						field("member", "For a Family Member", LAYLA),
+						field("old", "Expired or Expires On", written(LAYLA_ENDS)),
+						field("new", "New Expiry Date"),
+						field("number", "Number"),
+						note("done", ("التاريخ والرقم الجديد نزلوا قدام ليلى في ملف أحمد", "The new date and number are next to Layla on Ahmed's record"), "green"),
+					],
+				},
+				"settings": {
+					"title": "KSA HR Settings",
+					"blocks": [
+						table("alerts", ["Alert Before a Document Expires (Days, 0 = Do Not Follow It)", ""], [("a1", ["Passport", {"id": "alert", "value": str(PASSPORT_ALERT)}])]),
+						field("after", "Passport Validity After the Travel (Days)", str(VISA_DAYS)),
+					],
+				},
+			},
+			steps=[
+				step(
+					"في ملف أحمد، جدول **Dependents**، اكتب **Passport Expiry** قدام ليلى واحفظ.",
+					"On Ahmed's record, in the **Dependents** table, enter the **Passport Expiry** of Layla and save.",
+					why=("مرة واحدة بس. ورقم الجواز تكتبه لما تفتح السطر، وبينزل لوحده في طلب التذكرة.", "Only once. The passport number goes in when you open the row, and the ticket request takes it from there."),
+					screen="family", at="layla_ends", put={"layla_ends": written(LAYLA_ENDS)}, show=["followed"],
+				),
+				step(
+					"أحمد بيكتب يوم السفر ويوم الرجوع، والصندوق بيظهر.",
+					"Ahmed enters the departure and the return, and the box appears.",
+					why=("الجواز سليم لبعد الرجوع، بس المشكلة قبل كده: التأشيرة نفسها مش هتطلع.", "The passport lasts beyond the return. The problem comes earlier: the visa itself will not be issued."),
+					screen="request", put={"leaves": written(LEAVES), "back": written(BACK)}, show=["warning"],
+				),
+				step(
+					f"عدّ من يوم السفر: جواز ليلى فاضل فيه {LAYLA_LEFT} يوم.",
+					f"Count from the travel: Layla's passport has {LAYLA_LEFT} days left.",
+					why=(
+						f"يكفّي الرحلة، بس مايكفّيش التأشيرة: تأشيرة الخروج والعودة بتطلب أكتر من {VISA_DAYS} يوم.",
+						f"Enough for the trip, and not for the visa: the exit and re-entry visa needs more than {VISA_DAYS} days.",
+					),
+					screen="count", show=["trip", "left", "visa", "from"],
+				),
+				step(
+					"جددوا الجواز في السفارة وحدّثوه في أبشر؟ ارجع للطلب ودوس **Renew**.",
+					"Renewed the passport at the embassy and updated it in Absher? Go back to the request and press **Renew**.",
+					why=("ابدأ بدري: تجديد الجواز في السفارة ممكن ياخد أسابيع، مش زي الإقامة.", "Start early: unlike an Iqama, a passport can take the embassy weeks."),
+					screen="request", at="renew",
+				),
+				step(
+					"اكتب التاريخ الجديد ورقم الجواز الجديد، ودوس **Submit**.",
+					"Enter the new date and the new passport number, and press **Submit**.",
+					why=("الجواز الجديد رقمه بيتغير. والرقم القديم بيفضل محفوظ في التجديد.", "A new passport has a new number. The old number is kept on the renewal."),
+					screen="renewal", at="new", put={"new": written(LAYLA_RENEWED), "number": "C7410258"}, hide=["submit"], show=["done"],
+				),
+				step(
+					"الصندوق اختفى. وافق على الطلب.",
+					"The box is gone. Approve the request.",
+					why=("إقامة وجواز أحمد وليلى يكفوا الرحلة والتأشيرة.", "The Iqamas and the passports of Ahmed and Layla are enough for the trip and the visa."),
+					screen="request", gone=["warning"], at="approve", hide=["approve"], show=["approved"],
+				),
+				step(
+					f"رقم الـ {VISA_DAYS} مكتوب في **KSA HR Settings**، تاب **Insurance and Residency**، بعد **Show All Settings**.",
+					f"The {VISA_DAYS} is in **KSA HR Settings**, **Insurance and Residency** tab, after **Show All Settings**.",
+					why=(
+						f"غيّره لو البلد اللي بيسافروا لها بتطلب أكتر، زي 180. والتنبيه العادي للجواز شغال برضو، قبل ما ينتهي بـ {PASSPORT_ALERT} يوم.",
+						f"Raise it when the countries they go to ask for more, such as 180. The usual alert works too, {PASSPORT_ALERT} days before a passport ends.",
+					),
+					screen="settings", at="after", mark=["alert"],
+				),
+			],
+			remember=[
+				(f"سريان الجواز لحد الرجوع مش كفاية: لازم أكتر من {VISA_DAYS} يوم من يوم السفر", f"Lasting until the return is not enough: more than {VISA_DAYS} days from the travel"),
+				("جوازات العائلة في جدول **Dependents**، وبيتابعوا زي الموظف", "The family's passports are in the **Dependents** table, and are followed like the employee's"),
+				("ده تنبيه مش منع، بس التأشيرة هي اللي ممكن تقف", "It warns and does not stop you, but the visa may"),
 			],
 		),
 	],
@@ -2359,7 +2509,7 @@ DEMOS = {
 				("تاريخ مكتوب = تنبيه. تاريخ ناقص = مفيش حد هيفكّرك", "A date = an alert. No date = nobody reminds you"),
 				("جدد في أبشر أو مقيم، وبعدها سجّل هنا", "Renew in Absher or Muqeem, then record it here"),
 				("استخدم **Renew** بدل تعديل التاريخ بإيدك، عشان التكلفة تتحفظ", "Use **Renew** instead of editing the date, so the cost is kept"),
-				("العائلة زي الموظف: اكتب إقامة كل فرد في جدول **Dependents**", "The family too: enter each Iqama in the **Dependents** table"),
+				("العائلة زي الموظف: اكتب إقامة وجواز كل فرد في جدول **Dependents**", "The family too: enter each Iqama and passport in the **Dependents** table"),
 			],
 		),
 	],
@@ -2755,8 +2905,9 @@ def for_topic(name: str, lang: str, as_on_the_screen) -> list[dict]:
 		return text(value) if key in NAMES else value
 
 	def caption(value):
-		"""``**name**`` is a name on the screen, as in the guide's own text."""
+		"""``**name**`` is a name on the screen, as in the guide's own text. A date stays on one line."""
 		parts = value.split("**")
-		return "".join(f"<strong>{escape_html(text(p))}</strong>" if i % 2 else escape_html(p) for i, p in enumerate(parts))
+		html = "".join(f"<strong>{escape_html(text(p))}</strong>" if i % 2 else escape_html(p) for i, p in enumerate(parts))
+		return re.sub(r"\d\d-\d\d-\d{4}", r'<span style="white-space:nowrap">\g<0></span>', html)
 
 	return [words(demo) for demo in DEMOS.get(name, [])]

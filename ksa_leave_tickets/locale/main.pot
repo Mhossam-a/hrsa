@@ -3436,11 +3436,6 @@ msgstr ""
 msgid "How the Days Were Calculated"
 msgstr ""
 
-#. Label of a Data field in DocType 'KSA Employee Dependent'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:45
-msgid "ID / Iqama / Passport"
-msgstr ""
-
 #. Label of a Data field in DocType 'KSA Ticket Request Traveller'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:44
 msgid "ID / Passport"
@@ -4294,12 +4289,6 @@ msgstr ""
 #. Description of the 'Company' (Link) field in DocType 'KSA Ticket Policy'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:47
 msgid "Leave empty for all companies."
-msgstr ""
-
-#. Description of the 'For a Family Member' (Autocomplete) field in DocType
-#. 'KSA Document Renewal'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:84
-msgid "Leave empty for the employee's own Iqama."
 msgstr ""
 
 #. Description of the 'Travellers' (Table) field in DocType 'KSA Ticket
@@ -10067,6 +10056,40 @@ msgid "Not checked, because no date is entered: {0}."
 msgstr ""
 
 msgid "Without a return date, it is not known whether the documents last until the return."
+msgstr ""
+
+msgid "It starts with 1 for a Saudi, who needs no Iqama."
+msgstr ""
+
+msgid "Passport Number"
+msgstr ""
+
+msgid "Passport Expiry"
+msgstr ""
+
+msgid "Leave empty for the employee's own document."
+msgstr ""
+
+msgid "Passport Validity After the Travel (Days)"
+msgstr ""
+
+msgid "A ticket request warns when the passport of a traveller ends within these days of the travel. The exit and re-entry visa needs more than 90 days. 0 = compare with the return date only."
+msgstr ""
+
+#, python-brace-format
+msgid "The Iqama of {0} ends on {1}, and the travel is on {2}."
+msgstr ""
+
+#, python-brace-format
+msgid "The passport of {0} ends on {1}, and the travel is on {2}."
+msgstr ""
+
+#, python-brace-format
+msgid "The passport of {0} ends on {1}, {2} days after the travel. The exit and re-entry visa needs more than {3} days."
+msgstr ""
+
+#, python-brace-format
+msgid "The passport of {0} ends on {1}, {2} days after the travel. The travel needs more than {3} days."
 msgstr ""
 
 #. Label of a number card

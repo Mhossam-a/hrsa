@@ -34,7 +34,7 @@ def eligible_dependents(employee: str, policy, on: date) -> list[dict]:
 	rows = frappe.get_all(
 		"KSA Employee Dependent",
 		filters={"parent": employee, "parenttype": "Employee", "parentfield": "ksa_dependents"},
-		fields=["dependent_name", "relation", "date_of_birth", "id_number", "ticket_eligible"],
+		fields=["dependent_name", "relation", "date_of_birth", "id_number", "passport_number", "ticket_eligible"],
 		order_by="idx",
 	)
 	return covered(rows, policy, on)
@@ -60,7 +60,7 @@ def covered(rows, policy, on: date) -> list[dict]:
 				"traveller_type": dep.relation,
 				"traveller_name": dep.dependent_name,
 				"date_of_birth": dep.date_of_birth,
-				"id_number": dep.id_number,
+				"id_number": dep.passport_number or dep.id_number,  # whoever books needs the passport
 			}
 		)
 	return out

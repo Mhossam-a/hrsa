@@ -5,7 +5,17 @@ from frappe import _
 from frappe.utils import cint, date_diff, getdate, today
 
 from ksa_leave_tickets.insurance import NON_SAUDI
-from ksa_leave_tickets.residency import DOCUMENTS, EXPIRED, IQAMA, MISSING, SOON, STATES, VALID
+from ksa_leave_tickets.residency import (
+	DOCUMENTS,
+	EXPIRED,
+	FAMILY,
+	FAMILY_DOCUMENTS,
+	IQAMA,
+	MISSING,
+	SOON,
+	STATES,
+	VALID,
+)
 
 SETTINGS = "KSA HR Settings"
 TOLD = "ksa_documents_told"  # on the Employee: what the alerts said, and when
@@ -64,11 +74,15 @@ def of_employee(emp, on=None, days=None, family=None) -> list:
 		# a date that was entered is followed for anybody; an empty one is missing only where it is needed
 		if expiry or resident or not about["residents"]:
 			add(document, expiry, about["number"] and emp.get(about["number"]))
-	if IQAMA in days:
-		for person in family or []:
-			if person.get("iqama_expiry"):
-				add(IQAMA, person.iqama_expiry, person.id_number, person.dependent_name)
+	for person in family or []:
+		for document, about in FAMILY_DOCUMENTS.items():
+			if document in days and person.get(about["expiry"]):
+				add(document, person.get(about["expiry"]), person.get(about["number"]), person.dependent_name)
 	return out
+
+
+def family_fields() -> list:
+	return [f for about in FAMILY_DOCUMENTS.values() for f in (about["expiry"], about["number"])]
 
 
 def collect(company=None, department=None, employee=None, on=None) -> list:
@@ -87,8 +101,10 @@ def collect(company=None, department=None, employee=None, on=None) -> list:
 	family = {}
 	for row in frappe.get_all(
 		"KSA Employee Dependent",
-		filters={"parenttype": "Employee", "parentfield": "ksa_dependents", "iqama_expiry": ("is", "set"), "parent": ("in", [s.name for s in staff] or [""])},
-		fields=["parent", "dependent_name", "id_number", "iqama_expiry"],
+		filters={"parenttype": "Employee", "parentfield": FAMILY, "parent": ("in", [s.name for s in staff] or [""])},
+		or_filters={about["expiry"]: ("is", "set") for about in FAMILY_DOCUMENTS.values()},
+		fields=["parent", "dependent_name", *family_fields()],
+		order_by="parent, idx",
 	):
 		family.setdefault(row.parent, []).append(row)
 	days = followed()
@@ -114,7 +130,7 @@ def for_employee(employee: str):
 	frappe.has_permission("Employee", "read", employee, throw=True)
 	doc = frappe.get_doc("Employee", employee)
 	out = []
-	for r in of_employee(doc, family=doc.get("ksa_dependents")):
+	for r in of_employee(doc, family=doc.get(FAMILY)):
 		about = {} if r.dependent else DOCUMENTS[r.document]  # the fields to fill in, for the form
 		out.append(
 			{
@@ -138,10 +154,11 @@ def check_dates(dates):
 
 def validate_employee(doc, method=None):
 	before = doc.get_doc_before_save()
-	old = {row.name: row for row in before.get("ksa_dependents") or []} if before else {}
+	old = {row.name: row for row in before.get(FAMILY) or []} if before else {}
 	dates = [(_(name), doc.get(about["expiry"])) for name, about in DOCUMENTS.items() if doc.has_value_changed(about["expiry"])]
-	for row in doc.get("ksa_dependents") or []:
-		for field, label in (("iqama_expiry", _(IQAMA)), ("date_of_birth", _("Date of Birth"))):
+	family_dates = [(about["expiry"], _(name)) for name, about in FAMILY_DOCUMENTS.items()] + [("date_of_birth", _("Date of Birth"))]
+	for row in doc.get(FAMILY) or []:
+		for field, label in family_dates:
 			value = row.get(field)
 			if value and str(value) != str((old.get(row.name) or {}).get(field)):
 				dates.append((f"{label} ({row.dependent_name})", value))

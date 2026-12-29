@@ -82,6 +82,7 @@ const MORE_SETTINGS = [
 	"gosi_partial_months",
 	"gosi_rates_section",
 	"residency_last_call_days",
+	"passport_travel_days",
 	"residency_alerted_on",
 	"earnings_source",
 	"relieving_date_handling",

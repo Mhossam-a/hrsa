@@ -92,6 +92,7 @@
   "passport_alert_days",
   "column_break_docs2",
   "residency_last_call_days",
+  "passport_travel_days",
   "residency_alerted_on",
   "email_tab",
   "email_section",
@@ -743,6 +744,15 @@
    "permlevel": 1
   },
   {
+   "fieldname": "passport_travel_days",
+   "fieldtype": "Int",
+   "label": "Passport Validity After the Travel (Days)",
+   "default": "90",
+   "non_negative": 1,
+   "permlevel": 1,
+   "description": "A ticket request warns when the passport of a traveller ends within these days of the travel. The exit and re-entry visa needs more than 90 days. 0 = compare with the return date only."
+  },
+  {
    "fieldname": "residency_alerted_on",
    "fieldtype": "Date",
    "label": "Residency Alerts Sent On",
@@ -1332,7 +1342,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-28 15:00:00.000000",
+ "modified": "2026-12-29 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",

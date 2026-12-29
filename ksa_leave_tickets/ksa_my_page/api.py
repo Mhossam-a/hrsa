@@ -185,7 +185,7 @@ def contract_card(emp) -> dict | None:
 
 
 def documents_card(emp) -> list:
-	"""Iqama, work permit, medical insurance and passport, the family's Iqamas too: the first to end first."""
+	"""Iqama, work permit, medical insurance and passport, the family's too: the first to end first."""
 	doc = frappe.get_doc("Employee", emp.name)
 	rows = [r for r in of_employee(doc, family=doc.get("ksa_dependents")) if r.expiry]
 	return [

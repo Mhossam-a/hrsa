@@ -3432,11 +3432,6 @@ msgstr "كيف حُسبت المكافأة"
 msgid "How the Days Were Calculated"
 msgstr "طريقة حساب الأيام"
 
-#. Label of a Data field in DocType 'KSA Employee Dependent'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_employee_dependent/ksa_employee_dependent.json:45
-msgid "ID / Iqama / Passport"
-msgstr "الهوية / الإقامة / الجواز"
-
 #. Label of a Data field in DocType 'KSA Ticket Request Traveller'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_request_traveller/ksa_ticket_request_traveller.json:44
 msgid "ID / Passport"
@@ -4286,12 +4281,6 @@ msgstr "الإجازات والتذاكر"
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_ticket_policy/ksa_ticket_policy.json:47
 msgid "Leave empty for all companies."
 msgstr "اتركه فارغاً لكل الشركات."
-
-#. Description of the 'For a Family Member' (Autocomplete) field in DocType
-#. 'KSA Document Renewal'
-#: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_document_renewal/ksa_document_renewal.json:84
-msgid "Leave empty for the employee's own Iqama."
-msgstr "اتركه فارغاً لإقامة الموظف نفسه."
 
 #. Description of the 'Travellers' (Table) field in DocType 'KSA Ticket
 #. Request'
@@ -10302,6 +10291,40 @@ msgstr "لم تتم مراجعتها لأن تاريخها غير مسجل: {0}.
 
 msgid "Without a return date, it is not known whether the documents last until the return."
 msgstr "بدون تاريخ عودة، لا يمكن معرفة إن كانت المستندات سارية حتى العودة."
+
+msgid "It starts with 1 for a Saudi, who needs no Iqama."
+msgstr "يبدأ بـ 1 للسعودي، ولا يحتاج إلى إقامة."
+
+msgid "Passport Number"
+msgstr "رقم جواز السفر"
+
+msgid "Passport Expiry"
+msgstr "انتهاء جواز السفر"
+
+msgid "Leave empty for the employee's own document."
+msgstr "اتركه فارغاً لمستند الموظف نفسه."
+
+msgid "Passport Validity After the Travel (Days)"
+msgstr "صلاحية الجواز بعد السفر (أيام)"
+
+msgid "A ticket request warns when the passport of a traveller ends within these days of the travel. The exit and re-entry visa needs more than 90 days. 0 = compare with the return date only."
+msgstr "ينبّه طلب التذكرة إذا كان جواز أحد المسافرين ينتهي خلال هذه الأيام من السفر. تأشيرة الخروج والعودة تتطلب أكثر من 90 يوماً. 0 = المقارنة بتاريخ العودة فقط."
+
+#, python-brace-format
+msgid "The Iqama of {0} ends on {1}, and the travel is on {2}."
+msgstr "إقامة {0} تنتهي في {1}، والسفر في {2}."
+
+#, python-brace-format
+msgid "The passport of {0} ends on {1}, and the travel is on {2}."
+msgstr "جواز سفر {0} ينتهي في {1}، والسفر في {2}."
+
+#, python-brace-format
+msgid "The passport of {0} ends on {1}, {2} days after the travel. The exit and re-entry visa needs more than {3} days."
+msgstr "جواز سفر {0} ينتهي في {1}، بعد السفر بـ {2} يوم. تأشيرة الخروج والعودة تتطلب أكثر من {3} يوم."
+
+#, python-brace-format
+msgid "The passport of {0} ends on {1}, {2} days after the travel. The travel needs more than {3} days."
+msgstr "جواز سفر {0} ينتهي في {1}، بعد السفر بـ {2} يوم. السفر يتطلب أكثر من {3} يوم."
 
 #. Label of a number card
 #: ksa_leave_tickets/ksa_leave_tickets/number_card/leave_accrued_this_year_days/leave_accrued_this_year_days.json

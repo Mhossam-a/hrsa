@@ -1,10 +1,11 @@
 const ABOUT = "ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_document_renewal.ksa_document_renewal.about";
+const FAMILY_DOCUMENTS = ["Iqama", "Passport"];
 
 frappe.ui.form.on("KSA Document Renewal", {
 	refresh: load,
 	employee: load,
 	document(frm) {
-		if (frm.doc.document !== "Iqama") frm.set_value("dependent", "");
+		if (!FAMILY_DOCUMENTS.includes(frm.doc.document)) frm.set_value("dependent", "");
 		load(frm);
 	},
 	dependent: load,

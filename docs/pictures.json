@@ -20,7 +20,7 @@
 	{"name": "contracts-terms", "marks": ["contract_terms", "text:إضافة الشروط المعتادة"], "path": "/ksa-hr-settings", "tab": "contract_tab", "sections": ["contract_terms_section"]},
 	{"name": "gosi-1", "marks": ["insurance_html", "gosi_components", "gosi_partial_months", "gosi_deduct", "gosi_component"], "path": "/ksa-hr-settings", "tab": "insurance_tab", "sections": ["insurance_section"]},
 	{"name": "gosi-2", "marks": ["column:nationality_group", "column:from_date", "column:employee_rate", "column:employer_rate", "column:min_wage", "column:max_wage"], "path": "/ksa-hr-settings", "tab": "insurance_tab", "sections": ["gosi_rates_section"], "open": ["gosi_rates_section"]},
-	{"name": "residency", "marks": ["iqama_alert_days", "work_permit_alert_days", "medical_alert_days", "passport_alert_days", "residency_last_call_days", "residency_alert_email"], "path": "/ksa-hr-settings", "tab": "insurance_tab", "sections": ["residency_section"]},
+	{"name": "residency", "marks": ["iqama_alert_days", "work_permit_alert_days", "medical_alert_days", "passport_alert_days", "residency_last_call_days", "passport_travel_days"], "path": "/ksa-hr-settings", "tab": "insurance_tab", "sections": ["residency_section"]},
 	{"name": "end-1", "marks": ["gratuity_rule", "earnings_source", "rule_html"], "path": "/ksa-hr-settings", "tab": "end_tab", "sections": ["gratuity_section"]},
 	{"name": "end-2", "marks": ["award_when_leaving", "leaving_html", "leaving_reasons", "award_steps"], "path": "/ksa-hr-settings", "tab": "end_tab", "sections": ["leaving_section", "leaving_tables_section"]},
 	{"name": "end-3", "marks": ["provision_schedule", "relieving_date_handling", "leave_provision_mode", "use_ksa_leave"], "path": "/ksa-hr-settings", "tab": "end_tab", "sections": ["provision_section"]},
@@ -78,7 +78,7 @@
 	{"name": "request-2", "marks": ["travelling", "leave_application", "settlement", "destination", "travel_date", "return_date", "leave_exception"], "path": "/ksa-ticket-request/KTR-2026-00001", "sections": ["trip_section"]},
 	{"name": "request-3", "marks": ["travellers", "total_amount"], "path": "/ksa-ticket-request/KTR-2026-00001", "sections": ["travellers_section"]},
 	{"name": "request-4", "marks": ["ticket_number", "issued_on", "actual_cost"], "path": "/ksa-ticket-request/KTR-2026-00001", "sections": ["issue_section"]},
-	{"name": "request-5", "marks": ["in:.ksa-travel > div:nth-of-type(1)", "in:.ksa-travel [data-renew]", "in:.ksa-travel > div:nth-of-type(2)", "in:.ksa-travel [data-enter]"], "path": "/ksa-ticket-request/KTR-2026-00001", "fields": ["employee"], "crop": "tab", "boxes": [".form-message"], "pad": 0, "wait": 5000, "css": ".form-message{display:block !important}"},
+	{"name": "request-5", "marks": ["in:.ksa-travel > div:nth-of-type(1)", "in:.ksa-travel [data-renew]", "in:.ksa-travel > div:nth-of-type(2)", "in:.ksa-travel > div:nth-of-type(3)", "in:.ksa-travel [data-enter]"], "path": "/ksa-ticket-request/KTR-2026-00001", "fields": ["employee"], "crop": "tab", "boxes": [".form-message"], "pad": 0, "wait": 5000, "css": ".form-message{display:block !important}"},
 	{"name": "renewal", "marks": ["employee", "document", "dependent", "renewed_on", "old_expiry", "new_expiry", "document_number", "cost", "attachment", "remarks"], "path": "/ksa-document-renewal/KDR-2026-00001", "boxes": [".form-page"], "pad": 0, "open": ["more_section"]},
 	{"name": "settlement-1", "marks": ["posted_balance", "pending_days", "days_to_pay", "breakdown"], "path": "/ksa-leave-settlement/KLST-2026-00001", "sections": ["days_section"]},
 	{"name": "settlement-2", "marks": ["wage_basis", "monthly_wage", "wage_source", "daily_wage", "amount"], "path": "/ksa-leave-settlement/KLST-2026-00001", "sections": ["amount_section"]},
@@ -103,7 +103,7 @@
 	{"name": "mobile-home", "path": "/", "phone": true, "wait": 5000, "height": 844},
 	{"name": "mobile-leave", "path": "/leave", "phone": true, "wait": 5000, "height": 844},
 	{"name": "mobile-apply", "path": "/leave/new", "phone": true, "wait": 5000, "height": 1210, "steps": [{"run": "[...document.querySelectorAll('section button')].find(b=>b.innerText.includes('المرضية')).click()"}, {"fill": ["input[type=date] >> nth=0", "2027-01-03"]}, {"fill": ["input[type=date] >> nth=1", "2027-02-06"], "wait": 2200}]},
-	{"name": "mobile-approve", "path": "/inbox", "phone": true, "wait": 5000, "height": 600},
+	{"name": "mobile-approve", "path": "/inbox", "phone": true, "wait": 5000, "height": 700},
 	{"name": "mobile-attendance", "path": "/attendance", "phone": true, "wait": 5000, "height": 844},
 	{"name": "mobile-services", "path": "/services", "phone": true, "wait": 5000, "height": 844}
 ]

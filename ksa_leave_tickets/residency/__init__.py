@@ -12,6 +12,14 @@ DOCUMENTS = {
 	MEDICAL: {"expiry": "ksa_medical_expiry", "number": "health_insurance_no", "days": "medical_alert_days", "residents": False},
 	PASSPORT: {"expiry": "valid_upto", "number": "passport_number", "days": "passport_alert_days", "residents": True},
 }
+# the two that a family member has, in the table of the family on the Employee
+FAMILY = "ksa_dependents"
+FAMILY_DOCUMENTS = {
+	IQAMA: {"expiry": "iqama_expiry", "number": "id_number"},
+	PASSPORT: {"expiry": "passport_expiry", "number": "passport_number"},
+}
+# the exit and re-entry visa needs a passport with more days left than this (Jawazat)
+VISA_DAYS = 90
 
 EXPIRED, SOON, VALID, MISSING = "Expired", "Expires Soon", "Valid", "No Date"
 STATES = (EXPIRED, SOON, VALID, MISSING)
