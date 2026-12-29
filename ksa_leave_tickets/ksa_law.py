@@ -28,7 +28,7 @@ MEN, WOMEN = "Male", "Female"
 LEAVES = (
 	("Sick Leave", 120, 117, ""),
 	("Marriage Leave", 5, 113, ""),
-	("Bereavement Leave (Spouse, Parent or Child)", 5, 113, ""),
+	("Bereavement Leave (Spouse, Ascendant or Descendant)", 5, 113, ""),
 	("Bereavement Leave (Brother or Sister)", 3, 113, ""),
 	("Paternity Leave", 3, 113, MEN),
 	("Maternity Leave", 84, 151, WOMEN),

@@ -24,6 +24,7 @@ from ksa_leave_tickets import ksa_law
 from ksa_leave_tickets.contracts import last_day_to_refuse
 from ksa_leave_tickets.contracts.daily import DECIDE_DAYS
 from ksa_leave_tickets.insurance import DEFAULT_RATES, NON_SAUDI, SAUDI
+from ksa_leave_tickets.leaves import CLOSE_FAMILY
 from ksa_leave_tickets.offers import VALID_DAYS
 from ksa_leave_tickets.residency import VISA_DAYS
 
@@ -628,7 +629,7 @@ DEMOS = {
 							["Leave", ("الأيام", "Days"), "Leave Type Here"],
 							[
 								(f"l{i}", [name, LAW_DAYS[name], {"id": f"t{i}", "value": "Missing"}])
-								for i, name in enumerate(("Sick Leave", "Marriage Leave", "Paternity Leave", "Maternity Leave", "Hajj Leave"), 1)
+								for i, name in enumerate(("Sick Leave", "Marriage Leave", CLOSE_FAMILY, "Paternity Leave", "Maternity Leave", "Hajj Leave"), 1)
 							],
 							label="Leaves of the Labor Law",
 						),
@@ -646,7 +647,7 @@ DEMOS = {
 							["Leave", "Days", "Use This Leave Type"],
 							[
 								("r1", ["Sick Leave", LAW_DAYS["Sick Leave"], {"id": "mine", "value": "—"}]),
-								*((f"r{i}", [name, LAW_DAYS[name], "—"]) for i, name in enumerate(("Marriage Leave", "Paternity Leave", "Maternity Leave", "Hajj Leave"), 2)),
+								*((f"r{i}", [name, LAW_DAYS[name], "—"]) for i, name in enumerate(("Marriage Leave", CLOSE_FAMILY, "Paternity Leave", "Maternity Leave", "Hajj Leave"), 2)),
 							],
 						),
 					],
@@ -662,7 +663,7 @@ DEMOS = {
 							["Leave", "Days", "Pay of the Days"],
 							[
 								("g1", ["Sick Leave", LAW_DAYS["Sick Leave"], (f"{FULL} بأجر كامل، {PART} بنسبة {PART_PAY}%، {UNPAID} بدون أجر", f"{FULL} in full, {PART} at {PART_PAY}%, {UNPAID} unpaid")], 1),
-								*((f"g{i}", [name, LAW_DAYS[name], "Full pay"], 1) for i, name in enumerate(("Marriage Leave", "Paternity Leave", "Hajj Leave"), 2)),
+								*((f"g{i}", [name, LAW_DAYS[name], "Full pay"], 1) for i, name in enumerate(("Marriage Leave", CLOSE_FAMILY, "Paternity Leave", "Hajj Leave"), 2)),
 							],
 							label="Other Leaves",
 						),
@@ -689,7 +690,7 @@ DEMOS = {
 					"افتح **KSA HR Settings**، تاب **Other Leaves**.",
 					"Open **KSA HR Settings**, **Other Leaves** tab.",
 					why=("الجدول فيه إجازات نظام العمل. **Missing** يعني مفيش نوع إجازة ليها عندك، فمحدش هيعرف يطلبها.", "The table has the leaves of the Labor Law. **Missing** means that there is no leave type for it here, so nobody can request it."),
-					screen="settings", mark=["t1", "t2", "t3", "t4", "t5"],
+					screen="settings", mark=["t1", "t2", "t3", "t4", "t5", "t6"],
 				),
 				step(
 					"دوس **Add the Leaves of the Labor Law**.",
@@ -715,7 +716,7 @@ DEMOS = {
 					why=("إجازة المولود في سياسة الرجال، وإجازة الوضع في سياسة النساء. والباقي في الاتنين.", "The paternity leave is in the policy for men, the maternity leave in the one for women, and the rest in both."),
 					screen="settings",
 					put={
-						"t1": ("إجازة مرضي", "Sick (old)"), "t2": "Marriage Leave", "t3": "Paternity Leave", "t4": "Maternity Leave", "t5": "Hajj Leave",
+						"t1": ("إجازة مرضي", "Sick (old)"), "t2": "Marriage Leave", "t3": CLOSE_FAMILY, "t4": "Paternity Leave", "t5": "Maternity Leave", "t6": "Hajj Leave",
 						"men": "Labor Law Leaves (Men)", "women": "Labor Law Leaves (Women)",
 					},
 					hide=["add"],
@@ -724,7 +725,7 @@ DEMOS = {
 					"افتح عقد خالد. **Leave Policy** جاية جاهزة.",
 					"Open Khaled's contract. **Leave Policy** is filled in.",
 					why=("النظام اختار سياسة الرجال من ملفه. والجدول بيقولك كل إجازة كام يوم، وأجرها إيه.", "The system chose the policy for men from his record. The table shows the days and the pay of each leave."),
-					screen="contract", at="policy", put={"policy": "Labor Law Leaves (Men)"}, show=["g1", "g2", "g3", "g4"],
+					screen="contract", at="policy", put={"policy": "Labor Law Leaves (Men)"}, show=["g1", "g2", "g3", "g4", "g5"],
 				),
 				step(
 					"دوس **Submit**.",
@@ -742,6 +743,7 @@ DEMOS = {
 			remember=[
 				("ضغطة واحدة في الإعدادات، وبعدها كله من العقد", "One click in the settings, and the contract does the rest"),
 				("أيام الزواج والوفاة لكل مرة، مش لكل سنة", "The days for a marriage or a death are for each time, not for each year"),
+				(f"وفاة الجد أو الجدة أو الحفيد زي وفاة الأب أو الابن: {LAW_DAYS[CLOSE_FAMILY]} أيام", f"The death of a grandparent or a grandchild counts like that of a parent or a child: {LAW_DAYS[CLOSE_FAMILY]} days"),
 				("الإجازة السنوية مش هنا: رصيدها بيزيد كل شهر", "Annual leave is not here: its balance grows every month"),
 			],
 		),

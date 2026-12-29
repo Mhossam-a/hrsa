@@ -9210,6 +9210,10 @@ msgstr ""
 msgid "{0} days each time"
 msgstr ""
 
+#, python-brace-format
+msgid "{0} days each time, for the death of the spouse, an ascendant (parents, grandparents) or a descendant (children, grandchildren)"
+msgstr ""
+
 msgid "Full pay"
 msgstr ""
 
@@ -9217,6 +9221,9 @@ msgid "Labor Law Leave"
 msgstr ""
 
 msgid "Which leave of the Saudi Labor Law this is, whatever its name. The rules of that leave are then checked on each request, and the salary slip works out the sick pay."
+msgstr ""
+
+msgid "Bereavement Leave (Spouse, Ascendant or Descendant)"
 msgstr ""
 
 msgid "Bereavement Leave (Spouse, Parent or Child)"

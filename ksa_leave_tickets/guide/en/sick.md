@@ -28,7 +28,7 @@ That is all. Every [new contract](#leaves-in-contract) shows the right policy fi
 |---|---|---|---|
 | **Sick Leave** | 120 a year | 30 in full, 60 at 75%, 30 unpaid | Article 117. [The calculation in detail](#sick-pay) |
 | **Marriage Leave** | 5 | Full | Article 113 |
-| **Bereavement Leave (Spouse, Parent or Child)** | 5 | Full | Article 113. Husband or wife, parents and grandparents, children and grandchildren |
+| **Bereavement Leave (Spouse, Ascendant or Descendant)** | 5 | Full | Article 113. Husband or wife, ascendants (parents and grandparents), descendants (children and grandchildren) |
 | **Bereavement Leave (Brother or Sister)** | 3 | Full | Article 113 |
 | **Paternity Leave** | 3 | Full | Article 113. For men, within 7 days of the birth |
 | **Maternity Leave** | 84 (12 weeks) | Full | Article 151 |
