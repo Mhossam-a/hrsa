@@ -63,9 +63,9 @@ The site must use **HTTPS** for installing and for the location to work.
 
 - Check in and out, and see their attendance month.
 - See their leave balance and monthly accrual log, and apply for leave. For a sick leave they see how the days are paid before they send it ([how](sick.md#sick-pay)).
-- Request a ticket with only a departure date; the server picks the entitlement, destination and leave.
+- Request a ticket with only a departure date; the server picks the entitlement, destination and leave. When the Iqama of anybody who travels ends before the return, the [warning](tickets.md#before-travel) is on the request.
 - See payslips, custody and holidays, and file any other request you show.
-- Managers approve or reject from the **Inbox**.
+- Managers approve or reject from the **Inbox**, with the warning about the Iqamas right above the buttons.
 
 Employees see only what their permissions allow. The app never gives extra access.
 

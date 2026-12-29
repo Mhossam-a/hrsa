@@ -12,6 +12,7 @@ function fill_travellers(frm, choice) {
 		frm.clear_table("travellers");
 		rows.forEach((row) => frm.add_child("travellers", row));
 		frm.refresh_field("travellers");
+		show_documents(frm);
 		if (d.travelling !== travelling) {
 			frm.filling = true; // our own change: the table is filled already
 			frm.set_value("travelling", travelling).then(() => (frm.filling = false));
@@ -35,7 +36,57 @@ function show_left_out(frm) {
 	}
 }
 
+// Whose Iqama or passport ends before the return: for whoever makes the request, while it is filled in, and for
+// whoever approves it
+function show_documents(frm) {
+	const d = frm.doc;
+	const asked = (frm.documents_asked = (frm.documents_asked || 0) + 1);
+	const show = (about) => {
+		if (asked !== frm.documents_asked) return; // another request is on the screen, or a newer answer comes
+		const place = frm.layout.message;
+		place.find(".ksa-travel").closest(".form-message").remove();
+		if (!place.children().length) place.addClass("hidden");
+		if (!about) return;
+		// a date stays on one line
+		const esc = (text) => frappe.utils.escape_html(text).replace(/\d+([-/.])\d+\1\d+/g, '<span style="white-space:nowrap">$&</span>');
+		const renew = frappe.model.can_create("KSA Document Renewal");
+		const lines = about.lines.map(
+			(x, i) =>
+				`<div style="margin-top:6px">${esc(x.text)}${renew ? ` <button class="btn btn-default btn-xs" style="margin-inline-start:6px" data-renew="${i}">${__("Renew")}</button>` : ""}</div>`
+		);
+		const enter =
+			about.enter && frappe.model.can_write("Employee")
+				? ` <a href="#" data-enter="${about.enter}" style="text-decoration:underline">${__("Enter the Date")}</a>`
+				: "";
+		const notes = about.notes.map((x, i) => `<div class="small" style="${lines.length || i ? "margin-top:6px" : ""}">${esc(x)}${i ? "" : enter}</div>`);
+		const html = `<div class="ksa-travel">${about.title ? `<b>${esc(about.title)}</b>` : ""}${lines.join("")}${notes.join("")}</div>`;
+		frm.layout.show_message(html, about.color, true);
+		const box = place.find(".ksa-travel");
+		place.prepend(box.closest(".form-message"));
+		box.find("[data-renew]").on("click", (e) => {
+			const { document, dependent } = about.lines[Number(e.currentTarget.dataset.renew)];
+			frappe.new_doc("KSA Document Renewal", { employee: d.employee, document, dependent: dependent || "" });
+		});
+		box.find("[data-enter]").on("click", (e) => {
+			e.preventDefault();
+			frappe.ksa_go_to = { employee: d.employee, field: e.currentTarget.dataset.enter }; // see public/js/employee.js
+			frappe.set_route("Form", "Employee", d.employee);
+		});
+	};
+	if (!d.employee || !(d.travellers || []).length) return show();
+	frappe.call({ method: `${REQUEST}.documents_of`, args: { doc: d } }).then((r) => show(r.message));
+}
+
+frappe.ui.form.on("KSA Ticket Request Traveller", {
+	travellers_remove: show_documents,
+	traveller_type: show_documents,
+	traveller_name: show_documents,
+});
+
 frappe.ui.form.on("KSA Ticket Request", {
+	travel_date: show_documents,
+	return_date: show_documents,
+	settlement: show_documents,
 	setup(frm) {
 		frm.set_query("entitlement", () => ({
 			filters: { employee: frm.doc.employee, status: ["in", ["Available", "Requested"]] },
@@ -73,6 +124,7 @@ frappe.ui.form.on("KSA Ticket Request", {
 	},
 	refresh(frm) {
 		show_left_out(frm);
+		show_documents(frm);
 		if (frm.is_new() && frm.doc.entitlement && !(frm.doc.travellers || []).length) fill_travellers(frm, frm.doc.travelling);
 		if (frm.doc.docstatus === 0 && !frm.is_new()) {
 			frm.add_custom_button(__("Refill Travellers"), () => {

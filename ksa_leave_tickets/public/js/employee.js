@@ -60,7 +60,12 @@ frappe.ui.form.on("Employee", {
 // Iqama, work permit, medical insurance, passport: the days left on each, what to renew now, and a way
 // to the fields that are still empty (the passport ones are ERPNext's own, in another tab)
 frappe.ui.form.on("Employee", {
-	refresh: show_documents,
+	refresh(frm) {
+		show_documents(frm);
+		const { employee, field } = frappe.ksa_go_to || {}; // from a ticket request: where a missing date goes
+		frappe.ksa_go_to = null;
+		if (employee === frm.doc.name) setTimeout(() => frm.scroll_to_field(field), 500);
+	},
 	ksa_nationality_group: show_documents,
 });
 

@@ -19,6 +19,7 @@ import Avatar from "@/components/Avatar.vue"
 import DocHero from "@/components/DocHero.vue"
 import FieldValue from "@/components/FieldValue.vue"
 import Timeline from "@/components/Timeline.vue"
+import Notice from "@/components/Notice.vue"
 
 const route = useRoute()
 const router = useRouter()
@@ -225,6 +226,7 @@ async function sendComment() {
 			<template v-if="!isNew && !editing">
 				<component :is="hero.component" v-if="hero" :doc="doc" :meta="meta" :payload="payload" :facts="facts" :status="heroStatus" />
 				<DocHero v-else :title="docTitle" :kicker="route.params.name" :person="person" :status="heroStatus" :icon="mod?.icon" :color="mod?.color" :facts="facts" :modified="doc.modified" />
+				<Notice v-if="payload.notice" :notice="payload.notice" />
 
 				<section v-for="(s, n) in sections" :key="s.i" class="card overflow-hidden">
 					<button type="button" class="flex w-full items-center justify-between px-4 pt-4 text-start" :class="s.collapsible ? '' : 'pointer-events-none'" @click="s.collapsible && (collapsed[s.i] = !collapsed[s.i])">
@@ -319,7 +321,7 @@ async function sendComment() {
 			</div>
 			<div v-else class="flex flex-wrap gap-2">
 				<button v-for="tr in transitions" :key="tr.action" class="btn btn-primary btn-lg min-w-[120px] flex-1" :disabled="!!busyAction" @click="run('workflow', tr.action)">
-					<LoaderCircle v-if="busyAction === 'workflow' + tr.action" :size="19" class="animate-spin" />{{ tr.action }}
+					<LoaderCircle v-if="busyAction === 'workflow' + tr.action" :size="19" class="animate-spin" />{{ tr.label || tr.action }}
 				</button>
 				<button v-if="canSubmit" class="btn btn-ok btn-lg flex-1" :disabled="!!busyAction" @click="confirmAction = 'submit'"><Send :size="19" class="rtl:-scale-x-100" /> {{ t("form.submit") }}</button>
 				<button v-if="canEdit || canEditSubmitted" class="btn btn-lg flex-1" :class="canSubmit ? 'btn-ghost' : 'btn-primary'" @click="editing = true"><Pencil :size="19" /> {{ t("form.edit") }}</button>

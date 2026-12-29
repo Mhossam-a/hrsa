@@ -69,6 +69,8 @@ def as_on_the_screen(html: str) -> str:
 		return html
 
 	def label(match):
+		if (whole := _(match[1])) != match[1]:  # with a colon of its own, such as "Renew now:"
+			return f'<strong title="{match[1]}">{whole}</strong>'
 		names = match[1].rstrip(":").split(" / ")
 		shown = [_(name) for name in names]
 		if shown == names:

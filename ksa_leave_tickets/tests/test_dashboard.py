@@ -331,6 +331,7 @@ class TestDashboardAndGuide(BaseTestCase):
 		with patch.object(frappe.local, "lang", "ar"):
 			html = guide_topic("contract", "ar")["html"]
 			self.assertIn(f'<strong title="HR Manager">{frappe._("HR Manager", "ar")}</strong>', html)
+			self.assertIn('<strong title="Renew now:">جدّد الآن:</strong>', guide_topic("tickets", "ar")["html"])
 		with patch.object(frappe.local, "lang", "en"):
 			self.assertIn("<strong>HR Manager</strong>", guide_topic("contract", "ar")["html"])
 
@@ -348,7 +349,7 @@ class TestDashboardAndGuide(BaseTestCase):
 						now = step.get("screen", now)
 						used.add(now)
 						touched = [step["at"]] if "at" in step else []
-						for key in ("put", "show", "hide", "mark"):
+						for key in ("put", "show", "hide", "gone", "mark"):
 							touched += list(step.get(key, []))
 						self.assertTrue(set(touched) <= set(ids[now]), (demo["title"], now, touched))
 						for block, value in step.get("put", {}).items():

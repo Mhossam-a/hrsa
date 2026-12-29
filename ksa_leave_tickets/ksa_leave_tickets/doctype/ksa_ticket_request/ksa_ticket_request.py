@@ -3,7 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, today
 
-from ksa_leave_tickets.residency.documents import before_return
+from ksa_leave_tickets.residency import travel
 from ksa_leave_tickets.tickets.entitlements import (
 	ALONE,
 	ENTITLEMENT,
@@ -40,7 +40,7 @@ class KSATicketRequest(Document):
 		self.set_travellers()
 		self.validate_travellers()
 		self.set_fares()
-		self.warn_about_documents()
+		travel.warn(self)
 		if not self.uses_workflow() and self.docstatus == 0:
 			self.status = "Draft"
 
@@ -147,11 +147,6 @@ class KSATicketRequest(Document):
 	def validate_dates(self):
 		if self.travel_date and self.return_date and getdate(self.return_date) < getdate(self.travel_date):
 			frappe.throw(_("Return Date can't be before the Departure Date"))
-
-	def warn_about_documents(self):
-		if self.settlement == "Company Booking" and self.travelling != FAMILY_ONLY and self.status not in ("Rejected", "Cancelled"):
-			for text in before_return(self.employee, self.return_date):
-				frappe.msgprint(text, indicator="orange", alert=True)
 
 	def trip_date(self):
 		return getdate(self.travel_date or self.payroll_date or self.posting_date)
@@ -390,6 +385,20 @@ def travellers_for(employee: str, entitlement: str | None = None, travelling: st
 	doc.fill_travellers()
 	keys = ("traveller_type", "traveller_name", "date_of_birth", "id_number")
 	return {"choices": choices, "travelling": doc.travelling, "rows": [{k: r.get(k) for k in keys} for r in doc.travellers]}
+
+
+@frappe.whitelist()
+def documents_of(doc: str | dict):
+	"""The box about the documents of the travellers, for the form with its unsaved changes."""
+	doc = frappe.get_doc(frappe.parse_json(doc))
+	if doc.doctype != "KSA Ticket Request":
+		raise frappe.PermissionError
+	if not has_access(doc.employee):  # an approver who may not open the employee: only what was saved
+		if doc.get("__islocal"):
+			return None
+		doc = frappe.get_doc(doc.doctype, doc.name)
+		doc.check_permission("read")
+	return travel.before_trip(doc)
 
 
 def has_access(employee):

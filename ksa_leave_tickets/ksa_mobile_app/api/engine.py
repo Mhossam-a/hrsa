@@ -24,6 +24,7 @@ from ksa_leave_tickets.ksa_mobile_app.utils import (
 	workflow_blocks_edit,
 	workflow_state_styles,
 )
+from ksa_leave_tickets.residency.travel import on_phone
 
 # ------------------------------------------------------------------ field kinds
 EDITABLE = {
@@ -439,7 +440,7 @@ def get(doctype, name, lang=None):
 			from frappe.model.workflow import get_transitions, has_approval_access
 
 			transitions = [
-				{"action": t.get("action"), "next_state": t.get("next_state")}
+				{"action": t.get("action"), "label": translate(t.get("action"), lang), "next_state": t.get("next_state")}
 				for t in get_transitions(doc)
 				if has_approval_access(frappe.session.user, doc, t)
 			]
@@ -478,6 +479,7 @@ def get(doctype, name, lang=None):
 		"comments": comments,
 		"activity": _activity(doc, _status_field(doc.meta, wf), lang) if layout["timeline"] else [],
 		"link_titles": _link_titles(doc, lang),
+		"notice": on_phone(doc, lang),
 	}
 
 

@@ -227,7 +227,7 @@ export class Player {
 	apply(state, step) {
 		if (step.screen) state.screen = step.screen;
 		for (const [id, value] of Object.entries(step.put || {})) state.put[`${state.screen}.${id}`] = value;
-		for (const id of step.hide || []) state.on[`${state.screen}.${id}`] = false;
+		for (const id of [...(step.gone || []), ...(step.hide || [])]) state.on[`${state.screen}.${id}`] = false;
 		for (const id of step.show || []) state.on[`${state.screen}.${id}`] = true;
 	}
 
@@ -236,6 +236,7 @@ export class Player {
 		const state = this.before(n);
 		const shown = this.drawn;
 		const screen = step.screen || state.screen;
+		for (const id of step.gone || []) state.on[`${screen}.${id}`] = false; // went while another screen was open
 		this.at = n;
 		this.now = 0;
 		this.screen.innerHTML = this.draw({ ...state, screen });
@@ -395,6 +396,8 @@ export class Player {
 			tick: (x) => `<div class="kd-tick${value(x) ? " kd-ticked" : ""}${off(x)}" data-id="${x.id}"><i>${icon("check", 12)}</i>${esc(x.label)}</div>`,
 			button: (x) => `<div class="kd-wide">${button(x)}</div>`,
 			note: (x) => `<div class="kd-wide kd-tell kd-${x.color}${off(x)}" data-id="${x.id}">${esc(x.text)}</div>`,
+			// the message on top of a form, with a button in its rows
+			box: (x) => `<div class="kd-wide kd-box kd-${x.color}${off(x)}" data-id="${x.id}"><b>${esc(x.label)}</b>${x.rows.map((r) => `<div class="${off(r)}" data-id="${r.id}">${r.cells.map((c) => (typeof c === "object" ? `<span class="kd-button" data-id="${c.id}">${esc(c.value)}</span>` : `<span>${esc(c)}</span>`)).join("")}</div>`).join("")}</div>`,
 			maths: (x) => `<div class="kd-wide kd-maths${off(x)}" data-id="${x.id}" dir="ltr">${x.parts.map((p) => `${p.sign ? `<i>${esc(p.sign)}</i>` : ""}<span><b>${esc(p.figure)}</b><small dir="auto">${esc(p.text)}</small></span>`).join("")}</div>`,
 			points: (x) => `<div class="kd-wide kd-points">${x.items.map((p, i) => `<div class="${off(p, true)}" data-id="${p.id}"><i>${x.mark === "number" ? i + 1 : icon("check", 13)}</i><span>${p.say}</span></div>`).join("")}</div>`,
 			table: (x) => `<div class="kd-wide">${x.label ? `<small>${esc(x.label)}</small>` : ""}<div class="kd-scroll"><table><thead><tr>${x.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
@@ -453,7 +456,9 @@ export const PLAYER_STYLE = `
 .kd-off { opacity: 0; }
 .kd-button.kd-off { display: none; }
 .kd-tell.kd-off { transform: translateY(6px); }
-.kd-tell { padding: 8px 13px; border-radius: 9px; font-weight: 500; background: color-mix(in srgb, var(--tint) 14%, transparent); }
+.kd-tell, .kd-box { padding: 8px 13px; border-radius: 9px; font-weight: 500; background: color-mix(in srgb, var(--tint) 14%, transparent); }
+.kd-box.kd-off, .kd-box .kd-off { display: none; }
+.kd-box > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
 .kd-blue { --tint: var(--blue); } .kd-green { --tint: #2a9d63; } .kd-orange { --tint: #d9861f; } .kd-red { --tint: #d64545; }
 .kd-bars { display: grid; gap: 11px; }
 .kd-bars > div > div { display: flex; align-items: center; gap: 11px; }

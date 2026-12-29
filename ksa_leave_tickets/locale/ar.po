@@ -7049,11 +7049,6 @@ msgstr "حقل تقني: يُخفى تلقائياً"
 msgid "The Additional Salary is added to the salary slip of this month. Empty = the relieving date. It must be on or before the relieving date."
 msgstr "يُضاف الراتب الإضافي إلى كشف راتب هذا الشهر. فارغ = تاريخ المغادرة. يجب أن يكون في تاريخ المغادرة أو قبله."
 
-#: ksa_leave_tickets/residency/documents.py:119
-#, python-brace-format
-msgid "The Iqama ends on {0}, before the return on {1}. Renew it before the travel."
-msgstr "الإقامة تنتهي في {0}، قبل العودة في {1}. جدّدها قبل السفر."
-
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.py:154
 msgid "The KSA accrual is not live for this employee, so only the HRMS balance is used."
 msgstr "الاستحقاق السعودي ليس في وضع Live لهذا الموظف، لذلك استُخدم رصيد HRMS فقط."
@@ -7267,11 +7262,6 @@ msgstr "تعذر تحميل الصفحة."
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_gosi_rate/ksa_gosi_rate.json:62
 msgid "The part of the wage above it is not insured. 0: no limit."
 msgstr "ما زاد عنه لا يخضع للتأمينات. صفر: بدون حد."
-
-#: ksa_leave_tickets/residency/documents.py:120
-#, python-brace-format
-msgid "The passport ends on {0}, before the return on {1}. Renew it before the travel."
-msgstr "جواز السفر ينتهي في {0}، قبل العودة في {1}. جدّده قبل السفر."
 
 #: ksa_leave_tickets/setup/install.py:330
 msgid "The pension share of the new system grows every July."
@@ -10286,6 +10276,32 @@ msgstr "موجود فيه أكثر من مرة"
 #, python-brace-format
 msgid "{0} is more than once in {1}, each with its condition. Open the structure and correct the right one."
 msgstr "{0} موجود أكثر من مرة في {1}، ولكل مرة شرطها. افتح الهيكل وصحّح السطر المقصود."
+
+#, python-brace-format
+msgid "The Iqama of {0} ended on {1}."
+msgstr "إقامة {0} انتهت في {1}."
+
+#, python-brace-format
+msgid "The Iqama of {0} ends on {1}, and the return is on {2}."
+msgstr "إقامة {0} تنتهي في {1}، والعودة في {2}."
+
+#, python-brace-format
+msgid "The passport of {0} ended on {1}."
+msgstr "جواز سفر {0} انتهى في {1}."
+
+#, python-brace-format
+msgid "The passport of {0} ends on {1}, and the return is on {2}."
+msgstr "جواز سفر {0} ينتهي في {1}، والعودة في {2}."
+
+msgid "Renew before the travel:"
+msgstr "جدّد قبل السفر:"
+
+#, python-brace-format
+msgid "Not checked, because no date is entered: {0}."
+msgstr "لم تتم مراجعتها لأن تاريخها غير مسجل: {0}."
+
+msgid "Without a return date, it is not known whether the documents last until the return."
+msgstr "بدون تاريخ عودة، لا يمكن معرفة إن كانت المستندات سارية حتى العودة."
 
 #. Label of a number card
 #: ksa_leave_tickets/ksa_leave_tickets/number_card/leave_accrued_this_year_days/leave_accrued_this_year_days.json

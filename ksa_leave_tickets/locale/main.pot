@@ -7070,11 +7070,6 @@ msgstr ""
 msgid "The Additional Salary is added to the salary slip of this month. Empty = the relieving date. It must be on or before the relieving date."
 msgstr ""
 
-#: ksa_leave_tickets/residency/documents.py:119
-#, python-brace-format
-msgid "The Iqama ends on {0}, before the return on {1}. Renew it before the travel."
-msgstr ""
-
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_leave_settlement/ksa_leave_settlement.py:154
 msgid "The KSA accrual is not live for this employee, so only the HRMS balance is used."
 msgstr ""
@@ -7288,11 +7283,6 @@ msgstr ""
 #. Rate'
 #: ksa_leave_tickets/ksa_leave_tickets/doctype/ksa_gosi_rate/ksa_gosi_rate.json:62
 msgid "The part of the wage above it is not insured. 0: no limit."
-msgstr ""
-
-#: ksa_leave_tickets/residency/documents.py:120
-#, python-brace-format
-msgid "The passport ends on {0}, before the return on {1}. Renew it before the travel."
 msgstr ""
 
 #: ksa_leave_tickets/setup/install.py:330
@@ -10051,6 +10041,32 @@ msgstr ""
 
 #, python-brace-format
 msgid "{0} is more than once in {1}, each with its condition. Open the structure and correct the right one."
+msgstr ""
+
+#, python-brace-format
+msgid "The Iqama of {0} ended on {1}."
+msgstr ""
+
+#, python-brace-format
+msgid "The Iqama of {0} ends on {1}, and the return is on {2}."
+msgstr ""
+
+#, python-brace-format
+msgid "The passport of {0} ended on {1}."
+msgstr ""
+
+#, python-brace-format
+msgid "The passport of {0} ends on {1}, and the return is on {2}."
+msgstr ""
+
+msgid "Renew before the travel:"
+msgstr ""
+
+#, python-brace-format
+msgid "Not checked, because no date is entered: {0}."
+msgstr ""
+
+msgid "Without a return date, it is not known whether the documents last until the return."
 msgstr ""
 
 #. Label of a number card
