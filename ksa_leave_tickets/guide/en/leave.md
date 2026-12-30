@@ -129,7 +129,7 @@ Example: you start in January 2027 and an employee has 12.5 days left from 2026.
 | **KSA Service Start Date** | Where the five years start, if it is not the date of joining. Empty = Date of Joining |
 | **Annual Leave Category** | The employee's categories with their dates. Empty = the general days |
 
-The **leave application** has **Pay My Salary in Advance**: the employee ticks it to be paid before the leave.
+The **leave application** has **Pay My Salary in Advance**: the employee ticks it to be paid before the leave. Under the dates, **Travel Tickets** shows [how many tickets the employee has](tickets.md#ticket-ledger).
 
 ## Buttons on the settings screen
 

@@ -7,6 +7,7 @@
 3. The employee requests it and chooses **Who Is Travelling**: with the family, or alone.
 4. The request tells you by itself when the Iqama of anybody who travels ends before the return, or the passport is too short for the visa.
 5. HR approves, and writes the ticket number after booking.
+6. How many tickets are left? The number is **on the leave application itself**, and every movement is in the [ticket ledger](#ticket-ledger).
 
 <a id="ticket-family"></a>
 
@@ -184,6 +185,55 @@ Created every night for every **Active** employee with a policy, on the due date
 - **Estimated Cost** comes from the fares and dependents on the due date.
 - When a request is cancelled or rejected, the entitlement goes back to **Available** by itself.
 - The entitlement form has a **Request Ticket** button that opens a ready request.
+
+<a id="ticket-ledger"></a>
+
+## How many tickets are left? On the leave, and in the ledger
+
+### On the Leave Application
+
+As soon as you choose the employee and the annual leave type, a **Travel Tickets** part appears under the dates. The request doesn't have to be saved first.
+
+| Column | Meaning |
+|---|---|
+| **Tickets Due On** | The day these tickets fell due. Click it to open the entitlement |
+| **Tickets For** | Who they are for: the employee alone, or with the family |
+| **Tickets Due** | How many. One for each person: the employee, a wife and a son = 3 |
+| **Used** | Those with an approved request, booked or paid in cash |
+| **Requested** | Those with a request that is not approved yet |
+| **Available to Request** | What the employee can still ask for |
+| **Valid Until** | The last day to use them. After it they are lost |
+
+- When the leave has a ticket request, the first number is **the tickets of this leave**, with the request, its status and its cost under it.
+- When no ticket is available, it says when the next ones fall due.
+- The **Request Ticket** button on top opens a request with the leave and the dates filled in.
+- You don't see this part? The employee has no **Ticket Policy**, or the leave type is not the annual one.
+
+### The ticket ledger (KSA Ticket Ledger)
+
+Like an account statement: a line for each movement, and what is left after it. It opens from the **Ticket Ledger** button on the leave, on the employee and on the entitlement, or from the list of reports.
+
+| Movement | When | Tickets |
+|---|---|---|
+| **Due** | On the due date | + |
+| **Used** | When a company booking request is approved | − |
+| **Cashed** | When a cash in lieu request is approved | − |
+| **Expired** | The day after the last valid day | − |
+| **Not Taken With the Request** | The employee travelled alone, and the policy doesn't let the family travel later | − |
+| **Cancelled by HR** | HR withdrew the entitlement | − |
+
+**Example:** Khaled joined on 10-03-2025, and the policy gives a ticket every year for him, his wife and his son.
+
+| Date | Movement | Tickets | Left |
+|---|---|---|---|
+| 10-03-2026 | Due | +3 | 3 |
+| 10-03-2027 | Expired | −3 | 0 |
+| 10-03-2027 | Due | +3 | 3 |
+| 20-05-2027 | Used | −3 | 0 |
+
+- A request still waiting for approval **takes nothing off** what is left. It has its own number on top: **Asked for, Not Approved Yet**.
+- When an approved request is cancelled, its line goes and the tickets are back.
+- The ledger is worked out from the entitlements and the requests each time you open it, so nothing is typed in it.
 
 <a id="ticket-request"></a>
 
