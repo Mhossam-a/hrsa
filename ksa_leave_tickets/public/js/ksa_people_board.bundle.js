@@ -45,6 +45,7 @@ frappe.ksa_people_board = class PeopleBoard {
 		page.add_menu_item(__("KSA Residency and Documents"), () => this.report("KSA Residency and Documents"));
 		page.add_menu_item(__("KSA Social Insurance"), () => this.report("KSA Social Insurance"));
 		page.add_menu_item(__("KSA Ticket Entitlements"), () => this.report("KSA Ticket Entitlements"));
+		page.add_menu_item(__("KSA Ticket Ledger"), () => this.report("KSA Ticket Ledger"));
 		this.load();
 		setInterval(() => {
 			if (document.visibilityState === "visible" && this.box.offsetParent) this.load({ quietly: true });

@@ -1,6 +1,6 @@
 // KSA Leave & Tickets: the pay of a sick leave, salary in advance and tickets of an approved leave
 const KSA_ADVANCE = "ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_leave_salary_advance";
-const KSA_TICKET_LEAVE = "ksa_leave_tickets.tickets.leave";
+const KSA_TICKETS = "ksa_leave_tickets.tickets.ledger.for_leave";
 const KSA_SICK_PAY = "ksa_leave_tickets.leaves.sick.explain";
 
 // how the days of a sick leave will be paid, under their number and before the request is sent
@@ -21,6 +21,68 @@ const show_pay = frappe.utils.debounce((frm) => {
 ["employee", "leave_type", "from_date", "to_date", "half_day", "half_day_date"].forEach((field) =>
 	frappe.ui.form.on("Leave Application", field, (frm) => show_pay(frm))
 );
+
+// the tickets of the employee during this leave, and the request that goes with it
+const show_tickets = frappe.utils.debounce((frm) => {
+	const { employee, leave_type, from_date, to_date, total_leave_days } = frm.doc;
+	const asked = (frm.ksa_tickets_asked = (frm.ksa_tickets_asked || 0) + 1);
+	const show = (data) => {
+		if (asked !== frm.ksa_tickets_asked) return;
+		frm.toggle_display("ksa_tickets_section", !!data);
+		frm.get_field("ksa_tickets")?.$wrapper.html(data ? tickets_html(frm, data) : "");
+		frm.remove_custom_button(__("Request Ticket"));
+		if (!data?.entitlement || !frappe.model.can_create("KSA Ticket Request")) return;
+		frm.add_custom_button(__("Request Ticket"), () =>
+			frappe.new_doc("KSA Ticket Request", {
+				employee: frm.doc.employee,
+				leave_application: frm.doc.name,
+				entitlement: data.entitlement,
+				travel_date: frm.doc.from_date,
+				return_date: frm.doc.to_date,
+			})
+		);
+	};
+	if (!employee || !leave_type) return show();
+	const args = { employee, leave_type, from_date, to_date, days: total_leave_days, name: frm.is_new() ? null : frm.doc.name };
+	frappe.call({ method: KSA_TICKETS, args }).then((r) => show(r.message));
+}, 300);
+["employee", "leave_type", "from_date", "to_date", "total_leave_days"].forEach((field) =>
+	frappe.ui.form.on("Leave Application", field, (frm) => show_tickets(frm))
+);
+
+function tickets_html(frm, { rows, requests, available, next_due, why }) {
+	const esc = frappe.utils.escape_html;
+	const day = (value) => `<span class="text-nowrap" dir="ltr">${frappe.datetime.str_to_user(value)}</span>`;
+	const link = (doctype, name) => frappe.utils.get_form_link(doctype, name, true);
+	const about = [];
+	if (!available && next_due) about.push(__("The next tickets fall due on {0}, and can be requested from that day.", [day(next_due)]));
+	if (why) about.push(`<span class="text-warning">${esc(why)}</span>`);
+	requests.forEach((r) => {
+		const parts = [`<b>${link("KSA Ticket Request", r.name)}</b>`, __("Tickets: {0}", [r.tickets]), __(r.settlement), __(r.status)];
+		if (r.total_amount) parts.push(format_currency(r.total_amount, r.currency));
+		about.push(`${__("Request of this leave")}: ${parts.join(" · ")}`);
+	});
+	if (["HR User", "HR Manager", "System Manager"].some((role) => frappe.user.has_role(role))) {
+		const filters = new URLSearchParams({ employee: frm.doc.employee, company: frm.doc.company || "" });
+		about.push(`<a class="btn btn-xs btn-default" href="/app/query-report/${encodeURIComponent("KSA Ticket Ledger")}?${filters}">${__("Ticket Ledger")}</a>`);
+	}
+	const lost = rows.some((r) => r.lost);
+	const heads = [__("Tickets Due On"), __("Tickets For"), __("Tickets Due"), __("Used"), ...(lost ? [__("Expired or Lost")] : []), __("Requested"), __("Available to Request"), __("Valid Until")];
+	const table = `<div style="overflow-x:auto"><table class="table table-bordered small" style="min-width:620px"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows
+		.map((r) => {
+			const cells = [`<a href="${frappe.utils.get_form_link("KSA Ticket Entitlement", r.entitlement)}">${day(r.due_date)}</a>`, esc(r.travellers), r.due, r.used];
+			if (lost) cells.push(r.lost);
+			cells.push(r.waiting, `<b style="color:var(--${r.available ? "green" : "gray"}-600)">${r.available}</b>`, day(r.expiry_date));
+			return `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+		})
+		.join("")}</tbody></table></div>`;
+	// the number to look at first: the tickets that go with this leave, or those the employee can still ask for
+	const going = requests.filter((r) => !["Rejected", "Cancelled"].includes(r.status)).reduce((sum, r) => sum + r.tickets, 0);
+	const first = going ? __("Tickets of this leave: {0}", [`<b>${going}</b>`]) : __("Tickets this employee can ask for now: {0}", [`<b>${available}</b>`]);
+	return `<p style="font-size:var(--text-lg)">${first}</p>
+		${rows.length ? table : ""}<div class="small">${about.map((x) => `<div class="mb-1">${x}</div>`).join("")}</div>`;
+}
+
 frappe.ui.form.on("Leave Application", "leave_type", (frm) => {
 	// HRMS counts the days when a date changes, and not for whoever chooses the dates first
 	if (frm.doc.leave_type) frm.trigger("calculate_total_days");
@@ -29,8 +91,8 @@ frappe.ui.form.on("Leave Application", "leave_type", (frm) => {
 frappe.ui.form.on("Leave Application", {
 	refresh(frm) {
 		show_pay(frm);
-		if (frm.is_new()) return;
 		show_tickets(frm);
+		if (frm.is_new()) return;
 		frappe.call({ method: `${KSA_ADVANCE}.get_for_leave`, args: { leave_application: frm.doc.name } }).then((r) => {
 			const rows = r.message || [];
 			if (rows.length) {
@@ -49,36 +111,17 @@ frappe.ui.form.on("Leave Application", {
 	},
 });
 
-// the travel ticket that goes with this leave (proof of leave)
-function show_tickets(frm) {
-	frappe.call({ method: `${KSA_TICKET_LEAVE}.get_for_leave`, args: { leave_application: frm.doc.name } }).then((r) => {
-		const data = r.message || {};
-		const rows = data.requests || [];
-		if (rows.length) {
-			const text = rows
-				.map((t) => `<a href="/app/ksa-ticket-request/${encodeURIComponent(t.name)}">${t.name}</a> · ${__(t.settlement)} · ${__(t.status)}${t.total_amount ? " · " + format_currency(t.total_amount, t.currency) : ""}`)
-				.join("<br>");
-			frm.dashboard.add_comment(`${__("Travel ticket")}:<br>${text}`, "blue", true);
-		}
-		if (data.entitlement && frappe.model.can_create("KSA Ticket Request")) {
-			frm.add_custom_button(__("Request Ticket"), () => {
-				frappe.new_doc("KSA Ticket Request", {
-					employee: frm.doc.employee,
-					leave_application: frm.doc.name,
-					entitlement: data.entitlement,
-					travel_date: frm.doc.from_date,
-					return_date: frm.doc.to_date,
-				});
-			});
-		}
-	});
-}
-
 function pay_in_advance(frm) {
 	frappe.call({ method: `${KSA_ADVANCE}.get_plan`, args: { leave_application: frm.doc.name } }).then((r) => {
 		const plan = r.message || [];
 		if (!plan.length) {
 			frappe.msgprint(__("Every month of this leave already has a salary advance."));
+			return;
+		}
+		// nothing can be paid, like a salary that was never entered: only the reason and where to correct it
+		if (plan.every((p) => p.stops["Whole Month"] && p.stops["Leave Days Only"])) {
+			const reasons = [...new Set(plan.flatMap((p) => [p.stops["Whole Month"], p.stops["Leave Days Only"]]))];
+			frappe.msgprint({ title: __("Pay Salary in Advance"), message: reasons.join("<br><br>"), indicator: "orange" });
 			return;
 		}
 		const fields = [
@@ -91,6 +134,12 @@ function pay_in_advance(frm) {
 			},
 		];
 		plan.forEach((p, i) => {
+			const days = __("Leave Days Only: {0} days = {1}, added to the salary of {2}", [
+				p.days,
+				format_currency(p.amount, p.currency),
+				p.paid_with.slice(0, 7),
+			]);
+			const stop = (kind) => p.stops[kind] && `<div class="mt-1" style="color:var(--orange-600)"><b>${__(kind)}</b> · ${__("Not possible now")}: ${p.stops[kind]}</div>`;
 			fields.push({
 				fieldname: `m${i}`,
 				fieldtype: "Select",
@@ -99,13 +148,9 @@ function pay_in_advance(frm) {
 					{ value: "Whole Month", label: __("Whole Month") },
 					{ value: "Leave Days Only", label: __("Leave Days Only") },
 					{ value: "", label: __("Don't Pay Early") },
-				],
+				].filter((o) => !p.stops[o.value]),
 				default: p.advance_type,
-				description: __("Leave Days Only: {0} days = {1}, added to the salary of {2}", [
-					p.days,
-					format_currency(p.amount, p.currency),
-					p.paid_with.slice(0, 7),
-				]),
+				description: [stop("Whole Month"), stop("Leave Days Only") || days].filter(Boolean).join(""),
 			});
 		});
 		const d = new frappe.ui.Dialog({

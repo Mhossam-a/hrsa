@@ -354,7 +354,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Reports",
-   "link_count": 13,
+   "link_count": 14,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -450,6 +450,17 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 1,
+   "label": "KSA Ticket Ledger",
+   "link_count": 0,
+   "link_to": "KSA Ticket Ledger",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
    "label": "KSA Ticket Entitlements",
    "link_count": 0,
    "link_to": "KSA Ticket Entitlements",
@@ -502,7 +513,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-29 10:00:00.000000",
+ "modified": "2026-12-30 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA Leave Tickets",
