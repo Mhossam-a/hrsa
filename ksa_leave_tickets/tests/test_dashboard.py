@@ -14,7 +14,7 @@ from ksa_leave_tickets.contracts import last_day_to_refuse
 from ksa_leave_tickets.contracts.daily import DECIDE_DAYS, NEXT_YEAR_DAYS
 from ksa_leave_tickets.guide import TOPICS, get_guide
 from ksa_leave_tickets.guide import topic as guide_topic
-from ksa_leave_tickets.guide.demos import DEMOS, HAZARDS, OFFER_NO, SICK_DAYS, WAGE
+from ksa_leave_tickets.guide.demos import DEMOS, HAZARDS, OFFER_NO, OLD_MAXIMUM, OLD_SICK, SICK_DAYS, WAGE
 from ksa_leave_tickets.insurance import DEFAULT_RATES
 from ksa_leave_tickets.insurance.calc import contribution
 from ksa_leave_tickets.insurance.setup import rate_rows
@@ -22,7 +22,7 @@ from ksa_leave_tickets.ksa_end_of_service import award
 from ksa_leave_tickets.ksa_leave_tickets.dashboard_chart_source.ksa_status_breakdown.ksa_status_breakdown import (
 	get as status_breakdown,
 )
-from ksa_leave_tickets.leaves import sick
+from ksa_leave_tickets.leaves import LEAVES, SICK, setup, sick
 from ksa_leave_tickets.offers import VALID_DAYS
 from ksa_leave_tickets.tests.test_reports import report
 from ksa_leave_tickets.tests.test_ticket_leave import allocate, open_leave
@@ -33,6 +33,7 @@ from ksa_leave_tickets.tests.utils import (
 	BaseTestCase,
 	configure,
 	ensure_basics,
+	ensure_leave_type,
 	ensure_structure,
 	ensure_ticket_policy,
 	make_employee,
@@ -426,6 +427,14 @@ class TestDashboardAndGuide(BaseTestCase):
 				said = frappe._("Pay of these days: {0}. Sick days since {1}, these included: {2}.")
 				self.assertIn(said.format(sick.pay_text(sick.by_share(days)), "02-05-2027", SICK_DAYS), text["sick"])
 		self.assertIn((date(2027, 12, 31) - timedelta(days=NEXT_YEAR_DAYS)).strftime("%d-%m-%Y"), text["sick"])
+
+		# an old sick leave type with a maximum: what the dialog says about it before Add
+		for lang, name in zip(("ar", "en"), OLD_SICK, strict=True):
+			ensure_leave_type(name, max_leaves_allowed=OLD_MAXIMUM)
+			with patch.object(frappe.local, "lang", lang):
+				said = setup.changes([{"add": 1, "kind": SICK, "days": LEAVES[SICK].days, "leave_type": name}])
+				notes = [block["text"] for block in guide_topic("sick", lang)["demos"][0]["screens"]["dialog"]["blocks"] if block["kind"] == "note"]
+			self.assertEqual(notes, said)
 
 		# a contract that renews by itself: when HR is told, and until when it can refuse
 		self.assertEqual(last_day_to_refuse("2027-12-31", ksa_law.NOTICE_BY_COMPANY), date(2027, 11, 1))

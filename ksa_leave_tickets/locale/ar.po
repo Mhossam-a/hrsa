@@ -9570,6 +9570,22 @@ msgstr "نوع الإجازة الذي تختاره يحتفظ باسمه وأر
 msgid "Use This Leave Type"
 msgstr "استخدام نوع الإجازة"
 
+#, python-brace-format
+msgid "{0}: {1} goes up from {2} to {3}"
+msgstr "{0}: يرتفع «{1}» من {2} إلى {3}"
+
+#, python-brace-format
+msgid "{0}: {1} is unticked"
+msgstr "{0}: يُلغى خيار «{1}»"
+
+#, python-brace-format
+msgid "This will change when you press {0}:"
+msgstr "عند الضغط على «{0}» سيتغير ما يلي:"
+
+#, python-brace-format
+msgid "Read what will change, then press {0} again."
+msgstr "اقرأ ما سيتغير، ثم اضغط «{0}» مرة أخرى."
+
 msgid "New leave types"
 msgstr "أنواع إجازات جديدة"
 
