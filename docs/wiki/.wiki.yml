@@ -5,6 +5,7 @@ sidebar:
     slug: settings
     items:
       - settings/screen.md
+      - settings/flow-chart.md
       - settings/annual-leave.md
       - settings/other-leaves.md
       - settings/unpaid-leave.md

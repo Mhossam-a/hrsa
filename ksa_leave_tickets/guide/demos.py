@@ -84,6 +84,15 @@ def box(id, title, rows, color="orange"):
 	return {"kind": "box", "id": id, "label": title, "color": color, "rows": lines, "hidden": True}
 
 
+def flow(id, *rows, **more):
+	"""A flow chart, as on the first tab of the settings. ``rows``: (row id, shape, two texts), one under
+	the other: ``step`` and ``end`` (title, text), ``ask`` (the question, ""), ``answers`` (yes, no) and
+	``missing`` (a sentence, ""). Hidden until shown, but for the ones in ``open``."""
+	shown = more.pop("open", ())
+	lines = [{"id": r[0], "shape": r[1], "cells": list(r[2:4]), "hidden": r[0] not in shown} for r in rows]
+	return {"kind": "flow", "id": id, "rows": lines, **more}
+
+
 def button(id, label, main=False, **more):
 	return {"id": id, "label": label, "main": main, **more}
 
@@ -225,6 +234,113 @@ def left_of(who):
 DEMOS = {
 	"start": [
 		demo(
+			("اقرا مخطط سير العمل في الإعدادات", "Read the flow chart of the settings"),
+			ask=(
+				"عايز تفهم الراتب والتأمينات ماشيين إزاي عندك، وإيه اللي لسه ناقص، من غير ما تلف على كل التابات؟",
+				"You want to see how the salary and GOSI work on your system, and what is still missing, without going through every tab?",
+			),
+			plan=[
+				("تختار المسار اللي عايز تفهمه", "Choose the path you want to understand"),
+				("تمشي مع الأسهم", "Follow the arrows"),
+				("تكمّل الناقص بضغطة", "Fill in what is missing with one press"),
+			],
+			screens={
+				"chart": {
+					"title": "KSA HR Settings",
+					"blocks": [
+						flow("top", ("contract", "step", "KSA Employment Contract", "Every path starts here."), open=("contract",)),
+						table(
+							"paths",
+							["Annual Leave", "Salary and GOSI", "Travel Tickets", "End of Service"],
+							[("states", ["Nothing missing", {"id": "salary_is", "value": ("الناقص: 1", "1 missing")}, "Nothing missing", "Nothing missing"])],
+						),
+						flow(
+							"salary",
+							("slip", "step", "Salary Slip", ("الأساسي والسكن والبدلات", "Basic, housing and the allowances")),
+							("gap", "missing", "Choose the basic and housing components.", ""),
+							("saudi", "ask", "Is the employee Saudi?", ""),
+							(
+								"answers", "answers",
+								(f"يتخصم {percent(RATES[SAUDI][0])} من الأساسي والسكن", f"{percent(RATES[SAUDI][0])} of basic and housing comes off"),
+								"Nothing comes off a non-Saudi.",
+							),
+							("net", "end", "Net Pay", ""),
+						),
+					],
+				},
+				"gosi": {
+					"title": "KSA HR Settings",
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [
+						field("components", "Components GOSI Is Calculated On"),
+						inside("find", "Find Them for Me"),
+					],
+				},
+			},
+			steps=[
+				step(
+					"افتح **KSA HR Settings**. أول تاب فيها هو **Flow Chart**.",
+					"Open **KSA HR Settings**. Its first tab is **Flow Chart**.",
+					why=(
+						"كل حاجة بتبدأ من عقد الموظف، وبتتفرع منه المسارات. وتحت كل مسار مكتوب: مكتمل، ولا ناقصه حاجة.",
+						"Everything starts from the contract of the employee, and the paths branch out of it. Under each path you read whether something is missing.",
+					),
+					screen="chart", mark=["contract", "salary_is"],
+				),
+				step(
+					"دوس على المسار اللي عايز تفهمه، مثلاً **Salary and GOSI**.",
+					"Press the path you want to understand, such as **Salary and GOSI**.",
+					why=(
+						"المربع خطوة، والمعيّن سؤال، والسهم بيقولك اللي بعدها إيه.",
+						"A rectangle is a step, a diamond is a question, and the arrow tells you what comes next.",
+					),
+					at="salary_is", show=["slip", "gap", "saudi", "answers", "net"],
+				),
+				step(
+					"عند السؤال، امشي مع الإجابة اللي تخص الموظف.",
+					"At a question, follow the answer of your employee.",
+					why=(
+						f"السعودي بيتخصم منه {percent(RATES[SAUDI][0])} من الأساسي والسكن، وغير السعودي مابيتخصمش منه حاجة. والنسبة جاية من إعداداتك، مش كلام مكتوب.",
+						f"A Saudi pays {percent(RATES[SAUDI][0])} of basic and housing, and a non-Saudi pays nothing. The rate comes from your own settings, it is not a fixed text.",
+					),
+					mark=["saudi", "answers"],
+				),
+				step(
+					"البرتقالي معناه حاجة ناقصة. دوس عليها.",
+					"Orange means that something is missing. Press it.",
+					why=(
+						"بتفتح لك الخانة نفسها على طول. وأي مربع تاني لو دوست عليه، بيفتح لك إعداده.",
+						"It opens the very field. Any other box opens its own setting too.",
+					),
+					at="gap",
+				),
+				step(
+					"اختار بند الأساسي وبند السكن. زرار **Find Them for Me** بيلاقيهم.",
+					"Choose the basic and the housing components. **Find Them for Me** finds them.",
+					why=(
+						"التأمينات بتتحسب على الاتنين دول. من غيرهم النظام مش عارف يحسب على كام.",
+						"GOSI is calculated on these two. Without them the system has nothing to calculate on.",
+					),
+					screen="gosi", at="find", put={"components": ("أساسي، بدل سكن", "Basic, Housing")},
+				),
+				step("احفظ.", "Save.", at="save"),
+				step(
+					"ارجع لتاب **Flow Chart**: البرتقالي راح، والمسار بقى **Nothing missing**.",
+					"Go back to the **Flow Chart** tab: the orange is gone, and the path says **Nothing missing**.",
+					why=(
+						"المخطط بيقرا الإعدادات المحفوظة. أي رقم تغيّره وتحفظه، بيتغير فيه لوحده.",
+						"The chart reads the saved settings. Change a number, save it, and the chart changes by itself.",
+					),
+					screen="chart", gone=["gap"], put={"salary_is": "Nothing missing"},
+				),
+			],
+			remember=[
+				("**Flow Chart** بيقولك النظام ماشي إزاي بأرقامك إنت", "**Flow Chart** shows how the system works with your own numbers"),
+				("دوس على أي مربع يفتح لك إعداده", "Press any box to open its setting"),
+				("البرتقالي = ناقص، ودوسة عليه بتوديك مكانه", "Orange = missing, and a press takes you to its place"),
+			],
+		),
+		demo(
 			("شغّل رصيد الإجازات", "Turn the leave balance on"),
 			ask=(
 				"عايز رصيد إجازات الموظفين يزيد لوحده كل شهر، من غير ما حد يحسبه بإيده. تبدأ منين؟",
@@ -264,8 +380,8 @@ DEMOS = {
 			},
 			steps=[
 				step(
-					"افتح **KSA HR Settings**، علّم **Enabled**، واختار نوع الإجازة السنوية وأول شهر.",
-					"Open **KSA HR Settings**, tick **Enabled**, and choose the annual leave type and the first month.",
+					"افتح **KSA HR Settings**، تاب **Annual Leave**. علّم **Enabled**، واختار نوع الإجازة السنوية وأول شهر.",
+					"Open **KSA HR Settings**, **Annual Leave** tab. Tick **Enabled**, and choose the annual leave type and the first month.",
 					why=(
 						"**Accrue From Month** هو أول شهر النظام يحسبه. الرصيد اللي قبله بتسجّله مرة واحدة لكل موظف.",
 						"**Accrue From Month** is the first month the system calculates. The balance before it is entered once per employee.",

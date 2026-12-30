@@ -17,8 +17,8 @@ const VOICE = '<path fill="none" d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 
 const MUTE = '<path fill="none" d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>';
 
 const WORDS = {
-	ar: { watch: "شوفها خطوة خطوة", steps: (n, time) => `${n} خطوات · ${time}`, play: "تشغيل", pause: "إيقاف", next: "الخطوة الجاية", back: "الخطوة اللي قبلها", again: "من الأول", close: "إغلاق", step: (n) => `الخطوة ${n}`, of: (n, all) => `${n} من ${all}`, speed: "السرعة", voice: "اقرا الشرح بصوت", mute: "وقّف الصوت", note: "مثال توضيحي، مش بيانات من نظامك" },
-	en: { watch: "Watch it step by step", steps: (n, time) => `${n} steps · ${time}`, play: "Play", pause: "Pause", next: "Next step", back: "Previous step", again: "Start again", close: "Close", step: (n) => `Step ${n}`, of: (n, all) => `${n} of ${all}`, speed: "Speed", voice: "Read it aloud", mute: "Stop reading aloud", note: "An example, not data from your system" },
+	ar: { watch: "شوفها خطوة خطوة", steps: (n, time) => `${n} خطوات · ${time}`, play: "تشغيل", pause: "إيقاف", next: "الخطوة الجاية", back: "الخطوة اللي قبلها", again: "من الأول", yes: "نعم", no: "لا", close: "إغلاق", step: (n) => `الخطوة ${n}`, of: (n, all) => `${n} من ${all}`, speed: "السرعة", voice: "اقرا الشرح بصوت", mute: "وقّف الصوت", note: "مثال توضيحي، مش بيانات من نظامك" },
+	en: { watch: "Watch it step by step", steps: (n, time) => `${n} steps · ${time}`, play: "Play", pause: "Pause", next: "Next step", back: "Previous step", again: "Start again", yes: "Yes", no: "No", close: "Close", step: (n) => `Step ${n}`, of: (n, all) => `${n} of ${all}`, speed: "Speed", voice: "Read it aloud", mute: "Stop reading aloud", note: "An example, not data from your system" },
 };
 const MOVE = 650; // the pointer on its way
 const LETTER = 55;
@@ -35,6 +35,13 @@ const plain = (html) => {
 const minutes = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 5000) * 5 % 60).padStart(2, "0")}`;
 // the device's own voice, when it has one for this language
 const voice_of = (lang) => (window.speechSynthesis ? speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang)) : null);
+
+const flow_row = ({ shape, cells }, words) => {
+	const [one, two] = cells.map(esc);
+	if (shape === "answers") return [["yes", one], ["no", two]].map(([word, text]) => `<span><em>${words[word]}</em>${text}</span>`).join("");
+	const drawn = shape === "ask" ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 1 99 50 50 99 1 50Z"/></svg>' : "";
+	return `${drawn}<b>${one}</b>${two ? `<small>${two}</small>` : ""}`;
+};
 
 export class Player {
 	constructor(demo, lang) {
@@ -405,6 +412,8 @@ export class Player {
 			// a printed page is in both languages, whatever the language of the guide
 			paper: (x) => `<div class="kd-wide kd-paper${off(x)}" data-id="${x.id}" dir="rtl"><header><b>${esc(x.title[0])}</b><b dir="ltr">${esc(x.title[1])}</b></header>
 				<table><tbody>${x.rows.map((r) => `<tr class="${off(r)}" data-id="${r.id}">${r.cells.map(cell).join("")}</tr>`).join("")}</tbody></table></div>`,
+			// a flow chart, from top to bottom
+			flow: (x) => `<div class="kd-wide kd-flow">${x.rows.map((r) => `<div class="kd-f-${r.shape}${off(r)}" data-id="${r.id}">${flow_row(r, this.words)}</div>`).join("")}</div>`,
 			bars: (x) => `<div class="kd-wide kd-bars">${x.items.map((b) => `<div class="${off(b, true)}" data-id="${b.id}"><small>${esc(b.label)}</small><div><i style="--size:${Number(b.size)}%"></i><b dir="auto">${esc(b.text)}</b></div></div>`).join("")}</div>`,
 			line: (x) => `<div class="kd-wide kd-line">${x.points.map((p) => `<div class="${off(p, true)}" data-id="${p.id}" style="inset-inline-start:${Number(p.place)}%"><i></i><b dir="ltr">${esc(p.label)}</b><small>${esc(p.text)}</small></div>`).join("")}</div>`,
 		};
@@ -492,6 +501,31 @@ export const PLAYER_STYLE = `
 .kd-measure, .kd-measure * { transition: none !important; animation: none !important; }
 .kd-focus .kd-form > :not(.kd-now):not(.kd-off) { opacity: .38; }
 .kd-form > * { transition: opacity .35s, transform .35s; }
+.kd-flow { display: grid; justify-items: center; gap: 24px; --arrow: color-mix(in srgb, var(--blue) 75%, var(--card-bg)); }
+.kd-flow > div { position: relative; transition: opacity .35s, transform .35s; }
+.kd-flow > .kd-off { transform: translateY(6px); }
+.kd-f-step, .kd-f-end { display: grid; justify-items: center; width: 100%; max-width: 290px; padding: 6px 14px; border: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); border-radius: 9px; text-align: center; background: var(--card-bg); }
+.kd-f-end { border-radius: 99px; border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--card-bg)); }
+.kd-flow b { font-weight: 600; }
+.kd-f-ask { display: grid; place-items: center; width: 230px; min-height: 66px; padding: 14px 44px; text-align: center; line-height: 1.4; }
+.kd-f-ask svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kd-f-ask path { fill: color-mix(in srgb, var(--blue) 10%, var(--card-bg)); stroke: var(--blue); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.kd-f-ask b { position: relative; }
+.kd-f-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; width: 100%; max-width: 480px; text-align: center; }
+.kd-f-answers span { position: relative; padding: 13px 10px 7px; border: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); border-radius: 9px; background: var(--card-bg); }
+.kd-f-answers em { position: absolute; top: -10px; inset-inline: 0; margin: auto; width: max-content; padding: 1px 10px; border-radius: 99px; background: var(--blue); color: #fff; font-style: normal; font-size: 11.5px; font-weight: 600; }
+.kd-f-missing { max-width: 290px; margin-top: -16px; padding: 4px 12px; border-radius: 8px; border: 1px solid #d9861f; background: color-mix(in srgb, #d9861f 13%, var(--card-bg)); }
+.kd-f-missing b { font-weight: 500; }
+.kd-f-missing.kd-off { display: none; }
+/* the arrows: down from the row above, and for the answers out of the question and together again */
+.kd-flow > div:not(.kd-f-answers, .kd-f-missing) + :not(.kd-f-answers, .kd-f-missing)::before, .kd-f-missing + div::before, .kd-f-answers + div::before { content: ""; position: absolute; bottom: calc(100% + 5px); left: calc(50% - 1px); width: 2px; height: 18px; background: var(--arrow); }
+.kd-flow > :not(.kd-f-answers, .kd-f-missing, :first-child)::after { content: ""; position: absolute; bottom: 100%; left: calc(50% - 5px); border: 5px solid transparent; border-top: 7px solid var(--blue); border-bottom: 0; }
+.kd-f-answers + div::before { height: 8px; }
+.kd-f-answers::before, .kd-f-answers::after { content: ""; position: absolute; inset-inline: calc(25% - 7px); height: 10px; border: 2px solid var(--arrow); }
+.kd-f-answers::before { bottom: calc(100% + 1px); height: 13px; border-bottom: 0; border-radius: 8px 8px 0 0; }
+.kd-f-answers::after { top: 100%; border-top: 0; border-radius: 0 0 8px 8px; }
+.kd-mark.kd-f-step, .kd-mark.kd-f-end, .kd-mark.kd-f-missing, .kd-mark.kd-f-answers span { box-shadow: 0 0 0 2px var(--blue); }
+.kd-mark.kd-f-ask path { fill: color-mix(in srgb, var(--blue) 26%, var(--card-bg)); }
 .kd-maths { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 4px 13px; padding: 9px 12px; border-radius: 9px; background: var(--soft); }
 .kd-maths.kd-off { transform: translateY(6px); }
 .kd-maths span { display: grid; justify-items: center; }

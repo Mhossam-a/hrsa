@@ -10441,3 +10441,282 @@ msgstr "اختر «{0}» في {1}: رواتب الشهر تُسجل فيه حت�
 
 msgid "Not possible now"
 msgstr "غير متاح الآن"
+
+msgid "HR presses Pay Salary in Advance on the approved leave."
+msgstr "تضغط الموارد البشرية «صرف الراتب مقدماً» في الإجازة المعتمدة."
+
+msgid "Made when the leave is approved, if the employee asked for it there."
+msgstr "يُنشأ عند اعتماد الإجازة، إذا طلبه الموظف فيها."
+
+msgid "Made when any annual leave is approved."
+msgstr "يُنشأ عند اعتماد أي إجازة سنوية."
+
+msgid "As the policy says, one for each traveller."
+msgstr "حسب السياسة، تذكرة لكل مسافر."
+
+msgid "Request Ticket, on an approved annual leave. HR approves the request."
+msgstr "«طلب تذكرة» في إجازة سنوية معتمدة، ثم تعتمده الموارد البشرية."
+
+msgid "Request Ticket, with or without a leave. HR approves the request."
+msgstr "«طلب تذكرة» مع إجازة أو بدونها، ثم تعتمده الموارد البشرية."
+
+msgid "Request Ticket, on an annual leave when the policy asks for one. HR approves the request."
+msgstr "«طلب تذكرة» في إجازة سنوية إذا اشترطتها السياسة، ثم تعتمده الموارد البشرية."
+
+msgid "Every unpaid day takes its share off the days of the month."
+msgstr "كل يوم بدون راتب يُنقص نصيبه من أيام الشهر."
+
+msgid "Nothing is taken off, unless the whole month is unpaid."
+msgstr "لا يُنقص شيء، إلا إذا كان الشهر كله بدون راتب."
+
+msgid "Nothing comes off a non-Saudi."
+msgstr "لا يُخصم شيء من غير السعودي."
+
+msgid "The full award"
+msgstr "المكافأة كاملة"
+
+msgid "Sick and Other Leaves"
+msgstr "المرضية والإجازات الأخرى"
+
+msgid "Salary and GOSI"
+msgstr "الراتب والتأمينات"
+
+msgid "Alerts"
+msgstr "التنبيهات"
+
+msgid "Every path starts here."
+msgstr "كل المسارات تبدأ من هنا."
+
+msgid "Unpaid leave in the month?"
+msgstr "هل في الشهر إجازة بدون راتب؟"
+
+msgid "The Days Are Added"
+msgstr "إضافة الأيام إلى الرصيد"
+
+msgid "An approved leave comes off the balance."
+msgstr "الإجازة المعتمدة تُخصم من الرصيد."
+
+msgid "Today, or on any day ahead."
+msgstr "اليوم، أو في أي يوم قادم."
+
+msgid "Gives the policy to the employee. The balance is added again every year."
+msgstr "يعطي السياسة للموظف، ويُضاف الرصيد من جديد كل سنة."
+
+msgid "Is it a sick leave?"
+msgstr "هل هي إجازة مرضية؟"
+
+msgid "Only the unpaid part of the sick days comes off."
+msgstr "يُخصم فقط الجزء غير المدفوع من أيام المرض."
+
+msgid "The Salary in the Contract"
+msgstr "الراتب في العقد"
+
+msgid "Submitting the contract makes the Salary Structure Assignment."
+msgstr "اعتماد العقد يُنشئ تعيين هيكل الراتب."
+
+msgid "Basic, housing and the allowances, without the unpaid days."
+msgstr "الأساسي والسكن والبدلات، من دون الأيام غير المدفوعة."
+
+msgid "Is the employee Saudi?"
+msgstr "هل الموظف سعودي؟"
+
+msgid "Salary before the leave?"
+msgstr "هل يُصرف الراتب قبل الإجازة؟"
+
+msgid "The Salary Is Paid"
+msgstr "صرف الراتب"
+
+msgid "Choose the basic and housing components."
+msgstr "اختر مكوّني الأساسي والسكن."
+
+msgid "Choose the salary component of the employee share."
+msgstr "اختر مكوّن الراتب لحصة الموظف."
+
+msgid "The Tickets Fall Due"
+msgstr "استحقاق التذاكر"
+
+msgid "Requested before the last day?"
+msgstr "هل طُلبت قبل آخر يوم؟"
+
+msgid "Every movement, and what is left after it."
+msgstr "كل حركة، والباقي بعدها."
+
+msgid "Dismissed for cause: nothing"
+msgstr "الفصل لسبب مشروع: لا شيء"
+
+msgid "Last Day of Work"
+msgstr "آخر يوم عمل"
+
+msgid "HR enters it on the employee, and the reason on the gratuity."
+msgstr "تسجله الموارد البشرية في بيانات الموظف، والسبب في مكافأة نهاية الخدمة."
+
+msgid "Did the employee resign?"
+msgstr "هل استقال الموظف؟"
+
+msgid "Unused Annual Leave"
+msgstr "رصيد الإجازة السنوية المتبقي"
+
+msgid "Return Ticket"
+msgstr "تذكرة العودة"
+
+msgid "For non-Saudis: who pays it follows the reason for leaving (Article 40)."
+msgstr "لغير السعوديين: من يدفعها يتوقف على سبب ترك العمل (المادة 40)."
+
+msgid "Final Pay"
+msgstr "المستحقات النهائية"
+
+msgid "The last salary, the award and the unused leave."
+msgstr "آخر راتب، والمكافأة، ورصيد الإجازة المتبقي."
+
+msgid "Every Night"
+msgstr "كل ليلة"
+
+msgid "The app reads the end dates of the contracts, the Iqamas and the other documents."
+msgstr "يراجع النظام تواريخ انتهاء العقود والإقامات والمستندات الأخرى."
+
+msgid "Does a date end soon?"
+msgstr "هل اقترب انتهاء تاريخ؟"
+
+msgid "An Alert to Every HR Manager"
+msgstr "تنبيه لكل مدير موارد بشرية"
+
+msgid "The Renewal"
+msgstr "التجديد"
+
+msgid "Renew the contract or the document, and the alerts stop."
+msgstr "جدّد العقد أو المستند، فتتوقف التنبيهات."
+
+msgid "{0} and {1} more"
+msgstr "{0} و{1} غيرها"
+
+msgid "The first {0} days of each leave still count. The days after them add nothing."
+msgstr "أول {0} يوماً من كل إجازة تُحسب، وما بعدها لا يضيف شيئاً."
+
+msgid "The first {0} unpaid days of the month change nothing. The days after them take their share off."
+msgstr "أول {0} من الأيام بدون راتب في الشهر لا تغيّر شيئاً، وما بعدها يُنقص نصيبه."
+
+msgid "Up to {0} unpaid days change nothing. With more, the month adds nothing."
+msgstr "حتى {0} من الأيام بدون راتب لا يتغير شيء، وإذا زادت لا يضيف الشهر شيئاً."
+
+msgid "The month counts in full."
+msgstr "يُحسب الشهر كاملاً."
+
+msgid "{0}% of basic and housing comes off."
+msgstr "يُخصم {0}% من الأساسي والسكن."
+
+msgid "On the payday, with everybody."
+msgstr "في يوم صرف الرواتب، مع الجميع."
+
+msgid "On the last day of the month"
+msgstr "في آخر يوم من الشهر"
+
+msgid "On day {0} of the month"
+msgstr "في يوم {0} من الشهر"
+
+msgid "The tickets expire."
+msgstr "تنتهي التذاكر."
+
+msgid "Ticket or Cash"
+msgstr "تذكرة أو مبلغ"
+
+msgid "The Ticket Is Booked"
+msgstr "حجز التذكرة"
+
+msgid "The company books it, or pays its price with the salary."
+msgstr "تحجزها الشركة، أو تصرف قيمتها مع الراتب."
+
+msgid "The company books it, and HR enters its price."
+msgstr "تحجزها الشركة، وتسجل الموارد البشرية سعرها."
+
+msgid "Nothing is sent."
+msgstr "لا يُرسل شيء."
+
+msgid "Inside the system, and by email"
+msgstr "داخل النظام وبالبريد الإلكتروني"
+
+msgid "Inside the system"
+msgstr "داخل النظام"
+
+msgid "Categories with other days: {0}"
+msgstr "فئات بأيام مختلفة: {0}"
+
+msgid "The company pays its share of GOSI besides: {0}% for a Saudi, {1}% for the others."
+msgstr "تدفع الشركة حصتها في التأمينات من عندها: {0}% للسعودي، و{1}% لغيره."
+
+msgid "Employees without a nationality: {0}"
+msgstr "موظفون بدون جنسية: {0}"
+
+msgid "Whole month: choose the Default Payroll Payable Account of {0}."
+msgstr "صرف الشهر كاملاً: اختر الحساب الافتراضي للرواتب المستحقة في {0}."
+
+msgid "Leave days only: choose the two salary components."
+msgstr "صرف أيام الإجازة فقط: اختر مكوّني الراتب."
+
+msgid "Leave days only: {0} has no account for {1}."
+msgstr "صرف أيام الإجازة فقط: المكوّن «{0}» بدون حساب في {1}."
+
+msgid "One a year for each traveller, valid for {0} months."
+msgstr "واحدة كل سنة لكل مسافر، صالحة {0} شهراً."
+
+msgid "One every {0} years for each traveller, valid for {1} months."
+msgstr "واحدة كل {0} سنوات لكل مسافر، صالحة {1} شهراً."
+
+msgid "The balance × the monthly wage ÷ {0} (Article 111)"
+msgstr "الرصيد × الأجر الشهري ÷ {0} (المادة 111)"
+
+msgid "Choose the annual leave type."
+msgstr "اختر نوع الإجازة السنوية."
+
+msgid "It is not enabled yet."
+msgstr "غير مفعّل بعد."
+
+msgid "The mode is Preview: the days are worked out, but not added to the balances."
+msgstr "الوضع «معاينة»: تُحسب الأيام ولا تُضاف إلى الأرصدة."
+
+msgid "Choose the policy of new contracts, for men and for women."
+msgstr "اختر سياسة العقود الجديدة، للرجال وللنساء."
+
+msgid "GOSI: {0}% of basic and housing comes off, or {1}% in the new system."
+msgstr "التأمينات: يُخصم {0}% من الأساسي والسكن، أو {1}% في النظام الجديد."
+
+msgid "There is no ticket policy yet."
+msgstr "لا توجد سياسة تذاكر بعد."
+
+msgid "Choose the gratuity rule, or create the Saudi one."
+msgstr "اختر قاعدة المكافأة، أو أنشئ القاعدة السعودية."
+
+msgid "Choose the salary component of the leave payout."
+msgstr "اختر مكوّن الراتب لصرف رصيد الإجازة."
+
+msgid "Days before the end: {0}"
+msgstr "أيام التنبيه قبل الانتهاء: {0}"
+
+msgid "No account sends email yet."
+msgstr "لا يوجد حساب بريد للإرسال بعد."
+
+msgid "Leaves of the law without a leave type: {0}"
+msgstr "إجازات في النظام بدون نوع إجازة: {0}"
+
+msgid "Active employees without a salary: {0} of {1}"
+msgstr "موظفون نشطون بدون راتب: {0} من {1}"
+
+msgid "All settings are shown now, because this one is not a basic setting."
+msgstr "تظهر الآن كل الإعدادات، لأن هذا الإعداد ليس من الأساسية."
+
+msgid "Press any box to open its setting."
+msgstr "اضغط أي مربع لفتح إعداده."
+
+msgid "Question"
+msgstr "سؤال"
+
+msgid "Explain {0} step by step"
+msgstr "شرح {0} خطوة بخطوة"
+
+msgid "{0} missing"
+msgstr "الناقص: {0}"
+
+msgid "Flow Chart"
+msgstr "مخطط سير العمل"
+
+msgid "Nothing missing"
+msgstr "مكتمل"

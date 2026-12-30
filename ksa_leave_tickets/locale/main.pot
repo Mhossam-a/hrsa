@@ -10207,3 +10207,282 @@ msgstr ""
 
 msgid "Not possible now"
 msgstr ""
+
+msgid "HR presses Pay Salary in Advance on the approved leave."
+msgstr ""
+
+msgid "Made when the leave is approved, if the employee asked for it there."
+msgstr ""
+
+msgid "Made when any annual leave is approved."
+msgstr ""
+
+msgid "As the policy says, one for each traveller."
+msgstr ""
+
+msgid "Request Ticket, on an approved annual leave. HR approves the request."
+msgstr ""
+
+msgid "Request Ticket, with or without a leave. HR approves the request."
+msgstr ""
+
+msgid "Request Ticket, on an annual leave when the policy asks for one. HR approves the request."
+msgstr ""
+
+msgid "Every unpaid day takes its share off the days of the month."
+msgstr ""
+
+msgid "Nothing is taken off, unless the whole month is unpaid."
+msgstr ""
+
+msgid "Nothing comes off a non-Saudi."
+msgstr ""
+
+msgid "The full award"
+msgstr ""
+
+msgid "Sick and Other Leaves"
+msgstr ""
+
+msgid "Salary and GOSI"
+msgstr ""
+
+msgid "Alerts"
+msgstr ""
+
+msgid "Every path starts here."
+msgstr ""
+
+msgid "Unpaid leave in the month?"
+msgstr ""
+
+msgid "The Days Are Added"
+msgstr ""
+
+msgid "An approved leave comes off the balance."
+msgstr ""
+
+msgid "Today, or on any day ahead."
+msgstr ""
+
+msgid "Gives the policy to the employee. The balance is added again every year."
+msgstr ""
+
+msgid "Is it a sick leave?"
+msgstr ""
+
+msgid "Only the unpaid part of the sick days comes off."
+msgstr ""
+
+msgid "The Salary in the Contract"
+msgstr ""
+
+msgid "Submitting the contract makes the Salary Structure Assignment."
+msgstr ""
+
+msgid "Basic, housing and the allowances, without the unpaid days."
+msgstr ""
+
+msgid "Is the employee Saudi?"
+msgstr ""
+
+msgid "Salary before the leave?"
+msgstr ""
+
+msgid "The Salary Is Paid"
+msgstr ""
+
+msgid "Choose the basic and housing components."
+msgstr ""
+
+msgid "Choose the salary component of the employee share."
+msgstr ""
+
+msgid "The Tickets Fall Due"
+msgstr ""
+
+msgid "Requested before the last day?"
+msgstr ""
+
+msgid "Every movement, and what is left after it."
+msgstr ""
+
+msgid "Dismissed for cause: nothing"
+msgstr ""
+
+msgid "Last Day of Work"
+msgstr ""
+
+msgid "HR enters it on the employee, and the reason on the gratuity."
+msgstr ""
+
+msgid "Did the employee resign?"
+msgstr ""
+
+msgid "Unused Annual Leave"
+msgstr ""
+
+msgid "Return Ticket"
+msgstr ""
+
+msgid "For non-Saudis: who pays it follows the reason for leaving (Article 40)."
+msgstr ""
+
+msgid "Final Pay"
+msgstr ""
+
+msgid "The last salary, the award and the unused leave."
+msgstr ""
+
+msgid "Every Night"
+msgstr ""
+
+msgid "The app reads the end dates of the contracts, the Iqamas and the other documents."
+msgstr ""
+
+msgid "Does a date end soon?"
+msgstr ""
+
+msgid "An Alert to Every HR Manager"
+msgstr ""
+
+msgid "The Renewal"
+msgstr ""
+
+msgid "Renew the contract or the document, and the alerts stop."
+msgstr ""
+
+msgid "{0} and {1} more"
+msgstr ""
+
+msgid "The first {0} days of each leave still count. The days after them add nothing."
+msgstr ""
+
+msgid "The first {0} unpaid days of the month change nothing. The days after them take their share off."
+msgstr ""
+
+msgid "Up to {0} unpaid days change nothing. With more, the month adds nothing."
+msgstr ""
+
+msgid "The month counts in full."
+msgstr ""
+
+msgid "{0}% of basic and housing comes off."
+msgstr ""
+
+msgid "On the payday, with everybody."
+msgstr ""
+
+msgid "On the last day of the month"
+msgstr ""
+
+msgid "On day {0} of the month"
+msgstr ""
+
+msgid "The tickets expire."
+msgstr ""
+
+msgid "Ticket or Cash"
+msgstr ""
+
+msgid "The Ticket Is Booked"
+msgstr ""
+
+msgid "The company books it, or pays its price with the salary."
+msgstr ""
+
+msgid "The company books it, and HR enters its price."
+msgstr ""
+
+msgid "Nothing is sent."
+msgstr ""
+
+msgid "Inside the system, and by email"
+msgstr ""
+
+msgid "Inside the system"
+msgstr ""
+
+msgid "Categories with other days: {0}"
+msgstr ""
+
+msgid "The company pays its share of GOSI besides: {0}% for a Saudi, {1}% for the others."
+msgstr ""
+
+msgid "Employees without a nationality: {0}"
+msgstr ""
+
+msgid "Whole month: choose the Default Payroll Payable Account of {0}."
+msgstr ""
+
+msgid "Leave days only: choose the two salary components."
+msgstr ""
+
+msgid "Leave days only: {0} has no account for {1}."
+msgstr ""
+
+msgid "One a year for each traveller, valid for {0} months."
+msgstr ""
+
+msgid "One every {0} years for each traveller, valid for {1} months."
+msgstr ""
+
+msgid "The balance × the monthly wage ÷ {0} (Article 111)"
+msgstr ""
+
+msgid "Choose the annual leave type."
+msgstr ""
+
+msgid "It is not enabled yet."
+msgstr ""
+
+msgid "The mode is Preview: the days are worked out, but not added to the balances."
+msgstr ""
+
+msgid "Choose the policy of new contracts, for men and for women."
+msgstr ""
+
+msgid "GOSI: {0}% of basic and housing comes off, or {1}% in the new system."
+msgstr ""
+
+msgid "There is no ticket policy yet."
+msgstr ""
+
+msgid "Choose the gratuity rule, or create the Saudi one."
+msgstr ""
+
+msgid "Choose the salary component of the leave payout."
+msgstr ""
+
+msgid "Days before the end: {0}"
+msgstr ""
+
+msgid "No account sends email yet."
+msgstr ""
+
+msgid "Leaves of the law without a leave type: {0}"
+msgstr ""
+
+msgid "Active employees without a salary: {0} of {1}"
+msgstr ""
+
+msgid "All settings are shown now, because this one is not a basic setting."
+msgstr ""
+
+msgid "Press any box to open its setting."
+msgstr ""
+
+msgid "Question"
+msgstr ""
+
+msgid "Explain {0} step by step"
+msgstr ""
+
+msgid "{0} missing"
+msgstr ""
+
+msgid "Flow Chart"
+msgstr ""
+
+msgid "Nothing missing"
+msgstr ""
