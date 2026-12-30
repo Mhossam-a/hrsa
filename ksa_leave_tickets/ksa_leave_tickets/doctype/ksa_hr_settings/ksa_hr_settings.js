@@ -33,6 +33,7 @@ frappe.ui.form.on("KSA HR Settings", {
 
 		show_basic(frm);
 		show_headline(frm);
+		show_chart(frm);
 		show_timing(frm);
 		show_categories(frm);
 		show_other_leaves(frm);
@@ -115,10 +116,41 @@ function show_basic(frm) {
 		tab.refresh();
 		if (!all && tab.is_active()) tabs[0].set_active();
 	});
-	frm.add_custom_button(all ? __("Show Basic Settings Only") : __("Show All Settings"), () => {
+	const names = [__("Show Basic Settings Only"), __("Show All Settings")];
+	names.forEach((name) => frm.remove_custom_button(name));
+	frm.add_custom_button(names[all ? 0 : 1], () => {
 		localStorage.setItem(SHOW_ALL, all ? "0" : "1");
 		frm.refresh();
 	});
+}
+
+// ---- the first tab: how the settings work together, with the values that are saved now
+function show_chart(frm) {
+	frappe.require("ksa_settings_chart.bundle.js", () =>
+		frappe.call({ method: "ksa_leave_tickets.settings_chart.get" }).then((r) =>
+			ksa_hr.settings_chart(frm.get_field("chart_html").$wrapper[0], r.message, (place) => open_place(frm, place))
+		)
+	);
+}
+
+function open_place(frm, { field, route }) {
+	if (!field) {
+		const [kind, name, about] = route;
+		if (kind === "List") {
+			frappe.route_options = about || {};
+			return frappe.set_route(kind, name);
+		}
+		return frappe.set_route(...route);
+	}
+	const { tab, section } = frm.get_field(field);
+	const hidden = [field, tab?.df.fieldname, section?.df.fieldname].some((x) => MORE_SETTINGS.includes(x));
+	if (hidden && !shows_all()) {
+		localStorage.setItem(SHOW_ALL, "1");
+		show_basic(frm);
+		show_headline(frm);
+		frappe.show_alert(__("All settings are shown now, because this one is not a basic setting."));
+	}
+	frm.scroll_to_field(field, false);
 }
 
 // settings out of sight that HR changed: named, so nothing works in silence

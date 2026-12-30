@@ -17,6 +17,16 @@ def sender():
 	return frappe.utils.formataddr((account.name, account.email_id)) if account else None
 
 
+def default_sender():
+	"""The address of the site's default outgoing account."""
+	default = frappe.db.get_value(ACCOUNT, {"enable_outgoing": 1, "default_outgoing": 1}, "email_id")
+	return default or (frappe.conf.get("mail_server") and frappe.conf.get("mail_login"))
+
+
+def can_send() -> bool:
+	return bool(sender() or default_sender())
+
+
 def address(user):
 	"""None for Administrator and others whose record has no real address."""
 	return validate_email_address(frappe.db.get_value("User", user, "email") or "") or None
@@ -66,11 +76,10 @@ def status():
 
 	_can_edit()
 	chosen = frappe.db.get_single_value(SETTINGS, "alert_email_account")
-	default = frappe.db.get_value(ACCOUNT, {"enable_outgoing": 1, "default_outgoing": 1}, "email_id")
 	return {
 		"sender": sender(),
 		"stopped": chosen if chosen and not sender() else None,
-		"default": default or (frappe.conf.get("mail_server") and frappe.conf.get("mail_login")),
+		"default": default_sender(),
 		"accounts": frappe.db.count(ACCOUNT, {"enable_outgoing": 1}),
 		"recipients": sorted({a for a in map(address, hr_managers()) if a}),
 	}

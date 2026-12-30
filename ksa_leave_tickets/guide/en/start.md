@@ -3,6 +3,7 @@
 **In short**
 
 - **All settings are on one screen:** **KSA HR Settings**. The values you find there are those of the Saudi Labor Law, and you can change every one.
+- **How does it all work?** The first tab of the settings has [a flow chart](#flow-chart) with your own numbers, and it says what is missing.
 - **Your day starts from** **People Board**: who is on leave, which Iqama ends soon, the social insurance of the month, and the tickets.
 - **The details of each employee** are on their record, in the **Saudi HR** tab.
 - **Each tab above is one topic:** the short version first, the details below it. Click a heading to open it.
@@ -47,6 +48,19 @@ Leave works after these four steps. Everything else stands on its own and can wa
 | **Automatic Records** (folded) | Records the system makes by itself | Only to check |
 | **Reports** (folded) | All reports | |
 
+<a id="flow-chart"></a>
+
+## The flow chart: how everything works together
+
+The first tab of **KSA HR Settings** is **Flow Chart**. It draws how the system works for you, from the employment contract to the balance, the salary, the tickets and the end of service.
+
+1. **Choose the path** you want to understand: **Annual Leave**, **Sick and Other Leaves**, **Salary and GOSI**, **Travel Tickets**, **End of Service** or **Alerts**.
+2. **Follow the arrows.** A rectangle is a step and a diamond is a question. Each answer (yes or no) has its own way, and the two meet again in the next step.
+3. **Press any box** to open its field or its screen.
+4. **Orange means missing**, such as an account nobody chose or employees without a salary. Press it to go where you complete it.
+
+The numbers in the drawing are **your saved settings** (days a year, GOSI rates, alert days). Change a setting and save, and the drawing changes with it. Under each path a button opens its explanation here.
+
 <a id="settings"></a>
 
 ## The settings screen, tab by tab
@@ -55,6 +69,7 @@ The screen opens with the **basic settings**. The **Unpaid Leave** and **Advance
 
 | Tab | What is in it | Explained in |
 |---|---|---|
+| **Flow Chart** | A drawing of how the system works with your numbers, and what is missing | [Explained](#flow-chart) |
 | **Annual Leave** | Turning the accrual on, days a year, and leave categories | [Annual leave](leave.md#leave-settings) |
 | **Other Leaves** | Sick leave, marriage, bereavement, Hajj and the rest, and their policies for the contracts | [Sick leave and the others](sick.md#other-leaves) |
 | **Unpaid Leave** | What unpaid leave changes | [Unpaid leave](leave.md#unpaid) |
