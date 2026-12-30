@@ -10122,3 +10122,81 @@ msgstr ""
 #: ksa_leave_tickets/ksa_leave_tickets/number_card/ticket_entitlements_expiring_in_60_days/ticket_entitlements_expiring_in_60_days.json
 msgid "Ticket Entitlements Expiring in 60 Days"
 msgstr ""
+
+msgid "KSA Ticket Ledger"
+msgstr ""
+
+msgid "Ticket Ledger"
+msgstr ""
+
+msgid "Tickets"
+msgstr ""
+
+msgid "Tickets Left"
+msgstr ""
+
+msgid "Tickets Due"
+msgstr ""
+
+msgid "Tickets Due On"
+msgstr ""
+
+msgid "Expired or Lost"
+msgstr ""
+
+msgid "Asked for, Not Approved Yet"
+msgstr ""
+
+msgid "Not Taken With the Request"
+msgstr ""
+
+msgid "Balance Before"
+msgstr ""
+
+msgid "Empty: from the first ticket"
+msgstr ""
+
+msgid "Available to Request"
+msgstr ""
+
+msgid "Tickets this employee can ask for now: {0}"
+msgstr ""
+
+msgid "Tickets: {0}"
+msgstr ""
+
+msgid "Request of this leave"
+msgstr ""
+
+msgid "The next tickets fall due on {0}, and can be requested from that day."
+msgstr ""
+
+msgid "Ticket Policy {0} gives a ticket only with an annual leave of at least {1} days."
+msgstr ""
+
+msgid "The Salary Is Not Entered"
+msgstr ""
+
+msgid "No salary is entered for {0} on {1}, so there is nothing to pay."
+msgstr ""
+
+msgid "Open {0}, press Change Terms and enter the salary."
+msgstr ""
+
+msgid "Enter it in {0}, or in a Salary Structure Assignment."
+msgstr ""
+
+msgid "a new employment contract"
+msgstr ""
+
+msgid "Tickets of this leave: {0}"
+msgstr ""
+
+msgid "An Account Is Missing"
+msgstr ""
+
+msgid "Choose the {0} in {1}: the salaries of the month are booked there until they are paid."
+msgstr ""
+
+msgid "Not possible now"
+msgstr ""

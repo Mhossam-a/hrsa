@@ -146,6 +146,12 @@ SARA_ENDS, SARA_RENEWED, OMAR_ENDS = getdate("2027-01-20"), getdate("2028-01-20"
 LAYLA, LAYLA_ENDS, LAYLA_RENEWED = ("ليلى", "Layla"), getdate("2027-03-20"), getdate("2032-02-14")
 AWAY, LAYLA_LEFT, VISA_FROM = date_diff(BACK, LEAVES), date_diff(LAYLA_ENDS, LEAVES), add_days(LEAVES, VISA_DAYS + 1)
 PASSPORT_ALERT = 180  # the first alert before a passport ends, as the settings start
+# the tickets of Khaled and his family, who joined on 10-03-2025; test_ticket_ledger opens the ledger with them
+FIRST_TICKETS, NEXT_TICKETS, TICKETS_ASKED = getdate("2026-03-10"), getdate("2027-03-10"), getdate("2027-05-20")
+FAMILY_TICKETS = 3
+LEDGER = [(FIRST_TICKETS, "Due", 3, 3), (NEXT_TICKETS, "Expired", -3, 0), (NEXT_TICKETS, "Due", 3, 3), (TICKETS_ASKED, "Used", -3, 0)]
+# a leave of an employee whose contract has no salary; test_salary_advance asks for it
+NO_SALARY_FROM = getdate("2027-06-01")
 # a contract that renews by itself, with the usual notice
 RENEWS_ON, NOTICE = getdate("2027-12-31"), ksa_law.NOTICE_BY_COMPANY
 REFUSE_BY = last_day_to_refuse(RENEWS_ON, NOTICE)
@@ -199,6 +205,12 @@ def branches(group):
 def days_text(days):
 	"""With a mark that keeps the minus before the number in Arabic."""
 	return f"\u200e{days}" if days < 0 else str(days)
+
+
+def movements():
+	"""The lines of the ticket ledger, each one hidden until a step shows it."""
+	signed = lambda n: f"\u200e{n:+d}".replace("-", "−")  # noqa: E731
+	return [(f"move{i}", [written(day), kind, signed(tickets), str(left)], 1) for i, (day, kind, tickets, left) in enumerate(LEDGER, 1)]
 
 
 def left_of(who):
@@ -979,6 +991,97 @@ DEMOS = {
 				("القاعدة في السياسة، والعائلة في ملف الموظف", "The rule is in the policy, the family is on the employee"),
 				("الاستحقاق بيظهر لوحده، والموظف بيطلب", "The entitlement appears by itself, and the employee asks"),
 				("المسار: مسودة، ثم موافقة، ثم حجز", "The way: draft, approval, booking"),
+			],
+		),
+		demo(
+			("باقي كام تذكرة لخالد؟", "How many tickets does Khaled have left?"),
+			ask=(
+				"خالد بيطلب إجازته، وعقده فيه تذكرة كل سنة ليه ولمراته وابنه. باقيله كام تذكرة؟ وفين أشوف كل حركة على تذاكره؟",
+				"Khaled asks for his leave, and his contract gives a ticket every year for him, his wife and his son. How many are left, and where is every movement of his tickets?",
+			),
+			plan=[
+				("عدد التذاكر جوه طلب الإجازة نفسه", "The number of tickets on the leave itself"),
+				("الطلب بيغيّر الرقم إمتى", "When a request changes the number"),
+				("كشف الحركة: كل سطر والباقي بعده", "The ledger: each line and what is left after it"),
+			],
+			screens={
+				"leave": {
+					"title": "Leave Application",
+					"buttons": [button("ask", "Request Ticket", True), button("ledger", "Ticket Ledger")],
+					"blocks": [
+						field("who", "Employee"),
+						field("type", "Leave Type"),
+						table(
+							"tickets",
+							["Tickets Due On", "Tickets Due", "Used", "Requested", "Available to Request"],
+							[
+								(
+									"mine",
+									[
+										written(NEXT_TICKETS),
+										str(FAMILY_TICKETS),
+										{"id": "used", "value": "0"},
+										{"id": "asked", "value": "0"},
+										{"id": "free", "value": str(FAMILY_TICKETS)},
+									],
+									1,
+								)
+							],
+							label="Travel Tickets",
+						),
+						note("three", ("3 تذاكر: خالد وسارة وعمر، كل واحد بتذكرة", "3 tickets: Khaled, Sara and Omar, one each")),
+					],
+				},
+				"ledger": {
+					"title": "KSA Ticket Ledger",
+					"blocks": [
+						table("moves", ["Date", "Movement", "Tickets", "Tickets Left"], movements()),
+						note("next", ("الباقي 0، والتذاكر الجاية تستحق 10-03-2028", "0 left, and the next tickets fall due on 10-03-2028"), "green"),
+					],
+				},
+			},
+			steps=[
+				step(
+					"اختار خالد والإجازة السنوية، فتظهر تذاكره تحت التواريخ.",
+					"Choose Khaled and the annual leave, and his tickets appear under the dates.",
+					why=("الرقم بيتحسب من استحقاقاته، ومحدش بيكتبه. وبيظهر قبل ما تحفظ الطلب.", "The number is worked out from his entitlements, and nobody types it. It is there before you save the request."),
+					screen="leave", at="type", put={"who": KHALED, "type": "Annual Leave"}, show=["mine", "three"],
+				),
+				step(
+					"بعد ما تحفظ الإجازة، دوس **Request Ticket**.",
+					"After saving the leave, press **Request Ticket**.",
+					why=("الطلب بيفتح والإجازة وتواريخها مكتوبين. والـ 3 بقوا «مطلوبين»، فمحدش يطلبهم تاني.", "The request opens with the leave and its dates filled in. The 3 are now requested, so nobody can ask for them again."),
+					at="ask", put={"asked": "3", "free": "0"}, hide=["ask", "three"],
+				),
+				step(
+					"الـ HR يوافق على الطلب، فالـ 3 يبقوا مستخدمين.",
+					"HR approves the request, and the 3 are used.",
+					why=("الموافقة هي اللي بتخصم. لو الطلب اترفض أو اتلغى، التذاكر بترجع متاحة.", "Approving is what takes them. If the request is rejected or cancelled, the tickets are available again."),
+					put={"used": "3", "asked": "0"},
+				),
+				step(
+					"دوس **Ticket Ledger** تشوف كل حركة من أول يوم.",
+					"Press **Ticket Ledger** to see every movement from the first day.",
+					why=("أول تذاكر استحقت 10-03-2026، ومحدش طلبها في الـ 12 شهر صلاحيتها، فضاعت.", "The first tickets fell due on 10-03-2026. Nobody asked for them in the 12 months they were valid, so they were lost."),
+					at="ledger",
+				),
+				step(
+					"اقرا العمود الأخير: الباقي بعد كل حركة.",
+					"Read the last column: what is left after each movement.",
+					why=("زي كشف حساب البنك. + يعني استحق، و − يعني خرجت أو ضاعت.", "Like a bank statement: + fell due, − went out or was lost."),
+					screen="ledger", show=["move1", "move2", "move3"],
+				),
+				step(
+					"وآخر سطر هو الطلب بتاع الإجازة دي.",
+					"The last line is the request of this leave.",
+					why=("قدامه رقم الطلب ورقم الإجازة والتكلفة، وتدوس عليهم يفتحوا.", "Next to it are the request, the leave and the cost, and a click opens them."),
+					show=["move4", "next"],
+				),
+			],
+			remember=[
+				("عدد التذاكر تحت التواريخ في طلب الإجازة", "The number of tickets is under the dates of the leave"),
+				("الموافقة بتخصم، والرفض والإلغاء بيرجّعوا", "Approval takes them, a rejection or a cancellation gives them back"),
+				("كل حركة وتاريخها في كشف حركة التذاكر", "Every movement and its date are in the ticket ledger"),
 			],
 		),
 		demo(
@@ -2058,6 +2161,87 @@ DEMOS = {
 				("شهر كامل لو يوم الراتب جه وهو مسافر", "A whole month if its payday falls during the trip"),
 				("أيام الإجازة بس لو راجع قبل يوم الراتب", "Only the leave days if he is back before payday"),
 				("مسير الرواتب بيخصم المدفوع لوحده، فمفيش صرف مرتين", "Payroll takes the early part off by itself, so nothing is paid twice"),
+			],
+		),
+		demo(
+			("الراتب طالع صفر، أو النظام رافض يصرف", "The salary is zero, or the system refuses to pay"),
+			ask=(
+				"إجازة فهد اتعتمدت، ودوست على صرف الراتب مقدماً، فالنظام قال مفيش راتب متسجل. ليه؟ وأعمل إيه؟",
+				"Fahd's leave is approved, but paying his salary in advance says that no salary is entered. Why, and what do I do?",
+			),
+			plan=[
+				("النظام بيقرا الراتب منين", "Where the system reads the salary from"),
+				("تسجله من العقد", "Enter it from the contract"),
+				("إعداد مرة واحدة للشركة", "One setting, once for the company"),
+			],
+			screens={
+				"leave": {
+					"title": "Leave Application",
+					"buttons": [button("pay", "Pay Salary in Advance", True)],
+					"blocks": [
+						field("who", "Employee", FAHD, flat=True),
+						field("status", "Status", "Approved", flat=True),
+						box(
+							"message",
+							"Pay Salary in Advance",
+							[("none", filled("No salary is entered for {0} on {1}, so there is nothing to pay.", FAHD, written(NO_SALARY_FROM)), "open", "KSA Employment Contract")],
+						),
+						table("months", ["Salary Month", "What to Pay Early", ("قبل الخصومات", "Before deductions")], [("june", [("يونيو", "June"), "Whole Month", amount(sum((BASE, HOUSING, OTHER)))], 1)]),
+					],
+				},
+				"contract": {
+					"title": "KSA Employment Contract",
+					"buttons": [button("change", "Change Terms"), button("submit", SUBMIT, True, hidden=True)],
+					"blocks": [
+						field("from", "From"),
+						field("structure", "Salary Structure"),
+						field("base", "Basic Salary (Base)"),
+						table("amounts", ["Salary Amounts", ("المبلغ", "Amount")], [("housing", [("بدل سكن", "Housing"), amount(HOUSING)], 1), ("other", [("بدلات أخرى", "Other allowances"), amount(OTHER)], 1)]),
+						note("made", ("العقد عمل Salary Structure Assignment لوحده", "The contract made the Salary Structure Assignment by itself"), "green"),
+					],
+				},
+				"company": {
+					"title": "Company",
+					"buttons": [button("save", SAVE, True)],
+					"blocks": [field("payable", "Default Payroll Payable Account")],
+				},
+			},
+			steps=[
+				step(
+					"دوس **Pay Salary in Advance**، واقرا الرسالة.",
+					"Press **Pay Salary in Advance**, and read the message.",
+					why=("عقد فهد اتعمل للتذاكر بس، من غير راتب. فأجر اليوم = صفر ÷ 30 = صفر، ومفيش حاجة تتصرف.", "Fahd's contract was made for the tickets only, with no salary. A day is worth zero ÷ 30 = zero, so there is nothing to pay."),
+					screen="leave", at="pay", show=["message"],
+				),
+				step(
+					"افتح العقد من الرسالة، ودوس **Change Terms**.",
+					"Open the contract from the message, and press **Change Terms**.",
+					why=("العقد القديم بيفضل زي ما هو في السجل، والجديد بيكمّل عليه من التاريخ اللي تختاره.", "The old contract stays on record as it was, and the new one follows it from the date you choose."),
+					screen="contract", at="change", put={"from": written(NO_SALARY_FROM)}, show=["submit"], hide=["change"],
+				),
+				step(
+					"اختار هيكل الراتب واكتب المبالغ، ودوس **Submit**.",
+					"Choose the salary structure, type the amounts and press **Submit**.",
+					why=("التاريخ لازم يكون أول الشهر اللي هتصرفه أو قبله. والعقد هو اللي بيسجل الراتب للموظف.", "The date has to be the first day of the month you pay, or earlier. The contract enters the salary for the employee."),
+					at="submit", put={"structure": ("أساسي وسكن وبدلات", "Basic, housing and allowances"), "base": amount(BASE)}, show=["housing", "other", "made"], hide=["submit"],
+				),
+				step(
+					"مرة واحدة للشركة: اختار حساب الرواتب المستحقة.",
+					"Once for the company: choose the payroll payable account.",
+					why=("راتب الشهر بيتقيد عليه لحد ما يتدفع. ومن غيره مسير الرواتب مش هيتعمل.", "The salary of the month is booked there until it is paid. Without it no payroll can be made."),
+					screen="company", at="payable", put={"payable": ("رواتب مستحقة", "Salaries Payable")},
+				),
+				step(
+					"ارجع للإجازة ودوس الزرار تاني.",
+					"Go back to the leave and press the button again.",
+					why=("4,000 + 1,000 + 500 = 5,500. ولو اختيار لسه مش هينفع، هتلاقي السبب مكتوب تحته.", "4,000 + 1,000 + 500 = 5,500. If a choice still isn't possible, the reason is written under it."),
+					screen="leave", at="pay", show=["june"], hide=["message"],
+				),
+			],
+			remember=[
+				("صفر معناه: الراتب مش متسجل، مش إن الحساب غلط", "Zero means that the salary isn't entered, not that the sum is wrong"),
+				("الراتب بيتسجل من العقد: Change Terms وبعدها Submit", "The salary is entered from the contract: Change Terms, then Submit"),
+				("حساب الرواتب المستحقة مرة واحدة للشركة", "The payroll payable account is chosen once for the company"),
 			],
 		),
 	],

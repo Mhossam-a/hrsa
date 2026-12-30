@@ -11,6 +11,7 @@ from frappe.utils import add_days, cint, flt, getdate
 
 REQUEST = "KSA Ticket Request"
 ACTIVE_LEAVE = ("Open", "Approved")
+REFUSED = ("Rejected", "Cancelled")
 
 
 def ticket_leave_types():
@@ -37,7 +38,7 @@ def active_requests(leave_application, exclude=None):
 	filters = {
 		"leave_application": leave_application,
 		"docstatus": ("<", 2),
-		"status": ("not in", ("Rejected", "Cancelled")),
+		"status": ("not in", REFUSED),
 	}
 	if exclude:
 		filters["name"] = ("!=", exclude)
@@ -90,10 +91,22 @@ def find_leave(req):
 	)
 
 
+def too_short(days, policy, leave_application=None):
+	"""Why a leave of this length gives no ticket, or None."""
+	least = cint(policy.get("min_leave_days"))
+	if not least or flt(days) >= least:
+		return None
+	if not leave_application:  # still being written
+		return _("Ticket Policy {0} gives a ticket only with an annual leave of at least {1} days.").format(policy.name, least)
+	return _("Leave Application {0} is {1} days. Ticket Policy {2} gives a ticket only with an annual leave of at least {3} days.").format(
+		leave_application, f"{flt(days):g}", policy.name, least
+	)
+
+
 def check_leave(req, leave, approved=False):
 	if leave.employee != req.employee:
 		frappe.throw(_("Leave Application {0} belongs to another employee").format(leave.name))
-	if leave.docstatus == 2 or leave.status in ("Rejected", "Cancelled"):
+	if leave.docstatus == 2 or leave.status in REFUSED:
 		frappe.throw(
 			_("Leave Application {0} is {1}. Link the employee's current annual leave.").format(leave.name, _(leave.status))
 		)
@@ -101,13 +114,8 @@ def check_leave(req, leave, approved=False):
 		frappe.throw(_("Leave Application {0} must be approved and submitted first").format(leave.name))
 	if leave.leave_type not in ticket_leave_types():
 		frappe.throw(_("Leave Application {0} is {1}. Tickets are given with the annual leave.").format(leave.name, leave.leave_type))
-	min_days = cint(req.policy.get("min_leave_days"))
-	if min_days and flt(leave.total_leave_days) < min_days:
-		frappe.throw(
-			_("Leave Application {0} is {1} days. Ticket Policy {2} gives a ticket only with an annual leave of at least {3} days.").format(
-				leave.name, f"{flt(leave.total_leave_days):g}", req.policy.name, min_days
-			)
-		)
+	if short := too_short(leave.total_leave_days, req.policy, leave.name):
+		frappe.throw(short)
 	ent = req.entitlement_doc
 	if ent.due_date and getdate(leave.to_date) < getdate(ent.due_date):
 		frappe.throw(
@@ -192,33 +200,3 @@ def on_leave_submit(doc, method=None):
 	if doc.status != "Approved":
 		for name in active_requests(doc.name):
 			_comment(name, _("Leave Application {0} was {1}. This request can't be approved.").format(doc.name, _(doc.status)))
-
-
-@frappe.whitelist()
-def get_for_leave(leave_application):
-	"""Ticket requests of a leave, and whether the employee can still request one (for the leave form)."""
-	leave = frappe.get_doc("Leave Application", leave_application)
-	leave.check_permission("read")
-	requests = frappe.get_all(
-		REQUEST,
-		filters={"leave_application": leave.name, "docstatus": ("<", 2)},
-		fields=["name", "status", "settlement", "travel_date", "total_amount", "currency"],
-		order_by="creation",
-	)
-	entitlement = None
-	if leave.docstatus < 2 and leave.status in ACTIVE_LEAVE and leave.leave_type in ticket_leave_types():
-		rows = frappe.get_all(
-			"KSA Ticket Entitlement",
-			filters={
-				"employee": leave.employee,
-				"status": "Available",
-				"expiry_date": (">=", getdate()),
-				"due_date": ("<=", leave.to_date),
-			},
-			pluck="name",
-			order_by="due_date",
-			limit=1,
-		)
-		entitlement = rows[0] if rows else None
-	active = [r for r in requests if r.status not in ("Rejected", "Cancelled")]
-	return {"requests": requests, "entitlement": entitlement if not active else None}

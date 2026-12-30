@@ -24,6 +24,11 @@ frappe.ui.form.on("Employee", {
 			frappe.ksa_my_page_of = frm.doc.name;
 			frappe.set_route("my-page");
 		});
+		if (!frm.doc.ksa_ticket_policy) return;
+		frm.add_custom_button(__("Ticket Ledger"), () => {
+			frappe.route_options = { employee: frm.doc.name, company: frm.doc.company };
+			frappe.set_route("query-report", "KSA Ticket Ledger");
+		});
 	},
 });
 

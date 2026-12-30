@@ -16,7 +16,6 @@ from ksa_leave_tickets.tests.utils import (
 	make_ticket_employee,
 )
 from ksa_leave_tickets.tickets import entitlements
-from ksa_leave_tickets.tickets.leave import get_for_leave
 
 # new_request() sends: request 2026-12-20, departure 2027-01-10, return 2027-01-30
 
@@ -259,13 +258,3 @@ class TestTicketLeave(BaseTestCase):
 		emp = self.employee()
 		req = new_request(emp.name, None)
 		self.assertFalse(req.leave_application)
-
-	def test_leave_form_offers_the_ticket(self):
-		emp = self.employee()
-		leave = make_leave(emp.name, "2027-01-09", "2027-01-31", leave_type=ANNUAL)
-		data = get_for_leave(leave.name)
-		self.assertEqual((data["requests"], data["entitlement"]), ([], self.available(emp)))
-		req = new_request(emp.name, None)
-		data = get_for_leave(leave.name)
-		self.assertEqual([r.name for r in data["requests"]], [req.name])
-		self.assertIsNone(data["entitlement"])  # one ticket per leave

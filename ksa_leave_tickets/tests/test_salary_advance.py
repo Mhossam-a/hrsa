@@ -7,6 +7,7 @@ from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_le
 	create_from_leave,
 	get_plan,
 )
+from ksa_leave_tickets.tests.test_contracts import make_contract
 from ksa_leave_tickets.tests.utils import (
 	ANNUAL,
 	COMPANY,
@@ -20,6 +21,7 @@ from ksa_leave_tickets.tests.utils import (
 )
 
 ADV = "KSA Leave Salary Advance"
+ADVANCE = "ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_leave_salary_advance"
 
 
 def allocate(employee, days=21):
@@ -191,6 +193,8 @@ class TestLeaveDaysOnly(BaseTestCase):
 		frappe.set_user("Administrator")
 		self.no_commit = patch.object(frappe.db, "commit", lambda *a, **k: None)
 		self.no_commit.start()
+		self.clock = patch(f"{ADVANCE}.today", lambda: "2026-11-10")  # before the leave
+		self.clock.start()
 		frappe.db.savepoint("ksa_days_test")
 		frappe.db.set_single_value(
 			"Payroll Settings", {"payroll_based_on": "Leave", "consider_unmarked_attendance_as": "Present"}
@@ -207,6 +211,7 @@ class TestLeaveDaysOnly(BaseTestCase):
 		self.leave = make_leave(self.emp.name, "2026-11-15", "2026-12-14", leave_type=ANNUAL)
 
 	def tearDown(self):
+		self.clock.stop()
 		frappe.db.rollback(save_point="ksa_days_test")
 		self.no_commit.stop()
 
@@ -282,6 +287,55 @@ class TestLeaveDaysOnly(BaseTestCase):
 		comp.save()
 		with self.assertRaises(frappe.ValidationError):
 			create_from_leave(self.leave.name, "2026-12-01", "Leave Days Only")
+
+	def test_the_plan_says_what_is_missing(self):
+		def stops():
+			return [p["stops"] for p in get_plan(self.leave.name)]
+
+		self.assertEqual(stops(), [{"Whole Month": None, "Leave Days Only": None}] * 2)
+		comp = frappe.get_doc("Salary Component", self.settings.advance_recovery_component)
+		comp.set("accounts", [])
+		comp.save()
+		before = list(frappe.local.message_log)
+		plan = get_plan(self.leave.name)
+		self.assertEqual([p["advance_type"] for p in plan], ["Whole Month", "Whole Month"])  # what can still be done
+		self.assertIn("has no account", plan[1]["stops"]["Leave Days Only"])
+		self.assertEqual(frappe.local.message_log, before)  # told in the dialog only
+
+		company = frappe.db.get_value("Employee", self.emp.name, "company")
+		frappe.db.set_value("Company", company, "default_payroll_payable_account", None)
+		frappe.db.set_value("Salary Structure Assignment", {"employee": self.emp.name}, "payroll_payable_account", None)
+		frappe.clear_document_cache("Company", company)
+		self.assertIn("Default Payroll Payable Account", stops()[0]["Whole Month"])
+		self.assertEqual([p["advance_type"] for p in get_plan(self.leave.name)], ["", ""])
+		with self.assertRaisesRegex(frappe.ValidationError, "Default Payroll Payable Account"):
+			create_from_leave(self.leave.name, "2026-11-01", "Whole Month")
+		frappe.clear_document_cache("Company", company)
+
+	def test_a_salary_that_was_never_entered(self):
+		emp = make_employee("2024-01-01")
+		allocate(emp.name, days=30)
+		leave = make_leave(emp.name, "2026-12-01", "2026-12-27", leave_type=ANNUAL)
+		plan = get_plan(leave.name)
+		self.assertEqual((plan[0]["amount"], plan[0]["advance_type"]), (0, ""))
+		for kind in ("Whole Month", "Leave Days Only"):
+			self.assertIn("No salary is entered", plan[0]["stops"][kind])
+			self.assertIn("a new employment contract", plan[0]["stops"][kind])
+			with self.assertRaisesRegex(frappe.ValidationError, "No salary is entered"):
+				create_from_leave(leave.name, "2026-12-01", kind)
+		contract = make_contract(emp.name, start_date="2026-01-01", end_date="2027-12-31")  # for something else than the salary
+		said = get_plan(leave.name)[0]["stops"]["Whole Month"]
+		self.assertIn("Change Terms", said)
+		self.assertIn(contract.name, said)
+		assign_salary(emp.name, base=9000)
+		self.assertEqual(get_plan(leave.name)[0]["stops"], {"Whole Month": None, "Leave Days Only": None})
+
+	def test_after_payday_the_whole_month(self):
+		"""Nothing can be added to the salary of last month when this month's is already due."""
+		self.set_rules(payday=20)
+		self.assertEqual([p["advance_type"] for p in get_plan(self.leave.name)], ["Whole Month", "Leave Days Only"])
+		with patch(f"{ADVANCE}.today", lambda: "2026-12-21"):
+			self.assertEqual([p["advance_type"] for p in get_plan(self.leave.name)], ["Whole Month", "Whole Month"])
 
 	def set_rules(self, **values):
 		for field, value in values.items():

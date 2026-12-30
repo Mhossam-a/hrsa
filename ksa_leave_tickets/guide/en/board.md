@@ -71,6 +71,7 @@ Each report has summary numbers on top and a chart.
 | **KSA Service Milestones** | Who reaches 5 years soon (rate change) | Reached, coming up, extra days a year |
 | **KSA Ticket Register** | Every ticket request with its leave, booking and cost | Requests, pending, approved fares, cash, actual cost, needs attention |
 | **KSA Ticket Entitlements** | Entitlements, status and days left | Available, requested, used, expired, expiring in 30 days |
+| **KSA Ticket Ledger** ([explained here](tickets.md#ticket-ledger)) | Every movement of an employee's tickets, and what is left after it | Due, used, cashed, lost, left, waiting for approval |
 | **KSA Ticket Cost Forecast** | Expected ticket cost up to a date | Cost, open entitlements, will fall due, missing fare or destination |
 | **KSA Leave Salary Advance Register** | Every advance, checked for double payment | Count, paid, waiting for payroll, need checking |
 | **EOSB Provision Balance** | What each employee is due on a date, what is booked and the difference | |
