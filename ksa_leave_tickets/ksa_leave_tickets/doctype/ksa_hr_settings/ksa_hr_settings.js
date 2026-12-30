@@ -260,6 +260,16 @@ function show_other_leaves(frm) {
 function add_leaves(frm) {
 	frappe.call({ method: `${LEAVES}.proposal` }).then((r) => {
 		const usable = () => ({ filters: { is_lwp: 0, is_ppl: 0, is_earned_leave: 0, is_compensatory: 0, name: ["!=", frm.doc.annual_leave_type || ""] } });
+		// the limits that Add raises on the leave types that are here, as the server will do it
+		let told = "";
+		const tell = (freeze = false) =>
+			frappe.call({ method: `${LEAVES}.changes`, args: { rows: r.message }, freeze }).then((x) => {
+				told = x.message.join("\n");
+				const list = x.message.map((line) => `<li>${frappe.utils.escape_html(line)}</li>`).join("");
+				d.get_field("changes").$wrapper.html(
+					list && `<div class="alert alert-warning" role="status" style="margin-bottom:0"><b>${__("This will change when you press {0}:", [__("Add")])}</b><ul style="margin:4px 0 0">${list}</ul></div>`
+				);
+			});
 		const d = new frappe.ui.Dialog({
 			title: __("Leaves of the Labor Law"),
 			size: "extra-large",
@@ -281,16 +291,23 @@ function add_leaves(frm) {
 					data: r.message,
 					get_data: () => r.message,
 					fields: [
-						{ fieldname: "add", fieldtype: "Check", label: __("Add"), in_list_view: 1, columns: 1 },
+						{ fieldname: "add", fieldtype: "Check", label: __("Add"), in_list_view: 1, columns: 1, onchange: () => tell() },
 						// room for the longest name: 10 columns in all on 15, pixels on 16
 						{ fieldname: "leave", fieldtype: "Data", label: __("Leave"), in_list_view: 1, read_only: 1, columns: 5, width: 370 },
-						{ fieldname: "days", fieldtype: "Float", precision: 1, label: __("Days"), in_list_view: 1, columns: 1 },
-						{ fieldname: "leave_type", fieldtype: "Link", options: "Leave Type", label: __("Use This Leave Type"), in_list_view: 1, columns: 3, get_query: usable },
+						{ fieldname: "days", fieldtype: "Float", precision: 1, label: __("Days"), in_list_view: 1, columns: 1, onchange: () => tell() },
+						{ fieldname: "leave_type", fieldtype: "Link", options: "Leave Type", label: __("Use This Leave Type"), in_list_view: 1, columns: 3, get_query: usable, onchange: () => tell() },
 					],
 				},
+				{ fieldname: "changes", fieldtype: "HTML" },
 			],
 			primary_action_label: __("Add"),
-			primary_action({ rows }) {
+			async primary_action({ rows }) {
+				// pressed straight after a row was changed: what that changes is read first
+				const read = told;
+				await tell(true);
+				if (told && told !== read) {
+					return frappe.show_alert({ message: __("Read what will change, then press {0} again.", [__("Add")]), indicator: "orange" });
+				}
 				frappe.call({ method: `${LEAVES}.create`, args: { rows }, type: "POST", freeze: true }).then((x) => {
 					d.hide();
 					const { new: added, existing, policies, kept } = x.message;
@@ -312,6 +329,7 @@ function add_leaves(frm) {
 		});
 		d.$wrapper.addClass("ksa-leaves");
 		d.show();
+		tell();
 	});
 }
 

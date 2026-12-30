@@ -9577,6 +9577,22 @@ msgstr "نوع الإجازة الذي تختاره يحتفظ باسمه وأر
 msgid "Use This Leave Type"
 msgstr "استخدام نوع الإجازة"
 
+#, python-brace-format
+msgid "{0}: {1} goes up from {2} to {3}"
+msgstr "{0}: يرتفع «{1}» من {2} إلى {3}"
+
+#, python-brace-format
+msgid "{0}: {1} is unticked"
+msgstr "{0}: يُلغى خيار «{1}»"
+
+#, python-brace-format
+msgid "This will change when you press {0}:"
+msgstr "عند الضغط على «{0}» سيتغير ما يلي:"
+
+#, python-brace-format
+msgid "Read what will change, then press {0} again."
+msgstr "اقرأ ما سيتغير، ثم اضغط «{0}» مرة أخرى."
+
 msgid "New leave types"
 msgstr "أنواع إجازات جديدة"
 
@@ -10347,3 +10363,81 @@ msgstr "استحقاقات التذاكر المتاحة"
 #: ksa_leave_tickets/ksa_leave_tickets/number_card/ticket_entitlements_expiring_in_60_days/ticket_entitlements_expiring_in_60_days.json
 msgid "Ticket Entitlements Expiring in 60 Days"
 msgstr "استحقاقات تذاكر تنتهي خلال 60 يوماً"
+
+msgid "KSA Ticket Ledger"
+msgstr "كشف حركة التذاكر"
+
+msgid "Ticket Ledger"
+msgstr "كشف حركة التذاكر"
+
+msgid "Tickets"
+msgstr "التذاكر"
+
+msgid "Tickets Left"
+msgstr "التذاكر المتبقية"
+
+msgid "Tickets Due"
+msgstr "التذاكر المستحقة"
+
+msgid "Tickets Due On"
+msgstr "تاريخ الاستحقاق"
+
+msgid "Expired or Lost"
+msgstr "منتهية أو سقطت"
+
+msgid "Asked for, Not Approved Yet"
+msgstr "مطلوبة ولم تعتمد بعد"
+
+msgid "Not Taken With the Request"
+msgstr "لم تؤخذ مع الطلب"
+
+msgid "Balance Before"
+msgstr "الرصيد السابق"
+
+msgid "Empty: from the first ticket"
+msgstr "فارغ: من أول تذكرة"
+
+msgid "Available to Request"
+msgstr "المتاح للطلب"
+
+msgid "Tickets this employee can ask for now: {0}"
+msgstr "التذاكر المتاحة للموظف الآن: {0}"
+
+msgid "Tickets: {0}"
+msgstr "عدد التذاكر: {0}"
+
+msgid "Request of this leave"
+msgstr "طلب هذه الإجازة"
+
+msgid "The next tickets fall due on {0}, and can be requested from that day."
+msgstr "التذاكر القادمة تستحق في {0}، ويمكن طلبها من ذلك اليوم."
+
+msgid "Ticket Policy {0} gives a ticket only with an annual leave of at least {1} days."
+msgstr "سياسة التذاكر {0} تعطي التذكرة فقط مع إجازة سنوية لا تقل عن {1} يوم."
+
+msgid "The Salary Is Not Entered"
+msgstr "الراتب غير مسجل"
+
+msgid "No salary is entered for {0} on {1}, so there is nothing to pay."
+msgstr "لا يوجد راتب مسجل للموظف {0} في {1}، لذلك لا يوجد ما يُصرف."
+
+msgid "Open {0}, press Change Terms and enter the salary."
+msgstr "افتح {0} واضغط «تعديل الشروط» واكتب الراتب."
+
+msgid "Enter it in {0}, or in a Salary Structure Assignment."
+msgstr "سجّله في {0}، أو في «تعيين هيكل الراتب» (Salary Structure Assignment)."
+
+msgid "a new employment contract"
+msgstr "عقد عمل جديد"
+
+msgid "Tickets of this leave: {0}"
+msgstr "تذاكر هذه الإجازة: {0}"
+
+msgid "An Account Is Missing"
+msgstr "حساب ناقص"
+
+msgid "Choose the {0} in {1}: the salaries of the month are booked there until they are paid."
+msgstr "اختر «{0}» في {1}: رواتب الشهر تُسجل فيه حتى تُصرف."
+
+msgid "Not possible now"
+msgstr "غير متاح الآن"

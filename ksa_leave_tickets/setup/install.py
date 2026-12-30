@@ -252,6 +252,14 @@ def get_custom_fields():
 				"insert_after": "description",
 				"description": "Ask HR to pay this month's salary before the leave starts.",
 			},
+			{
+				"fieldname": "ksa_tickets_section",
+				"fieldtype": "Section Break",
+				"label": "Travel Tickets",
+				"insert_after": "leave_balance",
+				"hidden": 1,  # shown by the form's script for an employee who has tickets
+			},
+			{"fieldname": "ksa_tickets", "fieldtype": "HTML", "insert_after": "ksa_tickets_section"},
 		],
 		"Designation": [
 			{

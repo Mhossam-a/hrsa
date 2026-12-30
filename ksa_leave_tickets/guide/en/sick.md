@@ -16,6 +16,8 @@
 3. **Do you already have a leave type?** (an old sick leave, for example) Choose it in **Use This Leave Type** instead of adding a new one. It keeps its name, its balances and its requests.
 4. Press **Add**. This makes the leave types that are missing and two policies (**Leave Policy**): one for men and one for women.
 
+**Does your old leave type have a limit?** For example an old sick leave with a maximum of 30 days, when the law gives 120. HRMS would refuse the policy, and later any request longer than the limit. So the limit is raised to the days in the list, and it is never lowered. If the type is marked as an optional leave, the tick is taken off, because it asks for a list of optional holidays. What will change is written under the list before you press **Add**.
+
 That is all. Every [new contract](#leaves-in-contract) shows the right policy filled in.
 
 **Do you want other days later?** A submitted policy can't be edited. Copy it (**Duplicate**), change the days, submit it, and choose it in the same tab. New contracts then show it. For an employee who has the old one, change it with **Change Terms** in the contract.

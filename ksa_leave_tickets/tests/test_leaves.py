@@ -59,6 +59,58 @@ class TestOneClick(OneClickCase):
 		self.one_click()
 		self.assertEqual(frappe.db.get_value("Leave Type", "Sick Leave", [KIND, "allow_negative", "allow_over_allocation"]), (SICK, 1, 1))
 
+	def old_types(self):
+		"""The rows of the dialog for a sick leave of 30 days and a maternity leave of 70, as companies had them."""
+		frappe.db.set_value("Leave Type", SICK_TYPE, KIND, None)
+		ensure_leave_type("_KSA Old Sick", max_leaves_allowed=30, max_continuous_days_allowed=30)
+		ensure_leave_type("_KSA Old Maternity", max_leaves_allowed=70, is_optional_leave=1)
+		return {SICK: {"leave_type": "_KSA Old Sick"}, MATERNITY: {"leave_type": "_KSA Old Maternity"}}
+
+	def limits(self, name):
+		return frappe.db.get_value("Leave Type", name, ["max_leaves_allowed", "max_continuous_days_allowed", "is_optional_leave"])
+
+	def test_the_limits_of_an_old_leave_type_are_raised(self):
+		"""HRMS refuses a policy above the maximum of the leave type, a request above its consecutive days, and an
+		optional leave without a list of optional holidays."""
+		self.one_click(**self.old_types())
+		self.assertEqual(self.limits("_KSA Old Sick"), (120, 120, 0))
+		self.assertEqual(self.limits("_KSA Old Maternity"), (84, 0, 0))  # 0 is no limit, and it stays
+		self.assertEqual((self.days(self.leave_policy_men)[SICK], self.days(self.leave_policy_women)[MATERNITY]), (120, 84))
+		woman = make_employee("2020-01-01", gender="Female").name
+		make_leave(woman, "2026-01-01", "2026-02-09", "_KSA Old Sick")
+		make_leave(woman, "2026-03-01", "2026-05-23", "_KSA Old Maternity")
+
+	def test_a_limit_is_never_lowered(self):
+		kept = {MARRIAGE: ensure_leave_type("_KSA Old Marriage", max_leaves_allowed=10, max_continuous_days_allowed=3)}
+		kept[EXAM] = ensure_leave_type("_KSA Old Exams", max_leaves_allowed=5)  # for as long as the exams take
+		frappe.db.set_value("Leave Type", SICK_TYPE, {"max_leaves_allowed": 30, "allow_negative": 0})  # marked by HR before
+		self.one_click(**{kind: {"leave_type": doc.name} for kind, doc in kept.items()} | {SICK: {"days": 120.5, "leave_type": SICK_TYPE}})
+		self.assertEqual(self.limits("_KSA Old Marriage"), (10, 5, 0))
+		self.assertEqual(self.limits("_KSA Old Exams"), (5, 0, 0))
+		self.assertEqual(self.limits(SICK_TYPE), (121, 0, 0))
+		self.assertEqual(frappe.db.get_value("Leave Type", SICK_TYPE, "allow_negative"), 0)
+
+	def test_the_dialog_says_what_will_change(self):
+		"""Every limit is in the dialog before Add, and nothing changes until then."""
+		old = self.old_types()
+		rows = [row | old.get(row["kind"], {}) for row in setup.proposal()]
+		most, in_a_row = "Maximum Leave Allocation Allowed per Leave Period", "Maximum Consecutive Leaves Allowed"
+		*raised, unticked = setup.changes(rows)
+		self.assertEqual(
+			raised,
+			[
+				f"_KSA Old Sick: {most} goes up from 30 to 120",
+				f"_KSA Old Sick: {in_a_row} goes up from 30 to 120",
+				f"_KSA Old Maternity: {most} goes up from 70 to 84",
+			],
+		)
+		self.assertRegex(unticked, "^_KSA Old Maternity: .*(?i:optional).* is unticked$")  # HRMS 16 has another name for it
+		self.assertEqual((self.limits("_KSA Old Sick"), self.limits("_KSA Old Maternity")), ((30, 30, 0), (70, 0, 1)))
+		self.assertEqual(setup.changes([row | {"add": 0} for row in rows]), [])
+		self.assertEqual(setup.changes([row | {"days": 20} for row in rows if row["kind"] == SICK]), [])
+		setup.create(rows)
+		self.assertEqual(setup.changes(rows), [])
+
 	def test_what_cannot_be_used(self):
 		for name, says in ((LWP, "another kind of leave"), (ANNUAL, "is the annual leave")):
 			with self.assertRaisesRegex(frappe.ValidationError, says):

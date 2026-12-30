@@ -27,6 +27,8 @@ The dialog follows **Payday** in the settings (default: the last day of the mont
 
 To have it made without the button, use **Create It** on the **Salary** tab of KSA HR Settings ([explained here](#wage)).
 
+**What can stop it:** the system checks before it shows the choices. A choice that isn't possible is left out, with the reason under it. See [before the first advance](#before-first-advance).
+
 **Example:** wage 9,000; leave 15-11 to 14-12, back on 15-12 (14 leave days in December).
 
 | Month | Choice | Paid when | Amount |
@@ -46,7 +48,30 @@ To have it made without the button, use **Create It** on the **Salary** tab of K
 | **Monthly Wage** | Leave Days Only: from the Salary Structure Assignment (or the last salary slip, as in KSA HR Settings). Editable before submitting |
 | **Amount Paid Early** | Leave days × wage ÷ 30 |
 
-**One-time setup for Leave Days Only:** the app creates two salary components, **Leave Days Paid Early** (earning) and **Leave Days Paid Early Recovery** (deduction), and sets them in KSA HR Settings. Open each and add the same account for your company under **Accounts**. Use an asset account such as **Employee Advances**, so each month's salary cost stays in its month.
+<a id="before-first-advance"></a>
+
+### Before the first advance: the settings in order
+
+| # | What | Where | Needed for |
+|---|---|---|---|
+| 1 | **The employee's salary**, entered from the start of the month or earlier | The employee's contract: **Change Terms**, choose the **Salary Structure**, type the amounts and submit. That makes the Salary Structure Assignment by itself | Both |
+| 2 | **The payroll payable account** of the company | The **Company** screen, field **Default Payroll Payable Account** | Whole Month |
+| 3 | **An account for the two components** Leave Days Paid Early and Leave Days Paid Early Recovery | Open each **Salary Component** and add the company under **Accounts**, with the same account on both. Use an asset account such as **Employee Advances**, so each month's salary cost stays in its month | Leave Days Only |
+| 4 | **Payday** | **KSA HR Settings**, tab **Salary**, field **Payday** | The right suggestion |
+
+Number 1 is for each employee, the others once for the company. The app makes the two components by itself.
+
+**What the messages mean:**
+
+| Message | Reason | What to do |
+|---|---|---|
+| No salary is entered for the employee | The employee has no salary in that month, even with a contract (one for the leave or the tickets only) | Number 1 above. The message links to the contract |
+| Choose the **Default Payroll Payable Account** in the company | The company has no account for salaries to pay | Number 2 |
+| Salary Component … has no account | The component has no account for this company | Number 3 |
+| The salary of … is already paid | The previous month was paid, so there is no slip to add the days to | Choose **Whole Month** |
+| Salary Slip … already covers this month | The month has a salary slip, even a draft | Go on with that slip, or delete it and press the button again |
+
+**The leave is already over?** Then nothing is "in advance" any more. The employee is paid with the company payroll as usual, and this button isn't needed.
 
 **Double-payment guards:**
 
