@@ -109,7 +109,9 @@ def law_text(kind) -> str:
 	return {
 		SICK: lambda: _("{0} days in one year: {1}").format(days, pay_text(ksa_law.SICK_PAY)),
 		MARRIAGE: lambda: _("{0} days each time").format(days),
-		CLOSE_FAMILY: lambda: _("{0} days each time").format(days),
+		CLOSE_FAMILY: lambda: _(
+			"{0} days each time, for the death of the spouse, an ascendant (parents, grandparents) or a descendant (children, grandchildren)"
+		).format(days),
 		SIBLING: lambda: _("{0} days each time").format(days),
 		PATERNITY: lambda: _("{0} days, within 7 days of the birth").format(days),
 		MATERNITY: lambda: _("12 weeks ({0} days)").format(days),

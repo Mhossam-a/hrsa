@@ -9444,6 +9444,10 @@ msgstr "من 10 إلى {0} يوماً، مرة واحدة، بعد سنتين م
 msgid "{0} days each time"
 msgstr "{0} أيام في كل مرة"
 
+#, python-brace-format
+msgid "{0} days each time, for the death of the spouse, an ascendant (parents, grandparents) or a descendant (children, grandchildren)"
+msgstr "{0} أيام في كل مرة، عند وفاة الزوج أو الزوجة، أو أحد الأصول (الوالدين والأجداد)، أو أحد الفروع (الأولاد والأحفاد)"
+
 msgid "Full pay"
 msgstr "أجر كامل"
 
@@ -9452,6 +9456,9 @@ msgstr "الإجازة في نظام العمل"
 
 msgid "Which leave of the Saudi Labor Law this is, whatever its name. The rules of that leave are then checked on each request, and the salary slip works out the sick pay."
 msgstr "أي إجازة من إجازات نظام العمل السعودي هي هذه، أياً كان اسمها. تُراجع قواعد تلك الإجازة عند كل طلب، وتحسب قسيمة الراتب أجر الإجازة المرضية."
+
+msgid "Bereavement Leave (Spouse, Ascendant or Descendant)"
+msgstr "إجازة وفاة (الزوج أو الأصول أو الفروع)"
 
 msgid "Bereavement Leave (Spouse, Parent or Child)"
 msgstr "إجازة وفاة (الزوج أو الأصول أو الفروع)"

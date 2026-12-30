@@ -272,7 +272,7 @@ function add_leaves(frm) {
 			});
 		const d = new frappe.ui.Dialog({
 			title: __("Leaves of the Labor Law"),
-			size: "large",
+			size: "extra-large",
 			fields: [
 				{
 					fieldname: "help",
@@ -292,8 +292,9 @@ function add_leaves(frm) {
 					get_data: () => r.message,
 					fields: [
 						{ fieldname: "add", fieldtype: "Check", label: __("Add"), in_list_view: 1, columns: 1, onchange: () => tell() },
-						{ fieldname: "leave", fieldtype: "Data", label: __("Leave"), in_list_view: 1, read_only: 1, columns: 4 },
-						{ fieldname: "days", fieldtype: "Float", precision: 1, label: __("Days"), in_list_view: 1, columns: 2, onchange: () => tell() },
+						// room for the longest name: 10 columns in all on 15, pixels on 16
+						{ fieldname: "leave", fieldtype: "Data", label: __("Leave"), in_list_view: 1, read_only: 1, columns: 5, width: 370 },
+						{ fieldname: "days", fieldtype: "Float", precision: 1, label: __("Days"), in_list_view: 1, columns: 1, onchange: () => tell() },
 						{ fieldname: "leave_type", fieldtype: "Link", options: "Leave Type", label: __("Use This Leave Type"), in_list_view: 1, columns: 3, get_query: usable, onchange: () => tell() },
 					],
 				},

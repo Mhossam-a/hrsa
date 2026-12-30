@@ -9,6 +9,7 @@ from ksa_leave_tickets import ksa_law
 from ksa_leave_tickets.ksa_mobile_app.api import leave as mobile
 from ksa_leave_tickets.ksa_my_page import api as my_page
 from ksa_leave_tickets.leaves import (
+	CLOSE_FAMILY,
 	EXAM,
 	HAJJ,
 	IDDAH,
@@ -17,12 +18,14 @@ from ksa_leave_tickets.leaves import (
 	MARRIAGE,
 	MATERNITY,
 	PATERNITY,
+	SIBLING,
 	SICK,
 	policy,
 	rules,
 	setup,
 	sick,
 )
+from ksa_leave_tickets.patches import close_family_leave
 from ksa_leave_tickets.tests.leaves import SICK_TYPE, OneClickCase, allocate, on_day, policy_type
 from ksa_leave_tickets.tests.utils import ANNUAL, COMPANY, LWP, ensure_leave_type, make_employee, make_leave
 
@@ -31,7 +34,7 @@ class TestOneClick(OneClickCase):
 	def test_types_and_policies(self):
 		self.assertEqual(setup.overview()["missing"], len(LEAVES) - 1)
 		self.one_click()
-		both = {SICK: 120, MARRIAGE: 5, "Bereavement Leave (Spouse, Parent or Child)": 5, "Bereavement Leave (Brother or Sister)": 3, HAJJ: 15}
+		both = {SICK: 120, MARRIAGE: 5, CLOSE_FAMILY: 5, "Bereavement Leave (Brother or Sister)": 3, HAJJ: 15}
 		self.assertEqual(self.days(self.leave_policy_men), both | {PATERNITY: 3})
 		self.assertEqual(self.days(self.leave_policy_women), both | {MATERNITY: 84})
 		self.assertEqual([frappe.db.get_value("Leave Policy", p, "docstatus") for p in (self.leave_policy_men, self.leave_policy_women)], [1, 1])
@@ -131,6 +134,19 @@ class TestOneClick(OneClickCase):
 		self.assertEqual(policy_type(MARRIAGE), frappe._(MARRIAGE, lang="ar"))
 		self.assertNotEqual(policy_type(MARRIAGE), MARRIAGE)
 		self.assertIn("رجال", policy.title(self.leave_policy_men))
+
+	def test_leave_types_marked_before_the_name_changed(self):
+		"""Article 113: the spouse, the ascendants and the descendants. A type keeps its own name."""
+		old = close_family_leave.BEFORE
+		mine, other = ensure_leave_type(old).name, ensure_leave_type("_KSA Sibling", **{KIND: SIBLING}).name
+		frappe.db.set_value("Leave Type", mine, KIND, old)
+		close_family_leave.execute()
+		self.assertEqual([frappe.db.get_value("Leave Type", name, KIND) for name in (mine, other)], [CLOSE_FAMILY, SIBLING])
+		row = next(r for r in setup.overview()["rows"] if r["kind"] == CLOSE_FAMILY)
+		self.assertEqual(row["types"], [old])
+		for word in ("spouse", "ascendant", "grandparents", "descendant", "grandchildren"):
+			self.assertIn(word, row["law"])
+		self.assertEqual(frappe._(old, lang="ar"), frappe._(CLOSE_FAMILY, lang="ar"))  # an Arabic desk reads both
 
 	def test_the_settings_check_the_policies(self):
 		self.one_click()

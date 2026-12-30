@@ -501,7 +501,8 @@ def _custom_field_labels():
 			"Which leave of the Saudi Labor Law this is, whatever its name. The rules of that leave are then checked on each request, and the salary slip works out the sick pay."
 		),
 		*(_("Marriage Leave"), _("Paternity Leave"), _("Maternity Leave"), _("Hajj Leave"), _("Iddah Leave"), _("Exam Leave")),
-		_("Bereavement Leave (Spouse, Parent or Child)"),
+		_("Bereavement Leave (Spouse, Ascendant or Descendant)"),
+		_("Bereavement Leave (Spouse, Parent or Child)"),  # its name before; leave types of live sites still have it
 		_("Bereavement Leave (Brother or Sister)"),
 		_("Maternity Leave for a Sick Newborn"),
 		_("Pay of the Sick Leave"),
