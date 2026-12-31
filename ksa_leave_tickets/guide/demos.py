@@ -177,6 +177,11 @@ WAGE, SICK_DAYS = 9000, 40
 OLD_SICK, OLD_MAXIMUM = ("إجازة مرضي", "Sick (old)"), 30
 
 
+# seven years, a resignation, and what is still on the employee's account; test_dashboard settles it
+AWARD, RESIGNED, OWES = 45000, 30000, {"advance": 4000, "custody": 1500}
+NET = RESIGNED - sum(OWES.values())
+
+
 def amount(value):
 	return f"{value:,.2f}".removesuffix(".00")
 
@@ -2432,6 +2437,108 @@ DEMOS = {
 				("نص شهر لأول 5 سنين، وشهر لكل سنة بعدهم", "Half a month for the first 5 years, a month for each one after"),
 				("الاستقالة ممكن تقلل المكافأة. وإنهاء الشركة للعقد مابيقللهاش، إلا في حالات المادة 80", "A resignation can lower the award. Ending by the company does not, except in the cases of Article 80"),
 				("المخصص بيتقيّد كل شهر، والمكافأة بتتصرف وقت الخروج", "The provision is booked monthly, the award is paid on leaving"),
+			],
+		),
+		demo(
+			("تصفية حساب الموظف: السلفة والعهدة والصافي", "Settling the employee's account: advance, custody and net"),
+			ask=(
+				"فهد استقال بعد 7 سنين، ومكافأته 30,000. بس عليه سلفة وعهدة. ياخد كام فعلاً؟",
+				"Fahd resigned after 7 years, with an award of 30,000. But an advance and a custody are still on Fahd's name. What is really paid?",
+			),
+			plan=[
+				("أرصدة الموظف بتظهر لوحدها", "The balances show by themselves"),
+				("هتسوّي كام من كل رصيد", "How much of each one to settle"),
+				("الصرف: Payment Entry أو مع الراتب", "Paying it: a Payment Entry, or with the salary"),
+			],
+			screens={
+				"gratuity": {
+					"title": "Gratuity",
+					"buttons": [button("submit", SUBMIT, True, hidden=True), button("pay", "Create Payment Entry", True, hidden=True)],
+					"blocks": [
+						field("who", "Employee", FAHD, flat=True),
+						field("reason", "Reason for Leaving"),
+						field("due", "Award to Pay"),
+						table(
+							"account",
+							["Account", "Owed", "Current Balance", "Settle Now"],
+							[
+								("advance", [("سلف الموظفين", "Employee advances"), "By the Employee", amount(OWES["advance"]), {"id": "take1", "value": "0"}], 1),
+								("custody", [("عهد الموظفين", "Employee custody"), "By the Employee", amount(OWES["custody"]), {"id": "take2", "value": "0"}], 1),
+							],
+						),
+						maths(
+							"net",
+							("", amount(RESIGNED), ("المكافأة", "the award")),
+							("−", amount(OWES["advance"]), ("السلفة", "the advance")),
+							("−", amount(OWES["custody"]), ("العهدة", "the custody")),
+							("=", amount(NET), ("الصافي", "net to pay")),
+						),
+						field("by", "How It Is Paid", hidden=True),
+						note("closed", ("السلفة والعهدة اتقفلوا في الحسابات", "The advance and the custody are closed in the accounts"), "green"),
+					],
+				},
+				"payment": {
+					"title": "Payment Entry",
+					"blocks": [field("to", ("مدفوع لـ", "Paid to"), FAHD, flat=True), field("paid", ("المبلغ", "Amount"))],
+				},
+				"slip": {
+					"title": "Salary Slip",
+					"blocks": [
+						table(
+							"lines",
+							[("البند", "Line"), "Earning", "Deduction"],
+							[
+								("salary", [("راتب آخر شهر", "The last month's salary"), amount(GOSI_WAGE), ""], 1),
+								("award", [("مكافأة نهاية الخدمة", "End-of-service award"), amount(RESIGNED), ""], 1),
+								("owed", ["Balance Owed by the Employee", "", amount(sum(OWES.values()))], 1),
+								("total", [("الصافي", "Net pay"), {"id": "all", "value": amount(GOSI_WAGE + NET)}, ""], 1),
+							],
+						),
+					],
+				},
+			},
+			steps=[
+				step(
+					"اعمل **Gratuity** واختار فهد. اللي على حسابه بيظهر على طول.",
+					"Make a **Gratuity** and choose Fahd. What is on the account shows at once.",
+					why=("بيتقرا من الحسابات نفسها: أي قيد متسجل باسم الموظف، حتى لو قيد يومية.", "It is read from the accounts themselves: every entry on the employee's name, a Journal Entry too."),
+					screen="gratuity", show=["advance", "custody"],
+				),
+				step(
+					"اختار سبب ترك العمل.",
+					"Choose the reason for leaving.",
+					why=("استقالة بعد 7 سنين = التلتين: 45,000 × 2 ÷ 3 = 30,000.", "A resignation after 7 years gives two thirds: 45,000 × 2 ÷ 3 = 30,000."),
+					at="reason", put={"reason": ("استقالة", "Resignation"), "due": amount(RESIGNED)},
+				),
+				step(
+					"**Settle Now** بيتملي لوحده، والصافي 24,500.",
+					"**Settle Now** fills in by itself, and the net is 24,500.",
+					why=("تقدر تغيّره. لو العهدة رجعت عين مثلاً، سجّل رجوعها الأول أو اكتب 0.", "You can change it. If the custody came back as a thing, book its return first, or write 0."),
+					at="take1", put={"take1": amount(OWES["advance"]), "take2": amount(OWES["custody"])}, show=["net", "submit"],
+				),
+				step(
+					"اختار **Payment Entry**، ودوس **Submit**.",
+					"Choose **Payment Entry**, and press **Submit**.",
+					why=("المكافأة بتتقيد مصروف كاملة، والسلفة والعهدة بيتقفلوا في نفس القيد.", "The whole award is booked as an expense, and the same entry closes the advance and the custody."),
+					at="submit", put={"by": "Payment Entry"}, show=["by", "pay", "closed"], hide=["submit"],
+				),
+				step(
+					"زرار **Create Payment Entry** بيصرف الصافي بالظبط.",
+					"The **Create Payment Entry** button pays exactly the net.",
+					why=("مش محتاج تخصم حاجة بإيدك: المبلغ جاي مخصوم جاهز.", "There is nothing to take off by hand: the amount comes with everything deducted."),
+					screen="payment", at="paid", put={"paid": amount(NET)},
+				),
+				step(
+					"أو تختار **Salary Slip**، وكله ينزل مع آخر راتب.",
+					"Or choose **Salary Slip**, and all of it comes with the last salary.",
+					why=("10,000 + 30,000 − 5,500 = 34,500. ودي الطريقة لو عليه أكتر من المكافأة: الباقي يتخصم من الراتب.", "10,000 + 30,000 − 5,500 = 34,500. This is also the way when more is owed than the award: the rest comes off the salary."),
+					screen="slip", show=["salary", "award", "owed", "total"],
+				),
+			],
+			remember=[
+				("اللي على الموظف بيظهر ويتخصم لوحده، وتقدر تغيّره", "What the employee owes shows and is deducted by itself, and you can change it"),
+				("اللي للموظف عند الشركة بيظهر بس، ومابيتصرفش غير لما تكتبه", "What the company owes the employee only shows, and is paid when you write it"),
+				("طريقتين للصرف: Payment Entry لوحده، أو مع آخر راتب", "Two ways to pay: a Payment Entry of its own, or with the last salary"),
 			],
 		),
 	],

@@ -199,9 +199,9 @@ class TestLeaveDaysOnly(BaseTestCase):
 		frappe.db.set_single_value(
 			"Payroll Settings", {"payroll_based_on": "Leave", "consider_unmarked_attendance_as": "Present"}
 		)
-		from ksa_leave_tickets.setup.install import ensure_advance_components
+		from ksa_leave_tickets.setup.install import ensure_own_components
 
-		ensure_advance_components()
+		ensure_own_components()
 		self.settings = frappe.get_doc("KSA HR Settings")
 		for c in (self.settings.advance_earning_component, self.settings.advance_recovery_component):
 			component_account(c)

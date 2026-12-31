@@ -10331,9 +10331,6 @@ msgstr ""
 msgid "Final Pay"
 msgstr ""
 
-msgid "The last salary, the award and the unused leave."
-msgstr ""
-
 msgid "Every Night"
 msgstr ""
 
@@ -10485,4 +10482,187 @@ msgid "Flow Chart"
 msgstr ""
 
 msgid "Nothing missing"
+msgstr ""
+
+msgid "The Employee's Balances"
+msgstr ""
+
+msgid "The gratuity shows the advances, the custody and the rest of the account, and settles them with the award."
+msgstr ""
+
+msgid "The last salary, the award and the unused leave, less what the employee owes. By a Payment Entry, or with the salary slip."
+msgstr ""
+
+msgid "It is in another currency. Settle it with its own payment."
+msgstr ""
+
+msgid "The employee's balances are not what they were when this was saved. Save it, look at them, and submit again."
+msgstr ""
+
+msgid "The Relieving Date is not on the employee yet, so the award can't be calculated."
+msgstr ""
+
+msgid "There is no submitted salary slip. The wage of the award is read from the last one."
+msgstr ""
+
+msgid "The unused leave is settled: {0}"
+msgstr ""
+
+msgid "The unused annual leave is not settled yet."
+msgstr ""
+
+msgid "A loan is paid back on the loan itself."
+msgstr ""
+
+msgid "More Than the Award"
+msgstr ""
+
+msgid "The Balances Have Changed"
+msgstr ""
+
+msgid "Account of the Salary Component"
+msgstr ""
+
+msgid "The return ticket is decided: {0}"
+msgstr ""
+
+msgid "The return ticket is not decided yet."
+msgstr ""
+
+msgid "Pay it from its own document, so that it isn't paid twice."
+msgstr ""
+
+msgid "More Than the Balance"
+msgstr ""
+
+msgid "{0} is deducted, and there is only {1} to pay. Lower the amounts in Settle Now, or choose the Salary Slip to take the rest from the last salary."
+msgstr ""
+
+msgid "The employee's balance, settled with the end-of-service award {0}"
+msgstr ""
+
+msgid "Choose {0} in KSA HR Settings, End of Service tab."
+msgstr ""
+
+msgid "Payroll books the salaries employee by employee here, and then it can't use the {0} account {1}. Open {2} and give it an account without a type, such as a clearing account."
+msgstr ""
+
+msgid "Last day of work: {0}"
+msgstr ""
+
+msgid "The wage is read from the last salary slip: {0}"
+msgstr ""
+
+msgid "{0}: the balance is {1}, so {2} can't be settled."
+msgstr ""
+
+msgid "Assets still with the employee: {0}"
+msgstr ""
+
+msgid "The balance is {0}"
+msgstr ""
+
+msgid "More is deducted than there is to pay. Choose Salary Slip in How It Is Paid to take the rest from the last salary."
+msgstr ""
+
+msgid "KSA Account Balance"
+msgstr ""
+
+msgid "Owed"
+msgstr ""
+
+msgid "By the Employee"
+msgstr ""
+
+msgid "To the Employee"
+msgstr ""
+
+msgid "Current Balance"
+msgstr ""
+
+msgid "Settle Now"
+msgstr ""
+
+msgid "Why It Can't Be Settled Here"
+msgstr ""
+
+msgid "Amount Written by HR"
+msgstr ""
+
+msgid "The Employee's Balances on the Salary Slip"
+msgstr ""
+
+msgid "Owed by the Employee (Deduction)"
+msgstr ""
+
+msgid "Created for you. When the award is paid with the salary slip, the advances and custody the employee owes are deducted by this component. Its account is filled in on the first use."
+msgstr ""
+
+msgid "Owed to the Employee (Earning)"
+msgstr ""
+
+msgid "Created for you. A balance the company owes the employee is paid by this component."
+msgstr ""
+
+msgid "The Employee's Account with the Company"
+msgstr ""
+
+msgid "Advances, Custody and Other Balances"
+msgstr ""
+
+msgid "Read from the accounts: every entry on the employee's name. Settle Now is how much of it is settled with the award, and you can change it."
+msgstr ""
+
+msgid "What Is Paid"
+msgstr ""
+
+msgid "The Award"
+msgstr ""
+
+msgid "Added: Owed to the Employee"
+msgstr ""
+
+msgid "Deducted: Owed by the Employee"
+msgstr ""
+
+msgid "Net to Pay"
+msgstr ""
+
+msgid "How It Is Paid"
+msgstr ""
+
+msgid "Payment Entry: a payment of its own. Salary Slip: with the last salary. The accounts and the payroll date are in the Payment and Accounting tab."
+msgstr ""
+
+msgid "Taken from the Last Salary"
+msgstr ""
+
+msgid "More is deducted than the award, so the rest comes off the last salary."
+msgstr ""
+
+msgid "Still Owed by the Employee"
+msgstr ""
+
+msgid "After this settlement. To take it from the last salary, choose Salary Slip and raise Settle Now."
+msgstr ""
+
+msgid "Before the Employee Leaves"
+msgstr ""
+
+msgid "Balance Owed by the Employee"
+msgstr ""
+
+msgid "Balance Owed to the Employee"
+msgstr ""
+
+msgid "No role may submit the gratuity yet: HRMS leaves it closed. Press here to open it for the HR Manager."
+msgstr ""
+
+msgid "Ask a System Manager to open this screen and press it."
+msgstr ""
+
+msgid "Let the HR Manager role submit and cancel the gratuity?"
+msgstr ""
+
+msgid "Done. The page loads again."
 msgstr ""

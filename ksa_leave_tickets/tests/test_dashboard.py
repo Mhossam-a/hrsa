@@ -14,11 +14,23 @@ from ksa_leave_tickets.contracts import last_day_to_refuse
 from ksa_leave_tickets.contracts.daily import DECIDE_DAYS, NEXT_YEAR_DAYS
 from ksa_leave_tickets.guide import TOPICS, get_guide
 from ksa_leave_tickets.guide import topic as guide_topic
-from ksa_leave_tickets.guide.demos import DEMOS, HAZARDS, OFFER_NO, OLD_MAXIMUM, OLD_SICK, SICK_DAYS, WAGE
+from ksa_leave_tickets.guide.demos import (
+	DEMOS,
+	GOSI_WAGE,
+	HAZARDS,
+	NET,
+	OFFER_NO,
+	OLD_MAXIMUM,
+	OLD_SICK,
+	OWES,
+	RESIGNED,
+	SICK_DAYS,
+	WAGE,
+)
 from ksa_leave_tickets.insurance import DEFAULT_RATES
 from ksa_leave_tickets.insurance.calc import contribution
 from ksa_leave_tickets.insurance.setup import rate_rows
-from ksa_leave_tickets.ksa_end_of_service import award
+from ksa_leave_tickets.ksa_end_of_service import award, final_account
 from ksa_leave_tickets.ksa_leave_tickets.dashboard_chart_source.ksa_status_breakdown.ksa_status_breakdown import (
 	get as status_breakdown,
 )
@@ -457,15 +469,21 @@ class TestDashboardAndGuide(BaseTestCase):
 		self.assertEqual(round((5 * 5000 + 2 * 10000) * award.share_fraction(award.share_for(7, steps))), 30000)
 		self.assertIn("30,000", text["leaving"])
 
+		# and the same award less an advance and a custody, with the last salary or without it
+		rows = [frappe._dict(side=final_account.BY_EMPLOYEE, balance=b, settle=0, not_here=None, by_hand=0, usual=1) for b in OWES.values()]
+		added, deducted, owed = final_account.totals(final_account.fill(rows, RESIGNED))
+		self.assertEqual((added, deducted, owed, RESIGNED - deducted), (0, 5500, 0, NET))
+		self.assertIn(f"10,000 + 30,000 − 5,500 = {GOSI_WAGE + NET:,}", text["leaving"])
+
 	def test_guide_animations_name_what_is_on_the_screen(self):
 		"""A name in English is one the desk has, so an Arabic desk shows it in Arabic."""
 		with open(os.path.join(APP_DIR, "locale", "ar.po"), encoding="utf-8") as f:
 			known = set(re.findall(r'^msgid "(.+)"$', f.read(), re.M))
 		known |= {"Approve", "Duplicate", "Email", "Name", "Personal Details", "Submit", "Job Offer"}  # of Frappe, ERPNext and HRMS
 		known |= {"Update Salary Structures", "Create Employee", "Print", "Cancel"}  # buttons of HRMS and Frappe
-		known |= {"Movement", "Company"}  # words of ERPNext
+		known |= {"Movement", "Company", "Payment Entry", "Create Payment Entry", "Account"}  # words of ERPNext and HRMS
 		known |= {name for name, *_rest in ksa_law.LEAVES}  # HRMS has Sick Leave
-		for doctype in ("Salary Component", "Leave Application", "Salary Slip", "Job Offer", "Employee", "Company"):  # screens of HRMS
+		for doctype in ("Salary Component", "Leave Application", "Salary Slip", "Job Offer", "Employee", "Company", "Gratuity"):  # screens of HRMS
 			known |= {df.label for df in frappe.get_meta(doctype).fields if df.label}
 		known |= set(frappe.get_meta("Salary Component").get_options("type").split())
 		known |= set(frappe.get_meta("Job Offer").get_options("status").split("\n"))

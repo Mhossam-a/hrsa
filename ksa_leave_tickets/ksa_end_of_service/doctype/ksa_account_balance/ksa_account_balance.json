@@ -1,0 +1,87 @@
+{
+ "actions": [],
+ "creation": "2026-12-31 10:00:00.000000",
+ "modified": "2026-12-31 10:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "module": "KSA End of Service",
+ "name": "KSA Account Balance",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "account",
+  "employee_advance",
+  "side",
+  "balance",
+  "settle",
+  "not_here",
+  "by_hand"
+ ],
+ "fields": [
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "label": "Account",
+   "options": "Account",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "employee_advance",
+   "fieldtype": "Link",
+   "label": "Employee Advance",
+   "options": "Employee Advance",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "side",
+   "fieldtype": "Select",
+   "label": "Owed",
+   "options": "By the Employee\nTo the Employee",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "balance",
+   "fieldtype": "Currency",
+   "label": "Current Balance",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "settle",
+   "fieldtype": "Currency",
+   "label": "Settle Now",
+   "in_list_view": 1,
+   "columns": 2,
+   "non_negative": 1,
+   "read_only_depends_on": "eval:doc.not_here"
+  },
+  {
+   "fieldname": "not_here",
+   "fieldtype": "Small Text",
+   "label": "Why It Can't Be Settled Here",
+   "read_only": 1,
+   "depends_on": "eval:doc.not_here"
+  },
+  {
+   "fieldname": "by_hand",
+   "fieldtype": "Check",
+   "label": "Amount Written by HR",
+   "hidden": 1
+  }
+ ]
+}

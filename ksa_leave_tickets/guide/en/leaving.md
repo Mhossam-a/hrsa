@@ -4,6 +4,7 @@
 
 - **Every month:** **EOSB Provision** calculates what each employee has earned so far and records only the difference.
 - **When somebody leaves:** set the **Relieving Date** on their record, then **Leave Settlement** for the leave balance and **Gratuity** for the award.
+- **The Gratuity also shows what is on the employee's account** (advances, custody and the rest), takes it off the award, and pays what is left. [How](#account).
 - The wage and the slabs come from the **Gratuity Rule**, and the accounts from one row for each company in the settings.
 
 <a id="eosb"></a>
@@ -83,9 +84,45 @@ Choosing the second one fills in both tables with the law's values, and you can 
 
 - **Exception:** an HR Manager can tick **Set the Share by Hand (Exception)** and enter another share with a reason, which is kept on the document.
 - **The limits follow the calendar:** one day short of 2 years gives nothing, and exactly 5 years is still a third. Days taken off the service (Unpaid Leave tab) come off first.
-- **When the award is zero**, the document stays a draft. It can't be submitted, because there is nothing to pay.
+- **When the award is zero** and no balance is settled with it, the document stays a draft: there is nothing to pay. If the employee owes something, choose **Salary Slip** in **How It Is Paid** and submit it, and the debt comes off the last salary.
 - **The provision keeps counting the full award**, because the reason is known only at the end. If the employee gets less, the difference stays in the provision account until your accountant closes it with a journal entry (debit the provision, credit the expense).
-- **No Submit button?** HRMS doesn't give HR Manager the Submit permission on Gratuity. Add it in the Role Permission Manager.
+- **No Submit button?** HRMS gives no role the Submit permission on Gratuity. A line under **Before the Employee Leaves** says so. A System Manager presses it once, and HR Manager can submit from then on.
+
+<a id="account"></a>
+
+## The employee's account: advances, custody and the net to pay
+
+As soon as you choose the employee on the Gratuity, **The Employee's Account with the Company** shows every balance booked on their name: advances, custody and anything else. It reads the accounts themselves, so a balance booked with a Journal Entry shows too, and not only the Employee Advance documents.
+
+| Column | Meaning |
+|---|---|
+| **Account** | The account the balance is on. If it comes from an Employee Advance, its number is next to it |
+| **Owed** | **By the Employee**: the employee has to pay it back. **To the Employee**: the company owes it |
+| **Current Balance** | The balance now, read again every time you save |
+| **Settle Now** | How much of it is settled with the award. You can change it, up to the balance |
+
+- **What the employee owes** on advance and custody accounts is filled in by itself, up to the award.
+- **What the company owes the employee** is shown but not paid, until you write the amount in **Settle Now**. Check first that it is really still due.
+- **A custody that came back** as a thing or as receipts: book its return first, and it leaves the list. Or write 0.
+- Some balances are only shown, with the reason next to them: a loan (paid back on the loan itself), another currency, and what has a document of its own to pay it, such as an expense claim.
+
+**Example:** 7 years, a wage of 10,000 and a resignation. The award is 30,000. The employee owes 4,000 of an advance and 1,500 of custody. Net to pay = 30,000 − 4,000 − 1,500 = **24,500**.
+
+**How It Is Paid** has two choices:
+
+| Choice | What happens on Submit | What you fill in, in the Payment and Accounting tab |
+|---|---|---|
+| **Payment Entry** | The award is booked, the advance and the custody are closed, and the **Create Payment Entry** button pays the net | **Expense Account**, **Payable Account** (of the type Payable) and **Mode of Payment** |
+| **Salary Slip** | The award comes as an earning on the last salary slip, and the debts as a deduction, so it is all paid with the salary | **Payroll Date** (the last day of work is filled in) and **Salary Component** |
+
+- **The employee owes more than the award?** With a Payment Entry the rest stays in **Still Owed by the Employee**. To take it from the last salary, choose **Salary Slip** and raise **Settle Now**. Check that the salary covers it.
+- **The Create Payment Entry button** is for whoever has the accounts permissions, such as Accounts User. HR submits the Gratuity, and the accountant pays it.
+- **Cancelling the Gratuity** puts every balance back as it was.
+- **The balance changed after you saved?** Submit stops and asks you to look at the new figures and save again.
+- **The two components of the salary slip** are made for you: Balance Owed by the Employee, and Balance Owed to the Employee. You find them in the settings, **End of Service** tab, **The Employee's Balances on the Salary Slip**.
+- **Before the Employee Leaves** is a list of what is done and what is still open: the last day of work, the salary slip the wage comes from, the unused leave, the return ticket, and the assets still with the employee. Press a line to open it.
+
+**In the law:** Article 88 gives the company one week from the end of the contract to pay everything due, and two weeks if the employee ended it. The company may take off a debt that is due because of the work.
 
 ## Years on the Gratuity form
 

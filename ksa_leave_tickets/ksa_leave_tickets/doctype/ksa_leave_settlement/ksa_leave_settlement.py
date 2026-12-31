@@ -197,13 +197,13 @@ def balance_on(employee, leave_type, on):
 
 	base = {"employee": employee, "leave_type": leave_type, "docstatus": 1}
 	if frappe.db.exists("Leave Allocation", {**base, "from_date": ("<=", on), "to_date": (">=", on)}):
-		return flt(get_leave_balance_on(employee, leave_type, on), 3), on, None
+		return flt(get_leave_balance_on(employee, leave_type, on, to_date=on), 3), on, None
 	last = frappe.get_all(
 		"Leave Allocation", filters={**base, "to_date": ("<", on)}, pluck="to_date", order_by="to_date desc", limit=1
 	)
 	if not last:
 		return 0.0, on, _("No submitted Leave Allocation for {0} before {1}.").format(leave_type, frappe.format(on, "Date"))
-	balance = flt(get_leave_balance_on(employee, leave_type, last[0]), 3)
+	balance = flt(get_leave_balance_on(employee, leave_type, last[0], to_date=last[0]), 3)
 	return balance, getdate(last[0]), _("No allocation covers the relieving date, so the balance on {0} (end of the last allocation) is used.").format(
 		frappe.format(last[0], "Date")
 	)

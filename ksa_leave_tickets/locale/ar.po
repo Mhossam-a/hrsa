@@ -10565,9 +10565,6 @@ msgstr "لغير السعوديين: من يدفعها يتوقف على سبب 
 msgid "Final Pay"
 msgstr "المستحقات النهائية"
 
-msgid "The last salary, the award and the unused leave."
-msgstr "آخر راتب، والمكافأة، ورصيد الإجازة المتبقي."
-
 msgid "Every Night"
 msgstr "كل ليلة"
 
@@ -10720,3 +10717,186 @@ msgstr "مخطط سير العمل"
 
 msgid "Nothing missing"
 msgstr "مكتمل"
+
+msgid "The Employee's Balances"
+msgstr "أرصدة الموظف"
+
+msgid "The gratuity shows the advances, the custody and the rest of the account, and settles them with the award."
+msgstr "شاشة المكافأة تعرض السلف والعهد وباقي حساب الموظف، وتسويها مع المكافأة."
+
+msgid "The last salary, the award and the unused leave, less what the employee owes. By a Payment Entry, or with the salary slip."
+msgstr "آخر راتب، والمكافأة، ورصيد الإجازة، بعد خصم ما على الموظف. بدفعة مستقلة، أو مع قسيمة الراتب."
+
+msgid "It is in another currency. Settle it with its own payment."
+msgstr "الرصيد بعملة أخرى. يُسوّى بدفعة خاصة به."
+
+msgid "The employee's balances are not what they were when this was saved. Save it, look at them, and submit again."
+msgstr "تغيرت أرصدة الموظف منذ آخر حفظ. احفظ المستند، وراجع الأرصدة، ثم اعتمده."
+
+msgid "The Relieving Date is not on the employee yet, so the award can't be calculated."
+msgstr "تاريخ آخر يوم عمل غير مسجل في ملف الموظف، لذلك لا يمكن حساب المكافأة."
+
+msgid "There is no submitted salary slip. The wage of the award is read from the last one."
+msgstr "لا توجد قسيمة راتب معتمدة للموظف. أجر المكافأة يؤخذ من آخر قسيمة."
+
+msgid "The unused leave is settled: {0}"
+msgstr "تمت تسوية رصيد الإجازة: {0}"
+
+msgid "The unused annual leave is not settled yet."
+msgstr "لم تتم تسوية رصيد الإجازة السنوية بعد."
+
+msgid "A loan is paid back on the loan itself."
+msgstr "القرض يُسدد من مستند القرض نفسه."
+
+msgid "More Than the Award"
+msgstr "أكثر من المكافأة"
+
+msgid "The Balances Have Changed"
+msgstr "تغيرت الأرصدة"
+
+msgid "Account of the Salary Component"
+msgstr "حساب مكون الراتب"
+
+msgid "The return ticket is decided: {0}"
+msgstr "تم إصدار قرار تذكرة العودة: {0}"
+
+msgid "The return ticket is not decided yet."
+msgstr "لم يصدر قرار تذكرة العودة بعد."
+
+msgid "Pay it from its own document, so that it isn't paid twice."
+msgstr "اصرفه من المستند الخاص به، حتى لا يُصرف مرتين."
+
+msgid "More Than the Balance"
+msgstr "أكثر من الرصيد"
+
+msgid "{0} is deducted, and there is only {1} to pay. Lower the amounts in Settle Now, or choose the Salary Slip to take the rest from the last salary."
+msgstr "المبلغ المخصوم {0}، والمستحق للصرف {1} فقط. قلل المبالغ في «يُسوّى الآن»، أو اختر «قسيمة الراتب» ليُخصم الباقي من آخر راتب."
+
+msgid "The employee's balance, settled with the end-of-service award {0}"
+msgstr "رصيد الموظف، تمت تسويته مع مكافأة نهاية الخدمة {0}"
+
+msgid "Choose {0} in KSA HR Settings, End of Service tab."
+msgstr "اختر {0} في إعدادات الموارد البشرية السعودية، تاب نهاية الخدمة."
+
+msgid "Payroll books the salaries employee by employee here, and then it can't use the {0} account {1}. Open {2} and give it an account without a type, such as a clearing account."
+msgstr "الرواتب هنا تُقيد لكل موظف على حدة، وفي هذه الحالة لا يمكن استخدام الحساب {1} من نوع {0}. افتح {2} واختر له حساباً بدون نوع، مثل حساب وسيط."
+
+msgid "Last day of work: {0}"
+msgstr "آخر يوم عمل: {0}"
+
+msgid "The wage is read from the last salary slip: {0}"
+msgstr "الأجر من آخر قسيمة راتب: {0}"
+
+msgid "{0}: the balance is {1}, so {2} can't be settled."
+msgstr "{0}: الرصيد {1}، فلا يمكن تسوية {2}."
+
+msgid "Assets still with the employee: {0}"
+msgstr "أصول ما زالت في عهدة الموظف: {0}"
+
+msgid "The balance is {0}"
+msgstr "الرصيد {0}"
+
+msgid "More is deducted than there is to pay. Choose Salary Slip in How It Is Paid to take the rest from the last salary."
+msgstr "المخصوم أكبر من المستحق للصرف. اختر «قسيمة الراتب» في «طريقة الصرف» ليُخصم الباقي من آخر راتب."
+
+msgid "KSA Account Balance"
+msgstr "رصيد في حساب الموظف"
+
+msgid "Owed"
+msgstr "الحالة"
+
+msgid "By the Employee"
+msgstr "على الموظف"
+
+msgid "To the Employee"
+msgstr "للموظف"
+
+msgid "Current Balance"
+msgstr "الرصيد الحالي"
+
+msgid "Settle Now"
+msgstr "يُسوّى الآن"
+
+msgid "Why It Can't Be Settled Here"
+msgstr "سبب عدم التسوية هنا"
+
+msgid "Amount Written by HR"
+msgstr "المبلغ كتبته الموارد البشرية"
+
+msgid "The Employee's Balances on the Salary Slip"
+msgstr "أرصدة الموظف في قسيمة الراتب"
+
+msgid "Owed by the Employee (Deduction)"
+msgstr "ما على الموظف (استقطاع)"
+
+msgid "Created for you. When the award is paid with the salary slip, the advances and custody the employee owes are deducted by this component. Its account is filled in on the first use."
+msgstr "مُنشأ مسبقاً. عند صرف المكافأة مع قسيمة الراتب، تُخصم السلف والعهد بهذا المكون. حسابه يُسجل تلقائياً عند أول استخدام."
+
+msgid "Owed to the Employee (Earning)"
+msgstr "ما للموظف (استحقاق)"
+
+msgid "Created for you. A balance the company owes the employee is paid by this component."
+msgstr "مُنشأ مسبقاً. الرصيد المستحق للموظف على الشركة يُصرف بهذا المكون."
+
+msgid "The Employee's Account with the Company"
+msgstr "حساب الموظف مع الشركة"
+
+msgid "Advances, Custody and Other Balances"
+msgstr "السلف والعهد والأرصدة الأخرى"
+
+msgid "Read from the accounts: every entry on the employee's name. Settle Now is how much of it is settled with the award, and you can change it."
+msgstr "من الحسابات: كل القيود المسجلة باسم الموظف. «يُسوّى الآن» هو المبلغ الذي يُسوّى مع المكافأة، ويمكنك تعديله."
+
+msgid "What Is Paid"
+msgstr "المبلغ المستحق للصرف"
+
+msgid "The Award"
+msgstr "المكافأة"
+
+msgid "Added: Owed to the Employee"
+msgstr "يُضاف: مستحق للموظف"
+
+msgid "Deducted: Owed by the Employee"
+msgstr "يُخصم: مستحق على الموظف"
+
+msgid "Net to Pay"
+msgstr "الصافي للصرف"
+
+msgid "How It Is Paid"
+msgstr "طريقة الصرف"
+
+msgid "Payment Entry: a payment of its own. Salary Slip: with the last salary. The accounts and the payroll date are in the Payment and Accounting tab."
+msgstr "تدوينات المدفوعات (Payment Entry): صرف مستقل. قسيمة الراتب: مع آخر راتب. الحسابات وتاريخ الراتب في تاب «الدفع والمحاسبة»."
+
+msgid "Taken from the Last Salary"
+msgstr "يُخصم من آخر راتب"
+
+msgid "More is deducted than the award, so the rest comes off the last salary."
+msgstr "المخصوم أكبر من المكافأة، فالباقي يُخصم من آخر راتب."
+
+msgid "Still Owed by the Employee"
+msgstr "المتبقي على الموظف"
+
+msgid "After this settlement. To take it from the last salary, choose Salary Slip and raise Settle Now."
+msgstr "بعد هذه التسوية. ليُخصم من آخر راتب، اختر «قسيمة الراتب» وارفع المبلغ في «يُسوّى الآن»."
+
+msgid "Before the Employee Leaves"
+msgstr "قبل مغادرة الموظف"
+
+msgid "Balance Owed by the Employee"
+msgstr "رصيد مستحق على الموظف"
+
+msgid "Balance Owed to the Employee"
+msgstr "رصيد مستحق للموظف"
+
+msgid "No role may submit the gratuity yet: HRMS leaves it closed. Press here to open it for the HR Manager."
+msgstr "لا يوجد دور له صلاحية اعتماد المكافأة: HRMS يتركها مغلقة. اضغط هنا لفتحها لدور HR Manager."
+
+msgid "Ask a System Manager to open this screen and press it."
+msgstr "اطلب من مدير النظام (System Manager) فتح هذه الشاشة والضغط عليها."
+
+msgid "Let the HR Manager role submit and cancel the gratuity?"
+msgstr "هل تسمح لدور HR Manager باعتماد المكافأة وإلغائها؟"
+
+msgid "Done. The page loads again."
+msgstr "تم. سيُعاد تحميل الصفحة."

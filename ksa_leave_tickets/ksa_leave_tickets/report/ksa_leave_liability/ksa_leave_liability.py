@@ -54,7 +54,7 @@ def get_data(filters, leave_type):
 	for emp in employees:
 		if emp.name in settled:
 			continue
-		bal = flt(get_leave_balance_on(emp.name, leave_type, on), 3)
+		bal = flt(get_leave_balance_on(emp.name, leave_type, on, to_date=on), 3)
 		if not bal and not filters.include_zero:
 			continue
 		monthly, currency, source = wage(emp.name, on, basis)

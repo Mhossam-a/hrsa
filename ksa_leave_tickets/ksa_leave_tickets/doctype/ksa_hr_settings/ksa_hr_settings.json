@@ -135,6 +135,10 @@
   "opening_mode",
   "settlement_section",
   "leave_payout_component",
+  "balances_section",
+  "debts_component",
+  "column_break_balances",
+  "credits_component",
   "my_page_tab",
   "my_page_html",
   "my_page_after_login",
@@ -1012,6 +1016,32 @@
    "permlevel": 1
   },
   {
+   "fieldname": "balances_section",
+   "fieldtype": "Section Break",
+   "label": "The Employee's Balances on the Salary Slip",
+   "collapsible": 1
+  },
+  {
+   "description": "Created for you. When the award is paid with the salary slip, the advances and custody the employee owes are deducted by this component. Its account is filled in on the first use.",
+   "fieldname": "debts_component",
+   "fieldtype": "Link",
+   "label": "Owed by the Employee (Deduction)",
+   "options": "Salary Component",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_balances",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Created for you. A balance the company owes the employee is paid by this component.",
+   "fieldname": "credits_component",
+   "fieldtype": "Link",
+   "label": "Owed to the Employee (Earning)",
+   "options": "Salary Component",
+   "permlevel": 1
+  },
+  {
    "fieldname": "my_page_tab",
    "fieldtype": "Tab Break",
    "label": "My Page"
@@ -1359,7 +1389,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-30 08:00:00.000000",
+ "modified": "2026-12-31 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "KSA Leave Tickets",
  "name": "KSA HR Settings",

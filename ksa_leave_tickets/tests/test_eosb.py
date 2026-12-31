@@ -127,6 +127,36 @@ class EOSBCase(BaseTestCase):
 		self.assertEqual(len(rows), 1, frappe.flags.get("eosb_skipped_reasons"))
 		return rows[0]
 
+	def leaver(self, joining, left):
+		"""A wage of 10,000 (basic 8,000 and housing 2,000) on a submitted salary slip."""
+		from hrms.payroll.doctype.salary_structure.salary_structure import make_salary_slip
+
+		emp = self.employee(joining, base=8000)
+		slip = make_salary_slip(STRUCTURE, employee=emp.name, posting_date="2026-01-31")
+		slip.update({"start_date": "2026-01-01", "end_date": "2026-01-31", "posting_date": "2026-01-31"})
+		slip.insert()
+		slip.submit()
+		frappe.db.set_value("Employee", emp.name, "relieving_date", left)
+		return emp
+
+	def gratuity(self, emp, reason=None, **values):
+		doc = frappe.get_doc(
+			{
+				"doctype": "Gratuity",
+				"employee": emp.name,
+				"company": COMPANY,
+				"posting_date": "2026-12-31",
+				"gratuity_rule": RULE,
+				"pay_via_salary_slip": 0,
+				"expense_account": self.accounts["default_expense_account"],
+				"payable_account": account("_KSA Gratuity Payable", "Liability", "Payable"),
+				"cost_center": frappe.db.get_value("Company", COMPANY, "cost_center"),
+				"ksa_leaving_reason": reason,
+				**values,
+			}
+		)
+		return doc.insert()
+
 
 class TestSaudiRule(EOSBCase):
 	def test_half_a_month_for_five_years_then_a_month(self):
@@ -217,36 +247,6 @@ class TestLeavingReason(EOSBCase):
 		settings = frappe.get_doc(SETTINGS)
 		settings.update({"award_when_leaving": award.BY_REASON, **award.law_rules(), **values})
 		settings.save()
-
-	def leaver(self, joining, left):
-		"""A wage of 10,000 (basic 8,000 and housing 2,000) on a submitted salary slip."""
-		from hrms.payroll.doctype.salary_structure.salary_structure import make_salary_slip
-
-		emp = self.employee(joining, base=8000)
-		slip = make_salary_slip(STRUCTURE, employee=emp.name, posting_date="2026-01-31")
-		slip.update({"start_date": "2026-01-01", "end_date": "2026-01-31", "posting_date": "2026-01-31"})
-		slip.insert()
-		slip.submit()
-		frappe.db.set_value("Employee", emp.name, "relieving_date", left)
-		return emp
-
-	def gratuity(self, emp, reason=None, **values):
-		doc = frappe.get_doc(
-			{
-				"doctype": "Gratuity",
-				"employee": emp.name,
-				"company": COMPANY,
-				"posting_date": "2026-12-31",
-				"gratuity_rule": RULE,
-				"pay_via_salary_slip": 0,
-				"expense_account": self.accounts["default_expense_account"],
-				"payable_account": account("_KSA Gratuity Payable", "Liability", "Payable"),
-				"cost_center": frappe.db.get_value("Company", COMPANY, "cost_center"),
-				"ksa_leaving_reason": reason,
-				**values,
-			}
-		)
-		return doc.insert()
 
 	def test_nothing_is_taken_off_until_the_setting_is_chosen(self):
 		doc = self.gratuity(self.leaver("2024-01-01", "2026-12-31"))
