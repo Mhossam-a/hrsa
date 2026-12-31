@@ -116,6 +116,7 @@ As soon as you choose the employee on the Gratuity, **The Employee's Account wit
 | **Salary Slip** | The award comes as an earning on the last salary slip, and the debts as a deduction, so it is all paid with the salary | **Payroll Date** (the last day of work is filled in) and **Salary Component** |
 
 - **The employee owes more than the award?** With a Payment Entry the rest stays in **Still Owed by the Employee**. To take it from the last salary, choose **Salary Slip** and raise **Settle Now**. Check that the salary covers it.
+- **The Create Payment Entry button** is for whoever has the accounts permissions, such as Accounts User. HR submits the Gratuity, and the accountant pays it.
 - **Cancelling the Gratuity** puts every balance back as it was.
 - **The balance changed after you saved?** Submit stops and asks you to look at the new figures and save again.
 - **The two components of the salary slip** are made for you: Balance Owed by the Employee, and Balance Owed to the Employee. You find them in the settings, **End of Service** tab, **The Employee's Balances on the Salary Slip**.

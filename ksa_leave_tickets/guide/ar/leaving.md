@@ -116,6 +116,7 @@
 | **Salary Slip** | المكافأة بتنزل استحقاق في آخر قسيمة راتب، واللي عليه بينزل خصم، وكله بيتصرف مع الراتب | **Payroll Date** (بيتملي بآخر يوم عمل) و **Salary Component** |
 
 - **عليه أكتر من المكافأة؟** مع Payment Entry الباقي بيفضل في **Still Owed by the Employee**. لو عايز تاخده من آخر راتب، اختار **Salary Slip** وزوّد **Settle Now**. واتأكد إن الراتب يكفي.
+- **زرار Create Payment Entry** للي معاه صلاحيات الحسابات، زي Accounts User. الـ HR بيعمل Submit للـ Gratuity، والمحاسب بيصرفها.
 - **إلغاء الـ Gratuity** بيرجّع كل رصيد زي ما كان.
 - **الرصيد اتغير بعد ما حفظت؟** الـ Submit بيقف ويطلب منك تبص على الأرقام الجديدة وتحفظ تاني.
 - **بندين قسيمة الراتب** النظام عاملهم لوحده: Balance Owed by the Employee و Balance Owed to the Employee. مكانهم في الإعدادات، تاب **End of Service**، قسم **The Employee's Balances on the Salary Slip**.
