@@ -282,7 +282,8 @@ def end_of_service(settings) -> list:
 			missing=[lacks(not settings.leave_payout_component, _("Choose the salary component of the leave payout."), "leave_payout_component")],
 		),
 		box("step", _("Return Ticket"), _("For non-Saudis: who pays it follows the reason for leaving (Article 40)."), route=["List", "KSA Return Ticket Decision"]),
-		box("end", _("Final Pay"), _("The last salary, the award and the unused leave.")),
+		box("step", _("The Employee's Balances"), _("The gratuity shows the advances, the custody and the rest of the account, and settles them with the award."), route=["List", "Gratuity"]),
+		box("end", _("Final Pay"), _("The last salary, the award and the unused leave, less what the employee owes. By a Payment Entry, or with the salary slip.")),
 	]  # fmt: skip
 
 

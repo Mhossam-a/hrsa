@@ -397,6 +397,108 @@ def get_custom_fields():
 				"depends_on": "ksa_share_by_hand",
 				"mandatory_depends_on": "ksa_share_by_hand",
 			},
+			# the employee's account with the company (ksa_end_of_service/final_account.py)
+			{
+				"fieldname": "ksa_account_section",
+				"fieldtype": "Section Break",
+				"label": "The Employee's Account with the Company",
+				"insert_after": "ksa_exception_reason",
+				"depends_on": "eval:doc.employee && (!doc.docstatus || (doc.ksa_account_rows || []).length)",
+			},
+			{
+				"fieldname": "ksa_account_rows",
+				"fieldtype": "Table",
+				"label": "Advances, Custody and Other Balances",
+				"options": "KSA Account Balance",
+				"insert_after": "ksa_account_section",
+				"no_copy": 1,
+				"description": "Read from the accounts: every entry on the employee's name. Settle Now is how much of it is settled with the award, and you can change it.",
+			},
+			{
+				"fieldname": "ksa_net_section",
+				"fieldtype": "Section Break",
+				"label": "What Is Paid",
+				"insert_after": "ksa_account_rows",
+				"depends_on": "eval:doc.employee && (!doc.docstatus || doc.ksa_award_total || doc.ksa_deducted || doc.ksa_added)",
+			},
+			{
+				"fieldname": "ksa_award_total",
+				"fieldtype": "Currency",
+				"label": "The Award",
+				"insert_after": "ksa_net_section",
+				"read_only": 1,
+				"no_copy": 1,
+			},
+			{
+				"fieldname": "ksa_added",
+				"fieldtype": "Currency",
+				"label": "Added: Owed to the Employee",
+				"insert_after": "ksa_award_total",
+				"read_only": 1,
+				"no_copy": 1,
+			},
+			{
+				"fieldname": "ksa_deducted",
+				"fieldtype": "Currency",
+				"label": "Deducted: Owed by the Employee",
+				"insert_after": "ksa_added",
+				"read_only": 1,
+				"no_copy": 1,
+			},
+			{
+				"fieldname": "ksa_net_pay",
+				"fieldtype": "Currency",
+				"label": "Net to Pay",
+				"insert_after": "ksa_deducted",
+				"read_only": 1,
+				"no_copy": 1,
+				"bold": 1,
+			},
+			{
+				"fieldname": "ksa_net_column",
+				"fieldtype": "Column Break",
+				"insert_after": "ksa_net_pay",
+			},
+			{
+				"fieldname": "ksa_pay_by",
+				"fieldtype": "Select",
+				"label": "How It Is Paid",
+				"options": "Payment Entry\nSalary Slip",
+				"insert_after": "ksa_net_column",
+				"no_copy": 1,
+				"description": "Payment Entry: a payment of its own. Salary Slip: with the last salary. The accounts and the payroll date are in the Payment and Accounting tab.",
+			},
+			{
+				"fieldname": "ksa_from_salary",
+				"fieldtype": "Currency",
+				"label": "Taken from the Last Salary",
+				"insert_after": "ksa_pay_by",
+				"depends_on": "ksa_from_salary",
+				"read_only": 1,
+				"no_copy": 1,
+				"description": "More is deducted than the award, so the rest comes off the last salary.",
+			},
+			{
+				"fieldname": "ksa_still_owed",
+				"fieldtype": "Currency",
+				"label": "Still Owed by the Employee",
+				"insert_after": "ksa_from_salary",
+				"read_only": 1,
+				"no_copy": 1,
+				"description": "After this settlement. To take it from the last salary, choose Salary Slip and raise Settle Now.",
+			},
+			{
+				"fieldname": "ksa_checks_section",
+				"fieldtype": "Section Break",
+				"label": "Before the Employee Leaves",
+				"insert_after": "ksa_still_owed",
+				"depends_on": "eval:doc.employee && !doc.docstatus",
+			},
+			{
+				"fieldname": "ksa_checks_html",
+				"fieldtype": "HTML",
+				"insert_after": "ksa_checks_section",
+			},
 		],
 		"Journal Entry": [
 			{
@@ -537,7 +639,7 @@ def after_migrate():
 	eosb_setup.after_migrate()
 	ensure_ticket_workflow()
 	ensure_return_ticket_reasons()
-	ensure_advance_components()
+	ensure_own_components()
 	mobile_setup.take_over()
 	fill_new_settings()
 	insurance_setup.after_migrate()
@@ -574,18 +676,23 @@ def place_workspace():
 		frappe.clear_cache()
 
 
-ADVANCE_COMPONENTS = (
-	("advance_earning_component", "Leave Days Paid Early", "LDPE", "Earning"),
-	("advance_recovery_component", "Leave Days Paid Early Recovery", "LDPR", "Deduction"),
+PAID_EARLY = "KSA Leave & Tickets: leave days of the next month paid early with the annual leave."
+BALANCES = "KSA Leave & Tickets: balances of the employee settled with the end-of-service award."
+OWN_COMPONENTS = (
+	("advance_earning_component", "Leave Days Paid Early", "LDPE", "Earning", PAID_EARLY),
+	("advance_recovery_component", "Leave Days Paid Early Recovery", "LDPR", "Deduction", PAID_EARLY),
+	("debts_component", "Balance Owed by the Employee", "BOBE", "Deduction", BALANCES),
+	("credits_component", "Balance Owed to the Employee", "BOTE", "Earning", BALANCES),
 )
 
 
-def ensure_advance_components():
-	"""Salary in advance, Leave Days Only: two plain components (not prorated, not taxed), set in
-	KSA HR Settings unless HR already chose others. HR adds the account on each."""
+def ensure_own_components():
+	"""Plain components (not prorated, not taxed) for amounts that only pass through the salary slip, set in
+	KSA HR Settings unless HR already chose others. The account: HR adds it for the leave days, and the
+	balances take the account they are on (final_account.component_account)."""
 	if not frappe.db.exists("DocType", "Salary Component"):
 		return
-	for field, name, abbr, kind in ADVANCE_COMPONENTS:
+	for field, name, abbr, kind, about in OWN_COMPONENTS:
 		if frappe.db.get_single_value(SETTINGS, field):
 			continue
 		if not frappe.db.exists("Salary Component", name):
@@ -599,7 +706,7 @@ def ensure_advance_components():
 					"type": kind,
 					"depends_on_payment_days": 0,
 					"is_tax_applicable": 0,
-					"description": "KSA Leave & Tickets: leave days of the next month paid early with the annual leave.",
+					"description": about,
 				}
 			).insert(ignore_permissions=True)
 		frappe.db.set_single_value(SETTINGS, field, name)

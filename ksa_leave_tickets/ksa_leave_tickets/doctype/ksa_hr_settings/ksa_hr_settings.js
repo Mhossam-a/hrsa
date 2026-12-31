@@ -42,7 +42,8 @@ frappe.ui.form.on("KSA HR Settings", {
 		show_my_page(frm);
 		["leave_policy_men", "leave_policy_women"].forEach((field) => frm.set_query(field, () => ({ filters: { docstatus: 1 } })));
 		frm.set_query("gosi_components", () => ({ filters: { type: "Earning", disabled: 0 } }));
-		frm.set_query("gosi_component", () => ({ filters: { type: "Deduction", disabled: 0 } }));
+		["gosi_component", "debts_component"].forEach((field) => frm.set_query(field, () => ({ filters: { type: "Deduction", disabled: 0 } })));
+		frm.set_query("credits_component", () => ({ filters: { type: "Earning", disabled: 0 } }));
 		show_insurance(frm);
 		show_terms(frm);
 		show_email(frm);
@@ -90,6 +91,7 @@ const MORE_SETTINGS = [
 	"leave_provision_mode",
 	"use_ksa_leave",
 	"posting_section",
+	"balances_section",
 	"accent_color",
 	"tile_style",
 	"default_theme",

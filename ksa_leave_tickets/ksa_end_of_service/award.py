@@ -6,6 +6,7 @@
 * Award by the reason for leaving (Labor Law Articles 80, 85 and 87): only when KSA HR Settings says so. The
   reasons and the shares are tables HR edits. HR chooses the reason on the Gratuity, and an HR Manager can
   set another share for one employee, with a reason.
+* What the employee owes the company, and what it owes them, settled with the award: see ``final_account``.
 """
 
 import frappe
@@ -17,6 +18,7 @@ from hrms.payroll.doctype.gratuity.gratuity import Gratuity
 from ksa_leave_tickets import ksa_law
 from ksa_leave_tickets.accrual.usage import can_override
 from ksa_leave_tickets.ksa_end_of_service import calculation as calc
+from ksa_leave_tickets.ksa_end_of_service import final_account
 
 BY_REASON = "By the Reason for Leaving"
 FULL, BY_YEARS, NONE = "Full Award", "By Years of Service", "No Award"
@@ -28,11 +30,13 @@ class KSAGratuity(Gratuity):
 	def validate(self):
 		super().validate()
 		self.validate_leaving_reason()
+		final_account.validate(self)
 
 	def before_submit(self):
-		if self.ksa_by_reason and flt(self.amount) <= 0:
+		final_account.before_submit(self)
+		if flt(self.ksa_award_total) + flt(self.ksa_added) + flt(self.ksa_deducted) <= 0:
 			frappe.throw(
-				_("There is no award to pay: {0}").format(self.ksa_award_note), title=_("No End of Service Award")
+				_("There is no award to pay: {0}").format(self.ksa_award_note or 0), title=_("No End of Service Award")
 			)
 
 	@frappe.whitelist()
@@ -40,8 +44,68 @@ class KSAGratuity(Gratuity):
 		data = super().calculate_work_experience_and_amount()
 		years = data["current_work_experience"]
 		data["current_work_experience"] = flt(years, self.precision("current_work_experience"))
-		data["amount"] = self.ksa_award_due = self.apply_leaving_reason(data["amount"], years)
+		self.ksa_award_due = self.apply_leaving_reason(data["amount"], years)
+		data["amount"] = final_account.settle(self, flt(self.ksa_award_due, self.precision("amount")))
 		return data
+
+	# ``amount`` is what is left to pay, so the standard Payment Entry of HRMS pays exactly that. The cost is
+	# the whole award.
+
+	def on_submit(self):
+		super().on_submit()
+		if self.pay_via_salary_slip and final_account.settled(self):
+			self.create_gl_entries()
+
+	def on_cancel(self):
+		if not self.pay_via_salary_slip:
+			return super().on_cancel()
+		final_account.cancel_additional_salaries(self)
+		self.ignore_linked_doctypes = ["GL Entry", "Payment Ledger Entry", "Advance Payment Ledger Entry"]
+		if final_account.settled(self):
+			self.create_gl_entries(cancel=True)
+		self.set_status(update=True)
+
+	def create_additional_salary(self):
+		final_account.make_additional_salaries(self)
+
+	def create_gl_entries(self, cancel=False):
+		# as payroll does: the account of a salary component has no party, whatever its type
+		frappe.flags.party_not_required = bool(self.pay_via_salary_slip)
+		try:
+			super().create_gl_entries(cancel)
+		finally:
+			frappe.flags.party_not_required = False
+
+	def get_gl_entries(self):
+		settled = final_account.gl_entries(self)
+		if self.pay_via_salary_slip:
+			return settled
+		lines = []
+		if flt(self.ksa_award_total):
+			lines.append(final_account.line(self, self.expense_account, "debit", self.ksa_award_total, self.payable_account))
+		if flt(self.amount):
+			lines.append(
+				final_account.line(
+					self,
+					self.payable_account,
+					"credit",
+					self.amount,
+					self.expense_account,
+					party_type="Employee",
+					party=self.employee,
+					against_voucher_type=self.doctype,
+					against_voucher=self.name,
+				)
+			)
+		return lines + settled
+
+	def set_status(self, update=False):
+		super().set_status(update)
+		on_the_slip = self.pay_via_salary_slip and flt(self.ksa_award_total) + flt(self.ksa_added)
+		if self.docstatus == 1 and not flt(self.amount) and not on_the_slip and self.status != "Paid":
+			self.status = "Paid"  # the balances took all of it: there is nothing left to pay
+			if update:
+				self.db_set("status", "Paid")
 
 	def get_work_experience(self) -> float:
 		if self.gratuity_settings.method != calc.KSA_METHOD:

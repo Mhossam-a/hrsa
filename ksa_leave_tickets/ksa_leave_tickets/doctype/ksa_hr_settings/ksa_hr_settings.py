@@ -58,10 +58,11 @@ class KSAHRSettings(Document):
 			frappe.throw(_("Payday must be a day of the month, or 0 for the last day"))
 		if cint(self.advance_min_leave_days) < 0:
 			frappe.throw(_("Only for Leaves of at Least (Days) can't be negative"))
-		if self.leave_payout_component and (
-			frappe.db.get_value("Salary Component", self.leave_payout_component, "type") != "Earning"
-		):
-			frappe.throw(_("{0} must be an Earning component").format(frappe.bold(self.leave_payout_component)))
+		for field in ("leave_payout_component", "credits_component"):
+			if self.get(field) and frappe.db.get_value("Salary Component", self.get(field), "type") != "Earning":
+				frappe.throw(_("{0} must be an Earning component").format(frappe.bold(self.get(field))))
+		if self.debts_component and frappe.db.get_value("Salary Component", self.debts_component, "type") != "Deduction":
+			frappe.throw(_("{0} must be a Deduction component").format(frappe.bold(self.debts_component)))
 
 		self.accrual_timing = self.accrual_timing or calc.END_OF_MONTH
 		self.validate_leave_type()
