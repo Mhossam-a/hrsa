@@ -7,12 +7,21 @@ from unittest.mock import patch
 
 import frappe
 from frappe.utils import add_days, flt, getdate
-from hrms.hr.doctype.leave_application.leave_application import InsufficientLeaveBalanceError
+from hrms.hr.doctype.leave_application import leave_application
+from hrms.hr.doctype.leave_application.leave_application import (
+	InsufficientLeaveBalanceError,
+	get_leave_balance_on,
+)
 
 from ksa_leave_tickets.accrual import balance as module
 from ksa_leave_tickets.accrual import calc, engine
 from ksa_leave_tickets.guide import demos
+from ksa_leave_tickets.ksa_end_of_service import calculation
+from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_settlement.ksa_leave_settlement import balance_on
 from ksa_leave_tickets.ksa_leave_tickets.report.ksa_leave_balances import ksa_leave_balances as report
+from ksa_leave_tickets.ksa_leave_tickets.report.ksa_leave_liability.ksa_leave_liability import (
+	get_data as liability_rows,
+)
 from ksa_leave_tickets.leaves import HAJJ, KIND, MARRIAGE
 from ksa_leave_tickets.tests.leaves import SICK_TYPE, LeavesCase, allocate
 from ksa_leave_tickets.tests.utils import (
@@ -73,6 +82,14 @@ class TestTheFigures(BalancesCase):
 		self.assertEqual(row.available, get_leave_details(emp.name, "2026-07-01")["leave_allocation"][ANNUAL]["remaining_leaves"])
 		self.assertEqual(row.carried + row.added - row.taken - row.lapsed, row.balance)
 		self.assertNotIn("expected", self.fields)
+
+		# the provision, the liability and the settlement of that date, made after the year has ended
+		with patch.object(leave_application, "nowdate", return_value="2027-01-05"):
+			self.assertEqual(get_leave_balance_on(emp.name, ANNUAL, "2026-07-01"), 3.5)  # HRMS takes the later leaves off too
+			self.assertEqual(calculation.get_leave_balances([emp.name], [ANNUAL], getdate("2026-07-01"))[emp.name][0], 14.5)
+			self.assertEqual(balance_on(emp.name, ANNUAL, getdate("2026-07-01"))[0], 14.5)
+			owed = {r["employee"]: r["balance"] for r in liability_rows(frappe._dict(company=COMPANY, as_on="2026-07-01"), ANNUAL)}
+			self.assertEqual(owed[emp.name], 14.5)
 		self.assertNotIn("lapsed", self.fields)
 		self.assertEqual(self.open("2026-02-28")[emp.name].balance, balance(emp.name, "2026-02-28"))  # a day in the past
 

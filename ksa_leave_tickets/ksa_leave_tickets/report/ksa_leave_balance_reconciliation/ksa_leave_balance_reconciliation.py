@@ -123,7 +123,7 @@ def get_data(filters, leave_type):
 			manual=flt(new - accrued, 3),
 			allocated=flt(a.total_leaves_allocated),
 			ledger=flt(new + carried, 3),
-			balance=flt(get_leave_balance_on(a.employee, leave_type, on), 3),
+			balance=flt(get_leave_balance_on(a.employee, leave_type, on, to_date=on), 3),
 			skipped=skipped[a.name],
 			status=_("Check") if issues else _("OK"),
 			issues="; ".join(issues),

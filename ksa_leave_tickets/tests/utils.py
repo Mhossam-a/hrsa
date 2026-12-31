@@ -195,7 +195,9 @@ def ledger_total(allocation):
 def balance(employee, on, leave_type=ANNUAL):
 	from hrms.hr.doctype.leave_application.leave_application import get_leave_balance_on
 
-	return get_leave_balance_on(employee, leave_type, getdate(on))
+	# as the desk shows it on that day. HRMS puts the real day of today in place of an empty to_date, and on the
+	# last day of an allocation it counts leaves after ``on`` too, when days were carried forward.
+	return get_leave_balance_on(employee, leave_type, getdate(on), to_date=getdate(on))
 
 
 def logs(employee, **filters):

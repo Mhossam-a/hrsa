@@ -142,7 +142,7 @@ def add_other_leaves(rows, on, shown):
 			continue
 		if kind_of(leave_type) == HAJJ and rules.hajj_problem(employee, on):
 			continue
-		left = get_leave_balance_on(employee, leave_type, on) if (employee, leave_type) in touched else days
+		left = get_leave_balance_on(employee, leave_type, on, to_date=on) if (employee, leave_type) in touched else days
 		about[employee][columns[leave_type]] = flt(left, 3)
 	return [(field, leave_type) for leave_type, field in columns.items()]
 

@@ -709,7 +709,8 @@ def get_leave_balances(employees, leave_types, as_of, ksa_type=None):
 		parts = []
 		for lt in leave_types:
 			date = as_of.get(emp) if isinstance(as_of, dict) else as_of
-			bal = flt(get_leave_balance_on(emp, lt, date))
+			# without a to_date HRMS puts today, and once the allocation has ended it takes off the leaves after ``date`` too
+			bal = flt(get_leave_balance_on(emp, lt, date, to_date=date))
 			if lt == ksa_type:
 				bal = flt(bal + flt(pending.get(emp)), 3)
 			if bal:
