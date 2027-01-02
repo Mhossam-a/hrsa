@@ -65,6 +65,8 @@ Number 1 is for each employee, the others once for the company. The app makes th
 
 **Choose it before you enter the salaries.** Each Salary Structure Assignment keeps the account it was made with, and the company payroll takes only the employees who have the same account as the payroll. If the salaries are already entered, change the type of that same account instead of choosing a new one.
 
+The **Flow Chart** in **KSA HR Settings** names every account of the wrong type, under **Salary and GOSI**: the company's own, and any other account on the salary an employee has today. Press the line to open the account.
+
 **What the messages mean:**
 
 | Message | Reason | What to do |

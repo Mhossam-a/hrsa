@@ -363,6 +363,19 @@ def payable_account_type() -> str:
 	return "Payable" if cint(hrms.__version__.split(".")[0]) >= 16 else ""
 
 
+def salary_accounts(employees) -> set:
+	"""The payroll payable accounts on the salaries these employees have today. Each Salary Structure Assignment
+	keeps the account it was made with, whatever the company chooses later."""
+	rows = frappe.get_all(
+		"Salary Structure Assignment",
+		filters={"docstatus": 1, "from_date": ("<=", today())},
+		fields=["employee", "payroll_payable_account"],
+		order_by="from_date asc",
+	)
+	now = {r.employee: r.payroll_payable_account for r in rows}  # the latest one stays
+	return {now[e] for e in employees if now.get(e)}
+
+
 def wrong_payable_accounts(accounts) -> list:
 	"""The ones of ``accounts`` on which HRMS refuses to submit a payroll."""
 	found = frappe.get_all("Account", filters={"name": ("in", accounts)}, fields=["name", "account_type"]) if accounts else []

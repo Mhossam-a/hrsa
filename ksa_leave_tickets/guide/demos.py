@@ -2380,7 +2380,7 @@ DEMOS = {
 			remember=[
 				("صفر معناه: الراتب مش متسجل، مش إن الحساب غلط", "Zero means that the salary isn't entered, not that the sum is wrong"),
 				("الراتب بيتسجل من العقد: Change Terms وبعدها Submit", "The salary is entered from the contract: Change Terms, then Submit"),
-				("حساب الرواتب المستحقة ونوعه مرة واحدة للشركة", "The payroll payable account and its type are set once for the company"),
+				("حساب الرواتب المستحقة ونوعه مرة واحدة للشركة، و**Flow Chart** بيقولك لو نوعه غلط", "The payroll payable account and its type are set once for the company, and the **Flow Chart** says if the type is wrong"),
 			],
 		),
 	],

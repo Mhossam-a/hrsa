@@ -198,12 +198,14 @@ def gosi_missing(settings) -> list:
 
 
 def advance_missing(settings, staff) -> list:
-	"""What Pay Salary in Advance refuses to work without. Only the companies that have employees count."""
+	"""What Pay Salary in Advance refuses to work without. Only the companies that have employees count, and the
+	accounts of the salaries besides the ones of the companies."""
 	companies = {e.company for e in staff if e.company}
 	payable = "default_payroll_payable_account"
 	accounts = {c.name: c[payable] for c in frappe.get_all("Company", filters={payable: ("is", "set")}, fields=["name", payable])}
 	without = companies - set(accounts)
-	wrong = advance.wrong_payable_accounts([accounts[c] for c in companies - without])
+	used = {accounts[c] for c in companies - without} | advance.salary_accounts([e.name for e in staff])
+	wrong = advance.wrong_payable_accounts(list(used))
 	if wanted := advance.payable_account_type():
 		wrong_type = _("Whole month: the {0} of {1} must be {2}.").format(_("Account Type"), some(wrong), _(wanted))
 	else:
