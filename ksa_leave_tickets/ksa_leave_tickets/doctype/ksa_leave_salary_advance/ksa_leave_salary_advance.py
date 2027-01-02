@@ -16,6 +16,7 @@ or calculate wrong."""
 from urllib.parse import urlencode
 
 import frappe
+import hrms
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, get_link_to_form, getdate, today
@@ -248,15 +249,27 @@ class KSALeaveSalaryAdvance(Document):
 					ssa.salary_structure, frequency or "-"
 				)
 			)
-		if not (ssa.payroll_payable_account or frappe.get_cached_value("Company", self.company, "default_payroll_payable_account")):
+		account = ssa.payroll_payable_account or frappe.get_cached_value("Company", self.company, "default_payroll_payable_account")
+		if not account:
 			frappe.throw(
 				_("Choose the {0} in {1}: the salaries of the month are booked there until they are paid.").format(
 					_("Default Payroll Payable Account"), frappe.get_desk_link("Company", self.company)
 				),
 				title=_("An Account Is Missing"),
 			)
-		self._ssa = ssa
+		if wrong_payable_accounts([account]):
+			self.wrong_account_type(account)
+		self._payable_account = account
 		self.currency = ssa.currency or self.currency
+
+	def wrong_account_type(self, account):
+		"""HRMS would say it only when the Payroll Entry is submitted, long after the advance was made."""
+		field, link = _("Account Type"), get_link_to_form("Account", account)
+		if wanted := payable_account_type():
+			text = _("The {0} of {1} must be {2}, or the payroll can't be submitted. Open the account and change it.").format(field, link, _(wanted))
+		else:
+			text = _("The {0} of {1} must be empty, or the payroll can't be submitted. Open the account and clear this field.").format(field, link)
+		frappe.throw(text, title=_("The Account Has the Wrong Type"))
 
 	def validate_payroll_settings(self):
 		based_on, unmarked = (
@@ -293,7 +306,7 @@ class KSALeaveSalaryAdvance(Document):
 				"end_date": self.end_date,
 				"currency": self.currency,
 				"exchange_rate": 1,
-				"payroll_payable_account": self._ssa.payroll_payable_account or company.default_payroll_payable_account,
+				"payroll_payable_account": self._payable_account,
 				"cost_center": company.cost_center,
 				"payment_account": self.payment_account,
 				"validate_attendance": 0,
@@ -342,6 +355,31 @@ class KSALeaveSalaryAdvance(Document):
 		if self.advance_type == LEAVE_DAYS:
 			refresh_draft_slips(self.employee, self.paid_with_month, self.end_date, drop=ours)
 		self.db_set("status", "Cancelled")
+
+
+def payable_account_type() -> str:
+	"""The Account Type HRMS asks of the payroll payable account when a Payroll Entry is submitted: Payable
+	from 16 on, and none at all on 15 (``validate_payroll_payable_account`` of its Payroll Entry)."""
+	return "Payable" if cint(hrms.__version__.split(".")[0]) >= 16 else ""
+
+
+def salary_accounts(employees) -> set:
+	"""The payroll payable accounts on the salaries these employees have today. Each Salary Structure Assignment
+	keeps the account it was made with, whatever the company chooses later."""
+	rows = frappe.get_all(
+		"Salary Structure Assignment",
+		filters={"docstatus": 1, "from_date": ("<=", today())},
+		fields=["employee", "payroll_payable_account"],
+		order_by="from_date asc",
+	)
+	now = {r.employee: r.payroll_payable_account for r in rows}  # the latest one stays
+	return {now[e] for e in employees if now.get(e)}
+
+
+def wrong_payable_accounts(accounts) -> list:
+	"""The ones of ``accounts`` on which HRMS refuses to submit a payroll."""
+	found = frappe.get_all("Account", filters={"name": ("in", accounts)}, fields=["name", "account_type"]) if accounts else []
+	return sorted(a.name for a in found if (a.account_type or "") != payable_account_type())
 
 
 def refresh_draft_slips(employee, from_date, to_date, drop=()):

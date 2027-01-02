@@ -10439,6 +10439,15 @@ msgstr "حساب ناقص"
 msgid "Choose the {0} in {1}: the salaries of the month are booked there until they are paid."
 msgstr "اختر «{0}» في {1}: رواتب الشهر تُسجل فيه حتى تُصرف."
 
+msgid "The {0} of {1} must be {2}, or the payroll can't be submitted. Open the account and change it."
+msgstr "يجب أن يكون «{0}» في الحساب {1} هو «{2}»، وإلا رُفض اعتماد مسير الرواتب. افتح الحساب وغيّره."
+
+msgid "The {0} of {1} must be empty, or the payroll can't be submitted. Open the account and clear this field."
+msgstr "يجب أن يكون «{0}» في الحساب {1} فارغاً، وإلا رُفض اعتماد مسير الرواتب. افتح الحساب وأفرغ هذا الحقل."
+
+msgid "The Account Has the Wrong Type"
+msgstr "نوع الحساب غير صحيح"
+
 msgid "Not possible now"
 msgstr "غير متاح الآن"
 
@@ -10645,6 +10654,12 @@ msgstr "موظفون بدون جنسية: {0}"
 
 msgid "Whole month: choose the Default Payroll Payable Account of {0}."
 msgstr "صرف الشهر كاملاً: اختر الحساب الافتراضي للرواتب المستحقة في {0}."
+
+msgid "Whole month: the {0} of {1} must be {2}."
+msgstr "صرف الشهر كاملاً: يجب أن يكون «{0}» في {1} هو «{2}»."
+
+msgid "Whole month: the {0} of {1} must be empty."
+msgstr "صرف الشهر كاملاً: يجب أن يكون «{0}» في {1} فارغاً."
 
 msgid "Leave days only: choose the two salary components."
 msgstr "صرف أيام الإجازة فقط: اختر مكوّني الراتب."

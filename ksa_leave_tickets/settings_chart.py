@@ -16,6 +16,9 @@ from ksa_leave_tickets.accrual import calc
 from ksa_leave_tickets.insurance import NON_SAUDI, SAUDI, SAUDI_NEW, monthly
 from ksa_leave_tickets.insurance.calc import rate_on
 from ksa_leave_tickets.ksa_end_of_service import award
+from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance import (
+	ksa_leave_salary_advance as advance,
+)
 from ksa_leave_tickets.leaves import setup as leaves
 from ksa_leave_tickets.leaves import sick
 
@@ -195,16 +198,25 @@ def gosi_missing(settings) -> list:
 
 
 def advance_missing(settings, staff) -> list:
-	"""What Pay Salary in Advance refuses to work without. Only the companies that have employees count."""
+	"""What Pay Salary in Advance refuses to work without. Only the companies that have employees count, and the
+	accounts of the salaries besides the ones of the companies."""
 	companies = {e.company for e in staff if e.company}
-	have = set(frappe.get_all("Company", filters={"default_payroll_payable_account": ("is", "set")}, pluck="name"))
-	without = companies - have
+	payable = "default_payroll_payable_account"
+	accounts = {c.name: c[payable] for c in frappe.get_all("Company", filters={payable: ("is", "set")}, fields=["name", payable])}
+	without = companies - set(accounts)
+	used = {accounts[c] for c in companies - without} | advance.salary_accounts([e.name for e in staff])
+	wrong = advance.wrong_payable_accounts(list(used))
+	if wanted := advance.payable_account_type():
+		wrong_type = _("Whole month: the {0} of {1} must be {2}.").format(_("Account Type"), some(wrong), _(wanted))
+	else:
+		wrong_type = _("Whole month: the {0} of {1} must be empty.").format(_("Account Type"), some(wrong))
 	out = [
 		lacks(
 			without, _("Whole month: choose the Default Payroll Payable Account of {0}.").format(some(without)),
 			route=["Form", "Company", min(without)] if without else None,
-		)
-	]
+		),
+		lacks(wrong, wrong_type, route=["Form", "Account", wrong[0]] if wrong else None),
+	]  # fmt: skip
 	for field in ("advance_earning_component", "advance_recovery_component"):
 		component = settings.get(field)
 		if not component:

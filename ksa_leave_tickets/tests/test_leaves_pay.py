@@ -100,7 +100,7 @@ class TestSalarySlip(LeavesCase):
 			if month == 6:
 				self.assertEqual(slip.net_pay, pay)
 				self.assertIn("30 at 75%", slip.ksa_sick_note)
-				self.assertIn("02-05-2026: 60", slip.ksa_sick_note.replace("2026-05-02", "02-05-2026"))
+				self.assertIn(f"{frappe.utils.formatdate('2026-05-02')}: 60", slip.ksa_sick_note)  # as this site writes dates
 		september = self.slip("2026-09-01", "2026-09-30")
 		self.assertEqual((self.figures(september), september.ksa_sick_note), ((0, 30, 0, 9000), None))
 

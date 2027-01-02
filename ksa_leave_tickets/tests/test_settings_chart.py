@@ -5,7 +5,7 @@ import re
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import today
+from frappe.utils import add_days, today
 
 from ksa_leave_tickets import ksa_law, settings_chart
 from ksa_leave_tickets.accrual import calc
@@ -13,8 +13,12 @@ from ksa_leave_tickets.guide import TOPICS
 from ksa_leave_tickets.insurance import NON_SAUDI, SAUDI, SAUDI_NEW
 from ksa_leave_tickets.insurance.calc import get_settings, rate_on
 from ksa_leave_tickets.ksa_end_of_service.award import BY_REASON
+from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance import (
+	ksa_leave_salary_advance as advance,
+)
 from ksa_leave_tickets.tests.utils import (
 	ANNUAL,
+	COMPANY,
 	BaseTestCase,
 	assign_salary,
 	ensure_basics,
@@ -141,6 +145,62 @@ class TestSettingsChart(BaseTestCase):
 		missing = self.missing("salary")
 		self.assertNotIn("gosi_deduct", missing.values())
 		self.assertIn(["Form", "Salary Component", component], missing.values())  # it has no account
+
+	def test_the_payroll_payable_account_and_its_type(self):
+		def said(*companies):
+			staff = [frappe._dict(company=c) for c in companies]
+			found = settings_chart.advance_missing(frappe.get_cached_doc(SETTINGS), staff)
+			return {m["text"]: m["route"] for m in found if m and m["text"].startswith("Whole month")}
+
+		account = frappe.db.get_value("Company", COMPANY, "default_payroll_payable_account")
+		wanted = advance.payable_account_type()
+		for kind, text in (("Payable", "must be Payable."), ("", "must be empty.")):  # HRMS 16, HRMS 15
+			with patch.object(advance, "payable_account_type", lambda kind=kind: kind):
+				frappe.db.set_value("Account", account, "account_type", kind)
+				self.assertEqual(said(COMPANY), {})  # right type
+				frappe.db.set_value("Account", account, "account_type", "" if kind else "Payable")
+				self.assertEqual(said(COMPANY), {f"Whole month: the Account Type of {account} {text}": ["Form", "Account", account]})
+				self.assertEqual(said(), {})  # a company without employees doesn't count
+
+		make_employee()  # and on the chart itself, with the rule of the HRMS that is installed
+		frappe.db.set_value("Account", account, "account_type", "" if wanted else "Payable")
+		self.assertTrue([route for route in self.missing("salary").values() if route[:2] == ["Form", "Account"]])
+
+		frappe.db.set_value("Company", COMPANY, "default_payroll_payable_account", None)  # no account: the company is opened
+		self.assertEqual(list(said(COMPANY).values()), [["Form", "Company", COMPANY]])
+
+	def test_the_account_on_the_salary_of_an_employee(self):
+		"""A salary keeps the account it was made with, so the one of the company can be right and the payroll refused."""
+		right = advance.payable_account_type()
+		wrong = "" if right else "Payable"
+		company = frappe.db.get_value("Company", COMPANY, "default_payroll_payable_account")
+		frappe.db.set_value("Account", company, "account_type", right)
+		own = frappe.copy_doc(frappe.get_doc("Account", company))
+		own.update({"account_name": "_KSA Chart Payable", "account_type": wrong})
+		own.insert()
+		employee = make_employee()
+
+		def salary(from_date, account):
+			name = assign_salary(employee.name, from_date=from_date).name
+			frappe.db.set_value("Salary Structure Assignment", name, "payroll_payable_account", account)
+
+		def opened():
+			staff = frappe.get_all("Employee", filters={"name": employee.name, "status": "Active"}, fields=["name", "company"])
+			found = settings_chart.advance_missing(frappe.get_cached_doc(SETTINGS), staff)
+			return [m["route"] for m in found if m and m["text"].startswith("Whole month")]
+
+		self.assertEqual(opened(), [])  # no salary yet
+		salary("2025-01-01", own.name)
+		self.assertEqual(opened(), [["Form", "Account", own.name]])
+		frappe.db.set_value("Employee", employee.name, "status", "Left")
+		self.assertEqual(opened(), [])
+		frappe.db.set_value("Employee", employee.name, "status", "Active")
+		salary("2025-06-01", company)  # only the salary of today counts, not an older one
+		self.assertEqual(opened(), [])
+		salary(add_days(today(), 30), own.name)  # nor one that has not started
+		self.assertEqual(opened(), [])
+		frappe.db.set_value("Account", company, "account_type", wrong)  # named once, though the company and the salary have it
+		self.assertEqual(opened(), [["Form", "Account", company]])
 
 	def test_tickets_follow_the_policies(self):
 		policy = ensure_ticket_policy("_KSA Chart Tickets").name
