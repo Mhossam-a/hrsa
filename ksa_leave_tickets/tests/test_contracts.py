@@ -531,7 +531,7 @@ class TestContracts(BaseTestCase):
 		data = screen.prefill(emp.name)
 		self.assertEqual((data["contract_action"], data["start_date"], data["effective_from"]), ("New Contract", None, TODAY))
 		self.assertEqual((data["salary_structure"], data["base"], data["__keep_today"]), (STRUCTURE, 7000, 1))
-		doc = make_contract(emp.name, submit=False, start_date=getdate("2026-01-02"), effective_from=TODAY, salary_structure=STRUCTURE, base=7000)
+		doc = make_contract(emp.name, submit=False, start_date=add_months(TODAY, -6), effective_from=TODAY, salary_structure=STRUCTURE, base=7000)
 		self.assertEqual([r.part for r in plan.build(doc).rows if r.action], ["dates"])
 
 	def test_prefill_from_the_grade(self):
