@@ -55,11 +55,15 @@ To have it made without the button, use **Create It** on the **Salary** tab of K
 | # | What | Where | Needed for |
 |---|---|---|---|
 | 1 | **The employee's salary**, entered from the start of the month or earlier | The employee's contract: **Change Terms**, choose the **Salary Structure**, type the amounts and submit. That makes the Salary Structure Assignment by itself | Both |
-| 2 | **The payroll payable account** of the company | The **Company** screen, field **Default Payroll Payable Account** | Whole Month |
+| 2 | **The payroll payable account** of the company, with the right type | The **Company** screen, field **Default Payroll Payable Account**. Then open the account itself and look at its **Account Type**: **Payable** on HRMS 16, and empty on HRMS 15 | Whole Month |
 | 3 | **An account for the two components** Leave Days Paid Early and Leave Days Paid Early Recovery | Open each **Salary Component** and add the company under **Accounts**, with the same account on both. Use an asset account such as **Employee Advances**, so each month's salary cost stays in its month | Leave Days Only |
 | 4 | **Payday** | **KSA HR Settings**, tab **Salary**, field **Payday** | The right suggestion |
 
 Number 1 is for each employee, the others once for the company. The app makes the two components by itself.
+
+**Which account to choose for number 2?** One that nobody uses in manual entries. ERPNext asks for a party (the employee, for example) on every manual **Journal Entry** line whose account is of type **Payable**. The entries that payroll makes by itself don't need one.
+
+**Choose it before you enter the salaries.** Each Salary Structure Assignment keeps the account it was made with, and the company payroll takes only the employees who have the same account as the payroll. If the salaries are already entered, change the type of that same account instead of choosing a new one.
 
 **What the messages mean:**
 
@@ -67,6 +71,7 @@ Number 1 is for each employee, the others once for the company. The app makes th
 |---|---|---|
 | No salary is entered for the employee | The employee has no salary in that month, even with a contract (one for the leave or the tickets only) | Number 1 above. The message links to the contract |
 | Choose the **Default Payroll Payable Account** in the company | The company has no account for salaries to pay | Number 2 |
+| The **Account Type** of … must be **Payable** (on HRMS 15: must be empty) | HRMS doesn't submit a payroll on an account of another type | Number 2. The message links to the account |
 | Salary Component … has no account | The component has no account for this company | Number 3 |
 | The salary of … is already paid | The previous month was paid, so there is no slip to add the days to | Choose **Whole Month** |
 | Salary Slip … already covers this month | The month has a salary slip, even a draft | Go on with that slip, or delete it and press the button again |

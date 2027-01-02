@@ -10205,6 +10205,15 @@ msgstr ""
 msgid "Choose the {0} in {1}: the salaries of the month are booked there until they are paid."
 msgstr ""
 
+msgid "The {0} of {1} must be {2}, or the payroll can't be submitted. Open the account and change it."
+msgstr ""
+
+msgid "The {0} of {1} must be empty, or the payroll can't be submitted. Open the account and clear this field."
+msgstr ""
+
+msgid "The Account Has the Wrong Type"
+msgstr ""
+
 msgid "Not possible now"
 msgstr ""
 
@@ -10410,6 +10419,12 @@ msgid "Employees without a nationality: {0}"
 msgstr ""
 
 msgid "Whole month: choose the Default Payroll Payable Account of {0}."
+msgstr ""
+
+msgid "Whole month: the {0} of {1} must be {2}."
+msgstr ""
+
+msgid "Whole month: the {0} of {1} must be empty."
 msgstr ""
 
 msgid "Leave days only: choose the two salary components."

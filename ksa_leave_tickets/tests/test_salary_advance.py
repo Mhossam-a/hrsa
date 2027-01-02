@@ -6,6 +6,8 @@ from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance.ksa_le
 	create_for_leave,
 	create_from_leave,
 	get_plan,
+	payable_account_type,
+	wrong_payable_accounts,
 )
 from ksa_leave_tickets.tests.test_contracts import make_contract
 from ksa_leave_tickets.tests.utils import (
@@ -155,6 +157,68 @@ class TestSalaryAdvance(BaseTestCase):
 		entry.cancel()  # HRMS removes the slips; the advance is marked
 		self.assertEqual(frappe.db.get_value(ADV, adv.name, "status"), "Payroll Cancelled")
 		create_from_leave(self.leave.name, "2026-11-01")  # the month is free again
+
+	def payable(self, **values):
+		"""The payroll payable account of the company, with these values."""
+		account = frappe.db.get_value("Company", COMPANY, "default_payroll_payable_account")
+		if values:
+			frappe.db.set_value("Account", account, values)
+		return account
+
+	def test_the_type_of_the_payable_account_is_the_one_hrms_accepts(self):
+		"""HRMS itself is asked, so a version with another rule shows here."""
+		_adv, entry = self.advance()
+		for kind in ("Payable", "", None, "Receivable", "Current Liability"):
+			account = self.payable(account_type=kind)
+			try:
+				entry.validate_payroll_payable_account()
+				accepted = True
+			except frappe.ValidationError:
+				accepted = False
+			self.assertEqual(wrong_payable_accounts([account]), [] if accepted else [account], kind)
+			self.assertEqual(accepted, (kind or "") == payable_account_type(), kind)
+		self.assertEqual(wrong_payable_accounts([]), [])
+
+	def test_a_payable_account_of_the_wrong_type_is_refused_early(self):
+		before = frappe.db.count(ADV), frappe.db.count("Payroll Entry")
+		for wanted, wrong, said in (("Payable", "", "must be Payable"), ("", "Payable", "must be empty")):  # HRMS 16, HRMS 15
+			account = self.payable(account_type=wrong)
+			with patch(f"{ADVANCE}.payable_account_type", lambda wanted=wanted: wanted):
+				with self.assertRaises(frappe.ValidationError) as refused:
+					create_from_leave(self.leave.name, "2026-11-01")
+				self.assertIn(said, str(refused.exception))
+				self.assertIn(frappe.utils.get_link_to_form("Account", account), str(refused.exception))
+				stops = get_plan(self.leave.name)[0]["stops"]
+				self.assertIn(said, stops["Whole Month"])
+				self.assertNotIn(said, stops["Leave Days Only"] or "")  # no payroll entry of its own
+				self.payable(account_type=wanted)
+				self.assertIsNone(get_plan(self.leave.name)[0]["stops"]["Whole Month"])
+		self.assertEqual((frappe.db.count(ADV), frappe.db.count("Payroll Entry")), before)
+
+	def test_the_account_of_the_salary_comes_before_the_one_of_the_company(self):
+		"""The payroll is made on the account of the Salary Structure Assignment, so that one has to be right."""
+		own = frappe.copy_doc(frappe.get_doc("Account", self.payable()))
+		own.update({"account_name": "_KSA Own Payable", "account_type": payable_account_type()})
+		own.insert()
+		frappe.db.set_value("Salary Structure Assignment", {"employee": self.emp.name}, "payroll_payable_account", own.name)
+		wrong = "" if payable_account_type() else "Payable"
+		self.payable(account_type=wrong)
+		_adv, entry = self.advance()
+		self.assertEqual(entry.payroll_payable_account, own.name)
+		entry.validate_payroll_payable_account()
+		_adv.cancel()
+		frappe.db.set_value("Account", own.name, "account_type", wrong)
+		self.payable(account_type=payable_account_type())
+		with self.assertRaisesRegex(frappe.ValidationError, own.name):
+			create_from_leave(self.leave.name, "2026-11-01")
+
+	def test_no_payable_account_at_all(self):
+		frappe.db.set_value("Company", COMPANY, "default_payroll_payable_account", None)
+		frappe.db.set_value("Salary Structure Assignment", {"employee": self.emp.name}, "payroll_payable_account", None)
+		frappe.clear_document_cache("Company", COMPANY)
+		self.addCleanup(frappe.clear_document_cache, "Company", COMPANY)
+		with self.assertRaisesRegex(frappe.ValidationError, "Choose the Default Payroll Payable Account"):  # not its type
+			create_from_leave(self.leave.name, "2026-11-01")
 
 	def test_register_report(self):
 		from ksa_leave_tickets.tests.test_reports import report

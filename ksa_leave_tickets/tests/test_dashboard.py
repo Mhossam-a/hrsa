@@ -483,10 +483,11 @@ class TestDashboardAndGuide(BaseTestCase):
 		known |= {"Update Salary Structures", "Create Employee", "Print", "Cancel"}  # buttons of HRMS and Frappe
 		known |= {"Movement", "Company", "Payment Entry", "Create Payment Entry", "Account"}  # words of ERPNext and HRMS
 		known |= {name for name, *_rest in ksa_law.LEAVES}  # HRMS has Sick Leave
-		for doctype in ("Salary Component", "Leave Application", "Salary Slip", "Job Offer", "Employee", "Company", "Gratuity"):  # screens of HRMS
+		for doctype in ("Salary Component", "Leave Application", "Salary Slip", "Job Offer", "Employee", "Company", "Gratuity", "Account"):  # screens of HRMS and ERPNext
 			known |= {df.label for df in frappe.get_meta(doctype).fields if df.label}
 		known |= set(frappe.get_meta("Salary Component").get_options("type").split())
 		known |= set(frappe.get_meta("Job Offer").get_options("status").split("\n"))
+		known |= set(frappe.get_meta("Account").get_options("account_type").split("\n"))
 		names = set()
 
 		def collect(value, key=None):

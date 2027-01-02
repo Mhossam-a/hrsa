@@ -133,6 +133,7 @@ AHMED, KHALED = ("أحمد", "Ahmed"), ("خالد", "Khaled")
 NOURA, FAHD = ("نورة", "Noura"), ("فهد", "Fahd")
 SARA, OMAR = ("سارة", "Sara"), ("عمر", "Omar")  # the family of Khaled
 SAVE, SUBMIT = "Save", "Submit"
+PAYABLE = ("رواتب مستحقة", "Salaries Payable")  # the account of the salaries until they are paid
 CAIRO = ("القاهرة", "Cairo")
 
 # what an employee and a company pay to GOSI, read from the rates the app fills in
@@ -2295,7 +2296,7 @@ DEMOS = {
 			plan=[
 				("النظام بيقرا الراتب منين", "Where the system reads the salary from"),
 				("تسجله من العقد", "Enter it from the contract"),
-				("إعداد مرة واحدة للشركة", "One setting, once for the company"),
+				("حساب الرواتب المستحقة ونوعه، مرة واحدة للشركة", "The payroll payable account and its type, once for the company"),
 			],
 			screens={
 				"leave": {
@@ -2328,6 +2329,15 @@ DEMOS = {
 					"buttons": [button("save", SAVE, True)],
 					"blocks": [field("payable", "Default Payroll Payable Account")],
 				},
+				"account": {
+					"title": "Account",
+					"buttons": [button("save_type", SAVE, True)],
+					"blocks": [
+						field("name", "Account Name", PAYABLE, flat=True),
+						field("type", "Account Type"),
+						note("party", ("القيد اليدوي على الحساب ده هيطلب طرف، زي الموظف", "A manual entry on this account will ask for a party, such as the employee"), "orange"),
+					],
+				},
 			},
 			steps=[
 				step(
@@ -2352,7 +2362,13 @@ DEMOS = {
 					"مرة واحدة للشركة: اختار حساب الرواتب المستحقة.",
 					"Once for the company: choose the payroll payable account.",
 					why=("راتب الشهر بيتقيد عليه لحد ما يتدفع. ومن غيره مسير الرواتب مش هيتعمل.", "The salary of the month is booked there until it is paid. Without it no payroll can be made."),
-					screen="company", at="payable", put={"payable": ("رواتب مستحقة", "Salaries Payable")},
+					screen="company", at="payable", put={"payable": PAYABLE},
+				),
+				step(
+					"افتح الحساب نفسه. على HRMS 16 لازم **Account Type** يكون **Payable**.",
+					"Open the account itself. On HRMS 16 its **Account Type** has to be **Payable**.",
+					why=("من غيره HRMS 16 بيرفض يعتمد المسير. أما HRMS 15 فعكسه: سيب الخانة فاضية. واختار حساب محدش بيعمل عليه قيود يدوية.", "Without it HRMS 16 refuses to submit the payroll. HRMS 15 is the opposite: leave the field empty. And choose an account that nobody uses in manual entries."),
+					screen="account", at="type", put={"type": "Payable"}, show=["party"],
 				),
 				step(
 					"ارجع للإجازة ودوس الزرار تاني.",
@@ -2364,7 +2380,7 @@ DEMOS = {
 			remember=[
 				("صفر معناه: الراتب مش متسجل، مش إن الحساب غلط", "Zero means that the salary isn't entered, not that the sum is wrong"),
 				("الراتب بيتسجل من العقد: Change Terms وبعدها Submit", "The salary is entered from the contract: Change Terms, then Submit"),
-				("حساب الرواتب المستحقة مرة واحدة للشركة", "The payroll payable account is chosen once for the company"),
+				("حساب الرواتب المستحقة ونوعه مرة واحدة للشركة", "The payroll payable account and its type are set once for the company"),
 			],
 		),
 	],

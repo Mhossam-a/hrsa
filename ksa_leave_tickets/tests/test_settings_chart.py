@@ -13,8 +13,12 @@ from ksa_leave_tickets.guide import TOPICS
 from ksa_leave_tickets.insurance import NON_SAUDI, SAUDI, SAUDI_NEW
 from ksa_leave_tickets.insurance.calc import get_settings, rate_on
 from ksa_leave_tickets.ksa_end_of_service.award import BY_REASON
+from ksa_leave_tickets.ksa_leave_tickets.doctype.ksa_leave_salary_advance import (
+	ksa_leave_salary_advance as advance,
+)
 from ksa_leave_tickets.tests.utils import (
 	ANNUAL,
+	COMPANY,
 	BaseTestCase,
 	assign_salary,
 	ensure_basics,
@@ -141,6 +145,29 @@ class TestSettingsChart(BaseTestCase):
 		missing = self.missing("salary")
 		self.assertNotIn("gosi_deduct", missing.values())
 		self.assertIn(["Form", "Salary Component", component], missing.values())  # it has no account
+
+	def test_the_payroll_payable_account_and_its_type(self):
+		def said(*companies):
+			staff = [frappe._dict(company=c) for c in companies]
+			found = settings_chart.advance_missing(frappe.get_cached_doc(SETTINGS), staff)
+			return {m["text"]: m["route"] for m in found if m and m["text"].startswith("Whole month")}
+
+		account = frappe.db.get_value("Company", COMPANY, "default_payroll_payable_account")
+		wanted = advance.payable_account_type()
+		for kind, text in (("Payable", "must be Payable."), ("", "must be empty.")):  # HRMS 16, HRMS 15
+			with patch.object(advance, "payable_account_type", lambda kind=kind: kind):
+				frappe.db.set_value("Account", account, "account_type", kind)
+				self.assertEqual(said(COMPANY), {})  # right type
+				frappe.db.set_value("Account", account, "account_type", "" if kind else "Payable")
+				self.assertEqual(said(COMPANY), {f"Whole month: the Account Type of {account} {text}": ["Form", "Account", account]})
+				self.assertEqual(said(), {})  # a company without employees doesn't count
+
+		make_employee()  # and on the chart itself, with the rule of the HRMS that is installed
+		frappe.db.set_value("Account", account, "account_type", "" if wanted else "Payable")
+		self.assertTrue([route for route in self.missing("salary").values() if route[:2] == ["Form", "Account"]])
+
+		frappe.db.set_value("Company", COMPANY, "default_payroll_payable_account", None)  # no account: the company is opened
+		self.assertEqual(list(said(COMPANY).values()), [["Form", "Company", COMPANY]])
 
 	def test_tickets_follow_the_policies(self):
 		policy = ensure_ticket_policy("_KSA Chart Tickets").name
